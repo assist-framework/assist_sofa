@@ -15,11 +15,11 @@ public:
     SofaSimulationViewer(SofaSimulation * simulation)
     : flow::gl::VisualModel<SofaSimulation>(simulation) {}
 
-    virtual void computeBBox(SofaSimulation * simu, flow::gl::BoundingBox & bbox) override {
+    virtual void computeBBox(SofaSimulation * /*simu*/, flow::gl::BoundingBox & /*bbox*/) override {
 //        simu->
     }
 
-    virtual void draw(SofaSimulation * simu, const flow::gl::VisualParams * /*flag*/) override {
+    virtual void draw(SofaSimulation * /*simu*/, const flow::gl::VisualParams * /*flag*/) override {
 
     }
 

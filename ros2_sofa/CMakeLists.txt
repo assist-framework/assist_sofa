@@ -29,7 +29,7 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-#find_package(SofaFramework REQUIRED)
+find_package(SofaFramework REQUIRED)
 find_package(SofaSimulationGraph REQUIRED)
 #find_package(SofaGuiQt REQUIRED)
 find_package(SofaBase REQUIRED)
@@ -40,7 +40,7 @@ find_package(ros2_flow REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"${SOFA_INSTALL_DIRECTOR}\"")
 target_link_libraries(${PROJECT_NAME}
-#    SofaFramework
+    SofaFramework
     SofaBase
 #    SofaConstraint
     SofaSimulationGraph
