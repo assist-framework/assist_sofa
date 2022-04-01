@@ -13,6 +13,7 @@ list(APPEND CMAKE_PREFIX_PATH ${SOFA_INSTALL_DIRECTOR})
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
+set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
@@ -33,16 +34,17 @@ find_package(SofaSimulationGraph REQUIRED)
 #find_package(SofaGuiQt REQUIRED)
 find_package(SofaBase REQUIRED)
 #find_package(SofaConstraint REQUIRED)
-find_package(Sofa.Component.SceneUtility REQUIRED)
+#find_package(Sofa.Component.SceneUtility REQUIRED)
 find_package(ros2_flow REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
+set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"${SOFA_INSTALL_DIRECTOR}\"")
 target_link_libraries(${PROJECT_NAME}
-#    SofaGuiQt
+#    SofaFramework
     SofaBase
 #    SofaConstraint
     SofaSimulationGraph
-    Sofa.Component.SceneUtility
+#    Sofa.Component.SceneUtility
     ros2_flow)
 
 create_package()

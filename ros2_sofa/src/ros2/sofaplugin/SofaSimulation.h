@@ -32,10 +32,7 @@ public:
 
 
     void init() {
-        sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
-
-        sofa::simulation::Node::SPtr root = simu->load("/home/hadrien/travail/gitlab.inria.fr/mimesis/ConstraintGeometry/scenes/liver.scn");
-        if (root == NULL) return serr << "Error loadling file" << sendl;
+        d_filename.setValue("/home/hadrien/travail/gitlab.inria.fr/mimesis/ConstraintGeometry/scenes/liver.scn");
     }
 };
 
