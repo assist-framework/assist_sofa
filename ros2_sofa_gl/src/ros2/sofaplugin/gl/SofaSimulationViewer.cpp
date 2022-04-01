@@ -1,0 +1,10 @@
+#include <ros2/sofaplugin/gl/SofaSimulationViewer.h>
+#include <ros2/flow/gl/VisualFactory.h>
+
+namespace ros2::sofaplugin::gl {
+
+int SofaSimulationViewerClass = flow::gl::VisualFactory::RegisterClass()
+.add<SofaSimulation,SofaSimulationViewer>();
+
+}
+

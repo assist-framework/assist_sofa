@@ -28,10 +28,20 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(SofaFramework REQUIRED)
+#find_package(SofaFramework REQUIRED)
+find_package(SofaSimulationGraph REQUIRED)
+#find_package(SofaGuiQt REQUIRED)
+find_package(SofaBase REQUIRED)
+#find_package(SofaConstraint REQUIRED)
+
 find_package(ros2_flow REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} SofaFramework ros2_flow)
+target_link_libraries(${PROJECT_NAME}
+#    SofaGuiQt
+    SofaBase
+#    SofaConstraint
+    SofaSimulationGraph
+    ros2_flow)
 
 create_package()

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(ros2_robot_gl)
+project(ros2_sofa_gl)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
@@ -18,10 +18,10 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(SofaFramework_gl REQUIRED)
-find_package(ros2_robot REQUIRED)
+find_package(ros2_flow_gl REQUIRED)
+find_package(ros2_sofa REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} SofaFramework_gl ros2_robot)
+target_link_libraries(${PROJECT_NAME} ros2_flow_gl ros2_sofa)
 
 create_package()
