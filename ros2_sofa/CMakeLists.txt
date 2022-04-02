@@ -34,6 +34,7 @@ find_package(SofaSimulationGraph REQUIRED)
 #find_package(SofaGuiQt REQUIRED)
 find_package(SofaBase REQUIRED)
 #find_package(SofaConstraint REQUIRED)
+find_package(SofaSimulationCommon REQUIRED)
 #find_package(Sofa.Component.SceneUtility REQUIRED)
 find_package(ros2_flow REQUIRED)
 
@@ -42,6 +43,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR
 target_link_libraries(${PROJECT_NAME}
     SofaFramework
     SofaBase
+    SofaSimulationCommon
 #    SofaConstraint
     SofaSimulationGraph
 #    Sofa.Component.SceneUtility
