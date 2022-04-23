@@ -39,7 +39,7 @@ find_package(SofaSimulationCommon REQUIRED)
 find_package(ros2_flow REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"${SOFA_INSTALL_DIRECTOR}/../\"")
+set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"${SOFA_INSTALL_DIRECTOR}/..\"")
 target_link_libraries(${PROJECT_NAME}
     SofaFramework
     SofaBase

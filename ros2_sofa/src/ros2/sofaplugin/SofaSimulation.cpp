@@ -4,6 +4,7 @@
 #include <sofa/helper/system/FileSystem.h>
 #include <SofaSimulationGraph/init.h>
 #include <sofa/helper/system/FileRepository.h>
+#include <SofaBase/initSofaBase.h>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x
@@ -16,6 +17,7 @@ int SofaSimulationClass = flow::RegisterObject("SofaSimulation")
 
 static int initSimulation() {
     sofa::simulation::graph::init();
+    sofa::component::initSofaBase();
 
     sofa::helper::BackTrace::autodump();
 
@@ -24,8 +26,6 @@ static int initSimulation() {
 
 //    sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
 #ifdef SOFA_BUILD_DIR
-    std::cout << "ADD PLUGIN DIR = " << std::string(QUOTE(SOFA_BUILD_DIR)) << std::endl;
-
     sofa::helper::system::PluginRepository.addFirstPath(std::string(QUOTE(SOFA_BUILD_DIR)));
 #endif
 
