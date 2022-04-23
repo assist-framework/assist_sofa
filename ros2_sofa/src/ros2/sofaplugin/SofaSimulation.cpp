@@ -24,7 +24,9 @@ static int initSimulation() {
 
 //    sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
 #ifdef SOFA_BUILD_DIR
-    sofa::helper::system::PluginRepository.addFirstPath(std::string(QUOTE(SOFA_BUILD_DIR)) + "/lib");
+    std::cout << "ADD PLUGIN DIR = " << std::string(QUOTE(SOFA_BUILD_DIR)) << std::endl;
+
+    sofa::helper::system::PluginRepository.addFirstPath(std::string(QUOTE(SOFA_BUILD_DIR)));
 #endif
 
     return 0;
