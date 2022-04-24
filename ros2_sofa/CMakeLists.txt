@@ -31,22 +31,31 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(SofaFramework REQUIRED)
 find_package(SofaSimulationGraph REQUIRED)
-#find_package(SofaGuiQt REQUIRED)
+find_package(Sofa.GL REQUIRED)
 find_package(SofaBase REQUIRED)
 #find_package(SofaConstraint REQUIRED)
 find_package(SofaSimulationCommon REQUIRED)
 #find_package(Sofa.Component.SceneUtility REQUIRED)
 find_package(ros2_flow REQUIRED)
 
+
+get_property(SOFA_SOURCE_DIR_ALL TARGET SofaFramework PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
+list(GET SOFA_SOURCE_DIR_ALL 0 SOFA_SOURCE_DIR)
+
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"${SOFA_INSTALL_DIRECTOR}/..\"")
+set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"${SofaFramework_DIR}/..\" -DSOFA_SOURCE_DIR=\"${SOFA_SOURCE_DIR}/../../../share\" ")
+
+
 target_link_libraries(${PROJECT_NAME}
     SofaFramework
     SofaBase
     SofaSimulationCommon
-#    SofaConstraint
+    Sofa.GL
     SofaSimulationGraph
 #    Sofa.Component.SceneUtility
     ros2_flow)
 
 create_package()
+
+
+

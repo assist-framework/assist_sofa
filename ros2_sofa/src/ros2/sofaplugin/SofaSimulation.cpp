@@ -5,6 +5,7 @@
 #include <SofaSimulationGraph/init.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <SofaBase/initSofaBase.h>
+#include <filesystem>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x
@@ -16,6 +17,16 @@ int SofaSimulationClass = flow::RegisterObject("SofaSimulation")
 
 
 static int initSimulation() {
+#ifdef SOFA_BUILD_DIR
+    auto lib_path = std::filesystem::canonical(QUOTE(SOFA_BUILD_DIR));
+    sofa::helper::system::PluginRepository.addFirstPath(lib_path);
+#endif
+
+#ifdef SOFA_SOURCE_DIR
+    auto src_path = std::filesystem::canonical(QUOTE(SOFA_SOURCE_DIR));
+    sofa::helper::system::DataRepository.addLastPath(src_path);
+#endif
+
     sofa::simulation::graph::init();
     sofa::component::initSofaBase();
 
@@ -24,10 +35,6 @@ static int initSimulation() {
     if (sofa::simulation::getSimulation() == NULL)
         sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
 
-//    sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
-#ifdef SOFA_BUILD_DIR
-    sofa::helper::system::PluginRepository.addFirstPath(std::string(QUOTE(SOFA_BUILD_DIR)));
-#endif
 
     return 0;
 }
