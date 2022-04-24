@@ -25,6 +25,7 @@ public:
         if (root == NULL) return;
 
         root->execute<sofa::simulation::UpdateBoundingBoxVisitor>(sofa::core::ExecParams::defaultInstance());
+        bbox->include(root->f_bbox.getValue().minBBox());
         bbox->include(root->f_bbox.getValue().maxBBox());
     }
 
@@ -36,9 +37,21 @@ public:
         sofa::core::visual::VisualParams vp;
         vp.displayFlags().setShowAll(true);
         vp.displayFlags().setShowVisual(true);
+        vp.displayFlags().setShowCollisionModels(true);
+        vp.displayFlags().setShowCollision(true);
+        vp.displayFlags().setShowVisualModels(true);
 
         vp.drawTool() = &drawTools;
         vp.setSupported(sofa::core::visual::API_OpenGL);
+
+
+//        auto objects = root->getTreeObjects();
+//        for (unsigned i=0;i<objects.size();i++) {
+////            std::cout << objects[i]->getName() << std::endl;
+//            objects[i]->draw(&vp);
+//        }
+
+
 
         vp.pass() = sofa::core::visual::VisualParams::Std;
         sofa::simulation::VisualDrawVisitor vdv( &vp );
