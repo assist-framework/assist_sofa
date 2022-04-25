@@ -31,10 +31,9 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(SofaFramework REQUIRED)
 find_package(SofaSimulationGraph REQUIRED)
-find_package(Sofa.GL REQUIRED)
 find_package(SofaBase REQUIRED)
 #find_package(SofaConstraint REQUIRED)
-find_package(SofaSimulationCommon REQUIRED)
+#find_package(SofaSimulationCommon REQUIRED)
 #find_package(Sofa.Component.SceneUtility REQUIRED)
 find_package(ros2_flow REQUIRED)
 
@@ -49,8 +48,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR
 target_link_libraries(${PROJECT_NAME}
     SofaFramework
     SofaBase
-    SofaSimulationCommon
-    Sofa.GL
+#    SofaSimulationCommon
     SofaSimulationGraph
 #    Sofa.Component.SceneUtility
     ros2_flow)

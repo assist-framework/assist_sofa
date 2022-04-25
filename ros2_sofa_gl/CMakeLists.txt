@@ -1,6 +1,16 @@
 cmake_minimum_required(VERSION 3.5)
 project(ros2_sofa_gl)
 
+set(SOFA_INSTALL_DIRECTOR "$ENV{SOFA_INSTALL_DIRECTOR}" CACHE PATH "Path to install directory")
+
+if ("${SOFA_INSTALL_DIRECTOR}" STREQUAL "")
+    message(FATAL_ERROR "Please specify variable SOFA_INSTALL_DIR in cmake")
+endif()
+
+
+#message("BUILDDIR:${CMAKE_BINARY_DIR}")
+list(APPEND CMAKE_PREFIX_PATH ${SOFA_INSTALL_DIRECTOR})
+
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
 
@@ -20,8 +30,11 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(ros2_flow_gl REQUIRED)
 find_package(ros2_sofa REQUIRED)
+find_package(Sofa.GL REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} ros2_flow_gl ros2_sofa)
+target_link_libraries(${PROJECT_NAME}
+    ros2_flow_gl ros2_sofa
+    Sofa.GL)
 
 create_package()

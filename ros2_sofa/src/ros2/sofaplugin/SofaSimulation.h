@@ -12,37 +12,60 @@
 #include <ros2/flow/DataCallback.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
+#include <sofa/simulation/events/SimulationInitTexturesDoneEvent.h>
+#include <sofa/simulation/PropagateEventVisitor.h>
 
 namespace ros2::sofaplugin {
+
+class DataSofaSimulation {
+public:
+
+    friend std::istream& operator >> ( std::istream& in, DataSofaSimulation & ) { return in; }
+
+    /// Write to an output stream
+    friend std::ostream& operator << ( std::ostream& out, const DataSofaSimulation & ) { return out; }
+
+    sofa::simulation::Node::SPtr getRoot() const { return m_root; }
+
+    bool load(const std::string &  filename) {
+        sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
+
+        m_root = simu->load(filename);
+        if (m_root == NULL) return false;
+
+        sofa::helper::system::DataRepository.addLastPath(filename);
+
+        return true;
+    }
+
+private:
+    sofa::simulation::Node::SPtr m_root;
+};
 
 class SofaSimulation : public flow::BaseObject {
 public:
 
     Data<std::string> d_filename;
+    Data<DataSofaSimulation> d_simulation;
     DataCallback c_callback;
 
     SofaSimulation()
-    : d_filename(initData(&d_filename, "filename","help")) {
+    : d_filename(initData(&d_filename, "filename","scene loaded"))
+    , d_simulation(initData(&d_simulation, "simulation","Simulation data")) {
         c_callback.addInput(&d_filename);
         c_callback.addCallback([=]() {
-            sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
+            if (!d_simulation.beginEdit()->load(d_filename.getValue()))
+                serr << "Error loadling file" << sendl;
 
-            m_root = simu->load(d_filename.getValue());
-            if (m_root == NULL) return serr << "Error loadling file" << sendl;
+            d_simulation.endEdit();
         });
     }
 
 
     void init() {
         d_filename.setValue("/home/hadrien/travail/gitlab.inria.fr/mimesis/ConstraintGeometry/scenes/liver.scn");
-
-        sofa::helper::system::DataRepository.addLastPath("/home/hadrien/travail/gitlab.inria.fr/mimesis/ConstraintGeometry/scenes");
     }
 
-    sofa::simulation::Node::SPtr getRoot() { return m_root; }
-
-private:
-    sofa::simulation::Node::SPtr m_root;
 };
 
 }
