@@ -13,6 +13,7 @@
 #include <sofa/gl/DrawToolGL.h>
 #include <GL/gl.h>
 #include <sofa/simulation/UpdateContextVisitor.h>
+#include <ros2/flow/helper/Scheduler.h>
 
 namespace ros2::sofaplugin::gl {
 
@@ -22,12 +23,6 @@ public:
     SofaSimulationViewer(SofaSimulation * simulation)
     : flow::gl::VisualModel<SofaSimulation>(simulation) {
         m_vparams.displayFlags().setShowVisualModels(true);
-
-//        vp.displayFlags().setShowAll(true);
-//        vp.displayFlags().setShowVisual(true);
-//        vp.displayFlags().setShowCollisionModels(true);
-//        vp.displayFlags().setShowCollision(true);
-//        vp.displayFlags().setShowVisualModels(true);
 
         m_vparams.drawTool() = &m_drawTools;
         m_vparams.setSupported(sofa::core::visual::API_OpenGL);
@@ -65,6 +60,8 @@ public:
         auto root = simu->d_simulation.getValue().getRoot();
         if (root == NULL) return;
 
+        ros2::flow::helper::Scheduler::lock();
+
         sofa::core::visual::VisualParams * vp = &m_vparams;
 
         vp->drawTool() = &m_drawTools;
@@ -93,25 +90,27 @@ public:
 //        }
 
 
-//        root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
+        root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
 
-//        root->execute<sofa::simulation::VisualInitVisitor>(sofa::core::ExecParams::defaultInstance());
-//        // Do a visual update now as it is not done in load() anymore
-//        /// \todo Separate this into another method?
-//        root->execute<sofa::simulation::VisualUpdateVisitor>(sofa::core::ExecParams::defaultInstance());
+        root->execute<sofa::simulation::VisualInitVisitor>(sofa::core::ExecParams::defaultInstance());
+        // Do a visual update now as it is not done in load() anymore
+        /// \todo Separate this into another method?
+        root->execute<sofa::simulation::VisualUpdateVisitor>(sofa::core::ExecParams::defaultInstance());
 
 
-//        vp->pass() = sofa::core::visual::VisualParams::Std;
-//        sofa::simulation::VisualDrawVisitor vdv( vp );
-//        root->executeVisitor(&vdv);
+        vp->pass() = sofa::core::visual::VisualParams::Std;
+        sofa::simulation::VisualDrawVisitor vdv( vp );
+        root->executeVisitor(&vdv);
 
-//        vp->pass() = sofa::core::visual::VisualParams::Transparent;
-//        sofa::simulation::VisualDrawVisitor vdvt( vp );
-//        root->executeVisitor(&vdvt);
+        vp->pass() = sofa::core::visual::VisualParams::Transparent;
+        sofa::simulation::VisualDrawVisitor vdvt( vp );
+        root->executeVisitor(&vdvt);
 
-        sofa::simulation::getSimulation()->updateVisual(root.get());
+//        sofa::simulation::getSimulation()->updateVisual(root.get());
 
-        sofa::simulation::getSimulation()->draw(vp, root.get());
+//        sofa::simulation::getSimulation()->draw(vp, root.get());
+
+        ros2::flow::helper::Scheduler::unlock();
     }
 
 private:
