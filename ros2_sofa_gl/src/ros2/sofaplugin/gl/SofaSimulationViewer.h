@@ -57,7 +57,7 @@ public:
 //        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
 //        root->execute(pe);
 
-        sofa::simulation::getSimulation()->init(root.get());
+//        sofa::simulation::getSimulation()->init(root.get());
         sofa::simulation::getSimulation()->initTextures(root.get());
     }
 
@@ -93,25 +93,25 @@ public:
 //        }
 
 
-        root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
+//        root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
 
-        root->execute<sofa::simulation::VisualInitVisitor>(sofa::core::ExecParams::defaultInstance());
-        // Do a visual update now as it is not done in load() anymore
-        /// \todo Separate this into another method?
-        root->execute<sofa::simulation::VisualUpdateVisitor>(sofa::core::ExecParams::defaultInstance());
+//        root->execute<sofa::simulation::VisualInitVisitor>(sofa::core::ExecParams::defaultInstance());
+//        // Do a visual update now as it is not done in load() anymore
+//        /// \todo Separate this into another method?
+//        root->execute<sofa::simulation::VisualUpdateVisitor>(sofa::core::ExecParams::defaultInstance());
 
 
-        vp->pass() = sofa::core::visual::VisualParams::Std;
-        sofa::simulation::VisualDrawVisitor vdv( vp );
-        root->executeVisitor(&vdv);
+//        vp->pass() = sofa::core::visual::VisualParams::Std;
+//        sofa::simulation::VisualDrawVisitor vdv( vp );
+//        root->executeVisitor(&vdv);
 
-        vp->pass() = sofa::core::visual::VisualParams::Transparent;
-        sofa::simulation::VisualDrawVisitor vdvt( vp );
-        root->executeVisitor(&vdvt);
+//        vp->pass() = sofa::core::visual::VisualParams::Transparent;
+//        sofa::simulation::VisualDrawVisitor vdvt( vp );
+//        root->executeVisitor(&vdvt);
 
-//        sofa::simulation::getSimulation()->updateVisual(root.get());
+        sofa::simulation::getSimulation()->updateVisual(root.get());
 
-//        sofa::simulation::getSimulation()->draw(vp, root.get());
+        sofa::simulation::getSimulation()->draw(vp, root.get());
     }
 
 private:

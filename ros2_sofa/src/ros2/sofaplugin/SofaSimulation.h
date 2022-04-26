@@ -14,7 +14,7 @@
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/simulation/events/SimulationInitTexturesDoneEvent.h>
 #include <sofa/simulation/PropagateEventVisitor.h>
-
+#include <sofa/core/behavior/BaseAnimationLoop.h>
 
 namespace ros2::sofaplugin {
 
@@ -62,6 +62,10 @@ public:
 
         sofa::helper::system::DataRepository.addLastPath(filename);
 
+        sofa::simulation::getSimulation()->init(m_root.get());
+
+        sofa::simulation::getSimulation()->initNode(m_root.get());
+
         return true;
     }
 
@@ -73,6 +77,15 @@ public:
         m_display[flag] = val;
     }
 
+    void step(double dt) const {
+//        sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
+
+//        sofa::core::behavior::BaseAnimationLoop* aloop = m_root->getAnimationLoop();
+//        if(aloop)
+//            aloop->step(params,dt);
+        sofa::simulation::getSimulation()->animate(m_root.get(), dt);
+    }
+
 private:
     sofa::simulation::Node::SPtr m_root;
     mutable bool m_display[N_VISUAL_FLAG];
@@ -81,13 +94,22 @@ private:
 class SofaSimulation : public flow::BaseObject {
 public:
 
+    Data<unsigned> d_scheduler;
     Data<std::string> d_filename;
     Data<DataSofaSimulation> d_simulation;
     DataCallback c_callback;
+    DataCallback c_scheduler;
 
     SofaSimulation()
-    : d_filename(initData(&d_filename, "filename","scene loaded"))
+    : d_scheduler(initData(&d_scheduler, "scheduler","Scheduler"))
+    , d_filename(initData(&d_filename, "filename","scene loaded"))
     , d_simulation(initData(&d_simulation, "simulation","Simulation data")) {
+
+        c_scheduler.addInput(&d_scheduler);
+        c_scheduler.addCallback([=]() {
+            d_simulation.getValue().step(0.01);
+        });
+
         c_callback.addInput(&d_filename);
         c_callback.addCallback([=]() {
             if (!d_simulation.beginEdit()->load(d_filename.getValue()))
