@@ -15,10 +15,37 @@
 #include <sofa/simulation/events/SimulationInitTexturesDoneEvent.h>
 #include <sofa/simulation/PropagateEventVisitor.h>
 
+
 namespace ros2::sofaplugin {
 
 class DataSofaSimulation {
 public:
+
+    typedef enum {
+        All,
+        Visual,
+        VisualModels,
+        Behavior,
+        BehaviorModels,
+        ForceFields,
+        InteractionForceFields,
+        Collision,
+        CollisionModels,
+        BoundingCollisionModels,
+        Mapping,
+        Mappings,
+        MechanicalMappings,
+        Options,
+        AdvancedRendering,
+        WireFrame,
+        Normals,
+        N_VISUAL_FLAG,
+    } VISUAL_FLAG;
+
+    DataSofaSimulation() {
+        for (unsigned i=0;i<N_VISUAL_FLAG;i++) m_display[i] = false;
+        m_display[VisualModels] = true;
+    }
 
     friend std::istream& operator >> ( std::istream& in, DataSofaSimulation & ) { return in; }
 
@@ -38,8 +65,17 @@ public:
         return true;
     }
 
+    bool isVisualActive(unsigned flag) const {
+        return m_display[flag];
+    }
+
+    void setVisualFlag(unsigned flag,bool val) const {
+        m_display[flag] = val;
+    }
+
 private:
     sofa::simulation::Node::SPtr m_root;
+    mutable bool m_display[N_VISUAL_FLAG];
 };
 
 class SofaSimulation : public flow::BaseObject {

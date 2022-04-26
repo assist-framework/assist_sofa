@@ -1,16 +1,18 @@
 #pragma once
 
-#include <sofa/gl/DrawToolGL.h>
+
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 #include <ros2/flow/gl/VisualModel.h>
 #include <ros2/sofaplugin/SofaSimulation.h>
-#include <GL/gl.h>
-#include <sofa/simulation/UpdateBoundingBoxVisitor.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/VisualVisitor.h>
 #include <sofa/core/visual/VisualParams.h>
+#include <sofa/simulation/UpdateBoundingBoxVisitor.h>
+#include <sofa/gl/DrawToolGL.h>
+#include <GL/gl.h>
+
 
 namespace ros2::sofaplugin::gl {
 
@@ -19,7 +21,16 @@ public:
 
     SofaSimulationViewer(SofaSimulation * simulation)
     : flow::gl::VisualModel<SofaSimulation>(simulation) {
-        m_init = false;
+        m_vparams.displayFlags().setShowVisualModels(true);
+
+//        vp.displayFlags().setShowAll(true);
+//        vp.displayFlags().setShowVisual(true);
+//        vp.displayFlags().setShowCollisionModels(true);
+//        vp.displayFlags().setShowCollision(true);
+//        vp.displayFlags().setShowVisualModels(true);
+
+        m_vparams.drawTool() = &m_drawTools;
+        m_vparams.setSupported(sofa::core::visual::API_OpenGL);
     }
 
     void computeBBox(SofaSimulation * simu, flow::gl::BoundingBox * bbox) override {
@@ -56,17 +67,25 @@ public:
 //            m_init = false;
 //        }
 
-        sofa::gl::DrawToolGL drawTools;
-        sofa::core::visual::VisualParams vp;
-//        vp.displayFlags().setShowAll(true);
-        vp.displayFlags().setShowVisual(true);
-        vp.displayFlags().setShowCollisionModels(true);
-        vp.displayFlags().setShowCollision(true);
-        vp.displayFlags().setShowVisualModels(true);
+        sofa::core::visual::VisualParams * vp = &m_vparams;
 
-        vp.drawTool() = &drawTools;
-        vp.setSupported(sofa::core::visual::API_OpenGL);
-
+        vp->displayFlags().setShowAll(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::All));
+        vp->displayFlags().setShowVisual(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::Visual));
+        vp->displayFlags().setShowVisualModels(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::VisualModels));
+        vp->displayFlags().setShowBehavior(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::Behavior));
+        vp->displayFlags().setShowBehaviorModels(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::BehaviorModels));
+        vp->displayFlags().setShowForceFields(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::ForceFields));
+        vp->displayFlags().setShowInteractionForceFields(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::InteractionForceFields));
+        vp->displayFlags().setShowCollision(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::Collision));
+        vp->displayFlags().setShowCollisionModels(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::CollisionModels));
+        vp->displayFlags().setShowBoundingCollisionModels(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::BoundingCollisionModels));
+        vp->displayFlags().setShowMapping(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::Mapping));
+        vp->displayFlags().setShowMappings(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::Mappings));
+        vp->displayFlags().setShowMechanicalMappings(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::MechanicalMappings));
+        vp->displayFlags().setShowOptions(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::Options));
+        vp->displayFlags().setShowAdvancedRendering(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::AdvancedRendering));
+        vp->displayFlags().setShowWireFrame(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::WireFrame));
+        vp->displayFlags().setShowNormals(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::Normals));
 
 //        auto objects = root->getTreeObjects();
 //        for (unsigned i=0;i<objects.size();i++) {
@@ -80,17 +99,18 @@ public:
         root->execute<sofa::simulation::VisualUpdateVisitor>(sofa::core::ExecParams::defaultInstance());
 
 
-        vp.pass() = sofa::core::visual::VisualParams::Std;
-        sofa::simulation::VisualDrawVisitor vdv( &vp );
+        vp->pass() = sofa::core::visual::VisualParams::Std;
+        sofa::simulation::VisualDrawVisitor vdv( vp );
         root->executeVisitor(&vdv);
 
-        vp.pass() = sofa::core::visual::VisualParams::Transparent;
-        sofa::simulation::VisualDrawVisitor vdvt( &vp );
+        vp->pass() = sofa::core::visual::VisualParams::Transparent;
+        sofa::simulation::VisualDrawVisitor vdvt( vp );
         root->executeVisitor(&vdvt);
     }
 
 private:
-    bool m_init;
+    sofa::gl::DrawToolGL m_drawTools;
+    mutable sofa::core::visual::VisualParams m_vparams;
 };
 
 }

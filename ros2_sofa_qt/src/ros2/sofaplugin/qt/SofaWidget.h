@@ -9,6 +9,7 @@
 #include <ros2/flow/qt/DataWidget.h>
 #include <QTreeWidgetItem>
 #include <sofa/gui/qt/DataWidget.h>
+#include <QListWidget>
 
 namespace ros2::sofaplugin::qt {
 
@@ -46,13 +47,12 @@ private:
     QWidget * m_dialog;
 };
 
-class SofaSimulationWidget : public QTreeWidget {
+class SofaTreeWidget : public QTreeWidget {
     Q_OBJECT
 public:
-    typedef Data<DataSofaSimulation> MyData;
 
-    SofaSimulationWidget(flow::qt::DataWidget * parent,const MyData & data) : QTreeWidget(parent) {
-        auto root = data.getValue().getRoot();
+    SofaTreeWidget(const DataSofaSimulation & simu, QWidget * parent) : QTreeWidget(parent) {
+        auto root = simu.getRoot();
         if (root == NULL) return;
 
         auto objects = root->getTreeObjects();
@@ -64,17 +64,90 @@ public:
         connect(this, SIGNAL(itemDoubleClicked(QTreeWidgetItem *, int )), this, SLOT(openDataWidow(QTreeWidgetItem *, int )));
     }
 
-
-    void readFromData(const MyData & /*data*/) {}
-
-    void writeToData(MyData & /*data*/) {}
-
 public slots:
     void openDataWidow(QTreeWidgetItem * item, int /*col*/) {
         if (SofaTreeWidgetItem * sofaitem = dynamic_cast<SofaTreeWidgetItem*>(item)) {
             sofaitem->openDataWidow();
         }
     }
+};
+
+class SofaViewWidget : public QListWidget {
+    Q_OBJECT
+public:
+
+    SofaViewWidget(const DataSofaSimulation & simu, QWidget * parent)
+    : QListWidget(parent)
+    , m_simulation(simu) {
+
+        QStringList strList;
+            strList << "All" <<
+                       "Visual" <<
+                       "VisualModels" <<
+                       "Behavior" <<
+                       "BehaviorModels" <<
+                       "ForceFields" <<
+                       "InteractionForceFields" <<
+                       "Collision" <<
+                       "CollisionModels" <<
+                       "BoundingCollisionModels" <<
+                       "Mapping" <<
+                       "Mappings" <<
+                       "MechanicalMappings" <<
+                       "Options" <<
+                       "AdvancedRendering" <<
+                       "WireFrame" <<
+                       "Normals";
+
+        addItems(strList);
+        for(int i = 0; i < count(); ++i){
+               QListWidgetItem* list_item = item(i);
+               list_item->setFlags(list_item->flags() | Qt::ItemIsUserCheckable);
+               if (m_simulation.isVisualActive(i))
+                   list_item->setCheckState(Qt::Checked);
+               else
+                   list_item->setCheckState(Qt::Unchecked);
+
+        }
+
+        QObject::connect(this, SIGNAL(itemChanged(QListWidgetItem*)),
+                         this, SLOT(highlightChecked(QListWidgetItem*)));
+
+//        auto view = new QTreeWidgetItem(this->invisibleRootItem());
+//        view->setText(0,"View");
+//        connect(this, SIGNAL(itemDoubleClicked(QTreeWidgetItem *, int )), this, SLOT(openDataWidow(QTreeWidgetItem *, int )));
+    }
+
+public slots:
+    void highlightChecked(QListWidgetItem * ){
+        for(int i = 0; i < count(); ++i){
+            QListWidgetItem* list_item = item(i);
+            m_simulation.setVisualFlag(i,
+                                       list_item->checkState() == Qt::Checked);
+        }
+    }
+
+private:
+    const DataSofaSimulation & m_simulation;
+};
+
+class SofaSimulationWidget : public QTabWidget {
+    Q_OBJECT
+public:
+    typedef Data<DataSofaSimulation> MyData;
+
+    SofaSimulationWidget(flow::qt::DataWidget * parent,const MyData & data) : QTabWidget(parent) {
+        SofaTreeWidget * graphTab = new SofaTreeWidget(data.getValue(),this);
+        SofaViewWidget * viewTab = new SofaViewWidget(data.getValue(),this);
+
+        addTab(graphTab,"Graph");
+        addTab(viewTab,"View");
+    }
+
+    void readFromData(const MyData & /*data*/) {}
+
+    void writeToData(MyData & /*data*/) {}
+
 };
 
 }
