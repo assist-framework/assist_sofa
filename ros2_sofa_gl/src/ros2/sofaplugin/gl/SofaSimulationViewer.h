@@ -12,7 +12,7 @@
 #include <sofa/simulation/UpdateBoundingBoxVisitor.h>
 #include <sofa/gl/DrawToolGL.h>
 #include <GL/gl.h>
-
+#include <sofa/simulation/UpdateContextVisitor.h>
 
 namespace ros2::sofaplugin::gl {
 
@@ -53,22 +53,21 @@ public:
         auto root = simu->d_simulation.getValue().getRoot();
         if (root == NULL) return;
 
-        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
-        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
-        root->execute(pe);
+//        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
+//        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
+//        root->execute(pe);
+
+        sofa::simulation::getSimulation()->init(root.get());
+        sofa::simulation::getSimulation()->initTextures(root.get());
     }
 
     void draw(SofaSimulation * simu, const flow::gl::VisualParams * /*flag*/) override {
         auto root = simu->d_simulation.getValue().getRoot();
         if (root == NULL) return;
 
-//        if (!m_init) {
-
-//            m_init = false;
-//        }
-
         sofa::core::visual::VisualParams * vp = &m_vparams;
 
+        vp->drawTool() = &m_drawTools;
         vp->displayFlags().setShowAll(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::All));
         vp->displayFlags().setShowVisual(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::Visual));
         vp->displayFlags().setShowVisualModels(simu->d_simulation.getValue().isVisualActive(DataSofaSimulation::VisualModels));
@@ -93,6 +92,9 @@ public:
 //            objects[i]->draw(&vp);
 //        }
 
+
+        root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
+
         root->execute<sofa::simulation::VisualInitVisitor>(sofa::core::ExecParams::defaultInstance());
         // Do a visual update now as it is not done in load() anymore
         /// \todo Separate this into another method?
@@ -106,6 +108,10 @@ public:
         vp->pass() = sofa::core::visual::VisualParams::Transparent;
         sofa::simulation::VisualDrawVisitor vdvt( vp );
         root->executeVisitor(&vdvt);
+
+//        sofa::simulation::getSimulation()->updateVisual(root.get());
+
+//        sofa::simulation::getSimulation()->draw(vp, root.get());
     }
 
 private:

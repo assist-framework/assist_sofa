@@ -10,6 +10,7 @@
 #include <QTreeWidgetItem>
 #include <sofa/gui/qt/DataWidget.h>
 #include <QListWidget>
+#include <QScrollArea>
 
 namespace ros2::sofaplugin::qt {
 
@@ -20,31 +21,48 @@ public:
     : QTreeWidgetItem(view)
     , m_object(obj) {
         setText(0,obj->getClassName().c_str());
+        m_area = NULL;
+    }
+
+    ~SofaTreeWidgetItem() {
+        if (m_area) delete m_area;
     }
 
     void openDataWidow() {
-        m_dialog = new QWidget(NULL);
-        m_dialog->show();
+        if (m_area != NULL) return;
 
-        m_dialog->setLayout(new QVBoxLayout);
+        m_area = new QScrollArea(NULL);
 
+        QWidget * dialog = new QWidget(m_area);
+        dialog->setLayout(new QVBoxLayout);
 
         for (unsigned i=0;i<m_object->getDataFields().size();i++) {
+            QGroupBox * gbox = new QGroupBox(m_object->getDataFields()[i]->getName().c_str(), dialog);
+            gbox->setLayout(new QVBoxLayout);
+
             sofa::gui::qt::DataWidget::CreatorArgument dwarg;
             dwarg.name =  m_object->getDataFields()[i]->getName();
             dwarg.data = m_object->getDataFields()[i];
-            dwarg.parent = m_dialog;
+            dwarg.parent = gbox;
             dwarg.readOnly = false;//data_->isReadOnly() && flags.READONLY_FLAG);
 
             auto widget = sofa::gui::qt::DataWidget::CreateDataWidget(dwarg);
-            if (widget)
-                m_dialog->layout()->addWidget(widget);
+            if (widget) gbox->layout()->addWidget(widget);
+
+            dialog->layout()->addWidget(gbox);
         }
+
+        m_area->setAttribute( Qt::WA_DeleteOnClose );
+        QObject::connect(m_area, &QWidget::destroyed, [=]() { m_area = NULL; } );
+
+
+        m_area->setWidget(dialog);
+        m_area->show();
     }
 
 private:
     sofa::core::objectmodel::BaseObject * m_object;
-    QWidget * m_dialog;
+    QScrollArea * m_area;
 };
 
 class SofaTreeWidget : public QTreeWidget {
@@ -55,13 +73,33 @@ public:
         auto root = simu.getRoot();
         if (root == NULL) return;
 
-        auto objects = root->getTreeObjects();
+        if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
+            addTreeObjects(node,this->invisibleRootItem());
 
-        for (unsigned i=0;i<objects.size();i++) {
-            new SofaTreeWidgetItem(objects[i], this->invisibleRootItem());
-        }
+//        auto objects = root->getContext()->getObjects();//getTreeObjects();
+
+//        for (unsigned i=0;i<objects.size();i++) {
+//            new SofaTreeWidgetItem(objects[i], this->invisibleRootItem());
+//        }
 
         connect(this, SIGNAL(itemDoubleClicked(QTreeWidgetItem *, int )), this, SLOT(openDataWidow(QTreeWidgetItem *, int )));
+    }
+
+    void addTreeObjects(sofa::core::objectmodel::BaseNode * node,QTreeWidgetItem *view) {
+
+        auto itemctx = new QTreeWidgetItem(view);
+        itemctx->setText(0,node->getName().c_str());
+
+
+        for (unsigned i=0;i<node->getContext()->getObjects(sofa::core::objectmodel::BaseContext::Local).size();i++) {
+            new SofaTreeWidgetItem(node->getContext()->getObjects(sofa::core::objectmodel::BaseContext::Local)[i], itemctx);
+        }
+
+        for (unsigned i=0;i<node->getChildren().size();i++) {
+            addTreeObjects(node->getChildren()[i],itemctx);
+        }
+
+
     }
 
 public slots:
