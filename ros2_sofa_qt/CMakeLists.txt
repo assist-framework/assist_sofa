@@ -32,12 +32,14 @@ set(CMAKE_AUTOMOC ON)
 find_package(Qt5 COMPONENTS Core Widgets Gui OpenGL REQUIRED)
 find_package(ros2_flow_qt REQUIRED)
 find_package(ros2_sofa REQUIRED)
+find_package(ros2_sofa_gl REQUIRED)
 find_package(SofaBaseMechanics REQUIRED)
 find_package(SofaGuiQt REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
-    ros2_flow_qt ros2_sofa Qt5::Core Qt5::Widgets Qt5::Gui Qt5::OpenGL
+    ros2_flow_qt ros2_sofa ros2_sofa_gl
+    Qt5::Core Qt5::Widgets Qt5::Gui Qt5::OpenGL
     SofaBaseMechanics
     SofaGuiQt
 )
