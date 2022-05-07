@@ -88,24 +88,24 @@ public:
         bbox->include(root->f_bbox.getValue().maxBBox());
     }
 
-    void initVisual(SofaSimulation * simu) override {
-//        std::cout << "INIT " << std::endl;
+//    void initVisual(SofaSimulation * simu) override {
+//////        std::cout << "INIT " << std::endl;
 
-//        auto root = simu->getRoot();
+//////        auto root = simu->getRoot();
 
-//        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
-//        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
-//        root->execute(pe);
-        auto root = simu->getRoot();
-        if (root == NULL) return;
+//////        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
+//////        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
+//////        root->execute(pe);
+////        auto root = simu->getRoot();
+////        if (root == NULL) return;
 
-//        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
-//        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
-//        root->execute(pe);
+//////        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
+//////        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
+//////        root->execute(pe);
 
-//        sofa::simulation::getSimulation()->init(root.get());
-        sofa::simulation::getSimulation()->initTextures(root.get());
-    }
+//////        sofa::simulation::getSimulation()->init(root.get());
+////        sofa::simulation::getSimulation()->initTextures(root.get());
+//    }
 
     void draw(SofaSimulation * simu, const flow::gl::VisualParams * /*flag*/) override {
         auto root = simu->getRoot();
