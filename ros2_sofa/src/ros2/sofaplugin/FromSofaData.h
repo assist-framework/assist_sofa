@@ -12,8 +12,7 @@ public:
     : m_dataSofa(dataSofa){
         this->m_name = dataSofa->getName();
         this->m_help = dataSofa->getHelp();
-        this->m_object = own;
-
+        this->setOwner(own);
     }
 
     const SOFA_T & getValue() const {

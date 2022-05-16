@@ -33,6 +33,11 @@ find_package(Qt5 COMPONENTS Core Widgets Gui OpenGL REQUIRED)
 find_package(ros2_flow_qt REQUIRED)
 find_package(ros2_sofa REQUIRED)
 find_package(ros2_sofa_gl REQUIRED)
+
+find_package(SofaCore REQUIRED)
+find_package(SofaHelper REQUIRED)
+find_package(SofaDefaultType REQUIRED)
+find_package(SofaGraphComponent REQUIRED)
 find_package(SofaBaseMechanics REQUIRED)
 find_package(SofaGuiQt REQUIRED)
 
@@ -40,6 +45,11 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
     ros2_flow_qt ros2_sofa ros2_sofa_gl
     Qt5::Core Qt5::Widgets Qt5::Gui Qt5::OpenGL
+    
+    SofaCore
+    SofaHelper
+    SofaDefaultType
+    SofaGraphComponent
     SofaBaseMechanics
     SofaGuiQt
 )
