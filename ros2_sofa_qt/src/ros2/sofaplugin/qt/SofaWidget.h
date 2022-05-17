@@ -52,10 +52,21 @@ public:
             if (widget) gbox->layout()->addWidget(widget);
 
             dialog->layout()->addWidget(gbox);
+
+            QObject::connect(widget, &sofa::gui::qt::DataWidget::WidgetDirty,[=](bool b) {
+                if (! b) return;
+                widget->updateDataValue();
+            });
         }
 
+//        QPushButton * update = new QPushButton("update",m_area);
+//        dialog->layout()->addWidget(update);
+
+
         m_area->setAttribute( Qt::WA_DeleteOnClose );
-        QObject::connect(m_area, &QWidget::destroyed, [=]() { m_area = NULL; } );
+        QObject::connect(m_area, &QWidget::destroyed, [=]() {
+            m_area = NULL;
+        } );
 
 
         m_area->setWidget(dialog);
@@ -168,43 +179,43 @@ public:
     }
 };
 
-class DataSofaWidget : public QWidget {
-    Q_OBJECT
-public:
-    typedef Data<FromSofaData::DataSofa> MyData;
+//class DataSofaWidget : public QWidget {
+//    Q_OBJECT
+//public:
+//    typedef Data<FromSofaData::DataSofa> MyData;
 
-    DataSofaWidget(flow::qt::DataWidget * parent,const MyData & data) : QWidget(parent) {
-//        SofaTreeWidget * graphTab = new SofaTreeWidget(data.getValue(),this);
-//        SofaViewWidget * viewTab = new SofaViewWidget(data.getValue(),this);
+//    DataSofaWidget(flow::qt::DataWidget * parent,const MyData & data) : QWidget(parent) {
+////        SofaTreeWidget * graphTab = new SofaTreeWidget(data.getValue(),this);
+////        SofaViewWidget * viewTab = new SofaViewWidget(data.getValue(),this);
 
-//        addTab(graphTab,"Graph");
-//        addTab(viewTab,"View");
+////        addTab(graphTab,"Graph");
+////        addTab(viewTab,"View");
 
 
-        if (data.getValue().getData() == NULL) return;
+//        if (data.getValue().getData() == NULL) return;
 
-        setLayout(new QVBoxLayout);
+//        setLayout(new QVBoxLayout);
 
-        sofa::gui::qt::DataWidget::CreatorArgument dwarg;
-        dwarg.name = data.getValue().getData()->getName();
-        dwarg.data = data.getValue().getData();
-        dwarg.parent = this;
-        dwarg.readOnly = false;//data_->isReadOnly() && flags.READONLY_FLAG);
+//        sofa::gui::qt::DataWidget::CreatorArgument dwarg;
+//        dwarg.name = data.getValue().getData()->getName();
+//        dwarg.data = data.getValue().getData();
+//        dwarg.parent = this;
+//        dwarg.readOnly = false;//data_->isReadOnly() && flags.READONLY_FLAG);
 
-        d_widget = sofa::gui::qt::DataWidget::CreateDataWidget(dwarg);
-        if (d_widget) layout()->addWidget(d_widget);
-    }
+//        d_widget = sofa::gui::qt::DataWidget::CreateDataWidget(dwarg);
+//        if (d_widget) layout()->addWidget(d_widget);
+//    }
 
-    void readFromData(const MyData & /*data*/) {
-        d_widget->updateWidgetValue();
-    }
+//    void readFromData(const MyData & /*data*/) {
+//        d_widget->updateWidgetValue();
+//    }
 
-    void writeToData(MyData & /*data*/) {
-//        d_widget->writeToData();
-    }
+//    void writeToData(MyData & /*data*/) {
+////        d_widget->writeToData();
+//    }
 
-private:
-    sofa::gui::qt::DataWidget * d_widget;
-};
+//private:
+//    sofa::gui::qt::DataWidget * d_widget;
+//};
 
 }

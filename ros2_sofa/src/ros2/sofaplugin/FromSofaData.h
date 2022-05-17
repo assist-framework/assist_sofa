@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ros2/sofaplugin/SofaSimulation.h>
+#include <sofa/core/objectmodel/DataCallback.h>
 
 namespace ros2::sofaplugin {
 
@@ -12,15 +13,28 @@ public:
     : m_dataSofa(dataSofa){
         this->m_name = dataSofa->getName();
         this->m_help = dataSofa->getHelp();
+        this->setOption(flow::DataOption::OUT);
         this->setOwner(own);
+
+        c_callback.addInput(m_dataSofa);
+        c_callback.addCallback(std::bind(&TDataSofa::updateFromSofa,this));
     }
 
-    const SOFA_T & getValue() const {
-        return *((SOFA_T*) &m_dataSofa->getValue());
+    const FLOW_T & getValue() const override {
+        return *((FLOW_T*) &m_dataSofa->getValue());
+    }
+
+    std::string getValueString() const override {
+        return m_dataSofa->getValueString();
+    }
+
+    void updateFromSofa() {
+        this->notifyEndEdit();
     }
 
 private:
     sofa::core::objectmodel::Data<SOFA_T> * m_dataSofa;
+    sofa::core::objectmodel::DataCallback c_callback;
 };
 
 class FromSofaData : public flow::BaseObject {
@@ -84,25 +98,27 @@ public:
 //            d_dataSofa.beginEdit()->setData(data);
 //            d_dataSofa.endEdit();
 
-            if (addData<int>(data)) ;
-            else if (addData<unsigned>(data)) ;
-            else if (addData<double>(data)) ;
-            else if (addData<std::string>(data)) ;
+            if (addData<int,int>(data)) ;
+            else if (addData<unsigned,unsigned>(data)) ;
+            else if (addData<double,double>(data)) ;
+            else if (addData<std::string,std::string>(data));
+            else if (addData<std::vector<Vec3d>,sofa::type::vector<sofa::type::Vector3> >(data));
 
 //            sofa::core::objectmodel::BaseData * data =
         });
     }
 
-    template<class T>
+    template<class FLOW_T,class SOFA_T>
     bool addData(sofa::core::objectmodel::BaseData * data) {
-        std::cout << "FOUND DATA " << data->getValueTypeString() << std::endl;
-        if (sofa::core::objectmodel::Data<T> * d_sofa_u = dynamic_cast<sofa::core::objectmodel::Data<T> *>(data)) {
-            std::cout << "CAST OK" << std::endl;
-            registerData(new TDataSofa<T,T>(this,d_sofa_u));
+        if (sofa::core::objectmodel::Data<SOFA_T> * d_sofa_u = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T> *>(data)) {
+            registerData(new TDataSofa<FLOW_T,SOFA_T>(this,d_sofa_u));
             return true;
         }
         return false;
     }
+
+protected:
+
 
 };
 
