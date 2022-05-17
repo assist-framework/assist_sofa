@@ -4,7 +4,7 @@
 #include <sofa/helper/system/FileSystem.h>
 #include <SofaSimulationGraph/init.h>
 #include <sofa/helper/system/FileRepository.h>
-#include <SofaBase/initSofaBase.h>
+//#include <SofaBase/initSofaBase.h>
 #include <filesystem>
 
 #define QUOTE(x) Q(x)
@@ -28,7 +28,7 @@ static int initSimulation() {
 #endif
 
     sofa::simulation::graph::init();
-    sofa::component::initSofaBase();
+//    sofa::component::initSofaBase();
 
     sofa::helper::BackTrace::autodump();
 

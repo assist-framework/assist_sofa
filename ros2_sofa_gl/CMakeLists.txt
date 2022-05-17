@@ -40,7 +40,8 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
     ros2_flow_gl ros2_sofa
     SofaDefaultType
-    SofaHelper 
-    Sofa.GL)
+    SofaHelper
+    Sofa.GL
+)
 
 create_package()

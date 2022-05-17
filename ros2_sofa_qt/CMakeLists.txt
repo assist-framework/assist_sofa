@@ -39,6 +39,7 @@ find_package(SofaHelper REQUIRED)
 find_package(SofaDefaultType REQUIRED)
 find_package(SofaGraphComponent REQUIRED)
 find_package(SofaBaseMechanics REQUIRED)
+find_package(QGLViewer REQUIRED)
 find_package(SofaGuiQt REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
@@ -51,6 +52,7 @@ target_link_libraries(${PROJECT_NAME}
     SofaDefaultType
     SofaGraphComponent
     SofaBaseMechanics
+    QGLViewer
     SofaGuiQt
 )
 
