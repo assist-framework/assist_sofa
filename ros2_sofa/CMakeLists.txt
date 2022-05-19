@@ -31,7 +31,7 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(SofaFramework REQUIRED)
 find_package(Sofa.Core REQUIRED)
-find_package(Sofa.SimulationCore REQUIRED)
+find_package(Sofa.Simulation.Core REQUIRED)
 find_package(SofaSimulationGraph REQUIRED)
 find_package(SofaSimulationCommon REQUIRED)
 # find_package(SofaBase REQUIRED)
@@ -49,7 +49,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR
 target_link_libraries(${PROJECT_NAME}
     SofaFramework
     Sofa.Core
-    Sofa.SimulationCore
+    Sofa.Simulation.Core
     SofaSimulationGraph
     SofaSimulationCommon
 #     SofaBase
