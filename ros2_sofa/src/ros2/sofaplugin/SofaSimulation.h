@@ -63,7 +63,7 @@ public:
 
 
     void init() {
-        d_filename.setValue("/home/hadrien/travail/gitlab.inria.fr/mimesis/ConstraintGeometry/scenes/liver.scn");
+//        d_filename.setValue("/home/hadrien/travail/gitlab.inria.fr/mimesis/ConstraintGeometry/scenes/liver.scn");
     }
 
     bool load(const std::string &  filename) {
