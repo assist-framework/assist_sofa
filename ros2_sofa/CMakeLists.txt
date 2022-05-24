@@ -34,8 +34,6 @@ find_package(Sofa.Core REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)
 find_package(SofaSimulationGraph REQUIRED)
 find_package(SofaSimulationCommon REQUIRED)
-# find_package(SofaBase REQUIRED)
-
 find_package(ros2_flow REQUIRED)
 
 
@@ -52,7 +50,6 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Simulation.Core
     SofaSimulationGraph
     SofaSimulationCommon
-#     SofaBase
     ros2_flow)
 
 create_package()

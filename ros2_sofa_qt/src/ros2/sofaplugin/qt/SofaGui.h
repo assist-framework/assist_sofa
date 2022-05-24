@@ -1,0 +1,46 @@
+#pragma once
+
+#include <ros2/flow/BaseObject.h>
+#include <ros2/sofaplugin/SofaSimulation.h>
+#include <sofa/gui/BaseGUI.h>
+#include <sofa/gui/GUIManager.h>
+//#include <QMainWindow>
+#include <sofa/gui/qt/RealGUI.h>
+#include <SofaGui/initSofaGui.h>
+#include <thread>
+
+namespace ros2::sofaplugin {
+
+class SofaGui : public flow::BaseObject {
+public:
+
+    Data<SofaSimulation::DataSofaSimulation> d_simulation;
+    DataCallback c_callback;
+
+    SofaGui()
+    : d_simulation(initData(&d_simulation, "simulation","Simulation data")) {
+
+        c_callback.addInput(&d_simulation);
+        c_callback.addCallback([=]() {
+            sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
+            if (rootNode == NULL) return;
+
+            if (m_gui == NULL) {
+                m_gui = new sofa::gui::qt::RealGUI("runSofa");
+                m_gui->createViewer("qglviewer");
+                m_gui->setScene(rootNode);
+            }
+
+            m_gui->show();
+        });
+    }
+
+    virtual ~SofaGui() {
+        if (m_gui) delete m_gui;
+    }
+
+private:
+    sofa::gui::qt::RealGUI * m_gui;
+};
+
+}
