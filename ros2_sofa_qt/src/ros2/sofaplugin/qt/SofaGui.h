@@ -6,20 +6,19 @@
 #include <sofa/gui/GUIManager.h>
 //#include <QMainWindow>
 #include <sofa/gui/qt/RealGUI.h>
-#include <SofaGui/initSofaGui.h>
-#include <thread>
+#include <ros2/flow/helper/Scheduler.h>
 
 namespace ros2::sofaplugin {
 
-class SofaGui : public flow::BaseObject {
+class SofaGui : public flow::BaseObject, public ros2::flow::helper::Scheduler::SchedulingObject {
 public:
 
     Data<SofaSimulation::DataSofaSimulation> d_simulation;
     DataCallback c_callback;
 
     SofaGui()
-    : d_simulation(initData(&d_simulation, "simulation","Simulation data")) {
-
+    : d_simulation(initData(&d_simulation, "simulation","Simulation data"))
+    , m_gui(NULL) {
         c_callback.addInput(&d_simulation);
         c_callback.addCallback([=]() {
             sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
@@ -31,16 +30,24 @@ public:
                 m_gui->setScene(rootNode);
             }
 
-            m_gui->show();
+            if (m_gui) m_gui->show();
         });
+
+        this->setDesiredEllapsed(50);
     }
 
     virtual ~SofaGui() {
+        ros2::flow::helper::Scheduler::Scheduler::removeSchedulingObject(this);
         if (m_gui) delete m_gui;
+    }
+
+    void update(double ) {
+        if (m_gui) m_gui->update();
     }
 
 private:
     sofa::gui::qt::RealGUI * m_gui;
+
 };
 
 }

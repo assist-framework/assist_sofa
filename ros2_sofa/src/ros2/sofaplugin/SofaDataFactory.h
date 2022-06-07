@@ -84,7 +84,7 @@ public:
     void updateToSofa() {
         if (!m_dataSofa) return;
 
-        toSofa(this->m_value,*m_dataSofa->beginEdit());
+        toSofa(this->getValue(),*m_dataSofa->beginEdit());
         m_dataSofa->endEdit();
     }
 

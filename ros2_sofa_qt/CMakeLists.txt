@@ -41,6 +41,7 @@ find_package(SofaDefaultType REQUIRED)
 find_package(SofaGraphComponent REQUIRED)
 find_package(SofaBaseMechanics REQUIRED)
 find_package(QGLViewer REQUIRED)
+find_package(Sofa.GUI.Batch REQUIRED)
 find_package(SofaGuiQt REQUIRED)
 find_package(SofaGui REQUIRED)
 
@@ -56,6 +57,7 @@ target_link_libraries(${PROJECT_NAME}
     SofaGraphComponent
     SofaBaseMechanics
     QGLViewer
+    Sofa.GUI.Batch 
     SofaGuiQt
     SofaGui
 )
