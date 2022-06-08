@@ -4,17 +4,12 @@
 #include <ros2/flow/BaseObject.h>
 #include <SofaSimulationGraph/DAGSimulation.h>
 #include <SofaSimulationCommon/init.h>
-//#include <SofaCommon/initSofaCommon.h>
-//#include <SofaGeneral/initSofaGeneral.h>
 #include <sofa/simulation/Node.h>
 #include <SofaSimulationGraph/init.h>
-#include <sofa/helper/BackTrace.h>
 #include <ros2/flow/DataCallback.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
-#include <sofa/simulation/events/SimulationInitTexturesDoneEvent.h>
-#include <sofa/simulation/PropagateEventVisitor.h>
-#include <sofa/core/behavior/BaseAnimationLoop.h>
+#include <ros2/flow/DataFileName.h>
 
 namespace ros2::sofaplugin {
 
@@ -38,7 +33,7 @@ public:
     };
 
     Data<unsigned> d_scheduler;
-    Data<std::string> d_filename;
+    Data<flow::Filename> d_filename;
     Data<DataSofaSimulation> d_simulation;
     DataCallback c_callback;
     DataCallback c_scheduler;
