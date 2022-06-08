@@ -18,6 +18,7 @@ set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
+
 include_directories(src/)
 
 file(GLOB_RECURSE HEADER_FILES
@@ -42,6 +43,7 @@ list(GET SOFA_SOURCE_DIR_ALL 0 SOFA_SOURCE_DIR)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"${SofaFramework_DIR}/..\" -DSOFA_SOURCE_DIR=\"${SOFA_SOURCE_DIR}/../../../share\" ")
+#set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"/home/tlha/work/build/sofaPluginsBuild\" -DSOFA_SOURCE_DIR=\"/home/tlha/work/github.com/mimesis-inria/sofa\" ")
 
 
 target_link_libraries(${PROJECT_NAME}
