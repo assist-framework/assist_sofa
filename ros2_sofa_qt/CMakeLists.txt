@@ -43,6 +43,7 @@ find_package(SofaBaseMechanics REQUIRED)
 find_package(QGLViewer REQUIRED)
 find_package(Sofa.GUI.Batch REQUIRED)
 find_package(SofaGuiQt REQUIRED)
+#find_package(SofaGui REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
@@ -58,6 +59,7 @@ target_link_libraries(${PROJECT_NAME}
     QGLViewer
     Sofa.GUI.Batch 
     SofaGuiQt
+#    SofaGui
 )
 
 create_package()
