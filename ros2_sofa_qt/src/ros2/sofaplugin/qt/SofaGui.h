@@ -25,8 +25,7 @@ public:
             if (rootNode == NULL) return;
 
             if (m_gui == NULL) {
-                m_gui = new sofa::gui::qt::RealGUI("runSofa");
-                m_gui->createViewer("qglviewer");
+                m_gui = new sofa::gui::qt::RealGUI("qglviewer");
                 m_gui->setScene(rootNode);
             }
 

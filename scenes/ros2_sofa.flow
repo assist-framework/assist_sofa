@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Node>
+    <RequiredPlugin plugin="libros2_plugin"/>
+    <RequiredPlugin plugin="libros2_sofa"/>
+    <SofaGui name="BaseObject94609851063200" simulation="@BaseObject94466729191392.simulation"/>
+    <SofaSimulation filename="../../../../gitlab.inria.fr/mimesis/NeedleConstraintPlugin/scenes/NeedleInsertion.scn" scheduler="477323" simulation="" name="BaseObject94466729191392"/>
+    <RTScheduler name="BaseObject94280760768352" printLog="0" scheduler="3720030"/>
+</Node>
