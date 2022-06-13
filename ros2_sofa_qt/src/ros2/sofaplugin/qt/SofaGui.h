@@ -37,7 +37,10 @@ public:
 
     virtual ~SofaGui() {
         ros2::flow::helper::Scheduler::Scheduler::removeSchedulingObject(this);
-        if (m_gui) delete m_gui;
+        if (m_gui) {
+            m_gui->setScene(NULL);
+            delete m_gui;
+        }
     }
 
     void update(double ) {

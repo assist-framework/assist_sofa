@@ -6,10 +6,10 @@
 #include <SofaSimulationCommon/init.h>
 #include <sofa/simulation/Node.h>
 #include <SofaSimulationGraph/init.h>
-#include <ros2/flow/DataCallback.h>
+#include <ros2/flow/data/DataCallback.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
-#include <ros2/flow/DataFileName.h>
+#include <ros2/flow/data/DataFileName.h>
 
 namespace ros2::sofaplugin {
 
