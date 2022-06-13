@@ -101,8 +101,8 @@ public:
         itemctx->setText(0,node->getName().c_str());
 
 
-        for (unsigned i=0;i<node->getContext()->getObjects(sofa::core::objectmodel::BaseContext::Local).size();i++) {
-            new SofaTreeWidgetItem(node->getContext()->getObjects(sofa::core::objectmodel::BaseContext::Local)[i], itemctx);
+        for (unsigned i=0;i<node->getContext()->getObjects(sofa::core::objectmodel::Context::Local).size();i++) {
+            new SofaTreeWidgetItem(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i], itemctx);
         }
 
         for (unsigned i=0;i<node->getChildren().size();i++) {
