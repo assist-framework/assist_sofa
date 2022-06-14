@@ -32,10 +32,10 @@ void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::vector<sofa::type::Vec
 
 typedef flow::Rigid<3,double> Rigid3dTypes;
 typedef Rigid3dTypes::Coord Rigid;
-typedef sofa::defaulttype::Rigid3dTypes::Coord Rigid3d;
+typedef sofa::defaulttype::Rigid3dTypes::Coord RigidCoord3d;
 
 template<>
-void fromSofa(Rigid3dTypes & d_flow, const Rigid3d & d_sofa) {
+void fromSofa(Rigid3dTypes & d_flow, const RigidCoord3d & d_sofa) {
 
     d_flow.getCenter() = Vec3d(d_sofa[0],d_sofa[1],d_sofa[2]);
     d_flow.getOrientation() = Quat(d_sofa[3],d_sofa[4],d_sofa[5],d_sofa[6]);
@@ -45,7 +45,7 @@ void fromSofa(Rigid3dTypes & d_flow, const Rigid3d & d_sofa) {
 }
 
 template<>
-void toSofa(const Rigid3dTypes & d_flow, Rigid3d & d_sofa) {
+void toSofa(const Rigid3dTypes & d_flow, RigidCoord3d & d_sofa) {
     d_sofa[0] = d_flow.getCenter()[0];
     d_sofa[1] = d_flow.getCenter()[1];
     d_sofa[2] = d_flow.getCenter()[2];
@@ -55,12 +55,29 @@ void toSofa(const Rigid3dTypes & d_flow, Rigid3d & d_sofa) {
     d_sofa[6] = d_flow.getOrientation()[3];
 }
 
+
+//template<>
+//void fromSofa(std::vector<Rigid3dTypes> & d_flow,const sofa::type::vector<RigidCoord3d> & d_sofa) {
+//    d_flow.clear();
+//    for (unsigned i=0;i<d_sofa.size();i++)
+//        d_flow.push_back(Rigid3dTypes(d_sofa[i]));
+//}
+
+//template<>
+//void toSofa(const std::vector<Rigid3dTypes> & d_flow,sofa::type::vector<RigidCoord3d> & d_sofa) {
+//    d_sofa.clear();
+//    for (unsigned i=0;i<d_flow.size();i++)
+//        d_sofa.push_back(RigidCoord3d(d_flow[i].data()));
+//}
+
+
 int regSofaConv = SofaDataFactory::RegisterClass()
 .add_cast<int,int>()
 .add_cast<double,double>()
 .add_cast<std::string,std::string>()
 .add_copy<std::vector<Vec3d>,sofa::type::vector<sofa::type::Vector3> >()
-.add_copy<Rigid3dTypes, Rigid3d >()
+.add_copy<Rigid3dTypes, RigidCoord3d >()
+//.add_copy<std::vector<Rigid3dTypes>, std::vector<RigidCoord3d>>()
 ;
 
 }
