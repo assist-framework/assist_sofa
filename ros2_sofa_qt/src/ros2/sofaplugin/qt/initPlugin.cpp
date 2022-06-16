@@ -14,32 +14,39 @@ namespace ros2::sofaplugin::qt {
 
 extern "C" void initPlugin() {
 
-#ifdef SOFA_BUILD_DIR
-    auto lib_path = std::filesystem::canonical(QUOTE(SOFA_BUILD_DIR));
-    sofa::helper::system::PluginRepository.addFirstPath(lib_path);
-#endif
+}
 
-#ifdef SOFA_SOURCE_DIR
-    auto src_path = std::filesystem::canonical(QUOTE(SOFA_SOURCE_DIR));
-    sofa::helper::system::DataRepository.addLastPath(src_path);
-#endif
 
-    sofa::simulation::graph::init();
-//    sofa::component::initSofaBase();
+//static int initGuiPlugin() {
+//#ifdef SOFA_BUILD_DIR
+//    std::string sofa_path = std::filesystem::canonical(QUOTE(SOFA_BUILD_DIR));
 
-    sofa::helper::BackTrace::autodump();
+//    // Add resources dir to GuiDataRepository
+//    const std::string runSofaIniFilePath = sofa_path + std::string("/etc/runSofa.ini");
+//    std::cout << "INIT SOFA PATH : "  << runSofaIniFilePath << std::endl;
 
-    if (sofa::simulation::getSimulation() == NULL)
-        sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
-
-//#ifdef PLUGIN_SCENE_DIR
-//    auto src_path = std::filesystem::canonical(QUOTE(PLUGIN_SCENE_DIR));
-//    sofa::helper::system::DataRepository.addLastPath(src_path);
-//    ros::flow
+//    std::map<std::string, std::string> iniFileValues = sofa::helper::Utils::readBasicIniFile(runSofaIniFilePath);
+//    if (iniFileValues.find("RESOURCES_DIR") != iniFileValues.end())
+//    {
+//        std::string dir = iniFileValues["RESOURCES_DIR"];
+//        dir = sofa::helper::system::SetDirectory::GetRelativeFromProcess(dir.c_str());
+//        if(sofa::helper::system::FileSystem::isDirectory(dir))
+//        {
+//            sofa::gui::GuiDataRepository.addFirstPath(dir);
+//        }
+//    }
 //#endif
 
+
+
+
+//    sofa::gui::initSofaGui();
+//    sofa::gui::GUIManager::Init("runSofa","qglviewer");
+
 //    return 0;
-}
+//}
+
+//int initPlugin = initGuiPlugin();
 
 }
 
