@@ -113,6 +113,9 @@ public:
 
         ros2::flow::helper::Scheduler::lock();
 
+        glEnableClientState(GL_VERTEX_ARRAY);
+        glEnableClientState(GL_COLOR_ARRAY);
+
         sofa::core::visual::VisualParams * vp = &m_vparams;
 
         vp->drawTool() = &m_drawTools;
