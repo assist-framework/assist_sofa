@@ -42,7 +42,7 @@ public:
     : d_scheduler(initData(&d_scheduler, "scheduler","Scheduler"))
     , d_filename(initData(&d_filename, "filename","scene loaded"))
     , d_simulation(initData(&d_simulation, "simulation","Simulation data")) {
-        d_simulation.setOption(flow::DataOption::OUT);
+        d_simulation.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
 
         m_root = NULL;
 
@@ -54,8 +54,10 @@ public:
 
         c_callback.addInput(&d_filename);
         c_callback.addCallback([=]() {
+            if (d_filename.getValue().empty()) return;
+
             if (!load(d_filename.getValue()))
-                serr << "Error loadling file" << sendl;
+                serr << "Error loadling sofa file : " << d_filename.getValue() << sendl;
         });
     }
 
