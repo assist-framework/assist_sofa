@@ -18,8 +18,9 @@ public:
     ToSofaData()
     : d_simulation(initData(&d_simulation, "simulation","Simulation data"))
     , d_dataPath(initData(&d_dataPath, "path","Data path in sofa"))
-    , d_type(initData(&d_type, "type","Data type from sofa"))
-    {
+    , d_type(initData(&d_type, "type","Data type from sofa")) {
+        d_simulation.setOption(flow::DataOption::IN);
+
         c_callbackType.addInput(&d_type);
         c_callbackType.addCallback([=]() {
             if (d_type.getValue().empty()) return;
