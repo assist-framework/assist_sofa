@@ -20,6 +20,8 @@ public:
     SofaGui()
     : d_simulation(initData(&d_simulation, "simulation","Simulation data"))
     , m_gui(NULL) {
+        d_simulation.setOption(flow::DataOption::IN);
+
         c_callback.addInput(&d_simulation);
         c_callback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
 

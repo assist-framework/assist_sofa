@@ -42,8 +42,9 @@ public:
     : d_scheduler(initData(&d_scheduler, "scheduler","Scheduler"))
     , d_filename(initData(&d_filename, "filename","scene loaded"))
     , d_simulation(initData(&d_simulation, "simulation","Simulation data")) {
-        m_root = NULL;
+        d_simulation.setOption(flow::DataOption::OUT);
 
+        m_root = NULL;
 
         c_scheduler.addInput(&d_scheduler);
         c_scheduler.addCallback([=]() {
