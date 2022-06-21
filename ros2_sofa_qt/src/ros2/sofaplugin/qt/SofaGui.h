@@ -11,7 +11,7 @@
 
 namespace ros2::sofaplugin {
 
-class SofaGui : public flow::BaseObject, public ros2::flow::helper::Scheduler::SchedulingObject {
+class SofaGui : public flow::BaseObject {
 public:
 
     Data<SofaSimulation::DataSofaSimulation> d_simulation;
@@ -25,20 +25,20 @@ public:
         c_callback.addInput(&d_simulation);
         c_callback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
 
-        this->setDesiredEllapsed(50);
+//        this->setDesiredEllapsed(50);
     }
 
     virtual ~SofaGui() {
-        ros2::flow::helper::Scheduler::Scheduler::removeSchedulingObject(this);
+//        ros2::flow::helper::Scheduler::Scheduler::removeSchedulingObject(this);
         if (m_gui) {
             m_gui->setScene(NULL);
             delete m_gui;
         }
     }
 
-    void update(double ) {
-        if (m_gui) m_gui->update();
-    }
+//    void update(double ) {
+//        if (m_gui) m_gui->update();
+//    }
 
     void createSofaWindow() {
         flow::qt::QtScheduler::qt_execute_async([=]() {
