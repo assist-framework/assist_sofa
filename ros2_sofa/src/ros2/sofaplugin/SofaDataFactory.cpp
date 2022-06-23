@@ -99,6 +99,27 @@ void toSofa(const std::vector<double> & d_flow, sofa::type::vector<double> & d_s
         d_sofa.push_back(d_flow[i]);
 }
 
+typedef sofa::Index Index;
+
+template<>
+void fromSofa(std::vector<Index> & d_flow, const sofa::type::vector<Index> & d_sofa) {
+    d_flow.clear();
+    for (unsigned i=0;i<d_sofa.size();i++)
+        d_flow.push_back(d_sofa[i]);
+}
+
+template<>
+void toSofa(const std::vector<Index> & d_flow, sofa::type::vector<Index> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0;i<d_flow.size();i++)
+        d_sofa.push_back(d_flow[i]);
+}
+
+
+
+
+typedef flow::Rigid<3,double> Rigid;
+
 int regSofaConv = SofaDataFactory::RegisterClass()
 .add_cast<int,int>()
 .add_cast<double,double>()
@@ -107,6 +128,9 @@ int regSofaConv = SofaDataFactory::RegisterClass()
 .add_copy<Rigid, RigidCoord3d>()
 .add_copy<std::vector<Rigid>, sofa::type::vector<RigidCoord3d>>()
 .add_copy<std::vector<double>, sofa::type::vector<double>>()
+.add_copy<std::vector<Index>, sofa::type::vector<Index>>()
+.add_copy<std::vector<unsigned>, sofa::type::vector<Index>>()
+.add_copy<std::vector<Index>, sofa::type::vector<unsigned>>()
 ;
 
 }
