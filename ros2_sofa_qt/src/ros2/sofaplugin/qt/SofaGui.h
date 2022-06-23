@@ -25,11 +25,11 @@ public:
         c_callback.addInput(&d_simulation);
         c_callback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
 
-//        this->setDesiredEllapsed(50);
+//        flow::helper::Scheduler::addSchedulingFunction(this,std::bind(&SofaGui::update,this,std::placeholders::_1),100);
     }
 
     virtual ~SofaGui() {
-//        ros2::flow::helper::Scheduler::Scheduler::removeSchedulingObject(this);
+//        ros2::flow::helper::Scheduler::Scheduler::removeSchedulingFunction(this);
         if (m_gui) {
             m_gui->setScene(NULL);
             delete m_gui;
