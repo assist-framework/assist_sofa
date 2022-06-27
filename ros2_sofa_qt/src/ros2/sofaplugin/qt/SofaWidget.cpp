@@ -5,7 +5,6 @@ namespace ros2::sofaplugin::qt {
 
 int regSofaWidgets = flow::qt::DataWidgetFactory::RegisterClass()
 .add<Data<SofaSimulation::DataSofaSimulation> , SofaTreeWidget >()
-.add<Data<gl::DataViewerSofa> , SofaViewWidget >()
 //.add<Data<FromSofaData::DataSofa> , DataSofaWidget >()
 ;
 

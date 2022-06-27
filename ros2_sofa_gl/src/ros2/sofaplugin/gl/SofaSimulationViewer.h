@@ -17,62 +17,11 @@
 
 namespace ros2::sofaplugin::gl {
 
-class DataViewerSofa {
-public:
-
-    DataViewerSofa() {
-        for (unsigned i=0;i<N_VISUAL_FLAG;i++) m_display[i] = false;
-        m_display[VisualModels] = true;
-    }
-
-    friend std::istream& operator >> ( std::istream& in, DataViewerSofa & ) { return in; }
-
-    /// Write to an output stream
-    friend std::ostream& operator << ( std::ostream& out, const DataViewerSofa & ) { return out; }
-
-    typedef enum {
-        All,
-        Visual,
-        VisualModels,
-        Behavior,
-        BehaviorModels,
-        ForceFields,
-        InteractionForceFields,
-        Collision,
-        CollisionModels,
-        BoundingCollisionModels,
-        Mapping,
-        Mappings,
-        MechanicalMappings,
-        Options,
-        AdvancedRendering,
-        WireFrame,
-        Normals,
-        N_VISUAL_FLAG,
-    } VISUAL_FLAG;
-
-
-    bool isVisualActive(unsigned flag) const {
-        return m_display[flag];
-    }
-
-    void setVisualFlag(unsigned flag,bool val) const {
-        m_display[flag] = val;
-    }
-
-private:
-    mutable bool m_display[N_VISUAL_FLAG];
-
-};
-
 class SofaSimulationViewer : public flow::gl::VisualModel<SofaSimulation> {
 public:
 
-    Data<DataViewerSofa> d_viewer;
-
     SofaSimulationViewer(SofaSimulation * simulation)
-    : flow::gl::VisualModel<SofaSimulation>(simulation)
-    , d_viewer(initData(&d_viewer,"View","View flags of sofa")) {
+    : flow::gl::VisualModel<SofaSimulation>(simulation) {
         m_vparams.displayFlags().setShowVisualModels(true);
 
         m_vparams.drawTool() = &m_drawTools;
@@ -107,11 +56,11 @@ public:
 ////        sofa::simulation::getSimulation()->initTextures(root.get());
 //    }
 
-    void draw(SofaSimulation * simu, const flow::gl::VisualParams * /*flag*/) override {
+    void draw(SofaSimulation * simu, const flow::gl::VisualParams * flag) override {
         auto root = simu->getRoot();
         if (root == NULL) return;
 
-        ros2::flow::helper::Scheduler::lock();
+//        ros2::flow::helper::Scheduler::lock();
 
         glEnableClientState(GL_VERTEX_ARRAY);
         glEnableClientState(GL_COLOR_ARRAY);
@@ -119,23 +68,23 @@ public:
         sofa::core::visual::VisualParams * vp = &m_vparams;
 
         vp->drawTool() = &m_drawTools;
-        vp->displayFlags().setShowAll(d_viewer.getValue().isVisualActive(DataViewerSofa::All));
-        vp->displayFlags().setShowVisual(d_viewer.getValue().isVisualActive(DataViewerSofa::Visual));
-        vp->displayFlags().setShowVisualModels(d_viewer.getValue().isVisualActive(DataViewerSofa::VisualModels));
-        vp->displayFlags().setShowBehavior(d_viewer.getValue().isVisualActive(DataViewerSofa::Behavior));
-        vp->displayFlags().setShowBehaviorModels(d_viewer.getValue().isVisualActive(DataViewerSofa::BehaviorModels));
-        vp->displayFlags().setShowForceFields(d_viewer.getValue().isVisualActive(DataViewerSofa::ForceFields));
-        vp->displayFlags().setShowInteractionForceFields(d_viewer.getValue().isVisualActive(DataViewerSofa::InteractionForceFields));
-        vp->displayFlags().setShowCollision(d_viewer.getValue().isVisualActive(DataViewerSofa::Collision));
-        vp->displayFlags().setShowCollisionModels(d_viewer.getValue().isVisualActive(DataViewerSofa::CollisionModels));
-        vp->displayFlags().setShowBoundingCollisionModels(d_viewer.getValue().isVisualActive(DataViewerSofa::BoundingCollisionModels));
-        vp->displayFlags().setShowMapping(d_viewer.getValue().isVisualActive(DataViewerSofa::Mapping));
-        vp->displayFlags().setShowMappings(d_viewer.getValue().isVisualActive(DataViewerSofa::Mappings));
-        vp->displayFlags().setShowMechanicalMappings(d_viewer.getValue().isVisualActive(DataViewerSofa::MechanicalMappings));
-        vp->displayFlags().setShowOptions(d_viewer.getValue().isVisualActive(DataViewerSofa::Options));
-        vp->displayFlags().setShowAdvancedRendering(d_viewer.getValue().isVisualActive(DataViewerSofa::AdvancedRendering));
-        vp->displayFlags().setShowWireFrame(d_viewer.getValue().isVisualActive(DataViewerSofa::WireFrame));
-        vp->displayFlags().setShowNormals(d_viewer.getValue().isVisualActive(DataViewerSofa::Normals));
+        vp->displayFlags().setShowAll(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::All));
+        vp->displayFlags().setShowVisual(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Visual));
+        vp->displayFlags().setShowVisualModels(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::VisualModels));
+        vp->displayFlags().setShowBehavior(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Behavior));
+        vp->displayFlags().setShowBehaviorModels(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::BehaviorModels));
+        vp->displayFlags().setShowForceFields(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::ForceFields));
+        vp->displayFlags().setShowInteractionForceFields(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::InteractionForceFields));
+        vp->displayFlags().setShowCollision(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Collision));
+        vp->displayFlags().setShowCollisionModels(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::CollisionModels));
+        vp->displayFlags().setShowBoundingCollisionModels(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::BoundingCollisionModels));
+        vp->displayFlags().setShowMapping(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Mapping));
+        vp->displayFlags().setShowMappings(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Mappings));
+        vp->displayFlags().setShowMechanicalMappings(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::MechanicalMappings));
+        vp->displayFlags().setShowOptions(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Options));
+        vp->displayFlags().setShowAdvancedRendering(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::AdvancedRendering));
+        vp->displayFlags().setShowWireFrame(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::WireFrame));
+        vp->displayFlags().setShowNormals(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Normals));
 
 //        auto objects = root->getTreeObjects();
 //        for (unsigned i=0;i<objects.size();i++) {
@@ -164,7 +113,7 @@ public:
 
 //        sofa::simulation::getSimulation()->draw(vp, root.get());
 
-        ros2::flow::helper::Scheduler::unlock();
+//        ros2::flow::helper::Scheduler::unlock();
     }
 
 private:

@@ -122,62 +122,7 @@ public slots:
     }
 };
 
-class SofaViewWidget : public QListWidget {
-    Q_OBJECT
-public:
 
-    typedef Data<gl::DataViewerSofa> MyData;
-
-    SofaViewWidget(flow::qt::DataWidget * parent,const MyData & /*data*/)
-    : QListWidget(parent)
-    {
-        QStringList strList;
-            strList << "All" <<
-                       "Visual" <<
-                       "VisualModels" <<
-                       "Behavior" <<
-                       "BehaviorModels" <<
-                       "ForceFields" <<
-                       "InteractionForceFields" <<
-                       "Collision" <<
-                       "CollisionModels" <<
-                       "BoundingCollisionModels" <<
-                       "Mapping" <<
-                       "Mappings" <<
-                       "MechanicalMappings" <<
-                       "Options" <<
-                       "AdvancedRendering" <<
-                       "WireFrame" <<
-                       "Normals";
-
-        addItems(strList);
-
-        QObject::connect(this, &QListWidget::itemChanged,
-                         parent, &ros2::flow::qt::DataWidget::setWidgetDirty);
-    }
-
-
-    void readFromData(const MyData & data) {
-        for(int i = 0; i < count(); ++i){
-               QListWidgetItem* list_item = item(i);
-               list_item->setFlags(list_item->flags() | Qt::ItemIsUserCheckable);
-               if (data.getValue().isVisualActive(i))
-                   list_item->setCheckState(Qt::Checked);
-               else
-                   list_item->setCheckState(Qt::Unchecked);
-
-        }
-    }
-
-    void writeToData(MyData & data) {
-        gl::DataViewerSofa & view = *data.beginEdit();
-        for(int i = 0; i < count(); ++i){
-            QListWidgetItem* list_item = item(i);
-            view.setVisualFlag(i,list_item->checkState() == Qt::Checked);
-        }
-        data.endEdit();
-    }
-};
 
 //class DataSofaWidget : public QWidget {
 //    Q_OBJECT
