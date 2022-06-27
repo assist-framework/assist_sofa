@@ -11,6 +11,18 @@
 
 namespace ros2::sofaplugin {
 
+class MySofaGuiSync : public sofa::gui::qt::RealGUI {
+public:
+
+    MySofaGuiSync(const char * viewername) : sofa::gui::qt::RealGUI(viewername) {}
+
+    void paintEvent(QPaintEvent * ev) override {
+        ros2::flow::helper::Scheduler::lock();
+        sofa::gui::qt::RealGUI::paintEvent(ev);
+        ros2::flow::helper::Scheduler::unlock();
+    }
+};
+
 class SofaGui : public flow::BaseObject {
 public:
 
@@ -25,20 +37,20 @@ public:
         c_callback.addInput(&d_simulation);
         c_callback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
 
-//        flow::helper::Scheduler::addScheduler(this,std::bind(&SofaGui::update,this,std::placeholders::_1),100);
+        flow::helper::Scheduler::addScheduler(this,std::bind(&SofaGui::update,this),200);
     }
 
     virtual ~SofaGui() {
-//        ros2::flow::helper::Scheduler::Scheduler::removeScheduler(this);
+        ros2::flow::helper::Scheduler::Scheduler::removeScheduler(this);
         if (m_gui) {
             m_gui->setScene(NULL);
             delete m_gui;
         }
     }
 
-//    void update(double ) {
-//        if (m_gui) m_gui->update();
-//    }
+    void update() {
+        if (m_gui) m_gui->update();
+    }
 
     void createSofaWindow() {
         flow::qt::QtScheduler::qt_execute_async([=]() {
@@ -46,7 +58,7 @@ public:
             if (rootNode == NULL) return;
 
             if (m_gui == NULL) {
-                m_gui = new sofa::gui::qt::RealGUI("qglviewer");
+                m_gui = new MySofaGuiSync("qglviewer");
                 m_gui->setScene(rootNode);
             }
 
@@ -55,8 +67,7 @@ public:
     }
 
 private:
-    sofa::gui::qt::RealGUI * m_gui;
-
+    MySofaGuiSync * m_gui;
 };
 
 }
