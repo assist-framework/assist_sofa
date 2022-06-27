@@ -12,8 +12,8 @@
 
 namespace ros2::sofaplugin::gl {
 
-extern "C" void initPlugin() {
-
+static void initPlugin(void) __attribute__((constructor));
+static void initPlugin(void) {
 
 }
 

@@ -12,7 +12,8 @@
 
 namespace ros2::sofaplugin {
 
-extern "C" void initPlugin() {
+static void initPlugin(void) __attribute__((constructor));
+static void initPlugin(void) {
 
 #ifdef SOFA_BUILD_DIR
     auto lib_path = std::filesystem::canonical(QUOTE(SOFA_BUILD_DIR));
