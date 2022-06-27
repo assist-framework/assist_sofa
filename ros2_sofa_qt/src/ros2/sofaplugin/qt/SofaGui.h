@@ -21,6 +21,12 @@ public:
         sofa::gui::qt::RealGUI::paintEvent(ev);
         ros2::flow::helper::Scheduler::unlock();
     }
+
+    void step() override {
+        ros2::flow::helper::Scheduler::lock();
+        sofa::gui::qt::RealGUI::step();
+        ros2::flow::helper::Scheduler::unlock();
+    }
 };
 
 class SofaGui : public flow::BaseObject {
