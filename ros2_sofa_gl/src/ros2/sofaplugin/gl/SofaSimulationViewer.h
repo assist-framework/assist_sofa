@@ -37,7 +37,7 @@ public:
         bbox->include(root->f_bbox.getValue().maxBBox());
     }
 
-//    void initVisual(SofaSimulation * simu) override {
+    void initVisual(SofaSimulation * simu) override {
 //////        std::cout << "INIT " << std::endl;
 
 //////        auto root = simu->getRoot();
@@ -45,16 +45,12 @@ public:
 //////        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
 //////        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
 //////        root->execute(pe);
-////        auto root = simu->getRoot();
-////        if (root == NULL) return;
+        auto root = simu->getRoot();
+        if (root == NULL) return;
 
-//////        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
-//////        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
-//////        root->execute(pe);
-
-//////        sofa::simulation::getSimulation()->init(root.get());
-////        sofa::simulation::getSimulation()->initTextures(root.get());
-//    }
+//        sofa::simulation::getSimulation()->init(root.get());
+//        sofa::simulation::getSimulation()->initTextures(root.get());
+    }
 
     void draw(SofaSimulation * simu, const flow::gl::VisualParams * flag) override {
         auto root = simu->getRoot();
@@ -62,8 +58,8 @@ public:
 
 //        ros2::flow::helper::Scheduler::lock();
 
-        glEnableClientState(GL_VERTEX_ARRAY);
-        glEnableClientState(GL_COLOR_ARRAY);
+//        glEnableClientState(GL_VERTEX_ARRAY);
+//        glEnableClientState(GL_COLOR_ARRAY);
 
         sofa::core::visual::VisualParams * vp = &m_vparams;
 
