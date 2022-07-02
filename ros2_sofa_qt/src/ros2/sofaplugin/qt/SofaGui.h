@@ -8,25 +8,49 @@
 #include <sofa/gui/qt/RealGUI.h>
 #include <ros2/flow/helper/Scheduler.h>
 #include <ros2/flow/qt/QTScheduler.h>
+#include <sofa/gui/qt/viewer/qgl/QtGLViewer.h>
 
 namespace ros2::sofaplugin {
+
+
+class myQtGLViewer : public sofa::gui::qt::viewer::qgl::QtGLViewer {
+public:
+
+    myQtGLViewer(QWidget* parent, const char* name, const unsigned int nbMSAASamples)
+    : sofa::gui::qt::viewer::qgl::QtGLViewer(parent,name,nbMSAASamples) {}
+
+    void draw() override {
+        ros2::flow::helper::Scheduler::lock();
+        sofa::simulation::Node* root = this->getScene();
+        sofa::simulation::getSimulation()->updateVisual( root );
+
+        sofa::gui::qt::viewer::qgl::QtGLViewer::draw();
+        ros2::flow::helper::Scheduler::unlock();
+    }
+
+    static const char* viewerName()  { return "myQGLViewer (QtGLViewer)"; }
+
+    static const char* acceleratedName()  { return "&myQGLViewer (QtGLViewer)"; }
+
+    static myQtGLViewer* create(myQtGLViewer*, sofa::gui::common::BaseViewerArgument& arg)
+    {
+        sofa::gui::common::BaseViewerArgument* pArg = &arg;
+        sofa::gui::common::ViewerQtArgument* viewerArg = dynamic_cast<sofa::gui::common::ViewerQtArgument*>(pArg);
+        return viewerArg ?
+                new myQtGLViewer(viewerArg->getParentWidget(), viewerArg->getName().c_str(), viewerArg->getNbMSAASamples() ) :
+                new myQtGLViewer(nullptr, pArg->getName().c_str(), pArg->getNbMSAASamples() )
+                ;
+    }
+};
 
 class MySofaGuiSync : public sofa::gui::qt::RealGUI {
 public:
 
     MySofaGuiSync(const char * viewername) : sofa::gui::qt::RealGUI(viewername) {}
 
-    void paintEvent(QPaintEvent * ev) override {
-        ros2::flow::helper::Scheduler::lock();
-        sofa::gui::qt::RealGUI::paintEvent(ev);
-        ros2::flow::helper::Scheduler::unlock();
-    }
+    //don't do any sofa step !
+    void step() override {}
 
-    void step() override {
-        ros2::flow::helper::Scheduler::lock();
-        sofa::gui::qt::RealGUI::step();
-        ros2::flow::helper::Scheduler::unlock();
-    }
 };
 
 class SofaGui : public flow::BaseObject {
@@ -43,33 +67,44 @@ public:
         c_callback.addInput(&d_simulation);
         c_callback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
 
-        flow::helper::Scheduler::addScheduler(this,std::bind(&SofaGui::update,this),200);
+//        flow::helper::Scheduler::addScheduler(this,std::bind(&SofaGui::update,this),200);
     }
 
     virtual ~SofaGui() {
-        ros2::flow::helper::Scheduler::Scheduler::removeScheduler(this);
+//        ros2::flow::helper::Scheduler::Scheduler::removeScheduler(this);
         if (m_gui) {
             m_gui->setScene(NULL);
             delete m_gui;
         }
     }
 
-    void update() {
-        if (m_gui) m_gui->update();
+//    void update() {
+//        if (m_gui) m_gui->update();
+//    }
+
+    void init() {
+        if (m_gui == NULL) {
+            flow::qt::QtScheduler::qt_execute_async([=]() {
+                m_gui = new MySofaGuiSync("myqglviewer");
+
+                sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
+                if (rootNode != NULL) m_gui->setScene(rootNode);
+
+                m_gui->show();
+            });
+        }
     }
 
     void createSofaWindow() {
-        flow::qt::QtScheduler::qt_execute_async([=]() {
-            sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
-            if (rootNode == NULL) return;
+        sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
+        if (rootNode == NULL) return;
 
-            if (m_gui == NULL) {
-                m_gui = new MySofaGuiSync("qglviewer");
-                m_gui->setScene(rootNode);
-            }
+        if (m_gui == NULL) return;
+        if (m_gui->getViewer() == NULL) return;
 
-            if (m_gui) m_gui->show();
-        });
+        if (m_gui->getViewer()->getScene() != rootNode) m_gui->setScene(rootNode);
+
+        m_gui->update();
     }
 
 private:

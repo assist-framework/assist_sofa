@@ -48,8 +48,11 @@ public:
 
         c_scheduler.addInput(&d_scheduler);
         c_scheduler.addCallback([=]() {
-            if (m_root != NULL)
+            if (m_root != NULL) {
                 sofa::simulation::getSimulation()->animate(m_root.get(),m_root->getDt());
+                d_simulation.beginEdit();
+                d_simulation.endEdit();
+            }
         });
 
         c_callback.addInput(&d_filename);

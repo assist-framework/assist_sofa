@@ -13,7 +13,7 @@ namespace ros2::sofaplugin {
 int SofaGuiClass = flow::RegisterObject("SofaGUI")
 .add<SofaGui>();
 
-
+sofa::helper::SofaViewerCreator<myQtGLViewer> myQtGLViewer_class("myqglviewer",false);
 
 }
 
