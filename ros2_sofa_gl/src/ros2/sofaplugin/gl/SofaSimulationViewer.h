@@ -22,10 +22,12 @@ public:
 
     SofaSimulationViewer(SofaSimulation * simulation)
     : flow::gl::VisualModel<SofaSimulation>(simulation) {
-        m_vparams.displayFlags().setShowVisualModels(true);
+        sofa::core::visual::VisualParams * vp = sofa::core::visual::VisualParams::defaultInstance();
 
-        m_vparams.drawTool() = &m_drawTools;
-        m_vparams.setSupported(sofa::core::visual::API_OpenGL);
+        vp->displayFlags().setShowVisualModels(true);
+
+        vp->drawTool() = &m_drawTools;
+        vp->setSupported(sofa::core::visual::API_OpenGL);
     }
 
     void computeBBox(SofaSimulation * simu, flow::gl::BoundingBox * bbox) override {
@@ -61,7 +63,7 @@ public:
 //        glEnableClientState(GL_VERTEX_ARRAY);
 //        glEnableClientState(GL_COLOR_ARRAY);
 
-        sofa::core::visual::VisualParams * vp = &m_vparams;
+        sofa::core::visual::VisualParams * vp = sofa::core::visual::VisualParams::defaultInstance();
 
         vp->drawTool() = &m_drawTools;
         vp->displayFlags().setShowAll(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::All));
@@ -88,6 +90,8 @@ public:
 //            objects[i]->draw(&vp);
 //        }
 
+//        sofa::simulation::getSimulation()->updateVisual( root.get() );
+//        std::
 
         root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
 
@@ -114,7 +118,7 @@ public:
 
 private:
     sofa::gl::DrawToolGL m_drawTools;
-    mutable sofa::core::visual::VisualParams m_vparams;
+//    mutable sofa::core::visual::VisualParams m_vparams;
 };
 
 }

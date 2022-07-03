@@ -20,10 +20,11 @@ public:
     : sofa::gui::qt::viewer::qgl::QtGLViewer(parent,name,nbMSAASamples) {}
 
     void draw() override {
-        ros2::flow::helper::Scheduler::lock();
         sofa::simulation::Node* root = this->getScene();
-        sofa::simulation::getSimulation()->updateVisual( root );
+        if (root == NULL) return;
 
+        ros2::flow::helper::Scheduler::lock();
+        sofa::simulation::getSimulation()->updateVisual( root );
         sofa::gui::qt::viewer::qgl::QtGLViewer::draw();
         ros2::flow::helper::Scheduler::unlock();
     }
@@ -48,8 +49,16 @@ public:
 
     MySofaGuiSync(const char * viewername) : sofa::gui::qt::RealGUI(viewername) {}
 
+    virtual ~MySofaGuiSync() {
+        this->setScene(NULL);
+    }
+
     //don't do any sofa step !
-    void step() override {}
+    void step() override {
+        ros2::flow::helper::Scheduler::lock();
+        sofa::gui::qt::RealGUI::step();
+        ros2::flow::helper::Scheduler::unlock();
+    }
 
 };
 
@@ -73,23 +82,15 @@ public:
     virtual ~SofaGui() {
 //        ros2::flow::helper::Scheduler::Scheduler::removeScheduler(this);
         if (m_gui) {
-            m_gui->setScene(NULL);
+
             delete m_gui;
         }
     }
-
-//    void update() {
-//        if (m_gui) m_gui->update();
-//    }
 
     void init() {
         if (m_gui == NULL) {
             flow::qt::QtScheduler::qt_execute_async([=]() {
                 m_gui = new MySofaGuiSync("myqglviewer");
-
-                sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
-                if (rootNode != NULL) m_gui->setScene(rootNode);
-
                 m_gui->show();
             });
         }
