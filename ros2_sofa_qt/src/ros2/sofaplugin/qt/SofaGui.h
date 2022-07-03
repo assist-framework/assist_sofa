@@ -81,10 +81,7 @@ public:
 
     virtual ~SofaGui() {
 //        ros2::flow::helper::Scheduler::Scheduler::removeScheduler(this);
-        if (m_gui) {
-
-            delete m_gui;
-        }
+        if (m_gui) delete m_gui;
     }
 
     void init() {
