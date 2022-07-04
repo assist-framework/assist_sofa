@@ -89,6 +89,7 @@ public:
             flow::qt::QtScheduler::qt_execute_async([=]() {
                 m_gui = new MySofaGuiSync("myqglviewer");
                 m_gui->show();
+                createSofaWindow();
             });
         }
     }
