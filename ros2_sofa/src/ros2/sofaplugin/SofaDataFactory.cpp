@@ -3,6 +3,8 @@
 #include <ros2/flow/ObjectFactory.h>
 #include <ros2/flow/type/RigidTypes.h>
 #include <sofa/defaulttype/RigidTypes.h>
+//#include <sofa/core/topology/BaseTopology.h>
+#include <sofa/core/topology/BaseMeshTopology.h>
 
 namespace ros2::sofaplugin {
 
@@ -151,6 +153,49 @@ void toSofa(const Vec3d & d_flow,sofa::type::Vector3 & d_sofa) {
     d_sofa = sofa::type::Vector3(d_flow.data());
 }
 
+template<>
+void fromSofa(std::vector<Vec2i> & d_flow,const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Edge> & d_sofa) {
+    d_flow.clear();
+    for (unsigned i=0;i<d_sofa.size();i++)
+        d_flow.push_back(Vec2i(d_sofa[i][0],d_sofa[i][1]));
+}
+
+template<>
+void toSofa(const std::vector<Vec2i> & d_flow, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Edge> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0;i<d_flow.size();i++)
+        d_sofa.push_back(sofa::core::topology::BaseMeshTopology::Edge(d_flow[i][0],d_flow[i][1]));
+}
+
+template<>
+void fromSofa(std::vector<Vec3i> & d_flow,const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle> & d_sofa) {
+    d_flow.clear();
+    std::cout << "Size of topo: " << d_sofa.size() << std::endl;
+    std::cout << "Size of data: " << d_sofa[0].size() << std::endl;
+    for (unsigned i=0;i<d_sofa.size();i++)
+        d_flow.push_back(Vec3i(d_sofa[i][0],d_sofa[i][1],d_sofa[i][2]));
+}
+
+template<>
+void toSofa(const std::vector<Vec3i> & d_flow, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0;i<d_flow.size();i++)
+        d_sofa.push_back(sofa::core::topology::BaseMeshTopology::Triangle(d_flow[i][0],d_flow[i][1],d_flow[i][2]));
+}
+
+template<>
+void fromSofa(std::vector<Vec4i> & d_flow,const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra> & d_sofa) {
+    d_flow.clear();
+    for (unsigned i=0;i<d_sofa.size();i++)
+        d_flow.push_back(Vec4i(d_sofa[i][0],d_sofa[i][1],d_sofa[i][2],d_sofa[i][3]));
+}
+
+template<>
+void toSofa(const std::vector<Vec4i> & d_flow, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0;i<d_flow.size();i++)
+        d_sofa.push_back(sofa::core::topology::BaseMeshTopology::Tetra(d_flow[i][0],d_flow[i][1],d_flow[i][2],d_flow[i][3]));
+}
 
 typedef flow::Rigid<3,double> Rigid;
 
@@ -166,6 +211,9 @@ int regSofaConv = SofaDataFactory::RegisterClass()
 .add_copy<std::vector<unsigned>, sofa::type::vector<Index>>()
 .add_copy<std::vector<Index>, sofa::type::vector<unsigned>>()
 .add_copy<Vec3d, sofa::type::Vector3>()
+.add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Edge> >()
+.add_copy<std::vector<Vec3i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle> >()
+.add_copy<std::vector<Vec4i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra> >()
 //.add_copy<std::vector<Vec3d>, sofa::type::Vector3>()
 ;
 }
