@@ -14,14 +14,18 @@
 #include <GL/gl.h>
 #include <sofa/simulation/UpdateContextVisitor.h>
 #include <ros2/flow/helper/Scheduler.h>
+#include <ros2/sofaplugin/gl/DisplayFlags.h>
 
 namespace ros2::sofaplugin::gl {
 
 class SofaSimulationViewer : public flow::gl::VisualModel<SofaSimulation> {
 public:
 
+    Data<DisplayFlags> d_params;
+
     SofaSimulationViewer(SofaSimulation * simulation)
-    : flow::gl::VisualModel<SofaSimulation>(simulation) {
+    : flow::gl::VisualModel<SofaSimulation>(simulation)
+    , d_params(initData(&d_params , "params",  "Visual Params")) {
         sofa::core::visual::VisualParams * vp = sofa::core::visual::VisualParams::defaultInstance();
 
         vp->displayFlags().setShowVisualModels(true);
@@ -39,22 +43,22 @@ public:
         bbox->include(root->f_bbox.getValue().maxBBox());
     }
 
-    void initVisual(SofaSimulation * simu) override {
-//////        std::cout << "INIT " << std::endl;
+//    void initVisual(SofaSimulation * simu) override {
+////////        std::cout << "INIT " << std::endl;
 
-//////        auto root = simu->getRoot();
+////////        auto root = simu->getRoot();
 
-//////        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
-//////        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
-//////        root->execute(pe);
-        auto root = simu->getRoot();
-        if (root == NULL) return;
+////////        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
+////////        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
+////////        root->execute(pe);
+//        auto root = simu->getRoot();
+//        if (root == NULL) return;
 
-//        sofa::simulation::getSimulation()->init(root.get());
-//        sofa::simulation::getSimulation()->initTextures(root.get());
-    }
+////        sofa::simulation::getSimulation()->init(root.get());
+////        sofa::simulation::getSimulation()->initTextures(root.get());
+//    }
 
-    void draw(SofaSimulation * simu, const flow::gl::VisualParams * flag) override {
+    void draw(SofaSimulation * simu) override {
         auto root = simu->getRoot();
         if (root == NULL) return;
 
@@ -63,26 +67,29 @@ public:
 //        glEnableClientState(GL_VERTEX_ARRAY);
 //        glEnableClientState(GL_COLOR_ARRAY);
 
+
         sofa::core::visual::VisualParams * vp = sofa::core::visual::VisualParams::defaultInstance();
 
+        const DisplayFlags & flags = d_params.getValue();
+
         vp->drawTool() = &m_drawTools;
-        vp->displayFlags().setShowAll(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::All));
-        vp->displayFlags().setShowVisual(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Visual));
-        vp->displayFlags().setShowVisualModels(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::VisualModels));
-        vp->displayFlags().setShowBehavior(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Behavior));
-        vp->displayFlags().setShowBehaviorModels(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::BehaviorModels));
-        vp->displayFlags().setShowForceFields(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::ForceFields));
-        vp->displayFlags().setShowInteractionForceFields(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::InteractionForceFields));
-        vp->displayFlags().setShowCollision(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Collision));
-        vp->displayFlags().setShowCollisionModels(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::CollisionModels));
-        vp->displayFlags().setShowBoundingCollisionModels(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::BoundingCollisionModels));
-        vp->displayFlags().setShowMapping(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Mapping));
-        vp->displayFlags().setShowMappings(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Mappings));
-        vp->displayFlags().setShowMechanicalMappings(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::MechanicalMappings));
-        vp->displayFlags().setShowOptions(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Options));
-        vp->displayFlags().setShowAdvancedRendering(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::AdvancedRendering));
-        vp->displayFlags().setShowWireFrame(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::WireFrame));
-        vp->displayFlags().setShowNormals(flag->displayFlags().isVisualActive(flow::gl::DisplayFlags::Normals));
+        vp->displayFlags().setShowAll(flags.isVisualActive(DisplayFlags::All));
+        vp->displayFlags().setShowVisual(flags.isVisualActive(DisplayFlags::Visual));
+        vp->displayFlags().setShowVisualModels(flags.isVisualActive(DisplayFlags::VisualModels));
+        vp->displayFlags().setShowBehavior(flags.isVisualActive(DisplayFlags::Behavior));
+        vp->displayFlags().setShowBehaviorModels(flags.isVisualActive(DisplayFlags::BehaviorModels));
+        vp->displayFlags().setShowForceFields(flags.isVisualActive(DisplayFlags::ForceFields));
+        vp->displayFlags().setShowInteractionForceFields(flags.isVisualActive(DisplayFlags::InteractionForceFields));
+        vp->displayFlags().setShowCollision(flags.isVisualActive(DisplayFlags::Collision));
+        vp->displayFlags().setShowCollisionModels(flags.isVisualActive(DisplayFlags::CollisionModels));
+        vp->displayFlags().setShowBoundingCollisionModels(flags.isVisualActive(DisplayFlags::BoundingCollisionModels));
+        vp->displayFlags().setShowMapping(flags.isVisualActive(DisplayFlags::Mapping));
+        vp->displayFlags().setShowMappings(flags.isVisualActive(DisplayFlags::Mappings));
+        vp->displayFlags().setShowMechanicalMappings(flags.isVisualActive(DisplayFlags::MechanicalMappings));
+        vp->displayFlags().setShowOptions(flags.isVisualActive(DisplayFlags::Options));
+        vp->displayFlags().setShowAdvancedRendering(flags.isVisualActive(DisplayFlags::AdvancedRendering));
+        vp->displayFlags().setShowWireFrame(flags.isVisualActive(DisplayFlags::WireFrame));
+        vp->displayFlags().setShowNormals(flags.isVisualActive(DisplayFlags::Normals));
 
 //        auto objects = root->getTreeObjects();
 //        for (unsigned i=0;i<objects.size();i++) {

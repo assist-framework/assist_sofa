@@ -66,15 +66,24 @@ class SofaGui : public flow::BaseObject {
 public:
 
     Data<SofaSimulation::DataSofaSimulation> d_simulation;
+    Data<bool> d_hide;
     DataCallback c_callback;
+    DataCallback c_hidecallback;
 
     SofaGui()
     : d_simulation(initData(&d_simulation, "simulation","Simulation data"))
+    , d_hide(initData(&d_hide, false, "hide","Hide gui"))
     , m_gui(NULL) {
         d_simulation.setOption(flow::DataOption::IN);
 
-        c_callback.addInput(&d_simulation);
-        c_callback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
+        c_callback.addInput(&d_hide);
+        c_callback.addCallback([=](){
+            if(!m_gui) return;
+            m_gui->setVisible(d_hide.getValue());
+        });
+
+        c_hidecallback.addInput(&d_simulation);
+        c_hidecallback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
 
 //        flow::helper::Scheduler::addScheduler(this,std::bind(&SofaGui::update,this),200);
     }
