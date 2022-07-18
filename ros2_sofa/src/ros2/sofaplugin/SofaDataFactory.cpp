@@ -117,29 +117,6 @@ void toSofa(const std::vector<Index> & d_flow, sofa::type::vector<Index> & d_sof
         d_sofa.push_back(d_flow[i]);
 }
 
-template<>
-void fromSofa(Vec3d & d_flow, const sofa::type::vector<sofa::type::Vector3> & d_sofa) {
-    d_flow.clear();
-    d_flow = Vec3d(d_sofa[0].data());
-}
-
-template<>
-void toSofa(const Vec3d & d_flow, sofa::type::vector<sofa::type::Vector3> & d_sofa) {
-    d_sofa.clear();
-    d_sofa.push_back(sofa::type::Vector3(d_flow.data()));
-}
-
-template<>
-void fromSofa(std::vector<Vec3d> & d_flow, const sofa::type::Vector3 & d_sofa) {
-    d_flow.clear();
-    d_flow.push_back(Vec3d(d_sofa.data()));
-}
-
-template<>
-void toSofa(const std::vector<Vec3d> & d_flow, sofa::type::Vector3 & d_sofa) {
-    d_sofa.clear();
-    d_sofa = sofa::type::Vector3(d_flow[0].data());
-}
 
 template<>
 void fromSofa(Vec3d & d_flow,const sofa::type::Vector3 & d_sofa) {
