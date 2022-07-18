@@ -100,6 +100,12 @@ private:
 class SofaDataFactory {
 public:
 
+    template<class T>
+    static bool can_cast(sofa::core::objectmodel::BaseData* d)
+    {
+        return dynamic_cast<sofa::core::objectmodel::Data<T> *>(d);
+    }
+
     class BaseCreator {
     public:
         typedef std::shared_ptr<BaseCreator> SPtr;
@@ -143,9 +149,7 @@ public:
         template<class FLOW_T,class SOFA_T>
         static RegisterClass add_copy() {
             sofa::core::objectmodel::Data<SOFA_T> d;
-            std::string typeName = d.getValueTypeString();
-
-            getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator_Copy<FLOW_T,SOFA_T>());
+            getFactory()->m_creators[std::addressof(can_cast<SOFA_T>)] = BaseCreator::SPtr(new Creator_Copy<FLOW_T,SOFA_T>());
 
             return RegisterClass();
         }
@@ -153,9 +157,7 @@ public:
         template<class FLOW_T,class SOFA_T>
         static RegisterClass add_cast() {
             sofa::core::objectmodel::Data<SOFA_T> d;
-            std::string typeName = d.getValueTypeString();
-
-            getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator_Cast<FLOW_T,SOFA_T>());
+            getFactory()->m_creators[std::addressof(can_cast<SOFA_T>)] = BaseCreator::SPtr(new Creator_Cast<FLOW_T,SOFA_T>());
 
             return RegisterClass();
         }
@@ -163,32 +165,44 @@ public:
         operator int() { return 0; }
     };
 
-    static DataSofa::SPtr createFromSofaData(std::string type,flow::BaseObject * container) {
-        auto it = getFactory()->m_creators.find(type);
+    static DataSofa::SPtr createFromSofaData(sofa::core::objectmodel::BaseData * data,flow::BaseObject * container) {
+        auto it = getFactory()->m_creators.begin();
+        while(it!=getFactory()->m_creators.end())
+        {
+            if(it->first(data))
+                break;
+            ++it;
+        }
         if (it == getFactory()->m_creators.end()) {
-            std::cerr << "Cannot create data from sofa with type " << type << ". The type is not registered in the factory !!! " << std::endl;
+            std::cerr << "Cannot create data from sofa with type " << data->getValueTypeString() << ". The type is not registered in the factory !!! " << std::endl;
             return NULL;
         }
         DataSofa::SPtr res = it->second->createFromSofa(container);
-        res->setType(type);
+        res->setType(data->getValueTypeString());
         return res;
     }
 
-    static DataSofa::SPtr createToSofaData(std::string type,flow::BaseObject * container) {
-        auto it = getFactory()->m_creators.find(type);
+    static DataSofa::SPtr createToSofaData(sofa::core::objectmodel::BaseData * data,flow::BaseObject * container) {
+        auto it = getFactory()->m_creators.begin();
+        while(it!=getFactory()->m_creators.end())
+        {
+            if(it->first(data))
+                break;
+            ++it;
+        }
         if (it == getFactory()->m_creators.end()) {
-            std::cerr << "Cannot create data from sofa with type " << type << ". The type is not registered in the factory !!! " << std::endl;
+            std::cerr << "Cannot create data from sofa with type " << data->getValueTypeString() << ". The type is not registered in the factory !!! " << std::endl;
             return NULL;
         }
         DataSofa::SPtr res = it->second->createToSofa(container);
-        res->setType(type);
+        res->setType(data->getValueTypeString());
         return res;
     }
 
 private:
     static SofaDataFactory * getFactory();
 
-    std::map<std::string, BaseCreator::SPtr > m_creators;
+    std::map<bool (*)(sofa::core::objectmodel::BaseData*), BaseCreator::SPtr > m_creators;
 
     SofaDataFactory() {}
 };

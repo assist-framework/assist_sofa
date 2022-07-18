@@ -20,18 +20,7 @@ public:
     , d_dataPath(initData(&d_dataPath, "path","Data path in sofa"))
     , d_type(initData(&d_type, "type","Data type from sofa")) {
         d_simulation.setOption(flow::DataOption::IN);
-
-        c_callbackType.addInput(&d_type);
-        c_callbackType.addCallback([=]() {
-            if (d_type.getValue().empty()) return;
-
-            if (m_data != NULL) {
-                if (m_data->getType() == d_type.getValue()) return;
-            }
-
-            m_data = SofaDataFactory::createToSofaData(d_type.getValue(),this);
-        });
-
+        
 
         c_callback.addInputs({&d_dataPath,&d_simulation});
         c_callback.addCallback([=]() {
@@ -61,6 +50,12 @@ public:
                 serr << "Cannot find data with path " << path_data << sendl;
                 return;
             }
+
+            if (m_data != NULL) {
+                if (m_data->getType() == d_type.getValue()) return;
+            }
+
+            m_data = SofaDataFactory::createToSofaData(data,this);
 
             d_type.setValue(data->getValueTypeString());
             if (m_data) m_data->setData(data);
