@@ -197,6 +197,32 @@ void toSofa(const std::vector<Vec4i> & d_flow, sofa::type::vector<sofa::core::to
         d_sofa.push_back(sofa::core::topology::BaseMeshTopology::Tetra(d_flow[i][0],d_flow[i][1],d_flow[i][2],d_flow[i][3]));
 }
 
+
+//typedef sofa::defaulttype::RigidCoord <6,double> RigidDeriv3d;
+
+typedef sofa::defaulttype::RigidDeriv<3,double> RigidDeriv3d;
+
+template<>
+void fromSofa(Vec6d & d_flow, const sofa::type::vector<RigidDeriv3d> & d_sofa) {
+    d_flow[0] = d_sofa[0][0];
+    d_flow[1] = d_sofa[0][1];
+    d_flow[2] = d_sofa[0][2];
+    d_flow[3] = d_sofa[0][3];
+    d_flow[4] = d_sofa[0][4];
+    d_flow[5] = d_sofa[0][5];
+
+}
+
+template<>
+void toSofa(const Vec6d & d_flow, sofa::type::vector<RigidDeriv3d> & d_sofa) {
+     d_sofa[0][0] = d_flow[0];
+     d_sofa[0][1] = d_flow[1];
+     d_sofa[0][2] = d_flow[2];
+     d_sofa[0][3] = d_flow[3];
+     d_sofa[0][4] = d_flow[4];
+     d_sofa[0][5] = d_flow[5];
+}
+
 typedef flow::Rigid<3,double> Rigid;
 
 int regSofaConv = SofaDataFactory::RegisterClass()
@@ -214,6 +240,8 @@ int regSofaConv = SofaDataFactory::RegisterClass()
 .add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Edge> >()
 .add_copy<std::vector<Vec3i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle> >()
 .add_copy<std::vector<Vec4i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra> >()
+.add_copy<Vec6d, sofa::type::vector<RigidDeriv3d>>()
+
 //.add_copy<std::vector<Vec3d>, sofa::type::Vector3>()
 ;
 }
