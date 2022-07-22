@@ -149,7 +149,8 @@ public:
         template<class FLOW_T,class SOFA_T>
         static RegisterClass add_copy() {
             sofa::core::objectmodel::Data<SOFA_T> d;
-            getFactory()->m_creators[std::addressof(can_cast<SOFA_T>)] = BaseCreator::SPtr(new Creator_Copy<FLOW_T,SOFA_T>());
+            bool (*func)(sofa::core::objectmodel::BaseData*) = &can_cast<SOFA_T>;
+            getFactory()->m_creators[func] = BaseCreator::SPtr(new Creator_Copy<FLOW_T,SOFA_T>());
 
             return RegisterClass();
         }
@@ -157,7 +158,8 @@ public:
         template<class FLOW_T,class SOFA_T>
         static RegisterClass add_cast() {
             sofa::core::objectmodel::Data<SOFA_T> d;
-            getFactory()->m_creators[std::addressof(can_cast<SOFA_T>)] = BaseCreator::SPtr(new Creator_Cast<FLOW_T,SOFA_T>());
+            bool (*func)(sofa::core::objectmodel::BaseData*) = &can_cast<SOFA_T>;
+            getFactory()->m_creators[func] = BaseCreator::SPtr(new Creator_Cast<FLOW_T,SOFA_T>());
 
             return RegisterClass();
         }

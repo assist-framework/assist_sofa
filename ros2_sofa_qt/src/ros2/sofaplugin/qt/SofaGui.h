@@ -17,7 +17,7 @@ class myQtGLViewer : public sofa::gui::qt::viewer::qgl::QtGLViewer {
 public:
 
     myQtGLViewer(QWidget* parent, const char* name, const unsigned int nbMSAASamples)
-    : sofa::gui::qt::viewer::qgl::QtGLViewer(parent,name,nbMSAASamples) {}
+    : sofa::gui::qt::viewer::qgl::QtGLViewer(parent,name) {}
 
     void draw() override {
         sofa::simulation::Node* root = this->getScene();
