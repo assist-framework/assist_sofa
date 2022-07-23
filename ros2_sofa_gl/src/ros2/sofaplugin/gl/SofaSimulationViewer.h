@@ -14,14 +14,21 @@
 #include <GL/gl.h>
 #include <sofa/simulation/UpdateContextVisitor.h>
 #include <ros2/flow/helper/Scheduler.h>
-#include <ros2/sofaplugin/gl/DisplayFlags.h>
+
+namespace std {
+
+inline std::istream& operator>>(std::istream& in, std::map<std::string,bool> & ) { return in;}
+
+inline std::ostream& operator<<(std::ostream& out, const std::map<std::string,bool>& ) { return out; }
+
+}
 
 namespace ros2::sofaplugin::gl {
 
 class SofaSimulationViewer : public flow::gl::VisualModel<SofaSimulation> {
 public:
 
-    Data<DisplayFlags> d_params;
+    Data<std::map<std::string,bool> > d_params;
 
     SofaSimulationViewer(SofaSimulation * simulation)
     : flow::gl::VisualModel<SofaSimulation>(simulation)
@@ -32,6 +39,26 @@ public:
 
         vp->drawTool() = &m_drawTools;
         vp->setSupported(sofa::core::visual::API_OpenGL);
+
+        std::map<std::string,bool> & flags = *d_params.beginEdit();
+        flags["showAll"] = false;
+        flags["showVisual"] = true;
+        flags["showVisualModels"] = false;
+        flags["showBehavior"] = false;
+        flags["showBehaviorModels"] = false;
+        flags["showForceFields"] = false;
+        flags["showInteractionForceFields"] = false;
+        flags["showCollision"] = false;
+        flags["showCollisionModels"] = false;
+        flags["showBoundingCollisionModels"] = false;
+        flags["showMapping"] = false;
+        flags["showMappings"] = false;
+        flags["showMechanicalMappings"] = false;
+        flags["showOptions"] = false;
+        flags["showAdvancedRendering"] = false;
+        flags["showWireFrame"] = false;
+        flags["showNormals"] = false;
+        d_params.endEdit();
     }
 
     void computeBBox(SofaSimulation * simu, flow::gl::BoundingBox * bbox) override {
@@ -58,6 +85,13 @@ public:
 ////        sofa::simulation::getSimulation()->initTextures(root.get());
 //    }
 
+    bool getFlag(const std::string & str) {
+        const std::map<std::string,bool> & flags = d_params.getValue();
+        auto it = flags.find(str);
+        if (it==flags.cend()) return false;
+        return it->second;
+    }
+
     void draw(SofaSimulation * simu) override {
         auto root = simu->getRoot();
         if (root == NULL) return;
@@ -70,35 +104,26 @@ public:
 
         sofa::core::visual::VisualParams * vp = sofa::core::visual::VisualParams::defaultInstance();
 
-        const DisplayFlags & flags = d_params.getValue();
+
 
         vp->drawTool() = &m_drawTools;
-        vp->displayFlags().setShowAll(flags.isVisualActive(DisplayFlags::All));
-        vp->displayFlags().setShowVisual(flags.isVisualActive(DisplayFlags::Visual));
-        vp->displayFlags().setShowVisualModels(flags.isVisualActive(DisplayFlags::VisualModels));
-        vp->displayFlags().setShowBehavior(flags.isVisualActive(DisplayFlags::Behavior));
-        vp->displayFlags().setShowBehaviorModels(flags.isVisualActive(DisplayFlags::BehaviorModels));
-        vp->displayFlags().setShowForceFields(flags.isVisualActive(DisplayFlags::ForceFields));
-        vp->displayFlags().setShowInteractionForceFields(flags.isVisualActive(DisplayFlags::InteractionForceFields));
-        vp->displayFlags().setShowCollision(flags.isVisualActive(DisplayFlags::Collision));
-        vp->displayFlags().setShowCollisionModels(flags.isVisualActive(DisplayFlags::CollisionModels));
-        vp->displayFlags().setShowBoundingCollisionModels(flags.isVisualActive(DisplayFlags::BoundingCollisionModels));
-        vp->displayFlags().setShowMapping(flags.isVisualActive(DisplayFlags::Mapping));
-        vp->displayFlags().setShowMappings(flags.isVisualActive(DisplayFlags::Mappings));
-        vp->displayFlags().setShowMechanicalMappings(flags.isVisualActive(DisplayFlags::MechanicalMappings));
-        vp->displayFlags().setShowOptions(flags.isVisualActive(DisplayFlags::Options));
-        vp->displayFlags().setShowAdvancedRendering(flags.isVisualActive(DisplayFlags::AdvancedRendering));
-        vp->displayFlags().setShowWireFrame(flags.isVisualActive(DisplayFlags::WireFrame));
-        vp->displayFlags().setShowNormals(flags.isVisualActive(DisplayFlags::Normals));
-
-//        auto objects = root->getTreeObjects();
-//        for (unsigned i=0;i<objects.size();i++) {
-////            std::cout << objects[i]->getName() << std::endl;
-//            objects[i]->draw(&vp);
-//        }
-
-//        sofa::simulation::getSimulation()->updateVisual( root.get() );
-//        std::
+        vp->displayFlags().setShowAll(getFlag("showAll"));
+        vp->displayFlags().setShowVisual(getFlag("showVisual"));
+        vp->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
+        vp->displayFlags().setShowBehavior(getFlag("showBehavior"));
+        vp->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
+        vp->displayFlags().setShowForceFields(getFlag("showForceFields"));
+        vp->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+        vp->displayFlags().setShowCollision(getFlag("showCollision"));
+        vp->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
+        vp->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
+        vp->displayFlags().setShowMapping(getFlag("showMapping"));
+        vp->displayFlags().setShowMappings(getFlag("showMappings"));
+        vp->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
+        vp->displayFlags().setShowOptions(getFlag("showOptions"));
+        vp->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
+        vp->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
+        vp->displayFlags().setShowNormals(getFlag("showNormals"));
 
         root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
 

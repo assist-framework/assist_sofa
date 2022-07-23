@@ -11,7 +11,6 @@
 #include <sofa/gui/qt/DataWidget.h>
 #include <QListWidget>
 #include <QScrollArea>
-#include <ros2/sofaplugin/gl/SofaSimulationViewer.h>
 #include <ros2/sofaplugin/FromSofaData.h>
 
 namespace ros2::sofaplugin::qt {

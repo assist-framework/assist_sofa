@@ -7,7 +7,7 @@ namespace ros2::sofaplugin::qt {
 int regSofaWidgets = flow::qt::DataWidgetFactory::RegisterClass()
 .add<Data<SofaSimulation::DataSofaSimulation> , SofaTreeWidget >()
 //.add<Data<FromSofaData::DataSofa> , DataSofaWidget >()
-.add<Data<gl::DisplayFlags> , VisualParamsWidget >()
+.add<Data<std::map<std::string,bool> > , VisualParamsWidget >()
 ;
 
 }
