@@ -10,6 +10,8 @@
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
 #include <ros2/flow/data/DataFileName.h>
+#include <sofa/core/objectmodel/BaseNode.h>
+#include <sofa/simulation/graph/DAGNode.h>
 
 namespace ros2::sofaplugin {
 
@@ -76,6 +78,8 @@ public:
         sofa::simulation::getSimulation()->init(m_root.get());
 
 //        sofa::simulation::getSimulation()->initNode(m_root.get());
+
+//        m_root = sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>();
 
         d_simulation.beginEdit()->setRoot(m_root);
         d_simulation.endEdit();

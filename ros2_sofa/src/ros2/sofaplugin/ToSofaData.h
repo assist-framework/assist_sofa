@@ -3,6 +3,7 @@
 #include <ros2/sofaplugin/SofaSimulation.h>
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <ros2/sofaplugin/SofaDataFactory.h>
+#include <ros2/flow/data/DataListOption.h>
 
 namespace ros2::sofaplugin {
 
@@ -11,16 +12,25 @@ public:
 
     Data<SofaSimulation::DataSofaSimulation> d_simulation;
     Data<std::string> d_dataPath;
-    Data<std::string> d_type;
+    Data<flow::ListOption<std::string> > d_type;
     DataCallback c_callback;
     DataCallback c_callbackType;
 
     ToSofaData()
     : d_simulation(initData(&d_simulation, "simulation","Simulation data"))
     , d_dataPath(initData(&d_dataPath, "path","Data path in sofa"))
-    , d_type(initData(&d_type, "type","Data type from sofa")) {
+    , d_type(initData(&d_type, flow::ListOption<std::string>(&SofaDataFactory::getRegisteredKeys()), "type","Data type from sofa"))
+    , m_data(NULL)
+    , m_sofa_data(NULL) {
         d_simulation.setOption(flow::DataOption::IN);
         
+        c_callbackType.addInput(&d_type);
+        c_callbackType.addCallback([=](){
+            m_data = NULL;
+            m_data = SofaDataFactory::createToSofaData(d_type.getValueString(),this);
+            if (m_data!=NULL && m_sofa_data!=NULL)
+                m_data->setData(m_sofa_data);
+        });
 
         c_callback.addInputs({&d_dataPath,&d_simulation});
         c_callback.addCallback([=]() {
@@ -45,26 +55,24 @@ public:
                 return;
             }
 
-            sofa::core::objectmodel::BaseData * data = object->findData(path_data);
-            if (data == NULL) {
+            m_sofa_data = object->findData(path_data);
+            if (m_sofa_data == NULL) {
                 serr << "Cannot find data with path " << path_data << sendl;
                 return;
             }
 
             if (m_data != NULL) {
-                if (m_data->getType() == d_type.getValue()) return;
+                if (m_data->getType() == d_type.getValue().selected()) return;
             }
 
-            m_data = SofaDataFactory::createToSofaData(data,this);
-
-            d_type.setValue(data->getValueTypeString());
-            if (m_data) m_data->setData(data);
+            if (m_data!=NULL && m_sofa_data!=NULL)
+                m_data->setData(m_sofa_data);
         });
     }
 
 protected:
     DataSofa::SPtr m_data;
-
+    sofa::core::objectmodel::BaseData * m_sofa_data;
 };
 
 }

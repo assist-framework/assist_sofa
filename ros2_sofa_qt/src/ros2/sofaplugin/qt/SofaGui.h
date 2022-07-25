@@ -16,7 +16,7 @@ namespace ros2::sofaplugin {
 class myQtGLViewer : public sofa::gui::qt::viewer::qgl::QtGLViewer {
 public:
 
-    myQtGLViewer(QWidget* parent, const char* name, const unsigned int nbMSAASamples)
+    myQtGLViewer(QWidget* parent, const char* name, const unsigned int /*nbMSAASamples*/)
     : sofa::gui::qt::viewer::qgl::QtGLViewer(parent,name) {}
 
     void draw() override {
