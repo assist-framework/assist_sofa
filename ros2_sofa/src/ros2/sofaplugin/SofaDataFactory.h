@@ -35,7 +35,7 @@ public:
     : m_type(type)
     , m_dataSofa(NULL) {
         m_flowData.setName("data");
-        m_flowData.setOption(flow::DataOption::OUT);
+        m_flowData.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
         m_flowData.setOwner(own);
 
         c_callback.addCallback([=]() { update(); });
@@ -75,7 +75,7 @@ public:
     : m_type(type)
     , m_dataSofa(NULL) {
         m_flowData.setName("data");
-        m_flowData.setOption(flow::DataOption::IN);
+        m_flowData.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
         m_flowData.setOwner(own);
 
         c_callback.addInput(&m_flowData);
