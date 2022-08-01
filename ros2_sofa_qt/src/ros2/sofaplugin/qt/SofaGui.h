@@ -93,26 +93,23 @@ public:
         if (m_gui) delete m_gui;
     }
 
-    void init() {
+    void createSofaWindow() {
         if (m_gui == NULL) {
-            flow::qt::QtScheduler::qt_execute_async([=]() {
+            flow::qt::QtScheduler::qt_execute_sync([=]() {
+                sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
+                if (rootNode == NULL) return;
+
                 m_gui = new MySofaGuiSync("myqglviewer");
                 m_gui->show();
-                createSofaWindow();
+
+
+                if (m_gui->getViewer()->getScene() != rootNode)
+                    m_gui->setScene(rootNode);
             });
         }
-    }
 
-    void createSofaWindow() {
-        sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
-        if (rootNode == NULL) return;
-
-        if (m_gui == NULL) return;
-        if (m_gui->getViewer() == NULL) return;
-
-        if (m_gui->getViewer()->getScene() != rootNode) m_gui->setScene(rootNode);
-
-        m_gui->update();
+        if (m_gui)
+            m_gui->update();
     }
 
 private:
