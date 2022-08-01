@@ -101,10 +101,14 @@ public:
 
                 m_gui = new MySofaGuiSync("myqglviewer");
                 m_gui->show();
+                m_gui->setupSurfaceFormat();
+
 
 
                 if (m_gui->getViewer()->getScene() != rootNode)
                     m_gui->setScene(rootNode);
+
+//                format.setSwapInterval(0); //Setting an interval value of 0 will turn the vertical refresh syncing off
             });
         }
     }
