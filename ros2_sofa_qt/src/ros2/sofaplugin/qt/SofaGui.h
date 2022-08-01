@@ -107,9 +107,6 @@ public:
                     m_gui->setScene(rootNode);
             });
         }
-
-        if (m_gui)
-            m_gui->update();
     }
 
 private:
