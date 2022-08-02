@@ -1,14 +1,27 @@
 #pragma once
 
+
+#include <sofa/gui/qt/RealGUI.h>
 #include <ros2/flow/BaseObject.h>
 #include <ros2/sofaplugin/SofaSimulation.h>
-#include <sofa/gui/BaseGUI.h>
-#include <sofa/gui/GUIManager.h>
-//#include <QMainWindow>
-#include <sofa/gui/qt/RealGUI.h>
+
 #include <ros2/flow/helper/Scheduler.h>
 #include <ros2/flow/qt/QTScheduler.h>
 #include <sofa/gui/qt/viewer/qgl/QtGLViewer.h>
+#include <sofa/simulation/graph/DAGNode.h>
+#include <sofa/simulation/graph/DAGSimulation.h>
+#include <sofa/gui/qt/QSofaStatWidget.h>
+#include <sofa/core/visual/VisualLoop.h>
+#include <sofa/simulation/DefaultVisualManagerLoop.h>
+#include <ros2/sofaplugin/SofaSimulation.h>
+#include <sofa/core/ExecParams.h>
+#include <sofa/simulation/VisualVisitor.h>
+#include <sofa/core/visual/VisualParams.h>
+#include <sofa/simulation/UpdateBoundingBoxVisitor.h>
+#include <sofa/gl/DrawToolGL.h>
+#include <GL/gl.h>
+#include <sofa/simulation/UpdateContextVisitor.h>
+#include <ros2/flow/helper/Scheduler.h>
 
 namespace ros2::sofaplugin {
 
@@ -47,7 +60,12 @@ public:
 class MySofaGuiSync : public sofa::gui::qt::RealGUI {
 public:
 
-    MySofaGuiSync(const char * viewername) : sofa::gui::qt::RealGUI(viewername) {}
+    MySofaGuiSync(const char * viewername, std::function<void()> f)
+    : sofa::gui::qt::RealGUI(viewername)
+    , m_onQuit(f) {
+//        m_visual=sofa::core::objectmodel::New<sofa::simulation::DefaultVisualManagerLoop>();
+
+    }
 
     virtual ~MySofaGuiSync() {
         this->setScene(NULL);
@@ -60,61 +78,126 @@ public:
         ros2::flow::helper::Scheduler::unlock();
     }
 
+    void closeEvent(QCloseEvent *event) {
+//        setupRoot(NULL);
+        m_onQuit();
+        event->accept();
+    }
+
+//    void unloadRoot() {
+//        auto unloadingRoot = sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>();
+
+//        setupRoot(unloadingRoot);
+////        getViewer()->setScene(rootNode);
+////        simulationGraph->setRoot(rootNode.get());
+////        getViewer()->load();
+////        getViewer()->resetView();
+////        createDisplayFlags(rootNode);
+//    }
+
+    void setupRoot(sofa::simulation::Node::SPtr rootNode) {
+        if (rootNode == NULL) {
+//            setScene(sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>());
+            auto unloadingRoot = sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>();
+            setupRoot(unloadingRoot);
+            return;
+        }
+
+        if (mSimulation!=NULL && simulationGraph!=NULL) {
+            mSimulation->removeListener(simulationGraph->getListener());
+        }
+
+//        getViewer()->setScene(rootNode);
+//        simulationGraph->setRoot(rootNode.get());
+////        getViewer()->load();
+//        getViewer()->resetView();
+//        createDisplayFlags(rootNode);
+//        statWidget->CreateStats(rootNode.get());
+//        rootNode->addObject(m_visual);
+
+//        m_visual->initStep(sofa::core::ExecParams::defaultInstance());
+        setScene(rootNode);
+
+
+//        sofa::simulation::SimulationInitTexturesDoneEvent endInit;
+//        sofa::simulation::PropagateEventVisitor pe {sofa::core::execparams::defaultInstance(), &endInit};
+//        rootNode->execute(pe);
+//                auto root = simu->getRoot();
+//                if (root == NULL) return;
+
+//        mSimulation->init(sofa::core::ExecParams::defaultInstance());
+//        mSimulation->initTextures(rootNode.get());
+
+
+        update();
+//            m_gui->mSimulation=rootNode;
+//            m_gui->statWidget->CreateStats(rootNode.get());
+//        rootNode->removeListener(simulationGraph->getListener());
+    }
+
+private:
+    std::function<void()> m_onQuit;
+//    sofa::core::visual::VisualLoop::SPtr m_visual;
+//    sofa::simulation::DefaultVisualManagerLoop::SPtr m_visual;
 };
 
 class SofaGui : public flow::BaseObject {
 public:
 
     Data<SofaSimulation::DataSofaSimulation> d_simulation;
-    Data<bool> d_hide;
     DataCallback c_callback;
-    DataCallback c_hidecallback;
 
     SofaGui()
     : d_simulation(initData(&d_simulation, "simulation","Simulation data"))
-    , d_hide(initData(&d_hide, false, "hide","Hide gui"))
     , m_gui(NULL) {
         d_simulation.setOption(flow::DataOption::IN);
 
-        c_callback.addInput(&d_hide);
-        c_callback.addCallback([=](){
-            if(!m_gui) return;
-            m_gui->setVisible(d_hide.getValue());
+        flow::qt::QtScheduler::qt_execute_sync([=]() {
+            m_gui = new MySofaGuiSync("myqglviewer",std::bind(&SofaGui::onClose,this));
+            m_gui->setupSurfaceFormat();
+            m_gui->show();
         });
 
-        c_hidecallback.addInput(&d_simulation);
-        c_hidecallback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
+        c_callback.addInput(&d_simulation);
+        c_callback.addCallback(std::bind(&SofaGui::createSofaWindow,this));
 
-//        flow::helper::Scheduler::addScheduler(this,std::bind(&SofaGui::update,this),200);
+
     }
 
     virtual ~SofaGui() {
-//        ros2::flow::helper::Scheduler::Scheduler::removeScheduler(this);
-        if (m_gui) delete m_gui;
+        deleteGui();
     }
 
-    void createSofaWindow() {
-        if (m_gui == NULL) {
+    void deleteGui() {
+        if (m_gui) {
             flow::qt::QtScheduler::qt_execute_sync([=]() {
-                sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
-                if (rootNode == NULL) return;
-
-                m_gui = new MySofaGuiSync("myqglviewer");
-                m_gui->show();
-                m_gui->setupSurfaceFormat();
-
-
-
-                if (m_gui->getViewer()->getScene() != rootNode)
-                    m_gui->setScene(rootNode);
-
-//                format.setSwapInterval(0); //Setting an interval value of 0 will turn the vertical refresh syncing off
+                m_gui->setupRoot(NULL);
+                delete m_gui;
+                m_gui = NULL;
             });
         }
     }
 
+    void onClose() {
+//        flow::helper::Scheduler::executeAsync([=](){
+            delete this;
+//        });
+    }
+
+    void createSofaWindow() {
+        if (! d_simulation.isLinked()) d_simulation.beginEdit()->setRoot(NULL);
+
+        flow::qt::QtScheduler::qt_execute_async([=]() {
+            sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
+            m_gui->setupRoot(rootNode);
+        });
+    }
+
 private:
     MySofaGuiSync * m_gui;
+
+
+
 };
 
 }
