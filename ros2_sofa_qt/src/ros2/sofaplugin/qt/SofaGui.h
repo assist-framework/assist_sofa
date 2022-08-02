@@ -193,6 +193,10 @@ public:
         });
     }
 
+    void update() {
+        if (m_gui) m_gui->update();
+    }
+
 private:
     MySofaGuiSync * m_gui;
 

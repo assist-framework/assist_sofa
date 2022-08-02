@@ -49,13 +49,7 @@ public:
         m_root = NULL;
 
         c_scheduler.addInput(&d_scheduler);
-        c_scheduler.addCallback([=]() {
-            if (m_root != NULL) {
-                sofa::simulation::getSimulation()->animate(m_root.get(),m_root->getDt());
-                d_simulation.beginEdit();
-                d_simulation.endEdit();
-            }
-        });
+        c_scheduler.addCallback(std::bind(&SofaSimulation::stepSimulation,this));
 
         c_callback.addInput(&d_filename);
         c_callback.addCallback([=]() {
@@ -89,6 +83,17 @@ public:
 
     sofa::simulation::Node::SPtr getRoot() const { return m_root; }
 
+    void stepSimulation() {
+        if (m_root == NULL) return;
+        sofa::simulation::getSimulation()->animate(m_root.get(),m_root->getDt());
+        d_simulation.beginEdit();
+        d_simulation.endEdit();
+    }
+
+    void reset() {
+        if (m_root == NULL) return;
+        sofa::simulation::getSimulation()->reset(m_root.get());
+    }
 
 private:
     sofa::simulation::Node::SPtr m_root;
