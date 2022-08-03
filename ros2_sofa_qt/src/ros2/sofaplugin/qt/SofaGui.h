@@ -103,6 +103,8 @@ public:
             return;
         }
 
+        if (mSimulation == rootNode) return;
+
         if (mSimulation!=NULL && simulationGraph!=NULL) {
             mSimulation->removeListener(simulationGraph->getListener());
         }
@@ -187,7 +189,7 @@ public:
     void createSofaWindow() {
         if (! d_simulation.isLinked()) d_simulation.beginEdit()->setRoot(NULL);
 
-        flow::qt::QtScheduler::qt_execute_async([=]() {
+        flow::qt::QtScheduler::qt_execute_sync([=]() {
             sofa::simulation::Node::SPtr rootNode = d_simulation.getValue().getRoot();
             m_gui->setupRoot(rootNode);
         });
@@ -195,6 +197,13 @@ public:
 
     void update() {
         if (m_gui) m_gui->update();
+    }
+
+    void reset() {
+        flow::qt::QtScheduler::qt_execute_sync([=]() {
+            if (m_gui)
+                m_gui->resetScene();
+        });
     }
 
 private:

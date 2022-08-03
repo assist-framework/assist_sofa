@@ -86,14 +86,11 @@ public:
     void stepSimulation() {
         if (m_root == NULL) return;
         sofa::simulation::getSimulation()->animate(m_root.get(),m_root->getDt());
-        d_simulation.beginEdit();
-        d_simulation.endEdit();
+//        d_simulation.beginEdit();
+//        d_simulation.endEdit();
     }
 
-    void reset() {
-        if (m_root == NULL) return;
-        sofa::simulation::getSimulation()->reset(m_root.get());
-    }
+
 
 private:
     sofa::simulation::Node::SPtr m_root;
