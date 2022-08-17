@@ -281,6 +281,7 @@ typedef flow::Rigid<3,double> Rigid;
 int regSofaConv = SofaDataFactory::RegisterClass()
 .add_cast<int,int>("int")
 .add_cast<double,double>("double")
+.add_cast<bool,bool>("bool")
 .add_cast<std::string,std::string>("std::string")
 .add_copy<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>("sofa::core::topology::BaseMeshTopology::Edge")
 .add_copy<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>("sofa::core::topology::BaseMeshTopology::Triangle")
