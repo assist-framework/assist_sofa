@@ -6,10 +6,13 @@
 //#include <sofa/core/topology/BaseTopology.h>
 #include <sofa/core/topology/BaseMeshTopology.h>
 
+
 namespace ros2::sofaplugin {
 
 static SofaDataFactory * s_factory = NULL;
 typedef flow::Rigid<3,double> Rigid3dTypes;
+
+
 
 //typedef sofa::defaulttype::RigidCoord<3,double> RigidCoord;
 
