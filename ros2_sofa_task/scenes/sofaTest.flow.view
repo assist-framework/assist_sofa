@@ -1,21 +1,39 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <GuiLocation viewLocation="-3306.04 -722.786 -1698.64 356.906" />
+        <GuiLocation viewLocation="-4527.65 -888.438 -1315.52 1269.14" />
     </Context>
     <DataNode name="DataNode94877108631072">
-        <DataNodeGui position="-2973 -20" size="411 40" />
+        <DataNodeGui position="-3101 44" size="411 118" />
     </DataNode>
     <DataNode name="DataNode94290314335088">
-        <DataNodeGui position="-2436 44" size="347 40" />
+        <DataNodeGui position="-2493 -52" size="347 40" />
     </DataNode>
-    <SofaSimulationLoader name="SofaSimulationLoader94877109513424">
-        <NodeTaskGui position="-3236 -234" />
+    <DataNode name="PositionObjective">
+        <DataNodeGui position="-2044 -36" size="474 118" />
+    </DataNode>
+    <DataNode name="InsertionAuto">
+        <DataNodeGui position="-3780 108" size="242 70" />
+    </DataNode>
+    <DataNode name="DataNode93993467846112">
+        <DataNodeGui position="-1876 140" size="242 136" />
+    </DataNode>
+    <SofaSimulationLoader name="SofaSimulationLoader">
+        <NodeTaskGui position="-3400 -42" />
     </SofaSimulationLoader>
     <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
-        <NodeTaskGui position="-2157 -518" />
+        <NodeTaskGui position="-2269 -278" />
     </SofaSimulationAnimate>
     <RTScheduler name="RTScheduler94290314855864">
-        <NodeTaskGui position="-2805 86" />
+        <NodeTaskGui position="-2597 -266" />
     </RTScheduler>
+    <FromSofaData name="FromSofaData94606453125872">
+        <NodeTaskGui position="-2464 22" />
+    </FromSofaData>
+    <ToSofaData name="ToSofaData94283943328768">
+        <NodeTaskGui position="-3412 86" />
+    </ToSofaData>
+    <FromSofaData name="FromSofaData93993476995840">
+        <NodeTaskGui position="-2464 134" />
+    </FromSofaData>
 </Node>

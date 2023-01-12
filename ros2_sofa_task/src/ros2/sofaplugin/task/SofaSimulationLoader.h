@@ -36,9 +36,7 @@ public:
 
 	virtual void init() override
 	{
-		std::cout<<"INIT BEGIN"<<std::endl;
 		notify_link();
-		std::cout<<"INIT END"<<std::endl;
 	}
 
 

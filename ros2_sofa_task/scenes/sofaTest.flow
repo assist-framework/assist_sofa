@@ -7,8 +7,11 @@
     <RequiredPlugin plugin="ros2_sofa_data" />
     <RequiredPlugin plugin="ros2_sofa_task" />
     <DataNode name="DataNode94877108631072" template="ros2::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="519" />
-    <SofaSimulationLoader name="SofaSimulationLoader94877109513424" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
+    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="1658" />
+    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-2.07429e-06 -8.78573e-06 -0.000122215" />
+    <DataNode name="InsertionAuto" template="bool" value="0" />
+    <DataNode name="DataNode93993467846112" template="bool" value="1" />
+    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
         <OutputLink name="simulation" linked="DataNode94877108631072" />
     </SofaSimulationLoader>
     <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
@@ -18,4 +21,16 @@
     <RTScheduler ellapsed="100" name="RTScheduler94290314855864" printLog="1">
         <OutputLink name="scheduler" linked="DataNode94290314335088" />
     </RTScheduler>
+    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;">
+        <InputLink name="simulation" linked="DataNode94877108631072" />
+        <OutputLink name="data" linked="PositionObjective" />
+    </FromSofaData>
+    <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
+        <InputLink name="data" linked="InsertionAuto" />
+        <OutputLink name="simulation" linked="DataNode94877108631072" />
+    </ToSofaData>
+    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
+        <InputLink name="simulation" linked="DataNode94877108631072" />
+        <OutputLink name="data" linked="DataNode93993467846112" />
+    </FromSofaData>
 </Node>
