@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(ros2_sofa)
+project(ros2_sofa_task)
 
 set(SOFA_INSTALL_DIR "$ENV{SOFA_INSTALL_DIR}" CACHE PATH "Path to install directory")
 
@@ -36,6 +36,7 @@ find_package(Sofa.Simulation.Core REQUIRED)
 find_package(SofaSimulationGraph REQUIRED)
 find_package(SofaSimulationCommon REQUIRED)
 find_package(ros2_flow REQUIRED)
+find_package(ros2_sofa_data REQUIRED)
 
 
 get_property(SOFA_SOURCE_DIR_ALL TARGET SofaFramework PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
@@ -52,7 +53,8 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Simulation.Core
     SofaSimulationGraph
     SofaSimulationCommon
-    ros2_flow)
+    ros2_flow
+    ros2_sofa_data)
 
 create_package()
 

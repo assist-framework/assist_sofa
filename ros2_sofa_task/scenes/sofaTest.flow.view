@@ -1,0 +1,21 @@
+<?xml version="1.0" ?>
+<Node>
+    <Context>
+        <GuiLocation viewLocation="-3306.04 -722.786 -1698.64 356.906" />
+    </Context>
+    <DataNode name="DataNode94877108631072">
+        <DataNodeGui position="-2973 -20" size="411 40" />
+    </DataNode>
+    <DataNode name="DataNode94290314335088">
+        <DataNodeGui position="-2436 44" size="347 40" />
+    </DataNode>
+    <SofaSimulationLoader name="SofaSimulationLoader94877109513424">
+        <NodeTaskGui position="-3236 -234" />
+    </SofaSimulationLoader>
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
+        <NodeTaskGui position="-2157 -518" />
+    </SofaSimulationAnimate>
+    <RTScheduler name="RTScheduler94290314855864">
+        <NodeTaskGui position="-2805 86" />
+    </RTScheduler>
+</Node>

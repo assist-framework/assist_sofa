@@ -1,0 +1,21 @@
+<?xml version="1.0" ?>
+<Node>
+    <RequiredPlugin plugin="ros2_flow" />
+    <RequiredPlugin plugin="ros2_glfw" />
+    <RequiredPlugin plugin="ros2_imgui" />
+    <RequiredPlugin plugin="ros2_node-editor" />
+    <RequiredPlugin plugin="ros2_sofa_data" />
+    <RequiredPlugin plugin="ros2_sofa_task" />
+    <DataNode name="DataNode94877108631072" template="ros2::sofaplugin::DataSofaSimulation" value="" />
+    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="519" />
+    <SofaSimulationLoader name="SofaSimulationLoader94877109513424" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
+        <OutputLink name="simulation" linked="DataNode94877108631072" />
+    </SofaSimulationLoader>
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
+        <InputLink name="scheduler" linked="DataNode94290314335088" />
+        <InOutLink name="simulation" linked="DataNode94877108631072" />
+    </SofaSimulationAnimate>
+    <RTScheduler ellapsed="100" name="RTScheduler94290314855864" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94290314335088" />
+    </RTScheduler>
+</Node>

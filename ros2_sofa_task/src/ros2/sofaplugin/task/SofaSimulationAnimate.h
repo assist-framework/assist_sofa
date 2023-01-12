@@ -1,0 +1,45 @@
+#pragma once
+
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/model/TaskNode.h>
+#include <SofaSimulationGraph/DAGSimulation.h>
+#include <SofaSimulationCommon/init.h>
+#include <sofa/simulation/Node.h>
+#include <SofaSimulationGraph/init.h>
+#include <sofa/helper/system/FileRepository.h>
+#include <sofa/helper/system/SetDirectory.h>
+#include <sofa/core/objectmodel/BaseNode.h>
+#include <sofa/simulation/graph/DAGNode.h>
+
+#include <ros2/sofaplugin/data/SofaSimulation.h>
+#include <ros2/flow/components/RTScheduler.h>
+#include <ros2/flow/type/FileName.h>
+
+
+namespace ros2::sofaplugin {
+
+class SofaSimulationAnimate : public flow::TaskNode {
+public:
+
+
+	flow::DataLinkIn<flow::DataRTScheduler> d_scheduler;
+	flow::DataLinkInOut<DataSofaSimulation> d_simulation;
+
+
+	SofaSimulationAnimate()
+	: d_scheduler(initLink(&d_scheduler, "scheduler","Simulation data"))
+	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+	{
+		d_simulation.setOption(flow::LinkOption::REQUIRED|flow::LinkOption::NO_CALLBACK);
+	}
+
+	virtual void execute() override
+	{
+		if (d_simulation->getValue().getRoot() == NULL) return;
+		sofa::simulation::getSimulation()->animate(d_simulation->getValue().getRoot().get(),d_simulation->getValue().getRoot()->getDt());
+
+	}
+
+};
+
+}
