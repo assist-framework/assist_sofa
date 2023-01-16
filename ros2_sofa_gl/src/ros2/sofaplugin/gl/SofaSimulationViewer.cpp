@@ -4,7 +4,7 @@
 namespace ros2::sofaplugin::gl {
 
 int SofaSimulationViewerClass = flow::gl::VisualFactory::RegisterClass()
-.add<SofaSimulation,SofaSimulationViewer>();
+.add<DataSofaSimulation,SofaSimulationViewer>();
 
 }
 

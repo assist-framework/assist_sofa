@@ -58,6 +58,8 @@ public:
     }
 
     void update () {
+        if (!m_flowData.getOwner()->linksSatisfied()) return;
+
         fromSofa<FLOW_T,SOFA_T>(m_flowData->beginEdit(),m_dataSofa->getValue());
         m_flowData->endEdit();
 
@@ -77,9 +79,10 @@ public:
     DataToSofa_Copy(std::string type,flow::TaskNode * own)
     : m_type(type)
 	, m_flowData(own->flow::TaskNode::initLink(&m_flowData,"data","Data out"))
-    , m_dataSofa(NULL) {
-
+    , m_dataSofa(NULL)
+    {
 		m_flowData.addListener(this);
+        m_flowData.addOption(flow::LinkOption::REQUIRED);
     }
 
 	~DataToSofa_Copy()
@@ -89,18 +92,18 @@ public:
 
 	virtual void notify_data_change()
 	{
-		std::cout<<"MODIFYING THE DATA"<<std::endl;
-
-		if (!m_dataSofa) return;
+        if (!m_flowData.getOwner()->linksSatisfied()) return;
+        if (!m_dataSofa) return;
 
 		toSofa(m_flowData.getValue(),*m_dataSofa->beginEdit());
 		m_dataSofa->endEdit();
-		std::cout<<"SOFA DATA IS MODIFIED !"<<std::endl;
-
 	};
 
 	virtual void notify_data_deleted()
-	{ } ;
+	{
+
+
+    } ;
 
     void setData(sofa::core::objectmodel::BaseData * data) {
         if (auto tdata = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T>*>(data)) {

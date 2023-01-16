@@ -1,23 +1,20 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="ros2_flow" />
+    <RequiredPlugin plugin="ros2_gl" />
     <RequiredPlugin plugin="ros2_glfw" />
+    <RequiredPlugin plugin="ros2_image_data_widget" />
     <RequiredPlugin plugin="ros2_imgui" />
     <RequiredPlugin plugin="ros2_node-editor" />
     <RequiredPlugin plugin="ros2_sofa_data" />
+    <RequiredPlugin plugin="ros2_sofa_data_widget" />
+    <RequiredPlugin plugin="ros2_sofa_gl" />
     <RequiredPlugin plugin="ros2_sofa_task" />
     <DataNode name="DataNode94877108631072" template="ros2::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="1658" />
-    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-2.07429e-06 -8.78573e-06 -0.000122215" />
+    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="167" />
+    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-2.89541e-06 0.000232118 -0.000104997" />
     <DataNode name="InsertionAuto" template="bool" value="0" />
     <DataNode name="DataNode93993467846112" template="bool" value="1" />
-    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
-        <OutputLink name="simulation" linked="DataNode94877108631072" />
-    </SofaSimulationLoader>
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
-        <InputLink name="scheduler" linked="DataNode94290314335088" />
-        <InOutLink name="simulation" linked="DataNode94877108631072" />
-    </SofaSimulationAnimate>
     <RTScheduler ellapsed="100" name="RTScheduler94290314855864" printLog="1">
         <OutputLink name="scheduler" linked="DataNode94290314335088" />
     </RTScheduler>
@@ -33,4 +30,11 @@
         <InputLink name="simulation" linked="DataNode94877108631072" />
         <OutputLink name="data" linked="DataNode93993467846112" />
     </FromSofaData>
+    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
+        <OutputLink name="simulation" linked="DataNode94877108631072" />
+    </SofaSimulationLoader>
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
+        <InputLink name="scheduler" linked="DataNode94290314335088" />
+        <InOutLink name="simulation" linked="DataNode94877108631072" />
+    </SofaSimulationAnimate>
 </Node>

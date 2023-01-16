@@ -1,7 +1,9 @@
  
 
 add_subdirectory(ros2_sofa_data)
+add_subdirectory(ros2_sofa_data_widget)
 add_subdirectory(ros2_sofa_task)
+add_subdirectory(ros2_sofa_gl)
 
 #if (NOT DEFINED BUILD_FLOW_GL OR ${BUILD_FLOW_GL})
 #    add_subdirectory(ros2_sofa_gl)

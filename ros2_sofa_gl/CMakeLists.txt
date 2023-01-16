@@ -28,8 +28,9 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(ros2_flow_gl REQUIRED)
-find_package(ros2_sofa REQUIRED)
+find_package(ros2_flow REQUIRED)
+find_package(ros2_gl REQUIRED)
+find_package(ros2_sofa_data REQUIRED)
 
 find_package(SofaDefaultType REQUIRED)
 find_package(SofaHelper REQUIRED)
@@ -38,7 +39,7 @@ find_package(Sofa.GL REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
-    ros2_flow_gl ros2_sofa
+    ros2_flow ros2_gl ros2_sofa_data
     SofaDefaultType
     SofaHelper
     Sofa.GL
