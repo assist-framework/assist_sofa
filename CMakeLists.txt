@@ -1,14 +1,15 @@
- 
-
 add_subdirectory(ros2_sofa_data)
-add_subdirectory(ros2_sofa_data_widget)
-add_subdirectory(ros2_sofa_task)
-add_subdirectory(ros2_sofa_gl)
 
-#if (NOT DEFINED BUILD_FLOW_GL OR ${BUILD_FLOW_GL})
-#    add_subdirectory(ros2_sofa_gl)
-#endif()
-#
-#if (NOT DEFINED BUILD_FLOW_QT OR ${BUILD_FLOW_QT})
-#    add_subdirectory(ros2_sofa_qt)
-#endif()
+find_package(ros2_imgui QUIET)
+if(ros2_imgui_FOUND)
+    add_subdirectory(ros2_sofa_widget)
+endif()
+
+find_package(ros2_gl QUIET)
+if(ros2_gl_FOUND)
+    add_subdirectory(ros2_sofa_gl)
+endif()
+
+if (${ros2_sofa_TASK})
+    add_subdirectory(ros2_sofa_task)
+endif()

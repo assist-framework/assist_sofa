@@ -11,10 +11,14 @@
     <RequiredPlugin plugin="ros2_sofa_gl" />
     <RequiredPlugin plugin="ros2_sofa_task" />
     <DataNode name="DataNode94877108631072" template="ros2::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="167" />
-    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-2.89541e-06 0.000232118 -0.000104997" />
+    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="1559" />
+    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-2.21719e-06 -8.74496e-06 -0.00012204" />
     <DataNode name="InsertionAuto" template="bool" value="0" />
     <DataNode name="DataNode93993467846112" template="bool" value="1" />
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
+        <InputLink name="scheduler" linked="DataNode94290314335088" />
+        <InOutLink name="simulation" linked="DataNode94877108631072" />
+    </SofaSimulationAnimate>
     <RTScheduler ellapsed="100" name="RTScheduler94290314855864" printLog="1">
         <OutputLink name="scheduler" linked="DataNode94290314335088" />
     </RTScheduler>
@@ -33,8 +37,7 @@
     <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
         <OutputLink name="simulation" linked="DataNode94877108631072" />
     </SofaSimulationLoader>
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
-        <InputLink name="scheduler" linked="DataNode94290314335088" />
-        <InOutLink name="simulation" linked="DataNode94877108631072" />
-    </SofaSimulationAnimate>
+    <SofaSimulationLoader name="SofaSimulationLoader94658544231552" printLog="1" filename="">
+        <OutputLink name="simulation" linked="~" />
+    </SofaSimulationLoader>
 </Node>
