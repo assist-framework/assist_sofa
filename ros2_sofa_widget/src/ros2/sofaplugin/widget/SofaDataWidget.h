@@ -4,6 +4,7 @@
 #include <ros2/flow/model/DataNode.h>
 #include <ros2/sofaplugin/data/SofaSimulation.h>
 #include <ros2/flow/model/Params.h>
+#include <imgui_internal.h>
 #include <GLFW/glfw3.h>
 
 namespace ros2::sofaplugin {
@@ -85,20 +86,19 @@ public:
 			addTreeObjects(node,width,false);
 		ImGui::EndChildFrame();
 
-		std::list<SofaDataViewer *> deleteObject;
+		std::list<sofa::core::objectmodel::BaseObject *> deleteObject;
 
 		for (auto it = m_viewer.begin(); it != m_viewer.end(); ++it)
 		{
-			if(!(*it)->draw()) deleteObject.push_back(*it);
+			if(!(*it).second->draw()) deleteObject.push_back(it->first);
 		}
 		for (auto it = deleteObject.begin(); it != deleteObject.end(); ++it)
 		{
-			std::list<SofaDataViewer *>::iterator f_it;
-			if((f_it = std::find(m_viewer.begin(), m_viewer.end(),(*it)))!=m_viewer.end())
+			std::map<sofa::core::objectmodel::BaseObject *,SofaDataViewer *>::iterator f_it;
+			if((f_it = m_viewer.find((*it)))!=m_viewer.end())
 			{
-				delete (*f_it);
+				delete (f_it->second);
 				m_viewer.erase(f_it);
-
 			}
 		}
 	}
@@ -113,9 +113,11 @@ public:
 		{
 			for (unsigned i = 0; i < node->getContext()->getObjects(sofa::core::objectmodel::Context::Local).size(); i++)
 			{
-				if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None,ImVec2(width-5,ImGui::GetFontSize())))
+				if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None|ImGuiSelectableFlags_AllowDoubleClick,ImVec2(width-5,ImGui::GetFontSize())))
 				{
-					m_viewer.push_back(new SofaDataViewer(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]));
+					sofa::core::objectmodel::BaseObject * sofaObject = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
+					if(m_viewer.find(sofaObject) == m_viewer.end())
+						m_viewer.insert(std::make_pair(sofaObject, new SofaDataViewer(sofaObject)));
 				}
 			}
 
@@ -132,7 +134,7 @@ public:
 
 private:
 	flow::BaseDataContainer * m_data;
-	std::list<SofaDataViewer * > m_viewer;
+	std::map<sofa::core::objectmodel::BaseObject *, SofaDataViewer * > m_viewer;
 
 };
 
