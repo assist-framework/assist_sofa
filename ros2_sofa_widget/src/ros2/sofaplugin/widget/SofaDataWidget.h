@@ -1,10 +1,12 @@
 #pragma once
 
 #include <ros2/flow/visual/WidgetData.h>
+#include <ros2/flow/model/DataNode.h>
+#include <ros2/sofaplugin/data/SofaSimulation.h>
 #include <ros2/flow/model/Params.h>
 #include <GLFW/glfw3.h>
 
-namespace ros2::flow::sofaplugin {
+namespace ros2::sofaplugin {
 
 class SofaVisualParamsWidget : public ros2::flow::visual::WidgetData {
 public:
@@ -25,4 +27,116 @@ private:
 
 
 
+
+class SofaSimulationWidget : public ros2::flow::visual::WidgetData {
+public:
+
+	SofaSimulationWidget(flow::BaseDataContainer * p) : m_data(p) {}
+
+	class SofaDataViewer
+	{
+	public:
+		SofaDataViewer(sofa::core::objectmodel::BaseObject * object)
+		: m_sofaObject(object)
+		{
+			m_open = true;
+		}
+
+		bool draw()
+		{
+			if(!m_open) return false;
+
+			ImGui::Begin(m_sofaObject->getName().c_str(), &m_open);
+
+			for(auto it = m_sofaObject->getDataFields().begin(); it!=m_sofaObject->getDataFields().end(); ++it)
+			{
+				if(ImGui::TreeNodeEx((*it)->getName().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth))
+				{
+					ImGui::Text((*it)->getValueString().c_str());
+					ImGui::TreePop();
+				}
+			}
+
+			ImGui::End();
+
+			return true;
+		}
+
+		sofa::core::objectmodel::BaseObject * m_sofaObject;
+		bool  m_open;
+	};
+
+    void draw(float width, float height) override
+    {
+		if(m_data == NULL) return;
+		if(height>=0) //Il it is the node widget and not the left pane
+		{
+			ImGui::PushItemWidth(width);
+			ImGui::Text("Tree node view only available on left pane.");
+			ImGui::PopItemWidth();
+			return;
+		}
+
+		sofa::simulation::Node::SPtr root =  dynamic_cast<flow::DataNode<DataSofaSimulation>*>(m_data)->getValue().getRoot();
+		if (root == NULL) return;
+
+		ImGui::BeginChildFrame(reinterpret_cast<unsigned long>(this),ImVec2(width,height - 10),false);
+		if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
+			addTreeObjects(node,width,false);
+		ImGui::EndChildFrame();
+
+		std::list<SofaDataViewer *> deleteObject;
+
+		for (auto it = m_viewer.begin(); it != m_viewer.end(); ++it)
+		{
+			if(!(*it)->draw()) deleteObject.push_back(*it);
+		}
+		for (auto it = deleteObject.begin(); it != deleteObject.end(); ++it)
+		{
+			std::list<SofaDataViewer *>::iterator f_it;
+			if((f_it = std::find(m_viewer.begin(), m_viewer.end(),(*it)))!=m_viewer.end())
+			{
+				delete (*f_it);
+				m_viewer.erase(f_it);
+
+			}
+		}
+	}
+
+	void addTreeObjects(sofa::core::objectmodel::BaseNode * node, float width, bool addTreeNode = true)
+	{
+		bool draw = true;
+		if(addTreeNode)
+			draw = ImGui::TreeNodeEx(node->getName().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth);
+
+		if (draw)
+		{
+			for (unsigned i = 0; i < node->getContext()->getObjects(sofa::core::objectmodel::Context::Local).size(); i++)
+			{
+				if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None,ImVec2(width-5,ImGui::GetFontSize())))
+				{
+					m_viewer.push_back(new SofaDataViewer(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]));
+				}
+			}
+
+			for (unsigned i = 0; i < node->getChildren().size(); i++)
+			{
+				addTreeObjects(node->getChildren()[i],width);
+			}
+
+		}
+		if(addTreeNode && draw)
+			ImGui::TreePop();
+	}
+
+
+private:
+	flow::BaseDataContainer * m_data;
+	std::list<SofaDataViewer * > m_viewer;
+
+};
+
+
+
 }
+

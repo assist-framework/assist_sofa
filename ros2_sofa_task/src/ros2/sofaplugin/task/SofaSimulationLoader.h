@@ -60,6 +60,10 @@ public:
 		sofa::simulation::getSimulation()->init(root.get());
 
 		d_simulation->beginEdit().setRoot(root);
+
+		std::cout<<"d_simulation : "<<d_simulation.operator->()<<std::endl;
+		std::cout<<"d_simulation void : "<<d_simulation->getValueVoid()<<std::endl;
+
 		d_simulation->endEdit();
 
 	}

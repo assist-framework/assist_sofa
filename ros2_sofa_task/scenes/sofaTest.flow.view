@@ -1,11 +1,11 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <GuiLocation viewLocation="-3492.51 -318.362 -2642.51 199.138" />
+        <GuiLocation viewLocation="-3535.01 -373.631 -2600.01 254.407" />
         <GLRenderingFrame camera="0.0496856 0.0622229 0.349308 0.113237 0.870822 -0.209204 0.430209 0.317079 1.38733 0.05126 0.0559519 0.356686 0.0053669 0.754264 0.0163987 0.656344 0.317079 1.38733" backgroundColor="0.651961 0.645945 0.600827" />
     </Context>
     <DataNode name="DataNode94877108631072">
-        <DataNodeGui position="-3101 44" size="411 118" />
+        <DataNodeGui position="-3101 44" size="411 40" />
         <SofaSimulationViewer params="" />
     </DataNode>
     <DataNode name="DataNode94290314335088">
@@ -20,6 +20,12 @@
     <DataNode name="DataNode93993467846112">
         <DataNodeGui position="-1876 140" size="242 136" />
     </DataNode>
+    <SofaSimulationLoader name="SofaSimulationLoader">
+        <NodeTaskGui position="-3400 -42" />
+    </SofaSimulationLoader>
+    <SofaSimulationLoader name="SofaSimulationLoader94658544231552">
+        <NodeTaskGui position="-3364 -218" />
+    </SofaSimulationLoader>
     <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
         <NodeTaskGui position="-2269 -278" />
     </SofaSimulationAnimate>
@@ -35,10 +41,4 @@
     <FromSofaData name="FromSofaData93993476995840">
         <NodeTaskGui position="-2464 134" />
     </FromSofaData>
-    <SofaSimulationLoader name="SofaSimulationLoader">
-        <NodeTaskGui position="-3400 -42" />
-    </SofaSimulationLoader>
-    <SofaSimulationLoader name="SofaSimulationLoader94658544231552">
-        <NodeTaskGui position="-3364 -218" />
-    </SofaSimulationLoader>
 </Node>
