@@ -34,39 +34,6 @@ public:
 
 	SofaSimulationWidget(flow::BaseDataContainer * p) : m_data(p) {}
 
-	class SofaDataViewer
-	{
-	public:
-		SofaDataViewer(sofa::core::objectmodel::BaseObject * object)
-		: m_sofaObject(object)
-		{
-			m_open = true;
-		}
-
-		bool draw()
-		{
-			if(!m_open) return false;
-
-			ImGui::Begin(m_sofaObject->getName().c_str(), &m_open);
-
-			for(auto it = m_sofaObject->getDataFields().begin(); it!=m_sofaObject->getDataFields().end(); ++it)
-			{
-				if(ImGui::TreeNodeEx((*it)->getName().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth))
-				{
-					ImGui::Text((*it)->getValueString().c_str());
-					ImGui::TreePop();
-				}
-			}
-
-			ImGui::End();
-
-			return true;
-		}
-
-		sofa::core::objectmodel::BaseObject * m_sofaObject;
-		bool  m_open;
-	};
-
     void draw(float width, float height) override
     {
 		if(m_data == NULL) return;
@@ -90,14 +57,13 @@ public:
 
 		for (auto it = m_viewer.begin(); it != m_viewer.end(); ++it)
 		{
-			if(!(*it).second->draw()) deleteObject.push_back(it->first);
+			if(!drawSofaObject(*it)) deleteObject.push_back(it->first);
 		}
 		for (auto it = deleteObject.begin(); it != deleteObject.end(); ++it)
 		{
-			std::map<sofa::core::objectmodel::BaseObject *,SofaDataViewer *>::iterator f_it;
+			std::unordered_map<sofa::core::objectmodel::BaseObject *, bool >::iterator f_it;
 			if((f_it = m_viewer.find((*it)))!=m_viewer.end())
 			{
-				delete (f_it->second);
 				m_viewer.erase(f_it);
 			}
 		}
@@ -117,7 +83,7 @@ public:
 				{
 					sofa::core::objectmodel::BaseObject * sofaObject = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
 					if(m_viewer.find(sofaObject) == m_viewer.end())
-						m_viewer.insert(std::make_pair(sofaObject, new SofaDataViewer(sofaObject)));
+						m_viewer.insert(std::make_pair(sofaObject, true));
 				}
 			}
 
@@ -131,10 +97,34 @@ public:
 			ImGui::TreePop();
 	}
 
+	bool drawSofaObject(std::pair<sofa::core::objectmodel::BaseObject * const, bool> & _pair)
+	{
+		if(!_pair.second) return false;
+
+		ImGui::Begin(_pair.first->getName().c_str(), &(_pair.second));
+
+		for(auto it = _pair.first->getDataFields().begin(); it!=_pair.first->getDataFields().end(); ++it)
+		{
+			if(ImGui::TreeNodeEx((*it)->getName().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth))
+			{
+				char * inputChar;
+				int inputSize = (*it)->getValueString().size()+1;
+				inputChar = new char[inputSize];
+				strcpy(inputChar,(*it)->getValueString().c_str());
+				if(ImGui::InputText(" ",inputChar,inputSize,ImGuiInputTextFlags_ReadOnly));
+				ImGui::TreePop();
+			}
+		}
+
+		ImGui::End();
+
+		return true;
+	}
+
 
 private:
 	flow::BaseDataContainer * m_data;
-	std::map<sofa::core::objectmodel::BaseObject *, SofaDataViewer * > m_viewer;
+	std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
 
 };
 
