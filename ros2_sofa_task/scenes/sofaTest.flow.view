@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <GuiLocation viewLocation="-3535.01 -373.631 -2600.01 254.407" />
+        <GuiLocation viewLocation="-3983.7 -1442.53 -731.696 573.468" />
         <GLRenderingFrame camera="0.0496856 0.0622229 0.349308 0.113237 0.870822 -0.209204 0.430209 0.317079 1.38733 0.05126 0.0559519 0.356686 0.0053669 0.754264 0.0163987 0.656344 0.317079 1.38733" backgroundColor="0.651961 0.645945 0.600827" />
     </Context>
     <DataNode name="DataNode94877108631072">
@@ -9,7 +9,7 @@
         <SofaSimulationViewer params="" />
     </DataNode>
     <DataNode name="DataNode94290314335088">
-        <DataNodeGui position="-2493 -52" size="347 40" />
+        <DataNodeGui position="-2493 -356" size="347 40" />
     </DataNode>
     <DataNode name="PositionObjective">
         <DataNodeGui position="-2044 -36" size="474 118" />
@@ -20,6 +20,15 @@
     <DataNode name="DataNode93993467846112">
         <DataNodeGui position="-1876 140" size="242 136" />
     </DataNode>
+    <DataNode name="DataNode94413573474952">
+        <DataNodeGui position="-1972 -468" size="326 40" />
+    </DataNode>
+    <ToSofaData name="ToSofaData94283943328768">
+        <NodeTaskGui position="-3412 86" />
+    </ToSofaData>
+    <FromSofaData name="FromSofaData93993476995840">
+        <NodeTaskGui position="-2464 134" />
+    </FromSofaData>
     <SofaSimulationLoader name="SofaSimulationLoader">
         <NodeTaskGui position="-3400 -42" />
     </SofaSimulationLoader>
@@ -27,18 +36,18 @@
         <NodeTaskGui position="-3364 -218" />
     </SofaSimulationLoader>
     <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
-        <NodeTaskGui position="-2269 -278" />
+        <NodeTaskGui position="-2093 -278" />
     </SofaSimulationAnimate>
     <RTScheduler name="RTScheduler94290314855864">
-        <NodeTaskGui position="-2597 -266" />
+        <NodeTaskGui position="-2805 -298" />
     </RTScheduler>
     <FromSofaData name="FromSofaData94606453125872">
         <NodeTaskGui position="-2464 22" />
     </FromSofaData>
-    <ToSofaData name="ToSofaData94283943328768">
-        <NodeTaskGui position="-3412 86" />
-    </ToSofaData>
-    <FromSofaData name="FromSofaData93993476995840">
-        <NodeTaskGui position="-2464 134" />
-    </FromSofaData>
+    <PyFile name="PyFile94413574788656">
+        <NodeTaskGui position="-2200 -570" />
+    </PyFile>
+    <PyExecute name="PyExecute94413576840288">
+        <NodeTaskGui position="-1444 -394" />
+    </PyExecute>
 </Node>
