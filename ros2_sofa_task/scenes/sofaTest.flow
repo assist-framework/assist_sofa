@@ -22,7 +22,7 @@
         <OutputLink name="simulation" linked="~" />
     </SofaSimulationLoader>
     <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
-        <InputLink name="scheduler" linked="DataNode94290314335088" />
+        <InOutLink name="scheduler" linked="DataNode94290314335088" />
         <InOutLink name="simulation" linked="DataNode94877108631072" />
     </SofaSimulationAnimate>
     <RTScheduler ellapsed="100" name="RTScheduler94290314855864" printLog="1">

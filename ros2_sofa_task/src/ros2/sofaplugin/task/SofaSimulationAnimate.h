@@ -22,7 +22,7 @@ class SofaSimulationAnimate : public flow::TaskNode {
 public:
 
 
-	flow::DataLinkIn<flow::DataRTScheduler> d_scheduler;
+	flow::DataLinkInOut<flow::DataRTScheduler> d_scheduler;
 	flow::DataLinkInOut<DataSofaSimulation> d_simulation;
 
 
