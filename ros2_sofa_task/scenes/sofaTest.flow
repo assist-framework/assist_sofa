@@ -15,8 +15,8 @@
     <RequiredPlugin plugin="ros2_sofa_gl" />
     <RequiredPlugin plugin="ros2_sofa_task" />
     <DataNode name="DataNode94877108631072" template="ros2::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="2523" />
-    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-2.10971e-06 -8.79794e-06 -0.000122184" />
+    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="513" />
+    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-1.7e-05 1.43887e-05 -0.000159842" />
     <DataNode name="InsertionAuto" template="bool" value="0" />
     <DataNode name="DataNode93993467846112" template="bool" value="1" />
     <DataNode name="DataNode94413573474952" template="ros2::python::DataScript" value="" />
@@ -49,7 +49,7 @@
         <OutputLink name="script" linked="DataNode94413573474952" />
     </PyFile>
     <PyExecute name="PyExecute94413576840288" printLog="1" executeOnScriptChange="0">
-        <InputLink name="scheduler" linked="DataNode94290314335088" />
+        <InputLink name="scheduler" linked="SofaSimulationAnimate94144414927440.scheduler" />
         <InputLink name="script" linked="DataNode94413573474952" />
     </PyExecute>
 </Node>

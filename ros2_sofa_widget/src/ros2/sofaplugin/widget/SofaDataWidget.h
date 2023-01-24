@@ -111,7 +111,10 @@ public:
 				int inputSize = (*it)->getValueString().size()+1;
 				inputChar = new char[inputSize];
 				strcpy(inputChar,(*it)->getValueString().c_str());
-				if(ImGui::InputText(" ",inputChar,inputSize,ImGuiInputTextFlags_ReadOnly));
+				if(ImGui::InputText(" ",inputChar,inputSize));
+				{
+					(*it)->read(std::string(inputChar));
+				}
 				ImGui::TreePop();
 			}
 		}
