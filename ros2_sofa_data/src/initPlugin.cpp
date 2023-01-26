@@ -40,6 +40,21 @@ static void initPlugin(void) {
 //#endif
 
 //    return 0;
+
+	std::filesystem::path filepathgl(ros2::flow::helper::PluginRepository::getPluginDirPath() + "/libros2_sofa_gl.so");
+	std::filesystem::path filepath(ros2::flow::helper::PluginRepository::getPluginDirPath() + "/libros2_sofa_widget.so");
+
+	if (!filepath.empty())
+	{
+		flow::helper::PluginRepository::load_plugin(filepath);
+
+	}
+	if (!filepathgl.empty())
+	{
+		flow::helper::PluginRepository::load_plugin(filepathgl);
+
+	}
+
 }
 
 }

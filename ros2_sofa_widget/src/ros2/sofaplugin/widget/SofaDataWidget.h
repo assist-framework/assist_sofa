@@ -108,7 +108,7 @@ public:
 			if(ImGui::TreeNodeEx((*it)->getName().c_str(),ImGuiTreeNodeFlags_SpanAvailWidth))
 			{
 				char * inputChar;
-				int inputSize = (*it)->getValueString().size()+1;
+				int inputSize = std::max(500,(int) ((*it)->getValueString().size())*2);
 				inputChar = new char[inputSize];
 				strcpy(inputChar,(*it)->getValueString().c_str());
 				if(ImGui::InputText(" ",inputChar,inputSize));

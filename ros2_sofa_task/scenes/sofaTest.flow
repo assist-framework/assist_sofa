@@ -14,12 +14,19 @@
     <RequiredPlugin plugin="ros2_sofa_data_widget" />
     <RequiredPlugin plugin="ros2_sofa_gl" />
     <RequiredPlugin plugin="ros2_sofa_task" />
-    <DataNode name="DataNode94877108631072" template="ros2::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="513" />
-    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-1.7e-05 1.43887e-05 -0.000159842" />
+    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="269" />
+    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="4.08243e-06 0.00109278 -2.60524e-05" />
     <DataNode name="InsertionAuto" template="bool" value="0" />
     <DataNode name="DataNode93993467846112" template="bool" value="1" />
     <DataNode name="DataNode94413573474952" template="ros2::python::DataScript" value="" />
+    <DataNode name="DataNode94877108631072" template="ros2::sofaplugin::DataSofaSimulation" value="" />
+    <PyFile name="PyFile94413574788656" printLog="1" filename="../../../../lib/ros2_pylib/ros2_pylib_task/scenes/script_sofa.py">
+        <OutputLink name="script" linked="DataNode94413573474952" />
+    </PyFile>
+    <PyExecute name="PyExecute94413576840288" printLog="1" executeOnScriptChange="0">
+        <InputLink name="scheduler" linked="SofaSimulationAnimate94144414927440.scheduler" />
+        <InputLink name="script" linked="DataNode94413573474952" />
+    </PyExecute>
     <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
         <InputLink name="data" linked="InsertionAuto" />
         <OutputLink name="simulation" linked="DataNode94877108631072" />
@@ -45,11 +52,4 @@
         <InputLink name="simulation" linked="DataNode94877108631072" />
         <OutputLink name="data" linked="PositionObjective" />
     </FromSofaData>
-    <PyFile name="PyFile94413574788656" printLog="1" filename="../../../../lib/ros2_pylib/ros2_pylib_task/scenes/script_sofa.py">
-        <OutputLink name="script" linked="DataNode94413573474952" />
-    </PyFile>
-    <PyExecute name="PyExecute94413576840288" printLog="1" executeOnScriptChange="0">
-        <InputLink name="scheduler" linked="SofaSimulationAnimate94144414927440.scheduler" />
-        <InputLink name="script" linked="DataNode94413573474952" />
-    </PyExecute>
 </Node>
