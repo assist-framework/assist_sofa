@@ -7,19 +7,42 @@
     <RequiredPlugin plugin="ros2_imgui" />
     <RequiredPlugin plugin="ros2_node-editor" />
     <RequiredPlugin plugin="ros2_pybinding_general" />
+    <RequiredPlugin plugin="ros2_pybinding_sofa" />
     <RequiredPlugin plugin="ros2_pylib" />
     <RequiredPlugin plugin="ros2_pylib_data" />
     <RequiredPlugin plugin="ros2_pylib_task" />
+    <RequiredPlugin plugin="ros2_pylib_widget" />
     <RequiredPlugin plugin="ros2_sofa_data" />
     <RequiredPlugin plugin="ros2_sofa_data_widget" />
     <RequiredPlugin plugin="ros2_sofa_gl" />
     <RequiredPlugin plugin="ros2_sofa_task" />
-    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="269" />
-    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="4.08243e-06 0.00109278 -2.60524e-05" />
-    <DataNode name="InsertionAuto" template="bool" value="0" />
-    <DataNode name="DataNode93993467846112" template="bool" value="1" />
+    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="9.99913e-07 0.000451964 -0.00148417" />
+    <DataNode name="DataNode93993467846112" template="bool" value="0" />
     <DataNode name="DataNode94413573474952" template="ros2::python::DataScript" value="" />
-    <DataNode name="DataNode94877108631072" template="ros2::sofaplugin::DataSofaSimulation" value="" />
+    <DataNode name="SofaSimulation" template="ros2::sofaplugin::DataSofaSimulation" value="" />
+    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="92" />
+    <DataNode name="InsertionAuto" template="bool" value="0" />
+    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
+        <InputLink name="simulation" linked="SofaSimulation" />
+        <OutputLink name="data" linked="DataNode93993467846112" />
+    </FromSofaData>
+    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
+        <OutputLink name="simulation" linked="SofaSimulation" />
+    </SofaSimulationLoader>
+    <SofaSimulationLoader name="SofaSimulationLoader94658544231552" printLog="1" filename="">
+        <OutputLink name="simulation" linked="~" />
+    </SofaSimulationLoader>
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
+        <InOutLink name="scheduler" linked="DataNode94290314335088" />
+        <InOutLink name="simulation" linked="SofaSimulation" />
+    </SofaSimulationAnimate>
+    <RTScheduler ellapsed="100" name="RTScheduler94290314855864" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94290314335088" />
+    </RTScheduler>
+    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;">
+        <InputLink name="simulation" linked="SofaSimulation" />
+        <OutputLink name="data" linked="PositionObjective" />
+    </FromSofaData>
     <PyFile name="PyFile94413574788656" printLog="1" filename="../../../../lib/ros2_pylib/ros2_pylib_task/scenes/script_sofa.py">
         <OutputLink name="script" linked="DataNode94413573474952" />
     </PyFile>
@@ -29,27 +52,6 @@
     </PyExecute>
     <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
         <InputLink name="data" linked="InsertionAuto" />
-        <OutputLink name="simulation" linked="DataNode94877108631072" />
+        <OutputLink name="simulation" linked="SofaSimulation" />
     </ToSofaData>
-    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
-        <InputLink name="simulation" linked="DataNode94877108631072" />
-        <OutputLink name="data" linked="DataNode93993467846112" />
-    </FromSofaData>
-    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
-        <OutputLink name="simulation" linked="DataNode94877108631072" />
-    </SofaSimulationLoader>
-    <SofaSimulationLoader name="SofaSimulationLoader94658544231552" printLog="1" filename="">
-        <OutputLink name="simulation" linked="~" />
-    </SofaSimulationLoader>
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
-        <InOutLink name="scheduler" linked="DataNode94290314335088" />
-        <InOutLink name="simulation" linked="DataNode94877108631072" />
-    </SofaSimulationAnimate>
-    <RTScheduler ellapsed="100" name="RTScheduler94290314855864" printLog="1">
-        <OutputLink name="scheduler" linked="DataNode94290314335088" />
-    </RTScheduler>
-    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;">
-        <InputLink name="simulation" linked="DataNode94877108631072" />
-        <OutputLink name="data" linked="PositionObjective" />
-    </FromSofaData>
 </Node>

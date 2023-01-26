@@ -25,6 +25,11 @@ public:
 
 	void setRoot(sofa::simulation::Node::SPtr s) { m_root = s; }
 
+	void stepSimulation() const {
+		sofa::simulation::getSimulation()->animate(m_root.get(),m_root->getDt());
+
+	}
+
 private:
    sofa::simulation::Node::SPtr m_root;
 };

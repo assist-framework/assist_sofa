@@ -1,37 +1,28 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <GuiLocation viewLocation="-2222.13 -674.315 -808.798 275.018" />
+        <GuiLocation viewLocation="-2162.42 -621.328 -594.453 431.873" />
         <GLRenderingFrame camera="0.0496856 0.0622229 0.349308 0.113237 0.870822 -0.209204 0.430209 0.317079 1.38733 0.05126 0.0559519 0.356686 0.0053669 0.754264 0.0163987 0.656344 0.317079 1.38733" backgroundColor="0.651961 0.645945 0.600827" />
     </Context>
-    <DataNode name="DataNode94290314335088">
-        <DataNodeGui position="-2493 -356" size="347 40" />
-    </DataNode>
     <DataNode name="PositionObjective">
         <DataNodeGui position="-2044 -36" size="474 118" />
-    </DataNode>
-    <DataNode name="InsertionAuto">
-        <DataNodeGui position="-3780 108" size="242 70" />
     </DataNode>
     <DataNode name="DataNode93993467846112">
         <DataNodeGui position="-1876 140" size="242 136" />
     </DataNode>
     <DataNode name="DataNode94413573474952">
-        <DataNodeGui position="-1592 -212" size="326 86" />
+        <DataNodeGui position="-1592 -212" size="326 118" />
     </DataNode>
-    <DataNode name="DataNode94877108631072">
+    <DataNode name="SofaSimulation">
         <DataNodeGui position="-3101 44" size="411 40" />
         <SofaSimulationViewer params="" />
     </DataNode>
-    <PyFile name="PyFile94413574788656">
-        <NodeTaskGui position="-1800 -202" />
-    </PyFile>
-    <PyExecute name="PyExecute94413576840288">
-        <NodeTaskGui position="-1156 -282" />
-    </PyExecute>
-    <ToSofaData name="ToSofaData94283943328768">
-        <NodeTaskGui position="-3412 86" />
-    </ToSofaData>
+    <DataNode name="DataNode94290314335088">
+        <DataNodeGui position="-2493 -356" size="347 40" />
+    </DataNode>
+    <DataNode name="InsertionAuto">
+        <DataNodeGui position="-3780 108" size="242 70" />
+    </DataNode>
     <FromSofaData name="FromSofaData93993476995840">
         <NodeTaskGui position="-2464 134" />
     </FromSofaData>
@@ -50,4 +41,13 @@
     <FromSofaData name="FromSofaData94606453125872">
         <NodeTaskGui position="-2464 22" />
     </FromSofaData>
+    <PyFile name="PyFile94413574788656">
+        <NodeTaskGui position="-1800 -202" />
+    </PyFile>
+    <PyExecute name="PyExecute94413576840288">
+        <NodeTaskGui position="-1156 -282" />
+    </PyExecute>
+    <ToSofaData name="ToSofaData94283943328768">
+        <NodeTaskGui position="-3412 86" />
+    </ToSofaData>
 </Node>

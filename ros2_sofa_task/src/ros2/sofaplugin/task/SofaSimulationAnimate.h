@@ -36,7 +36,7 @@ public:
 	virtual void execute() override
 	{
 		if (d_simulation->getValue().getRoot() == NULL) return;
-		sofa::simulation::getSimulation()->animate(d_simulation->getValue().getRoot().get(),d_simulation->getValue().getRoot()->getDt());
+		d_simulation->getValue().stepSimulation();
 
 	}
 

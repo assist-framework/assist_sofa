@@ -11,6 +11,7 @@
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/simulation/UpdateBoundingBoxVisitor.h>
 #include <sofa/gl/DrawToolGL.h>
+#include <sofa/core/visual/VisualLoop.h>
 #include <GL/gl.h>
 #include <sofa/simulation/UpdateContextVisitor.h>
 #include <ros2/flow/helper/Scheduler.h>
@@ -107,28 +108,47 @@ public:
         auto root = simu->getRoot();
         if (root == NULL) return;
 
+		sofa::core::visual::VisualParams * vp = sofa::core::visual::VisualParams::defaultInstance();
+
+		vp->drawTool() = &m_drawTools;
+		vp->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
+		vp->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
+		vp->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+		vp->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
+		vp->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
+		vp->displayFlags().setShowMappings(getFlag("showMappings"));
+		vp->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
+		vp->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
+		vp->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
+		vp->displayFlags().setShowNormals(getFlag("showNormals"));
+
+		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
+		sofa::core::visual::VisualLoop* vloop = root->getVisualLoop();
+
+//		if(vloop)
+//		{
+//			vloop->updateStep(params);
+//			vloop->updateContextStep(vp);
+//			vp->pass() = sofa::core::visual::VisualParams::Std;
+//			sofa::simulation::VisualDrawVisitor act ( vp );
+////			act.setTags(this->getTags());
+//			root->executeVisitor ( &act );
+//			vp->pass() = sofa::core::visual::VisualParams::Transparent;
+//			sofa::simulation::VisualDrawVisitor act2 ( vp );
+////			act2.setTags(this->getTags());
+//			root->executeVisitor ( &act2 );
+//			return;
+//		}
 
 
-        sofa::core::visual::VisualParams * vp = sofa::core::visual::VisualParams::defaultInstance();
 
 
-        vp->drawTool() = &m_drawTools;
-        vp->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
-        vp->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
-        vp->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
-        vp->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
-        vp->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
-        vp->displayFlags().setShowMappings(getFlag("showMappings"));
-        vp->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
-        vp->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
-        vp->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
-        vp->displayFlags().setShowNormals(getFlag("showNormals"));
 
 
 
         root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
-        root->execute<sofa::simulation::VisualInitVisitor>(sofa::core::ExecParams::defaultInstance());
-        root->execute<sofa::simulation::VisualUpdateVisitor>(sofa::core::ExecParams::defaultInstance());
+        root->execute<sofa::simulation::VisualInitVisitor>(params);
+        root->execute<sofa::simulation::VisualUpdateVisitor>(params);
 
         //TODO: Make show wireframe to work
         m_drawTools.setPolygonMode(0,getFlag("showWireFrame"));
