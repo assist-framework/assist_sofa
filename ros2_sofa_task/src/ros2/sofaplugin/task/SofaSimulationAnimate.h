@@ -24,18 +24,20 @@ public:
 
 	flow::DataLinkInOut<flow::DataRTScheduler> d_scheduler;
 	flow::DataLinkInOut<DataSofaSimulation> d_simulation;
+	flow::Params<bool> p_animate;
 
 
 	SofaSimulationAnimate()
 	: d_scheduler(initLink(&d_scheduler, "scheduler","Simulation data"))
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+	, p_animate(initParams(&p_animate, false, "animate","Simulation data"))
 	{
 		d_simulation.setOption(flow::LinkOption::REQUIRED|flow::LinkOption::NO_CALLBACK);
 	}
 
 	virtual void execute() override
 	{
-		if (d_simulation->getValue().getRoot() == NULL) return;
+		if ((d_simulation->getValue().getRoot() == NULL) || (!p_animate.getValue()) ) return;
 		d_simulation->getValue().stepSimulation();
 
 	}
