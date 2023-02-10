@@ -16,11 +16,11 @@
     <RequiredPlugin plugin="ros2_sofa_data_widget" />
     <RequiredPlugin plugin="ros2_sofa_gl" />
     <RequiredPlugin plugin="ros2_sofa_task" />
-    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="9.99913e-07 0.000451964 -0.00148417" />
-    <DataNode name="DataNode93993467846112" template="bool" value="0" />
+    <DataNode name="PositionObjective" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="" />
+    <DataNode name="DataNode93993467846112" template="bool" value="1" />
     <DataNode name="DataNode94413573474952" template="ros2::python::DataScript" value="" />
     <DataNode name="SofaSimulation" template="ros2::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="92" />
+    <DataNode name="DataNode94290314335088" template="ros2::flow::DataRTScheduler" value="269" />
     <DataNode name="InsertionAuto" template="bool" value="0" />
     <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
         <InputLink name="simulation" linked="SofaSimulation" />
@@ -32,7 +32,7 @@
     <SofaSimulationLoader name="SofaSimulationLoader94658544231552" printLog="1" filename="">
         <OutputLink name="simulation" linked="~" />
     </SofaSimulationLoader>
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1">
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="0">
         <InOutLink name="scheduler" linked="DataNode94290314335088" />
         <InOutLink name="simulation" linked="SofaSimulation" />
     </SofaSimulationAnimate>
