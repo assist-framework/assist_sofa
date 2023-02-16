@@ -36,7 +36,8 @@ find_package(Sofa.Simulation.Core REQUIRED)
 find_package(SofaSimulationGraph REQUIRED)
 find_package(SofaSimulationCommon REQUIRED)
 find_package(ros2_flow REQUIRED)
-find_package(ros2_sofa REQUIRED)
+find_package(ros2_sofa_data REQUIRED)
+find_package(ros2_cv_data REQUIRED)
 find_package(SofaCUDA REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(RegistrationConstraint REQUIRED)
@@ -56,7 +57,8 @@ target_link_libraries(${PROJECT_NAME}
     SofaSimulationGraph
     SofaSimulationCommon
     ros2_flow
-    ros2_sofa
+    ros2_sofa_data
+    ros2_cv_data
     SofaCUDA
     RegistrationConstraint
         ZLIB::ZLIB)

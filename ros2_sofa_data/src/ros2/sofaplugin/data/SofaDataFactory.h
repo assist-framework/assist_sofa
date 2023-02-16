@@ -39,7 +39,7 @@ public:
 	, m_flowData(own->flow::TaskNode::initLink(&m_flowData,"data","Data out"))
     , m_dataSofa(NULL) {
 //        m_flowData.setName("data");
-//        m_flowData.setOption(flow::DataOption::OUT|flow::DataOption::NO_SAVE);
+//        m_flowData.setOption(flow::LinkOption::REQUIRED);
 //        m_flowData.setOwner(own);
         c_callback.addCallback([=]() { update(); });
     }
@@ -58,7 +58,8 @@ public:
     }
 
     void update () {
-        if (!m_flowData.getOwner()->linksSatisfied()) return;
+
+        if (!m_flowData.isConnected() || !m_flowData.getOwner()->linksSatisfied()) return;
 
         fromSofa<FLOW_T,SOFA_T>(m_flowData->beginEdit(),m_dataSofa->getValue());
         m_flowData->endEdit();
