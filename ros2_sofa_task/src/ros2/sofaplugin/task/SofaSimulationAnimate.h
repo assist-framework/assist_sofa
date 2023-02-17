@@ -14,6 +14,7 @@
 #include <ros2/sofaplugin/data/SofaSimulation.h>
 #include <ros2/flow/components/RTScheduler.h>
 #include <ros2/flow/type/FileName.h>
+#include <ros2/sofaplugin/data/SofaSimulation.h>
 
 
 namespace ros2::sofaplugin {
@@ -37,9 +38,10 @@ public:
 
 	virtual void execute() override
 	{
-		if ((d_simulation->getValue().getRoot() == NULL) || (!p_animate.getValue()) ) return;
-		d_simulation->getValue().stepSimulation();
-
+		if (!((d_simulation->getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
+		{
+			d_simulation->getValue().stepSimulation();
+		}
 	}
 
 };

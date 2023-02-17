@@ -123,7 +123,7 @@ public:
 		vp->displayFlags().setShowNormals(getFlag("showNormals"));
 
 		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
-		sofa::core::visual::VisualLoop* vloop = root->getVisualLoop();
+//		sofa::core::visual::VisualLoop* vloop = root->getVisualLoop();
 
 //		if(vloop)
 //		{
