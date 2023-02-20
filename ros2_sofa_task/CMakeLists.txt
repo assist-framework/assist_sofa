@@ -33,8 +33,8 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(SofaFramework REQUIRED)
 find_package(Sofa.Core REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)
-find_package(SofaSimulationGraph REQUIRED)
-find_package(SofaSimulationCommon REQUIRED)
+find_package(Sofa.Simulation.Graph REQUIRED)
+find_package(Sofa.Simulation.Common REQUIRED)
 find_package(ros2_flow REQUIRED)
 find_package(ros2_sofa_data REQUIRED)
 
@@ -51,8 +51,8 @@ target_link_libraries(${PROJECT_NAME}
     SofaFramework
     Sofa.Core
     Sofa.Simulation.Core
-    SofaSimulationGraph
-    SofaSimulationCommon
+    Sofa.Simulation.Graph
+    Sofa.Simulation.Common
     ros2_flow
     ros2_sofa_data)
 

@@ -2,10 +2,10 @@
 
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <ros2/flow/model/TaskNode.h>
-#include <SofaSimulationGraph/DAGSimulation.h>
-#include <SofaSimulationCommon/init.h>
+#include <sofa/simulation/graph/DAGSimulation.h>
+#include <sofa/simulation/common/init.h>
 #include <sofa/simulation/Node.h>
-#include <SofaSimulationGraph/init.h>
+#include <sofa/simulation/graph/init.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/core/objectmodel/BaseNode.h>
