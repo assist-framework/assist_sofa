@@ -58,7 +58,7 @@
         </Node>
 
         <Node name="OmniControler">
-                <GeomagicDriver name="omni" deviceName="Default Device" tags="sensable" scale="3" posDevice="0 -19.6532 26.4343 -0.290029 0.714015 -0.0104045 -0.637148" omniVisu="0" positionBase="0 0 0" orientationBase="0 1 0 0" orientationTool="0 0.707107 0 0.707107" />
+                <GeomagicDriver name="omni" deviceName="Default Device" initVisual="false" tags="sensable" scale="3" posDevice="0 -19.6532 26.4343 -0.290029 0.714015 -0.0104045 -0.637148" omniVisu="0" positionBase="0 0 0" orientationBase="0 1 0 0" orientationTool="0 0.707107 0 0.707107" />
                 <MechanicalObject name="ms" template="Rigid" position="@omni.posDevice" free_position="@omni.posDevice" showObject="true" showObjectScale="0" />
 <!--                <ReadState filename="posNeedle" />-->
 
