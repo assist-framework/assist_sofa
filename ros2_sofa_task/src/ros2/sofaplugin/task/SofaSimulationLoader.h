@@ -43,7 +43,7 @@ public:
 	virtual void execute() override
 	{
 		if (d_filename.getValue().empty()) return;
-		if (!d_simulation.isSatisfied()) return;
+		if (!d_simulation.isConnected()) return;
 
 
 		sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
