@@ -135,19 +135,36 @@ public:
         auto root = simu->getRoot();
         if (root == NULL) return;
 
-		sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
-		vparams->drawTool() = &m_drawTools;
-		vparams->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
-		vparams->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
-		vparams->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
-		vparams->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
-		vparams->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
-		vparams->displayFlags().setShowMappings(getFlag("showMappings"));
-		vparams->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
-		vparams->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
-		vparams->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
-		vparams->displayFlags().setShowNormals(getFlag("showNormals"));
+
+        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
+
+        vparams->drawTool() = &m_drawTools;
+        vparams->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
+        vparams->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
+        vparams->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+        vparams->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
+        vparams->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
+        vparams->displayFlags().setShowMappings(getFlag("showMappings"));
+        vparams->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
+        vparams->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
+        vparams->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
+        vparams->displayFlags().setShowNormals(getFlag("showNormals"));
+
+        glClearDepth(1.0);
+        if(!glIsEnabled(GL_LIGHTING))
+            glEnable(GL_LIGHTING);
+        if(!glIsEnabled(GL_DEPTH_TEST))
+            glEnable(GL_DEPTH_TEST) ;
+
+
+        glShadeModel(GL_SMOOTH);
+        //glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+        glColor4f(1, 1, 1, 1);
+        glDisable(GL_COLOR_MATERIAL);
+
+
+        sofa::simulation::getSimulation()->initTextures(root.get());
 
 		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
 
