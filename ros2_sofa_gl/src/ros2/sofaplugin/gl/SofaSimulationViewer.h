@@ -19,9 +19,24 @@
 
 namespace std {
 
-inline std::istream& operator>>(std::istream& in, std::map<std::string,bool> & ) { return in;}
+inline std::istream& operator>>(std::istream& in, std::map<std::string,bool> & map)
+{
+    std::string tempVal;
 
-inline std::ostream& operator<<(std::ostream& out, const std::map<std::string,bool>& ) { return out; }
+    while(std::getline(in, tempVal, ' '))
+    {
+        map[tempVal] = true;
+    }
+    return in;
+}
+
+inline std::ostream& operator<<(std::ostream& out, const std::map<std::string,bool>& map)
+{
+    for(auto item : map)
+        if(item.second)
+            out<<item.first<<" ";
+    return out;
+}
 
 }
 
@@ -38,29 +53,35 @@ public:
     , d_params(initParams(&d_params , "params",  "Visual Params")) {
         sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
-        vparams->displayFlags().setShowVisualModels(true);
-
         vparams->drawTool() = &m_drawTools;
         vparams->setSupported(sofa::core::visual::API_OpenGL);
 
         std::map<std::string,bool> & flags = d_params.beginEdit();
-//        flags["showAll"] = false;
-//        flags["showVisual"] = true;
-        flags["showVisualModels"] = true;
-//        flags["showBehavior"] = false;
-        flags["showBehaviorModels"] = false;
-//        flags["showForceFields"] = false;
-        flags["showInteractionForceFields"] = false;
-//        flags["showCollision"] = false;
-        flags["showCollisionModels"] = false;
-        flags["showBoundingCollisionModels"] = false;
-//        flags["showMapping"] = false;
-        flags["showMappings"] = false;
-        flags["showMechanicalMappings"] = false;
-//        flags["showOptions"] = false;
-        flags["showAdvancedRendering"] = false;
-        flags["showWireFrame"] = false;
-        flags["showNormals"] = false;
+
+        if(!flagExists(std::string("showVisualModels")))
+            flags["showVisualModels"] = false;
+        if(!flagExists(std::string("showBehaviorModels")))
+            flags["showBehaviorModels"] = false;
+        if(!flagExists(std::string("showForceFields")))
+            flags["showForceFields"] = false;
+        if(!flagExists(std::string("showInteractionForceFields")))
+            flags["showInteractionForceFields"] = false;
+        if(!flagExists(std::string("showCollisionModels")))
+            flags["showCollisionModels"] = false;
+        if(!flagExists(std::string("showBoundingCollisionModels")))
+            flags["showBoundingCollisionModels"] = false;
+        if(!flagExists(std::string("showVisualMappings")))
+            flags["showVisualMappings"]   = false;
+        if(!flagExists(std::string("showMechanicalMappings")))
+            flags["showMechanicalMappings"] = false;
+        if(!flagExists(std::string("showOptions")))
+            flags["showOptions"]   = false;
+        if(!flagExists(std::string("showAdvancedRendering")))
+            flags["showAdvancedRendering"] = false;
+        if(!flagExists(std::string("showWireFrame")))
+            flags["showWireFrame"] = false;
+        if(!flagExists(std::string("showNormals")))
+            flags["showNormals"]   = false;
         d_params.endEdit();
     }
 
@@ -104,6 +125,11 @@ public:
          it->second = flag;
     }
 
+    bool flagExists(const std::string & str) {
+        std::map<std::string,bool> & flags = d_params.beginEdit();
+        return flags.find(str)!=flags.cend();
+    }
+
 
     void draw(DataSofaSimulation * simu) override {
         auto root = simu->getRoot();
@@ -124,23 +150,6 @@ public:
 		vparams->displayFlags().setShowNormals(getFlag("showNormals"));
 
 		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
-//		sofa::core::visual::VisualLoop* vloop = root->getVisualLoop();
-
-//		if(vloop)
-//		{
-//			vloop->updateStep(params);
-//			vloop->updateContextStep(vp);
-//			vparams->pass() = sofa::core::visual::VisualParams::Std;
-//			sofa::simulation::VisualDrawVisitor act ( vp );
-////			act.setTags(this->getTags());
-//			root->executeVisitor ( &act );
-//			vparams->pass() = sofa::core::visual::VisualParams::Transparent;
-//			sofa::simulation::VisualDrawVisitor act2 ( vp );
-////			act2.setTags(this->getTags());
-//			root->executeVisitor ( &act2 );
-//			return;
-//		}
-
 
         if (root->visualManager.empty())
         {
@@ -181,26 +190,7 @@ public:
             for (rit = rbegin; rit != rend; ++rit)
                 (*rit)->postDrawScene(vparams);
         }
-//
-//
-//
-//
-//        root->execute<sofa::simulation::UpdateVisualContextVisitor>(vp);
-//        root->execute<sofa::simulation::VisualInitVisitor>(params);
-//        root->execute<sofa::simulation::VisualUpdateVisitor>(params);
-//
-//        //TODO: Make show wireframe to work
-//        m_drawTools.setPolygonMode(0,getFlag("showWireFrame"));
-//
-//        vparams->pass() = sofa::core::visual::VisualParams::Std;
-//        sofa::simulation::VisualDrawVisitor vdv( vp );
-//        root->executeVisitor(&vdv);
-//
-//        m_drawTools.setPolygonMode(0,getFlag("showWireFrame"));
-//
-//        vparams->pass() = sofa::core::visual::VisualParams::Transparent;
-//        sofa::simulation::VisualDrawVisitor vdvt(vp);
-//        root->executeVisitor(&vdvt);
+
 
 
         //Update visual params
