@@ -151,6 +151,8 @@ public:
         vparams->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
         vparams->displayFlags().setShowNormals(getFlag("showNormals"));
 
+
+
         glClearDepth(1.0);
         if(!glIsEnabled(GL_LIGHTING))
             glEnable(GL_LIGHTING);
@@ -164,7 +166,15 @@ public:
         glDisable(GL_COLOR_MATERIAL);
 
 
-        sofa::simulation::getSimulation()->initTextures(root.get());
+		static bool initTextures = false;
+		if (!initTextures)
+		{
+			//		std::cout << "-----------------------------------> initTexturesDone\n";
+			//---------------------------------------------------
+        	sofa::simulation::getSimulation()->initTextures(root.get());
+			//---------------------------------------------------
+			initTextures = true;
+		}
 
 		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
 
