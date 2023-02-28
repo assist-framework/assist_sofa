@@ -153,7 +153,7 @@ public:
 
 
 
-        glClearDepth(1.0);
+//        glClearDepth(1.0);
         if(!glIsEnabled(GL_LIGHTING))
             glEnable(GL_LIGHTING);
         if(!glIsEnabled(GL_DEPTH_TEST))
@@ -163,18 +163,10 @@ public:
         glShadeModel(GL_SMOOTH);
         //glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
         glColor4f(1, 1, 1, 1);
-        glDisable(GL_COLOR_MATERIAL);
+//        glDisable(GL_COLOR_MATERIAL);
 
+		sofa::simulation::getSimulation()->initTextures(root.get());
 
-		static bool initTextures = false;
-		if (!initTextures)
-		{
-			//		std::cout << "-----------------------------------> initTexturesDone\n";
-			//---------------------------------------------------
-        	sofa::simulation::getSimulation()->initTextures(root.get());
-			//---------------------------------------------------
-			initTextures = true;
-		}
 
 		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
 
