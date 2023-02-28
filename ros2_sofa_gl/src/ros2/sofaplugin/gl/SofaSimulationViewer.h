@@ -161,9 +161,9 @@ public:
 
 
         glShadeModel(GL_SMOOTH);
-        //glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
         glColor4f(1, 1, 1, 1);
-//        glDisable(GL_COLOR_MATERIAL);
+        glDisable(GL_COLOR_MATERIAL);
 
 		sofa::simulation::getSimulation()->initTextures(root.get());
 
