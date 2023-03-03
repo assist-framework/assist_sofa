@@ -5,6 +5,7 @@
 #include <ros2/flow/model/Base.h>
 #include <ros2/flow/model/TaskNode.h>
 #include <ros2/flow/model/Links.h>
+#include <ros2/flow/helper/AdvancedTimer.h>
 
 namespace ros2::sofaplugin {
 
@@ -36,6 +37,7 @@ public:
 
     DataFromSofa_Copy(std::string type,flow::TaskNode * own)
     : m_type(type)
+	, m_owner(own)
 	, m_flowData(own->flow::TaskNode::initLink(&m_flowData,"data","Data out"))
     , m_dataSofa(NULL) {
 //        m_flowData.setName("data");
@@ -59,15 +61,18 @@ public:
 
     void update () {
 
+		flow::helper::AdvancedTimer::stepBegin(m_owner->getName());
         if (!m_flowData.isConnected() || !m_flowData.getOwner()->linksSatisfied()) return;
 
         fromSofa<FLOW_T,SOFA_T>(m_flowData->beginEdit(),m_dataSofa->getValue());
         m_flowData->endEdit();
+		flow::helper::AdvancedTimer::stepEnd(m_owner->getName());
 
     }
 
 private:
     std::string m_type;
+	flow::TaskNode * m_owner;
     flow::DataLinkOut<FLOW_T> m_flowData;
     sofa::core::objectmodel::Data<SOFA_T> * m_dataSofa;
     sofa::core::objectmodel::DataCallback c_callback;
@@ -79,6 +84,7 @@ public:
 
     DataToSofa_Copy(std::string type,flow::TaskNode * own)
     : m_type(type)
+	, m_owner(own)
 	, m_flowData(own->flow::TaskNode::initLink(&m_flowData,"data","Data out"))
     , m_dataSofa(NULL)
     {
@@ -93,11 +99,15 @@ public:
 
 	virtual void notify_data_change()
 	{
+		flow::helper::AdvancedTimer::stepBegin(m_owner->getName());
+
         if (!m_flowData.getOwner()->linksSatisfied()) return;
         if (!m_dataSofa) return;
 
 		toSofa(m_flowData.getValue(),*m_dataSofa->beginEdit());
 		m_dataSofa->endEdit();
+		flow::helper::AdvancedTimer::stepEnd(m_owner->getName());
+
 	};
 
 	virtual void notify_data_deleted()
@@ -117,6 +127,7 @@ public:
 
 private:
     std::string m_type;
+	flow::TaskNode * m_owner;
 	flow::DataLinkIn<FLOW_T> m_flowData;
     sofa::core::objectmodel::Data<SOFA_T> * m_dataSofa;
 };

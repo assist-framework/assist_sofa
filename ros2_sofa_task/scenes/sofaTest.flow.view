@@ -1,9 +1,10 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
+        <TimerScheduler timeIntegration="1000" />
         <MainViewDrawingContainer drawnItems="Node view, GL Render" />
-        <GuiLocation viewLocation="-4222.91 -562.779 -2159.9 885.752" />
         <GLRenderingFrame camera="-0.0583678 0.113786 0.317237 0.0867059 0.770578 -0.291223 0.560251 0.122043 1.38733 -0.0784271 0.0825046 0.321046 0.0867059 0.770578 -0.291223 0.560251 0.201722 1.38733" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
+        <GuiLocation viewLocation="-4222.91 -562.779 -2159.9 885.752" />
     </Context>
     <DataNode name="PositionObjective">
         <DataNodeGui position="-1980 -100" size="474 40" />
@@ -12,8 +13,8 @@
         <DataNodeGui position="-1876 140" size="242 136" />
     </DataNode>
     <DataNode name="SofaSimulation">
-        <DataNodeGui position="-3101 44" size="411 40" />
         <SofaSimulationViewer params="" />
+        <DataNodeGui position="-3101 44" size="411 40" />
     </DataNode>
     <DataNode name="DataNode94290314335088">
         <DataNodeGui position="-2436 -436" size="347 40" />
@@ -33,18 +34,6 @@
     <DataNode name="DataNode94443992409528">
         <DataNodeGui position="-2196 -708" size="326 40" />
     </DataNode>
-    <ToSofaData name="ToSofaData94283943328768">
-        <NodeTaskGui position="-3412 86" />
-    </ToSofaData>
-    <PyFile name="PyFile94113852997744">
-        <NodeTaskGui position="-2136 -246" />
-    </PyFile>
-    <PyExecute name="PyExecute94113853460944">
-        <NodeTaskGui position="-1524 -326" />
-    </PyExecute>
-    <ToSofaData name="ToSofaData94113853875616">
-        <NodeTaskGui position="-3412 278" />
-    </ToSofaData>
     <FromSofaData name="FromSofaData94113854032816">
         <NodeTaskGui position="-2468 374" />
     </FromSofaData>
@@ -69,4 +58,16 @@
     <PyExecute name="PyExecute94443992824992">
         <NodeTaskGui position="-1724.02 -720.86" />
     </PyExecute>
+    <ToSofaData name="ToSofaData94283943328768">
+        <NodeTaskGui position="-3412 86" />
+    </ToSofaData>
+    <PyFile name="PyFile94113852997744">
+        <NodeTaskGui position="-2136 -246" />
+    </PyFile>
+    <PyExecute name="PyExecute94113853460944">
+        <NodeTaskGui position="-1524 -326" />
+    </PyExecute>
+    <ToSofaData name="ToSofaData94113853875616">
+        <NodeTaskGui position="-3412 278" />
+    </ToSofaData>
 </Node>
