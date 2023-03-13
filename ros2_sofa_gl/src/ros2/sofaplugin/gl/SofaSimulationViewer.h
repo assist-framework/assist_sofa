@@ -165,9 +165,15 @@ public:
         glColor4f(1, 1, 1, 1);
         glDisable(GL_COLOR_MATERIAL);
 
-		sofa::simulation::getSimulation()->initTextures(root.get());
+		if(!m_initVisual)
+		{
+			sofa::simulation::getSimulation()->initTextures(root.get());
+			m_initVisual = true;
+		}
+		sofa::simulation::getSimulation()->updateVisual(root.get());
 
 
+		vparams->update();
 		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
 
         if (root->visualManager.empty())
