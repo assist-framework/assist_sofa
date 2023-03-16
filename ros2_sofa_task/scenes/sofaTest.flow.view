@@ -1,10 +1,10 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
+        <MainViewDrawingContainer drawnItems="GL Render" />
+        <GLRenderingFrame camera="AbsoluteCamera -0.145075 0.106322 0.382741 -0.168765 -0.418888 0.000116084 0.892217 40 1.38797 -0.105603 0.106198 0.428224 -0.163708 -0.379973 -0.00368283 0.910388 40" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
+        <GuiLocation viewLocation="-4074.27 -1183.68 -828.82 798.138" />
         <TimerScheduler timeIntegration="1000" printLog="0" />
-        <MainViewDrawingContainer drawnItems="Node view, GL Render" />
-        <GLRenderingFrame camera="-0.0583678 0.113786 0.317237 0.142026 0.886748 -0.238737 0.369473 0.122043 1.38733 -0.0784271 0.0825046 0.321046 0.0867059 0.770578 -0.291223 0.560251 0.201722 1.38733" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
-        <GuiLocation viewLocation="-4222.91 -562.779 -2159.9 885.752" />
     </Context>
     <DataNode name="PositionObjective">
         <DataNodeGui position="-1980 -100" size="474 40" />
@@ -34,18 +34,6 @@
     <DataNode name="DataNode94443992409528">
         <DataNodeGui position="-2196 -708" size="326 40" />
     </DataNode>
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
-        <NodeTaskGui position="-2036 -474" />
-    </SofaSimulationAnimate>
-    <FromSofaData name="FromSofaData94606453125872">
-        <NodeTaskGui position="-2464 22" />
-    </FromSofaData>
-    <PyFile name="PyFile94443992352592">
-        <NodeTaskGui position="-2440 -746" />
-    </PyFile>
-    <PyExecute name="PyExecute94443992824992">
-        <NodeTaskGui position="-1724.02 -720.86" />
-    </PyExecute>
     <ToSofaData name="ToSofaData94283943328768">
         <NodeTaskGui position="-3412 86" />
     </ToSofaData>
@@ -70,4 +58,16 @@
     <RTScheduler name="RTScheduler94290314855864">
         <NodeTaskGui position="-2661 -474" />
     </RTScheduler>
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
+        <NodeTaskGui position="-2036 -474" />
+    </SofaSimulationAnimate>
+    <FromSofaData name="FromSofaData94606453125872">
+        <NodeTaskGui position="-2464 22" />
+    </FromSofaData>
+    <PyFile name="PyFile94443992352592">
+        <NodeTaskGui position="-2440 -746" />
+    </PyFile>
+    <PyExecute name="PyExecute94443992824992">
+        <NodeTaskGui position="-1724.02 -720.86" />
+    </PyExecute>
 </Node>

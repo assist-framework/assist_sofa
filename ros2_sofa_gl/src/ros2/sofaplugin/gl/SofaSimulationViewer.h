@@ -4,7 +4,8 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
-#include <ros2/flow/gl/VisualModel.h>
+#include <ros2/flow/gl/visual/VisualModel.h>
+
 #include <ros2/sofaplugin/data/SofaSimulation.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/VisualVisitor.h>
