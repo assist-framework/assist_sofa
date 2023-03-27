@@ -2,7 +2,6 @@
 <Node>
     <Context>
         <MainViewDrawingContainer drawnItems="GL Render, Node view" />
-        <CustomGUIDraw drawnObjects="SharedControlGUI" />
         <LeftPaneViewDrawingContainer drawnItems="GUI, Context" />
         <GLRenderingFrame camera="AbsoluteCamera -0.145075 0.106322 0.382741 -0.168765 -0.418888 0.000116084 0.892217 40 1.38794 -0.105603 0.106198 0.428224 -0.163708 -0.379973 -0.00368283 0.910388 40" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
         <GuiLocation viewLocation="-2991.04 -957.776 -745.708 344.891" />

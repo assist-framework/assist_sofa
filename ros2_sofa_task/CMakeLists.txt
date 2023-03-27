@@ -35,6 +35,7 @@ find_package(Sofa.Core REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)
 find_package(Sofa.Simulation.Graph REQUIRED)
 find_package(Sofa.Simulation.Common REQUIRED)
+find_package(Sofa.Component.Constraint.Lagrangian REQUIRED)
 find_package(ros2_flow REQUIRED)
 find_package(ros2_sofa_data REQUIRED)
 
@@ -53,6 +54,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Simulation.Core
     Sofa.Simulation.Graph
     Sofa.Simulation.Common
+    Sofa.Component.Constraint.Lagrangian
     ros2_flow
     ros2_sofa_data)
 
