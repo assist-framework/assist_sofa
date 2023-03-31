@@ -1,0 +1,76 @@
+<?xml version="1.0" ?>
+<Node>
+    <Context>
+        <LeftPaneViewDrawingContainer drawnItems="GUI, Context" />
+        <MainViewDrawingContainer drawnItems="GL Render, Node view" />
+        <GLRenderingFrame camera="AbsoluteCamera -0.0874261 0.102422 0.448224 -0.158357 -0.362893 -0.00634951 0.918255 40 1.38793 -0.105603 0.106198 0.428224 -0.163708 -0.379973 -0.00368283 0.910388 40" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
+        <GuiLocation viewLocation="-2735.64 24.3536 -1388.44 805.954" />
+        <TimerScheduler timeIntegration="1000" printLog="0" />
+    </Context>
+    <DataNode name="PositionObjective">
+        <DataNodeGui position="-1980 -100" size="474 40" />
+    </DataNode>
+    <DataNode name="DataNode93993467846112">
+        <DataNodeGui position="-1876 140" size="242 136" />
+    </DataNode>
+    <DataNode name="SofaSimulation">
+        <SofaSimulationViewer params="" />
+        <DataNodeGui position="-3101 44" size="425 40" />
+    </DataNode>
+    <DataNode name="DataNode94290314335088">
+        <DataNodeGui position="-2436 -436" size="361 40" />
+    </DataNode>
+    <DataNode name="InsertionAuto">
+        <DataNodeGui position="-3780 108" size="242 70" />
+    </DataNode>
+    <DataNode name="DataNode94113830793848">
+        <DataNodeGui position="-1924 -240" size="340 40" />
+    </DataNode>
+    <DataNode name="SofaInputPoints">
+        <PointCloudDebug scale="0.005" color="1 0 0 1" />
+        <DataNodeGui position="-4331 300" size="789 40" />
+    </DataNode>
+    <DataNode name="SofaOutputPoints">
+        <PointCloudDebug scale="0" color="1 0 0 1" />
+        <DataNodeGui position="-2164 428" size="789 40" />
+    </DataNode>
+    <DataNode name="DataNode94443992409528">
+        <DataNodeGui position="-2196 -708" size="340 40" />
+    </DataNode>
+    <FromSofaData name="FromSofaData94113854032816">
+        <NodeTaskGui position="-2468 374" />
+    </FromSofaData>
+    <FromSofaData name="FromSofaData93993476995840">
+        <NodeTaskGui position="-2464 134" />
+    </FromSofaData>
+    <SofaSimulationLoader name="SofaSimulationLoader">
+        <NodeTaskGui position="-3400 -42" />
+    </SofaSimulationLoader>
+    <RTScheduler name="RTScheduler94290314855864">
+        <NodeTaskGui position="-2661 -474" />
+    </RTScheduler>
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
+        <NodeTaskGui position="-2036 -474" />
+    </SofaSimulationAnimate>
+    <FromSofaData name="FromSofaData94606453125872">
+        <NodeTaskGui position="-2464 22" />
+    </FromSofaData>
+    <PyFile name="PyFile94443992352592">
+        <NodeTaskGui position="-2440 -746" />
+    </PyFile>
+    <PyExecute name="PyExecute94443992824992">
+        <NodeTaskGui position="-1724.02 -720.86" />
+    </PyExecute>
+    <ToSofaData name="ToSofaData94283943328768">
+        <NodeTaskGui position="-3412 86" />
+    </ToSofaData>
+    <PyFile name="PyFile94113852997744">
+        <NodeTaskGui position="-2136 -246" />
+    </PyFile>
+    <PyExecute name="PyExecute94113853460944">
+        <NodeTaskGui position="-1524 -326" />
+    </PyExecute>
+    <ToSofaData name="ToSofaData94113853875616">
+        <NodeTaskGui position="-3412 278" />
+    </ToSofaData>
+</Node>

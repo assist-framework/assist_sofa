@@ -1,0 +1,59 @@
+//#include <assist/sofa/data/FromSofaData.h>
+#include <assist/sofa/data/SofaDataFactory.h>
+#include <assist/core/ObjectFactory.h>
+#include <assist/core/type/RigidTypes.h>
+#include <assist/core/type/Mat.h>
+
+#include <assist/opencv/data/ProjectionTypes.h>
+#include <sofa/defaulttype/RigidTypes.h>
+#include <sofa/registrationcst/ProjectionTypes.h>
+//#include <sofa/core/topology/BaseTopology.h>
+#include <sofa/core/topology/BaseMeshTopology.h>
+
+
+namespace assist::sofaplugin {
+
+static SofaDataFactory * s_factory = NULL;
+
+
+
+
+template<>
+void fromSofa(opencv::ProjectionMatrixData & d_flow,const sofa::registrationcst::ProjectionMatrixData & d_sofa) {
+
+    Mat3x4d flowP;
+
+    for(unsigned i=0; i<3; i++)
+    {
+        for(unsigned j=0; j<4; j++)
+        {
+            flowP[i][j] = d_sofa.getMatrix()[i][j];
+        }
+    }
+    d_flow = opencv::ProjectionMatrixData(flowP);
+}
+
+template<>
+void toSofa(const opencv::ProjectionMatrixData & d_flow, sofa::registrationcst::ProjectionMatrixData& d_sofa) {
+
+    sofa::type::Mat3x4d sofaP;
+
+    for(unsigned i=0; i<3; i++)
+    {
+        for(unsigned j=0; j<4; j++)
+        {
+            sofaP[i][j] = d_flow.getMatrix()[i][j];
+        }
+    }
+    d_sofa = sofa::registrationcst::ProjectionMatrixData(sofaP);
+}
+
+
+
+typedef core::Rigid<3,double> Rigid;
+
+int regSofaConv = SofaDataFactory::RegisterClass()
+.add_copy<opencv::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>("sofa::registrationcst::ProjectionMatrixData")
+;
+}
+

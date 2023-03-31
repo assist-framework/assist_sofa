@@ -1,15 +1,11 @@
-add_subdirectory(ros2_sofa_data)
+add_subdirectory(assist_sofa)
 
-find_package(ros2_imgui QUIET)
-if(ros2_imgui_FOUND)
-    add_subdirectory(ros2_sofa_widget)
+find_package(assist_imgui QUIET)
+if(assist_imgui_FOUND)
+    add_subdirectory(assist_sofa_widget)
 endif()
 
-find_package(ros2_gl QUIET)
-if(ros2_gl_FOUND)
-    add_subdirectory(ros2_sofa_gl)
-endif()
-
-if (${ros2_sofa_TASK})
-    add_subdirectory(ros2_sofa_task)
+find_package(assist_gl QUIET)
+if(assist_gl_FOUND)
+    add_subdirectory(assist_sofa_gl)
 endif()

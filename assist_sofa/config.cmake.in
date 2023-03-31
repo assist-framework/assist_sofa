@@ -1,0 +1,13 @@
+# CMake package configuration file for the plugin
+
+@PACKAGE_GUARD@
+@PACKAGE_INIT@
+
+find_package( Eigen3 REQUIRED )
+find_package(SofaFramework REQUIRED)
+find_package(Sofa.Core REQUIRED)
+find_package(Sofa.Simulation.Core REQUIRED)
+find_package(Sofa.Simulation.Graph REQUIRED)
+find_package(Sofa.Simulation.Common REQUIRED)
+find_package(Sofa.Component.Constraint.Lagrangian REQUIRED)
+find_package(assist_core REQUIRED)

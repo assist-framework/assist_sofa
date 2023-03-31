@@ -1,0 +1,16 @@
+# CMake package configuration file for the plugin
+
+@PACKAGE_GUARD@
+@PACKAGE_INIT@
+
+find_package(SofaFramework REQUIRED)
+find_package(Sofa.Core REQUIRED)
+find_package(Sofa.Simulation.Core REQUIRED)
+find_package(Sofa.Simulation.Graph REQUIRED)
+find_package(Sofa.Simulation.Common REQUIRED)
+find_package(assist_core REQUIRED)
+find_package(assist_sofa REQUIRED)
+find_package(assist_cv REQUIRED)
+find_package(SofaCUDA REQUIRED)
+find_package(ZLIB REQUIRED)
+find_package(RegistrationConstraint REQUIRED)
