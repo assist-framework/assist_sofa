@@ -1,6 +1,6 @@
 #pragma once
 
-#include <assist/core/visual/WidgetData.h>
+#include <assist/core/visual/widget/WidgetData.h>
 #include <assist/core/model/DataNode.h>
 #include <assist/sofa/data/SofaSimulation.h>
 #include <assist/core/model/Params.h>
