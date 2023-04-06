@@ -40,9 +40,12 @@ public:
         d_filename.addCallback([=](){ m_task.execute();});
     }
 
+    virtual void init() override
+    {
+        m_task.execute();
+    }
 
-
-	virtual void execute()
+    virtual void execute()
 	{
 		if (d_filename.getValue().empty()) return;
 		if (!d_simulation.isConnected()) return;

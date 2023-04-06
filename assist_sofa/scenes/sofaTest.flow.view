@@ -1,18 +1,19 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
+        <LeftPane drawnItems="Context" selected="" width="200" />
+        <CustomGuiContext>
+            <NodeView name="NodeView" />
+            <ContextInspector name="Context" />
+            <GLRenderingFrame name="GLRender" camera="AbsoluteCamera -0.16929 0.170896 0.493653 -0.194921 -0.374184 -0.0573793 0.90482 40 1.3874 -0.16929 0.170896 0.493653 -0.194921 -0.374184 -0.0573793 0.90482 40" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
+        </CustomGuiContext>
+        <MainView drawnItems="NodeView, GLRender" selected="" />
+        <GuiLocation viewLocation="-3638.81 -395.438 -2012.8 520.883" />
         <LeftPaneViewDrawingContainer drawnItems="GUI, Context" />
         <MainViewDrawingContainer drawnItems="GL Render, Node view" />
         <GLRenderingFrame camera="AbsoluteCamera -0.0874261 0.102422 0.448224 -0.158357 -0.362893 -0.00634951 0.918255 40 1.38793 -0.105603 0.106198 0.428224 -0.163708 -0.379973 -0.00368283 0.910388 40" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
-        <GuiLocation viewLocation="-2735.64 24.3536 -1388.44 805.954" />
         <TimerScheduler timeIntegration="1000" printLog="0" />
     </Context>
-    <DataNode name="PositionObjective">
-        <DataNodeGui position="-1980 -100" size="474 40" />
-    </DataNode>
-    <DataNode name="DataNode93993467846112">
-        <DataNodeGui position="-1876 140" size="242 136" />
-    </DataNode>
     <DataNode name="SofaSimulation">
         <SofaSimulationViewer params="" />
         <DataNodeGui position="-3101 44" size="425 40" />
@@ -27,15 +28,21 @@
         <DataNodeGui position="-1924 -240" size="340 40" />
     </DataNode>
     <DataNode name="SofaInputPoints">
-        <PointCloudDebug scale="0.005" color="1 0 0 1" />
         <DataNodeGui position="-4331 300" size="789 40" />
+        <PointCloudDebug scale="0.005" color="1 0 0 1" />
     </DataNode>
     <DataNode name="SofaOutputPoints">
-        <PointCloudDebug scale="0" color="1 0 0 1" />
         <DataNodeGui position="-2164 428" size="789 40" />
+        <PointCloudDebug scale="0" color="1 0 0 1" />
     </DataNode>
     <DataNode name="DataNode94443992409528">
         <DataNodeGui position="-2196 -708" size="340 40" />
+    </DataNode>
+    <DataNode name="PositionObjective">
+        <DataNodeGui position="-1980 -100" size="474 40" />
+    </DataNode>
+    <DataNode name="DataNode93993467846112">
+        <DataNodeGui position="-1876 140" size="242 136" />
     </DataNode>
     <FromSofaData name="FromSofaData94113854032816">
         <NodeTaskGui position="-2468 374" />
