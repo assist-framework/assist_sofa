@@ -1,4 +1,6 @@
 //#include <assist/sofa/FromSofaData.h>
+#include <assist/sofa/task/ToSofaData.h>
+#include <assist/sofa/task/FromSofaData.h>
 #include <assist/sofa/data/SofaDataFactory.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/RigidTypes.h>
@@ -13,6 +15,34 @@ namespace assist::sofaplugin {
 static SofaDataFactory * s_factory = NULL;
 typedef core::Rigid<3,double> Rigid3dTypes;
 
+template<class FLOW_T,class SOFA_T>
+void DataToSofa_Copy<FLOW_T,SOFA_T>::notify_data_change()
+{
+    core::helper::AdvancedTimer::stepBegin(m_owner->getName());
+
+    if (!m_flowData.isConnected()) return;
+    if (!m_dataSofa) return;
+
+    static_cast<ToSofaData*>(m_owner)->execute();
+
+    toSofa(m_flowData.getValue(),*m_dataSofa->beginEdit());
+    m_dataSofa->endEdit();
+    core::helper::AdvancedTimer::stepEnd(m_owner->getName());
+
+}
+
+
+template<class FLOW_T,class SOFA_T>
+void DataFromSofa_Copy<FLOW_T,SOFA_T>::update () {
+
+    core::helper::AdvancedTimer::stepBegin(m_owner->getName());
+    if (!m_flowData.isConnected() || !static_cast<FromSofaData*>(m_flowData.getOwner())->d_simulation.isConnected()) return;
+
+    fromSofa<FLOW_T,SOFA_T>(m_flowData->beginEdit(),m_dataSofa->getValue());
+    m_flowData->endEdit();
+    core::helper::AdvancedTimer::stepEnd(m_owner->getName());
+
+}
 
 
 //typedef sofa::defaulttype::RigidCoord<3,double> RigidCoord;

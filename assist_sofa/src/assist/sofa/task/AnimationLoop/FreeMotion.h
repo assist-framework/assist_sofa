@@ -56,6 +56,9 @@ using sofa::simulation::mechanicalvisitor::MechanicalComputeGeometricStiffness;
 #include <sofa/simulation/mechanicalvisitor/MechanicalEndIntegrationVisitor.h>
 using sofa::simulation::mechanicalvisitor::MechanicalEndIntegrationVisitor;
 
+#include <assist/core/model/TaskPolicy.h>
+
+
 using namespace sofa;
 
 namespace assist::sofaplugin {
@@ -84,10 +87,11 @@ public:
 	, d_threadSafeVisitor(initParams(&d_threadSafeVisitor, false, "threadSafeVisitor","Simulation data"))
 	, m_init(false)
 	{
-		d_simulation.setOption(core::LinkOption::REQUIRED|core::LinkOption::NO_CALLBACK);
-	}
+        installTask({&d_scheduler}, std::bind(&FreeMotion::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_simulation});
+    }
 
-	virtual void init() override
+	virtual void init()
 	{
 		sofa::simulation::common::VectorOperations vop(sofa::core::execparams::defaultInstance(), d_simulation.getValue().getRoot()->getRootContext());
 
@@ -115,7 +119,7 @@ public:
 
 	}
 
-	virtual void execute() override
+	virtual void execute()
 	{
 		if(!m_init)
 			init();

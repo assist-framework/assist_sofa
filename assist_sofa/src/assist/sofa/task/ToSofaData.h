@@ -22,7 +22,6 @@ public:
 	, m_isDirty(true)
     , m_data(NULL)
     , m_sofa_data(NULL) {
-		d_simulation.setOption(core::LinkOption::REQUIRED);
 
 		d_type.addCallback([=](){
             m_data = NULL;
@@ -35,7 +34,7 @@ public:
 
     }
 
-	virtual void execute() override
+	virtual void execute()
 	{
 		if(m_isDirty)
 			pathChanged();
@@ -43,7 +42,7 @@ public:
 
 	void pathChanged()
 	{
-		if (!d_simulation.isSatisfied()) return;
+		if (!d_simulation.isConnected()) return;
 		if (d_simulation->getValue().getRoot() == NULL) return;
 
 

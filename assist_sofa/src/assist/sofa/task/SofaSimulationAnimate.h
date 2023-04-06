@@ -15,6 +15,7 @@
 #include <assist/core/components/RTScheduler.h>
 #include <assist/core/type/FileName.h>
 #include <assist/sofa/data/SofaSimulation.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 namespace assist::sofaplugin {
@@ -33,10 +34,10 @@ public:
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
 	, p_animate(initParams(&p_animate, false, "animate","Simulation data"))
 	{
-		d_simulation.setOption(core::LinkOption::REQUIRED|core::LinkOption::NO_CALLBACK);
-	}
+        installTask({&d_scheduler}, std::bind(&SofaSimulationAnimate::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_simulation,&d_scheduler});	}
 
-	virtual void execute() override
+	virtual void execute()
 	{
 		if (!((d_simulation->getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
 		{

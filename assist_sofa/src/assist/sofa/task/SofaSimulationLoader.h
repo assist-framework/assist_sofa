@@ -13,6 +13,7 @@
 
 #include <assist/sofa/data/SofaSimulation.h>
 #include <assist/core/type/FileName.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 namespace assist::sofaplugin {
@@ -28,19 +29,20 @@ public:
 
 	SofaSimulationLoader()
     : d_filename(initParams(&d_filename, "filename","scene loaded"))
-    , d_simulation(initLink(&d_simulation, "simulation","Simulation data")) {
-        d_simulation.setOption(core::LinkOption::REQUIRED);
+    , d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+    {
 
-        d_filename.addCallback(std::bind(&SofaSimulationLoader::execute, this));
+        m_task =  installTask({ }, std::bind(&SofaSimulationLoader::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_simulation});
+
+
+
+        d_filename.addCallback([=](){ m_task.execute();});
     }
 
-	virtual void init() override
-	{
-		notify_link();
-	}
 
 
-	virtual void execute() override
+	virtual void execute()
 	{
 		if (d_filename.getValue().empty()) return;
 		if (!d_simulation.isConnected()) return;
@@ -64,6 +66,7 @@ public:
 		d_simulation->endEdit();
 
 	}
+    core::TaskNode::LocalTask::SPtr m_task;
 
 };
 

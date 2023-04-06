@@ -59,16 +59,7 @@ public:
         }
     }
 
-    void update () {
-
-		core::helper::AdvancedTimer::stepBegin(m_owner->getName());
-        if (!m_flowData.isConnected() || !m_flowData.getOwner()->linksSatisfied()) return;
-
-        fromSofa<FLOW_T,SOFA_T>(m_flowData->beginEdit(),m_dataSofa->getValue());
-        m_flowData->endEdit();
-		core::helper::AdvancedTimer::stepEnd(m_owner->getName());
-
-    }
+    void update ();
 
 private:
     std::string m_type;
@@ -89,7 +80,7 @@ public:
     , m_dataSofa(NULL)
     {
 		m_flowData.addListener(this);
-        m_flowData.addOption(core::LinkOption::REQUIRED);
+//        m_flowData.addOption(core::LinkOption::REQUIRED);
     }
 
 	~DataToSofa_Copy()
@@ -97,18 +88,7 @@ public:
 		m_flowData.delListener(this);
 	}
 
-	virtual void notify_data_change()
-	{
-		core::helper::AdvancedTimer::stepBegin(m_owner->getName());
-
-        if (!m_flowData.getOwner()->linksSatisfied()) return;
-        if (!m_dataSofa) return;
-
-		toSofa(m_flowData.getValue(),*m_dataSofa->beginEdit());
-		m_dataSofa->endEdit();
-		core::helper::AdvancedTimer::stepEnd(m_owner->getName());
-
-	};
+	virtual void notify_data_change();
 
 	virtual void notify_data_deleted()
 	{

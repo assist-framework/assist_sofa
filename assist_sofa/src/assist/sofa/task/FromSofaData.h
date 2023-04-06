@@ -20,22 +20,22 @@ public:
     , d_type(initParams(&d_type,core::ListOption<std::string>(&SofaDataFactory::getRegisteredKeys()), "type","Data type from sofa"))
     , m_data(NULL)
     , m_sofa_data(NULL) {
-        d_simulation.setOption(core::LinkOption::REQUIRED);
+//        d_simulation.setOption(core::LinkOption::REQUIRED);
 
-		d_type.addCallback([=](){
+		d_type.addCallback([&](){
             m_data = NULL;
             m_data = SofaDataFactory::createFromSofaData(d_type.getValueString(),this);
             if (m_data!=NULL && m_sofa_data!=NULL)
                 m_data->setData(m_sofa_data);
         });
 
-		d_dataPath.addCallback([=]{this->execute();});
+		d_dataPath.addCallback([&]{this->execute();});
 
     }
 
-	virtual void execute() override
+	virtual void execute()
 	{
-		if (!d_simulation.isSatisfied()) return;
+		if (!d_simulation.isConnected()) return;
 		if (d_simulation.getValue().getRoot() == NULL) return;
 		if (d_dataPath.getValue().empty()) return;
 
