@@ -35,7 +35,7 @@ public:
 	, p_animate(initParams(&p_animate, false, "animate","Simulation data"))
 	{
         installTask({&d_scheduler}, std::bind(&ConstraintResolution::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_simulation});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation});
     }
 
 	virtual void execute()
