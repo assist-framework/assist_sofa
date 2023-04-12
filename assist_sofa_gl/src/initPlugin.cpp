@@ -2,6 +2,8 @@
 #include <mutex>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <filesystem>
+
 namespace assist::sofaplugin {
 
 
