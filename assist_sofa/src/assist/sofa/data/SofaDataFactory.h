@@ -4,7 +4,7 @@
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/model/TaskNode.h>
-#include <assist/core/model/Links.h>
+#include <assist/core/model/links/DataLinks.h>
 #include <assist/core/helper/AdvancedTimer.h>
 
 namespace assist::sofaplugin {
