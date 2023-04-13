@@ -36,7 +36,7 @@ template<class FLOW_T,class SOFA_T>
 void DataFromSofa_Copy<FLOW_T,SOFA_T>::update () {
 
     core::helper::AdvancedTimer::stepBegin(m_owner->getName());
-    if (!m_flowData.isConnected() || !static_cast<FromSofaData*>(m_flowData.getOwner())->d_simulation.isConnected()) return;
+    if (!m_flowData.isConnected() || !dynamic_cast<FromSofaData*>(m_flowData.getOwner())->d_simulation.isConnected()) return;
 
     fromSofa<FLOW_T,SOFA_T>(m_flowData->beginEdit(),m_dataSofa->getValue());
     m_flowData->endEdit();
