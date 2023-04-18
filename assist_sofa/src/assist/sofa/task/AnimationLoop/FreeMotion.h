@@ -88,7 +88,7 @@ public:
 	, m_init(false)
 	{
         installTask({&d_scheduler}, std::bind(&FreeMotion::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation});
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation});
     }
 
 	virtual void init()

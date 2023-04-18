@@ -33,7 +33,7 @@ public:
     {
 
         m_task =  installTask({ }, std::bind(&SofaSimulationLoader::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation});
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation});
 
 
 
