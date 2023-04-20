@@ -4,6 +4,7 @@
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/model/TaskNode.h>
+#include <assist/core/model/TaskPolicy.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/helper/AdvancedTimer.h>
 
@@ -79,13 +80,13 @@ public:
 	, m_flowData(own->core::TaskNode::initLink(&m_flowData,"data","Data out"))
     , m_dataSofa(NULL)
     {
-		m_flowData.addListener(this);
-//        m_flowData.addOption(core::LinkOption::REQUIRED);
+		m_owner->installTask({&m_flowData}, [this](){notify_data_change();},"sofaDataModification");
+
     }
 
 	~DataToSofa_Copy()
 	{
-		m_flowData.delListener(this);
+		m_owner->unregisterInputLink(&m_flowData);
 	}
 
 	virtual void notify_data_change();
