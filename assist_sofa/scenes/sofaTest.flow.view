@@ -1,17 +1,17 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <LeftPane drawnItems="Context" selected="" width="200" />
+        <LeftPane drawnItems="Context" width="200" />
         <CustomGuiContext>
+            <GLRenderingFrame name="GLRender" camera="AbsoluteCamera -0.16929 0.170896 0.493653 -0.194921 -0.374184 -0.0573793 0.90482 40 1.3881 -0.16929 0.170896 0.493653 -0.194921 -0.374184 -0.0573793 0.90482 40" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
             <NodeView name="NodeView" />
             <ContextInspector name="Context" />
-            <GLRenderingFrame name="GLRender" camera="AbsoluteCamera -0.16929 0.170896 0.493653 -0.194921 -0.374184 -0.0573793 0.90482 40 1.3874 -0.16929 0.170896 0.493653 -0.194921 -0.374184 -0.0573793 0.90482 40" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
+            <SelectionInsight name="SelectionInsight" />
         </CustomGuiContext>
-        <MainView drawnItems="NodeView, GLRender" selected="" />
+        <PopUp drawnItems="" />
+        <MainView drawnItems="NodeView, GLRender" width="1284" />
+        <RightPane drawnItems="SelectionInsight94082340781152, SelectionInsight" />
         <GuiLocation viewLocation="-3638.81 -395.438 -2012.8 520.883" />
-        <LeftPaneViewDrawingContainer drawnItems="GUI, Context" />
-        <MainViewDrawingContainer drawnItems="GL Render, Node view" />
-        <GLRenderingFrame camera="AbsoluteCamera -0.0874261 0.102422 0.448224 -0.158357 -0.362893 -0.00634951 0.918255 40 1.38793 -0.105603 0.106198 0.428224 -0.163708 -0.379973 -0.00368283 0.910388 40" backgroundColor="0.2 0.2 0.2" renderingSize="Full-size" />
         <TimerScheduler timeIntegration="1000" printLog="0" />
     </Context>
     <DataNode name="SofaSimulation">

@@ -71,7 +71,7 @@ private:
 };
 
 template<class FLOW_T,class SOFA_T>
-class DataToSofa_Copy : public DataSofa, public core::BaseDataContainer::Listener {
+class DataToSofa_Copy : public DataSofa {
 public:
 
     DataToSofa_Copy(std::string type,core::TaskNode * own)
@@ -80,7 +80,7 @@ public:
 	, m_flowData(own->core::TaskNode::initLink(&m_flowData,"data","Data out"))
     , m_dataSofa(NULL)
     {
-		m_owner->installTask({&m_flowData}, [this](){notify_data_change();},"sofaDataModification");
+		installTask();
 
     }
 
@@ -89,13 +89,10 @@ public:
 		m_owner->unregisterInputLink(&m_flowData);
 	}
 
+	virtual void installTask();
+
 	virtual void notify_data_change();
 
-	virtual void notify_data_deleted()
-	{
-
-
-    } ;
 
     void setData(sofa::core::objectmodel::BaseData * data) {
         if (auto tdata = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T>*>(data)) {

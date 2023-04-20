@@ -1,23 +1,18 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="assist_gl" />
-    <RequiredPlugin plugin="assist_node-editor" />
-    <RequiredPlugin plugin="assist_pybinding_general" />
-    <RequiredPlugin plugin="assist_pybinding_sofa" />
-    <RequiredPlugin plugin="assist_pylib" />
-    <RequiredPlugin plugin="assist_pylib_widget" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_sofa_gl" />
     <RequiredPlugin plugin="assist_sofa_widget" />
-    <DataNode name="SofaSimulation" saveValue="1" loadValue="1" template="assist::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" saveValue="1" loadValue="1" template="assist::core::DataRTScheduler" value="3788" />
-    <DataNode name="InsertionAuto" saveValue="1" loadValue="1" template="bool" value="0" />
-    <DataNode name="DataNode94113830793848" saveValue="1" loadValue="1" template="assist::python::DataScript" value="method()&#x0A;" />
-    <DataNode name="SofaInputPoints" saveValue="0" loadValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
-    <DataNode name="SofaOutputPoints" saveValue="0" loadValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
-    <DataNode name="DataNode94443992409528" saveValue="1" loadValue="1" template="assist::python::DataScript" value='import sys&#x0A;import numpy&#x0A;import libros2_pylib as pylib&#x0A;import libros2_pybinding_general as pybinding_general&#x0A;&#x0A;incr = 0&#x0A;CTX=pylib.root()&#x0A;&#x0A;def method():&#x0A;    global incr, CTX&#x0A;&#x0A;    intVal = CTX.get_data(&quot;SofaOutputPoints&quot;).get_value()&#x0A;    CTX.get_data(&quot;SofaInputPoints&quot;).set_value(intVal)&#x0A;    print(&quot;Updated vector !&quot;)&#x0A;    print(&quot; &quot;)&#x0A;&#x0A;    return&#x0A;&#x0A;' />
-    <DataNode name="PositionObjective" saveValue="1" loadValue="1" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-6.72197e-06 -8.85727e-05 -0.000385276" />
-    <DataNode name="DataNode93993467846112" saveValue="1" loadValue="1" template="bool" value="1" />
+    <DataNode name="SofaSimulation" saveValue="1" template="assist::sofaplugin::DataSofaSimulation" value="" />
+    <DataNode name="DataNode94290314335088" saveValue="1" template="assist::core::DataRTScheduler" value="1070" />
+    <DataNode name="InsertionAuto" saveValue="1" template="bool" value="0" />
+    <DataNode name="DataNode94113830793848" saveValue="1" template="assist::python::DataScript" value="method()&#x0A;" />
+    <DataNode name="SofaInputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
+    <DataNode name="SofaOutputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
+    <DataNode name="DataNode94443992409528" saveValue="1" template="assist::python::DataScript" value='import sys&#x0A;import numpy&#x0A;import libros2_pylib as pylib&#x0A;import libros2_pybinding_general as pybinding_general&#x0A;&#x0A;incr = 0&#x0A;CTX=pylib.root()&#x0A;&#x0A;def method():&#x0A;    global incr, CTX&#x0A;&#x0A;    intVal = CTX.get_data(&quot;SofaOutputPoints&quot;).get_value()&#x0A;    CTX.get_data(&quot;SofaInputPoints&quot;).set_value(intVal)&#x0A;    print(&quot;Updated vector !&quot;)&#x0A;    print(&quot; &quot;)&#x0A;&#x0A;    return&#x0A;&#x0A;' />
+    <DataNode name="PositionObjective" saveValue="1" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="" />
+    <DataNode name="DataNode93993467846112" saveValue="1" template="bool" value="0" />
     <FromSofaData name="FromSofaData94113854032816" printLog="1" path="/FEM/mstate.position" type="sofa::type::vector&lt;sofa::type::Vec3d&gt;">
         <InputLink name="simulation" linked="SofaSimulation" />
         <OutputLink name="data" linked="SofaOutputPoints" />

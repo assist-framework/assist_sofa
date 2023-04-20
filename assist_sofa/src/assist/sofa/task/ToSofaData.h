@@ -30,18 +30,21 @@ public:
                 m_data->setData(m_sofa_data);
         });
 
-		d_dataPath.addCallback([=]{m_isDirty = true;});
+		d_simulation.set_callback_onConnect([this]{pathChanged();});
+
+		d_dataPath.addCallback([this]{pathChanged();});
+
 
     }
 
-	virtual void execute()
+	virtual void init() override
 	{
-		if(m_isDirty)
-			pathChanged();
+		pathChanged();
 	}
 
 	void pathChanged()
 	{
+		std::cout<<"PathChanged"<<std::endl;
 		if (!d_simulation.isConnected()) return;
 		if (d_simulation->getValue().getRoot() == NULL) return;
 
