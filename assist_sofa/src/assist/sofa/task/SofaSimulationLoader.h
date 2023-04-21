@@ -56,7 +56,7 @@ public:
 		sofa::simulation::Node::SPtr root = simu->load(d_filename.getValue());
 		if (root == NULL)
 		{
-			serr << "Error loadling sofa file : " << d_filename.getValue() << sendl;
+			std::cout << "Error loadling sofa file : " << d_filename.getValue() << std::endl;
 			return;
 		}
 

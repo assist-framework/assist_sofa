@@ -18,27 +18,24 @@ typedef core::Rigid<3,double> Rigid3dTypes;
 template<class FLOW_T,class SOFA_T>
 void DataToSofa_Copy<FLOW_T,SOFA_T>::installTask()
 {
-    m_owner->installTask({&m_flowData}, [this](){/*static_cast<ToSofaData*>(m_owner)->execute();*/ notify_data_change();},"sofaDataModification");
+    m_owner->installTask({&m_flowData}, [this]()
+	{
+		static_cast<ToSofaData*>(m_owner)->changePathIfDirty();
+		notify_data_change();
+	},"sofaDataModification");
 
 }
 
 template<class FLOW_T,class SOFA_T>
 void DataToSofa_Copy<FLOW_T,SOFA_T>::notify_data_change()
 {
-    core::helper::AdvancedTimer::stepBegin(m_owner->getName());
 
-    std::cout<<"TO SOFA 1"<<std::endl;
+    if (!m_flowData.isConnected() || !m_dataSofa) return;
 
-    if (!m_flowData.isConnected()) return;
-    if (!m_dataSofa) return;
-
-
-    std::cout<<"TO SOFA 2"<<std::endl;
 //    static_cast<ToSofaData*>(m_owner)->execute();
 
     toSofa(m_flowData.getValue(),*m_dataSofa->beginEdit());
     m_dataSofa->endEdit();
-    core::helper::AdvancedTimer::stepEnd(m_owner->getName());
 
 }
 
@@ -46,8 +43,9 @@ void DataToSofa_Copy<FLOW_T,SOFA_T>::notify_data_change()
 template<class FLOW_T,class SOFA_T>
 void DataFromSofa_Copy<FLOW_T,SOFA_T>::update () {
 
-    core::helper::AdvancedTimer::stepBegin(m_owner->getName());
+//    std::cout<<"FROM SOFA"<<std::endl;
     if (!m_flowData.isConnected() || !dynamic_cast<FromSofaData*>(m_flowData.getOwner())->d_simulation.isConnected()) return;
+	core::helper::AdvancedTimer::stepBegin(m_owner->getName());
 
     fromSofa<FLOW_T,SOFA_T>(m_flowData->beginEdit(),m_dataSofa->getValue());
     m_flowData->endEdit();

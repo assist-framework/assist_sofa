@@ -23,14 +23,16 @@ public:
     , m_data(NULL)
     , m_sofa_data(NULL) {
 
-		d_type.addCallback([=](){
+		d_type.addCallback([this](){
             m_data = NULL;
             m_data = SofaDataFactory::createToSofaData(d_type.getValueString(),this);
+			changePathIfDirty();
             if (m_data!=NULL && m_sofa_data!=NULL)
                 m_data->setData(m_sofa_data);
         });
 
-		d_simulation.set_callback_onConnect([this]{pathChanged();});
+
+		installTask({&d_simulation}, [this](){ changePathIfDirty();});
 
 		d_dataPath.addCallback([this]{pathChanged();});
 
@@ -42,9 +44,15 @@ public:
 		pathChanged();
 	}
 
+	void changePathIfDirty()
+	{
+		if(m_isDirty)
+			pathChanged();
+	}
+
 	void pathChanged()
 	{
-		std::cout<<"PathChanged"<<std::endl;
+		m_isDirty = true;
 		if (!d_simulation.isConnected()) return;
 		if (d_simulation->getValue().getRoot() == NULL) return;
 
@@ -86,7 +94,6 @@ public:
 			m_isDirty = false;
 
 		}
-
 	}
 
 protected:

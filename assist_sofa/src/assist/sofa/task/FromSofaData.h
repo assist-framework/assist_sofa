@@ -18,22 +18,38 @@ public:
     : d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , d_dataPath(initParams(&d_dataPath, "path","Data path in sofa"))
     , d_type(initParams(&d_type,core::ListOption<std::string>(&SofaDataFactory::getRegisteredKeys()), "type","Data type from sofa"))
-    , m_data(NULL)
+	, m_isDirty(true)
+	, m_data(NULL)
     , m_sofa_data(NULL) {
 //        d_simulation.setOption(core::LinkOption::REQUIRED);
 
-		d_type.addCallback([&](){
+		d_type.addCallback([this](){
             m_data = NULL;
             m_data = SofaDataFactory::createFromSofaData(d_type.getValueString(),this);
+			changePathIfDirty();
             if (m_data!=NULL && m_sofa_data!=NULL)
                 m_data->setData(m_sofa_data);
+
         });
 
-		d_dataPath.addCallback([&]{this->execute();});
+		installTask({&d_simulation}, [this](){ changePathIfDirty();});
+
+		d_dataPath.addCallback([this]{pathChanged();});
 
     }
 
-	virtual void execute()
+	virtual void init() override
+	{
+		pathChanged();
+	}
+
+	void changePathIfDirty()
+	{
+		if(m_isDirty)
+			pathChanged();
+	}
+
+	void pathChanged()
 	{
 		if (!d_simulation.isConnected()) return;
 		if (d_simulation.getValue().getRoot() == NULL) return;
@@ -71,6 +87,8 @@ public:
 protected:
     DataSofa::SPtr m_data;
     sofa::core::objectmodel::BaseData * m_sofa_data;
+	bool m_isDirty;
+
 
 };
 
