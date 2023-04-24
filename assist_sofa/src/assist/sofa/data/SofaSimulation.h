@@ -16,6 +16,8 @@ namespace assist::sofaplugin {
 class DataSofaSimulation {
 public:
 
+	DataSofaSimulation() : m_root(NULL) {}
+
 	friend std::istream& operator >> ( std::istream& in, DataSofaSimulation & ) { return in; }
 
 	/// Write to an output stream

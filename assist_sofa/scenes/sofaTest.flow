@@ -1,42 +1,42 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="assist_gl" />
-<!--    <RequiredPlugin plugin="assist_sofa" />-->
-<!--    <DataNode name="SofaSimulation" saveValue="1" template="assist::sofaplugin::DataSofaSimulation" value="" />-->
-<!--    <DataNode name="DataNode94290314335088" saveValue="1" template="assist::core::DataRTScheduler" value="485" />-->
-<!--    <DataNode name="InsertionAuto" saveValue="1" template="bool" value="0" />-->
-<!--    <DataNode name="SofaInputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />-->
-<!--    <DataNode name="SofaOutputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />-->
-<!--    <DataNode name="PositionObjective" saveValue="1" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="1.20421e-06 -4.81277e-05 0.000193998" />-->
-<!--    <DataNode name="DataNode93993467846112" saveValue="1" template="bool" value="0" />-->
-<!--    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">-->
-<!--        <OutputLink name="simulation" linked="SofaSimulation" />-->
-<!--    </SofaSimulationLoader>-->
-<!--    <RTScheduler ellapsed="25" name="RTScheduler94290314855864" printLog="0">-->
-<!--        <OutputLink name="scheduler" linked="DataNode94290314335088" />-->
-<!--    </RTScheduler>-->
-<!--    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="1">-->
-<!--        <InOutLink name="scheduler" linked="DataNode94290314335088" />-->
-<!--        <InOutLink name="simulation" linked="SofaSimulation" />-->
-<!--    </SofaSimulationAnimate>-->
-<!--    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;">-->
-<!--        <InputLink name="simulation" linked="SofaSimulation" />-->
-<!--        <OutputLink name="data" linked="PositionObjective" />-->
-<!--    </FromSofaData>-->
-<!--    <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">-->
-<!--        <InputLink name="data" linked="InsertionAuto" />-->
-<!--        <OutputLink name="simulation" linked="SofaSimulation" />-->
-<!--    </ToSofaData>-->
-<!--    <ToSofaData name="ToSofaData94113853875616" printLog="1" path="/pythonTest/EngineToTopology.position" type="sofa::type::vector&lt;sofa::type::Vec3d&gt;">-->
-<!--        <InputLink name="data" linked="SofaInputPoints" />-->
-<!--        <OutputLink name="simulation" linked="SofaSimulation" />-->
-<!--    </ToSofaData>-->
-<!--    <FromSofaData name="FromSofaData94113854032816" printLog="1" path="/FEM/mstate.position" type="sofa::type::vector&lt;sofa::type::Vec3d&gt;">-->
-<!--        <InputLink name="simulation" linked="SofaSimulation" />-->
-<!--        <OutputLink name="data" linked="SofaOutputPoints" />-->
-<!--    </FromSofaData>-->
-<!--    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">-->
-<!--        <InputLink name="simulation" linked="SofaSimulation" />-->
-<!--        <OutputLink name="data" linked="DataNode93993467846112" />-->
-<!--    </FromSofaData>-->
+    <RequiredPlugin plugin="assist_sofa" />
+    <DataNode name="SofaSimulation" saveValue="1" template="assist::sofaplugin::DataSofaSimulation" value="" />
+    <DataNode name="DataNode94290314335088" saveValue="1" template="assist::core::DataRTScheduler" value="4384" />
+    <DataNode name="InsertionAuto" saveValue="1" template="bool" value="1" />
+    <DataNode name="SofaInputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
+    <DataNode name="SofaOutputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
+    <DataNode name="PositionObjective" saveValue="1" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-1.63612e-06 -1.74886e-05 -0.00010255" />
+    <DataNode name="DataNode93993467846112" saveValue="1" template="bool" value="1" />
+    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
+        <OutputLink name="simulation" linked="SofaSimulation" />
+    </SofaSimulationLoader>
+    <RTScheduler ellapsed="25" name="RTScheduler94290314855864" printLog="0">
+        <OutputLink name="scheduler" linked="DataNode94290314335088" />
+    </RTScheduler>
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="1">
+        <InOutLink name="scheduler" linked="DataNode94290314335088" />
+        <InOutLink name="simulation" linked="SofaSimulation" />
+    </SofaSimulationAnimate>
+    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;">
+        <InputLink name="simulation" linked="SofaSimulation" />
+        <OutputLink name="data" linked="PositionObjective" />
+    </FromSofaData>
+    <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
+        <InputLink name="data" linked="InsertionAuto" />
+        <OutputLink name="simulation" linked="SofaSimulation" />
+    </ToSofaData>
+    <ToSofaData name="ToSofaData94113853875616" printLog="1" path="/pythonTest/EngineToTopology.position" type="sofa::type::vector&lt;sofa::type::Vec3d&gt;">
+        <InputLink name="data" linked="SofaInputPoints" />
+        <OutputLink name="simulation" linked="SofaSimulation" />
+    </ToSofaData>
+    <FromSofaData name="FromSofaData94113854032816" printLog="1" path="/FEM/mstate.position" type="sofa::type::vector&lt;sofa::type::Vec3d&gt;">
+        <InputLink name="simulation" linked="SofaSimulation" />
+        <OutputLink name="data" linked="SofaOutputPoints" />
+    </FromSofaData>
+    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
+        <InputLink name="simulation" linked="SofaSimulation" />
+        <OutputLink name="data" linked="DataNode93993467846112" />
+    </FromSofaData>
 </Node>
