@@ -4,6 +4,7 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
+#include <sofa/gl/DrawToolGL.h>
 #include <assist/gl/visual/VisualModel.h>
 
 #include <assist/sofa/data/SofaSimulation.h>
@@ -11,11 +12,11 @@
 #include <sofa/simulation/VisualVisitor.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/simulation/UpdateBoundingBoxVisitor.h>
-#include <sofa/gl/DrawToolGL.h>
 #include <sofa/core/visual/VisualLoop.h>
 #include <GL/gl.h>
 #include <sofa/simulation/UpdateContextVisitor.h>
 #include <sofa/core/visual/VisualManager.h>
+#include <assist/gl/camera/BaseCamera.h>
 #include <assist/core/helper/Scheduler.h>
 
 namespace std {
@@ -87,13 +88,13 @@ public:
     }
 
 
-    void computeBBox(DataSofaSimulation * simu, gl::BoundingBox * bbox) override {
+    void computeBBox(DataSofaSimulation * simu, gl::BaseCamera * cam) override {
         auto root = simu->getRoot();
         if (root == NULL) return;
 
         root->execute<sofa::simulation::UpdateBoundingBoxVisitor>(sofa::core::ExecParams::defaultInstance());
-        bbox->include(root->f_bbox.getValue().minBBox());
-        bbox->include(root->f_bbox.getValue().maxBBox());
+        cam->getBBox().include(root->f_bbox.getValue().minBBox());
+		cam->getBBox().include(root->f_bbox.getValue().maxBBox());
     }
 
 //    void initVisual(SofaSimulation * simu) override {
@@ -132,7 +133,7 @@ public:
     }
 
 
-    void draw(DataSofaSimulation * simu) override {
+    void draw(DataSofaSimulation * simu, gl::BaseCamera * /*cam*/) override {
         auto root = simu->getRoot();
         if (root == NULL) return;
 

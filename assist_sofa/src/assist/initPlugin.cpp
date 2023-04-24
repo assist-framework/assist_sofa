@@ -41,19 +41,6 @@ static void initPlugin(void) {
 
 //    return 0;
 
-	std::filesystem::path filepathgl(assist::core::helper::PluginRepository::getPluginDirPath() + "/libassist_sofa_gl.so");
-	std::filesystem::path filepath(assist::core::helper::PluginRepository::getPluginDirPath() + "/libassist_sofa_widget.so");
-
-	if (!filepath.empty())
-	{
-		core::helper::PluginRepository::load_plugin(filepath);
-
-	}
-	if (!filepathgl.empty())
-	{
-		core::helper::PluginRepository::load_plugin(filepathgl);
-
-	}
 
 }
 

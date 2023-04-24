@@ -20,9 +20,10 @@ public:
     , d_type(initParams(&d_type,core::ListOption<std::string>(&SofaDataFactory::getRegisteredKeys()), "type","Data type from sofa"))
 	, m_isDirty(true)
 	, m_data(NULL)
-    , m_sofa_data(NULL) {
+    , m_sofa_data(NULL)
+	{
 //        d_simulation.setOption(core::LinkOption::REQUIRED);
-
+		std::cout<<"TOTO"<<std::endl;
 		d_type.addCallback([this](){
             m_data = NULL;
             m_data = SofaDataFactory::createFromSofaData(d_type.getValueString(),this);
@@ -31,10 +32,14 @@ public:
                 m_data->setData(m_sofa_data);
 
         });
+		std::cout<<"TOTO"<<std::endl;
+
 
 		installTask({&d_simulation}, [this](){ changePathIfDirty();});
+		std::cout<<"TOTO"<<std::endl;
 
 		d_dataPath.addCallback([this]{pathChanged();});
+		std::cout<<"TOTO"<<std::endl;
 
     }
 
