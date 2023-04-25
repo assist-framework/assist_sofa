@@ -118,6 +118,9 @@ public:
 				ImGui::TreePop();
 			}
 		}
+        ImGui::SetCursorPosX(fmax(ImGui::GetCursorPosX(),ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x*0.5 - ImGui::CalcTextSize("Copy path").x*0.5));
+        if(ImGui::Button("Copy path"))
+            ImGui::SetClipboardText(_pair.first->getPathName().c_str());
 
 		ImGui::End();
 

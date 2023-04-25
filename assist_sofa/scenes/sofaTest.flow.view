@@ -3,10 +3,10 @@
     <Context>
         <LeftPane drawnItems="Context" width="200" />
         <CustomGuiContext>
-            <NodeView name="NodeView" />
-            <ContextInspector name="Context" />
-            <GLRenderingFrame name="GLRender" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="-0.135922 0.10397 0.49304" camera_orientation="-0.11414 -0.310178 -0.00944164 0.943754" />
             <SelectionInsight name="SelectionInsight" />
+            <ContextInspector name="Context" />
+            <GLRenderingFrame name="GLRender" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="-0.22952 0.108762 0.527074" camera_orientation="-0.11359 -0.481776 -0.0130706 0.868803" />
+            <NodeView name="NodeView" />
         </CustomGuiContext>
         <PopUp drawnItems="" />
         <MainView drawnItems="NodeView, GLRender" width="1284" />
