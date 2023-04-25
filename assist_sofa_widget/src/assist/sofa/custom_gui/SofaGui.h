@@ -19,20 +19,22 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/sofa/data/SofaSimulation.h>
+#include <assist/sofa/task/SofaBaseAnimate.h>
+
 
 namespace assist::sofaplugin {
 
 class SofaGui : public visual::BaseCustomGUI, public core::BaseDataContainer::Listener {
 public:
 
-    core::Params<std::string > d_taskName;
+    core::Params<std::string > d_sofaSimulationName;
 
 
     SofaGui()
-    : d_taskName(initParams(&d_taskName,"sofaSimulationName","task name"))
+    : d_sofaSimulationName(initParams(&d_sofaSimulationName,"sofaSimulationName","task name"))
     , m_simulation(NULL)
     {
-        d_taskName.addCallback([this](){findSimu();});
+        d_sofaSimulationName.addCallback([this](){findSimu();});
     }
 
 
@@ -46,45 +48,67 @@ public:
 
 
 
-
-        if (ImGui::BeginTabItem("Root"))
+        if( m_simulation )
         {
-            if( m_simulation )
+            if (ImGui::BeginTabItem("Root"))
             {
-                ImGui::BeginChildFrame(ImGui::GetID(this),ImGui::GetContentRegionAvail());
-                sofa::simulation::Node::SPtr root =  m_simulation->getValue().getRoot();
-                if (root == NULL) return;
-                if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
-                    addTreeObjects(fw,node,ImGui::GetContentRegionAvail().x,0,false);
-                ImGui::EndChildFrame();
-//            m_simulation->internalData().get_or_create<SofaVisualParamsWidget>(m_simulation->getValue().)
-            }
-            else
-            {
-                parametrize();
-            }
-            ImGui::EndTabItem();
-        }
 
-        for(auto it = m_simulation->internalData().cbegin(); it != m_simulation->internalData().cend(); ++it)
-        {
-            if(it->second->getName() == "SofaSimulationViewer")
-            {
-                if (ImGui::BeginTabItem("Visual"))
-                {
-                    //TODO Weak but knid of the only solution if we want to get the access to this widget even when GL is not loaded
-                    core::Params<std::map<std::string,bool> > * param = dynamic_cast<core::Params<std::map<std::string,bool> > *>(*(dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())->getParams().begin()));
-                    auto data = param->internalData().get<visual::WidgetData>();
-                    if (data) data->draw(ImGui::GetWindowContentRegionWidth(),-1);
-                    else {
-                        auto new_data = visual::WidgetFactory::getFactory()->create(param);
-                        param->internalData().set<visual::WidgetData>(new_data);
-                        new_data->draw(ImGui::GetWindowContentRegionWidth(),-1);
+                    std::stringstream ss;
+                    ss <<"Simulation time : "<<m_simulation->getValue().getRoot()->getTime()<<"s";
+                    ImGui::Text(ss.str().c_str());
+                    if(m_animate)
+                    {
+                        if (ImGui::Button("Step"))
+                            m_animate->animate();
+
+                        ImGui::SameLine();
+                        if (m_animate->p_animate.getValue())
+                        {
+                            if (ImGui::Button("Pause"))
+                                m_animate->p_animate.setValue(false);
+                        }
+                        else
+                        {
+                            if (ImGui::Button("Animate"))
+                                m_animate->p_animate.setValue(true);
+                        }
                     }
-                    ImGui::EndTabItem();
 
+                    ImGui::BeginChildFrame(ImGui::GetID(this),ImGui::GetContentRegionAvail());
+                    sofa::simulation::Node::SPtr root =  m_simulation->getValue().getRoot();
+                    if (root == NULL) return;
+                    if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
+                        addTreeObjects(fw,node,ImGui::GetContentRegionAvail().x,0,false);
+                    ImGui::EndChildFrame();
+    //            m_simulation->internalData().get_or_create<SofaVisualParamsWidget>(m_simulation->getValue().)
+
+                ImGui::EndTabItem();
+            }
+
+            for(auto it = m_simulation->internalData().cbegin(); it != m_simulation->internalData().cend(); ++it)
+            {
+                if(it->second->getName() == "SofaSimulationViewer")
+                {
+                    if (ImGui::BeginTabItem("Visual"))
+                    {
+                        //TODO Weak but knid of the only solution if we want to get the access to this widget even when GL is not loaded
+                        core::Params<std::map<std::string,bool> > * param = dynamic_cast<core::Params<std::map<std::string,bool> > *>(*(dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())->getParams().begin()));
+                        auto data = param->internalData().get<visual::WidgetData>();
+                        if (data) data->draw(ImGui::GetWindowContentRegionWidth(),-1);
+                        else {
+                            auto new_data = visual::WidgetFactory::getFactory()->create(param);
+                            param->internalData().set<visual::WidgetData>(new_data);
+                            new_data->draw(ImGui::GetWindowContentRegionWidth(),-1);
+                        }
+                        ImGui::EndTabItem();
+
+                    }
                 }
             }
+        }
+        else
+        {
+            parametrize();
         }
 
 
@@ -104,20 +128,36 @@ public:
     virtual void notify_data_deleted()
     {
         m_simulation = NULL;
-        d_taskName.setValue("");
+        m_animate = NULL;
+        findSimu();
     }
 
 
     void findSimu()
     {
-        m_simulation = dynamic_cast<core::DataNode<DataSofaSimulation>*>(core::utils::getObjectFromName(d_taskName.getValue(),core::Context::getRootContext()->getData()));
+        m_simulation = dynamic_cast<core::DataNode<DataSofaSimulation>*>(core::utils::getObjectFromName(d_sofaSimulationName.getValue(),core::Context::getRootContext()->getData()));
         if(!m_simulation)
         {
-            std::cout << "ERROR sofa simulation : "<<"no sofa simulation called "<<d_taskName.getValue()<<std::endl;
+            std::cout << "ERROR sofa simulation : "<<"no sofa simulation called "<<d_sofaSimulationName.getValue()<<std::endl;
+            d_sofaSimulationName.setValue("");
+
         }
         else
         {
             m_simulation->addListener(this);
+            m_animate = NULL;
+            for(auto task : core::Context::getRootContext()->getTasks())
+            {
+                if(auto animate = dynamic_cast<SofaBaseAnimate*>(task))
+                {
+                    if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(animate->d_simulation.getLinked())->getName() == d_sofaSimulationName.getValue())
+                    {
+                        m_animate = animate;
+                    }
+                }
+            }
+            if(m_animate)
+                m_animate->addListener(this);
         }
     }
 
@@ -159,10 +199,10 @@ public:
 
         unsigned selected = 0;
         if(visual::ImGuiMainWindow::WindowFrame::comboSelection(ICVNames,selected,"Select simulation"))
-            d_taskName.setValue(ICVNames[selected]);
+            d_sofaSimulationName.setValue(ICVNames[selected]);
 
         if(!m_simulation & ICVNames.size()==1)
-            d_taskName.setValue(ICVNames[0]);
+            d_sofaSimulationName.setValue(ICVNames[0]);
 
         return;
     }
@@ -233,6 +273,7 @@ public:
 private:
 
     core::DataNode<DataSofaSimulation>* m_simulation;
+    SofaBaseAnimate* m_animate;
 //	float m_w;
 //	std::unordered_map<core::BaseNode *, bool> m_manuallySelectedNodes; //No need for shared pointed because if there is no nodeEditor, the item cannot be deleted;
 };

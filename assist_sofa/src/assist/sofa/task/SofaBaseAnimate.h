@@ -1,0 +1,72 @@
+#pragma once
+
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <assist/core/model/TaskNode.h>
+#include <sofa/simulation/graph/DAGSimulation.h>
+#include <sofa/simulation/common/init.h>
+#include <sofa/simulation/Node.h>
+#include <sofa/simulation/graph/init.h>
+#include <sofa/helper/system/FileRepository.h>
+#include <sofa/helper/system/SetDirectory.h>
+#include <sofa/core/objectmodel/BaseNode.h>
+#include <sofa/simulation/graph/DAGNode.h>
+
+#include <assist/sofa/data/SofaSimulation.h>
+#include <assist/core/components/RTScheduler.h>
+#include <assist/core/type/FileName.h>
+#include <assist/sofa/data/SofaSimulation.h>
+#include <assist/core/model/TaskPolicy.h>
+
+
+namespace assist::sofaplugin {
+
+class SofaBaseAnimate : public core::TaskNode {
+public:
+
+
+	core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
+	core::DataLinkInOut<DataSofaSimulation> d_simulation;
+	core::Params<bool> p_animate;
+
+
+	SofaBaseAnimate()
+	: d_scheduler(initLink(&d_scheduler, "scheduler","Simulation data"))
+	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+	, p_animate(initParams(&p_animate, false, "animate","Simulation data"))
+	{
+        installTask({&d_scheduler}, std::bind(&SofaBaseAnimate::execute,this))
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation,&d_scheduler});
+    }
+
+    virtual ~SofaBaseAnimate() {
+        for (auto it=m_listener.cbegin();it!=m_listener.cend();it++)
+            (*it)->notify_data_deleted();
+    }
+
+	virtual void execute()
+	{
+		if (!((d_simulation->getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
+		{
+			animate();
+		}
+	}
+
+
+    inline void addListener(core::BaseDataContainer::Listener * l) { m_listener.insert(l); }
+
+    inline void delListener(core::BaseDataContainer::Listener * l) { m_listener.erase(l); }
+
+    inline void notify_listeners() {
+        for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
+            (*it)->notify_data_change();
+    }
+
+    virtual void animate() = 0;
+protected:
+    std::set<core::BaseDataContainer::Listener*> m_listener;
+
+
+
+};
+
+}

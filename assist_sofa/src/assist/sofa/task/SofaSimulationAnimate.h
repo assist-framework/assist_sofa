@@ -16,33 +16,19 @@
 #include <assist/core/type/FileName.h>
 #include <assist/sofa/data/SofaSimulation.h>
 #include <assist/core/model/TaskPolicy.h>
+#include <assist/sofa/task/SofaBaseAnimate.h>
 
 
 namespace assist::sofaplugin {
 
-class SofaSimulationAnimate : public core::TaskNode {
+class SofaSimulationAnimate : public SofaBaseAnimate {
 public:
 
+	SofaSimulationAnimate() {}
 
-	core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
-	core::DataLinkInOut<DataSofaSimulation> d_simulation;
-	core::Params<bool> p_animate;
-
-
-	SofaSimulationAnimate()
-	: d_scheduler(initLink(&d_scheduler, "scheduler","Simulation data"))
-	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
-	, p_animate(initParams(&p_animate, false, "animate","Simulation data"))
+	virtual void animate() override
 	{
-        installTask({&d_scheduler}, std::bind(&SofaSimulationAnimate::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation,&d_scheduler});	}
-
-	virtual void execute()
-	{
-		if (!((d_simulation->getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
-		{
 			d_simulation->getValue().stepSimulation();
-		}
 	}
 
 };
