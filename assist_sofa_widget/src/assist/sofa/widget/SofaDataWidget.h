@@ -37,13 +37,13 @@ public:
     void draw(float width, float height) override
     {
 		if(m_data == NULL) return;
-		if(height>=0) //Il it is the node widget and not the left pane
-		{
-			ImGui::PushItemWidth(width);
-			ImGui::Text("Tree node view only available on left pane.");
-			ImGui::PopItemWidth();
-			return;
-		}
+//		if(height>=0) //Il it is the node widget and not the left pane
+//		{
+//			ImGui::PushItemWidth(width);
+//			ImGui::Text("Tree node view only available on left pane.");
+//			ImGui::PopItemWidth();
+//			return;
+//		}
 
 		sofa::simulation::Node::SPtr root =  dynamic_cast<core::DataNode<DataSofaSimulation>*>(m_data)->getValue().getRoot();
 		if (root == NULL) return;

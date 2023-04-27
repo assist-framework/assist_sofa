@@ -24,7 +24,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaGui : public visual::BaseCustomGUI, public core::BaseDataContainer::Listener {
+class SofaGui : public visual::BaseCustomGUI, public core::DataListener {
 public:
 
     core::Params<std::string > d_sofaSimulationName;
@@ -48,39 +48,43 @@ public:
 
 
 
-        if( m_simulation )
+        if( m_simulation && m_simulation->getValue().getRoot())
         {
             if (ImGui::BeginTabItem("Root"))
             {
 
-                    std::stringstream ss;
-                    ss <<"Simulation time : "<<m_simulation->getValue().getRoot()->getTime()<<"s";
-                    ImGui::Text(ss.str().c_str());
-                    if(m_animate)
-                    {
-                        if (ImGui::Button("Step"))
-                            m_animate->animate();
+				if(ImGui::IsKeyReleased(ImGuiKey_Space))
+					m_animate->p_animate.setValue(!m_animate->p_animate.getValue());
 
-                        ImGui::SameLine();
-                        if (m_animate->p_animate.getValue())
-                        {
-                            if (ImGui::Button("Pause"))
-                                m_animate->p_animate.setValue(false);
-                        }
-                        else
-                        {
-                            if (ImGui::Button("Animate"))
-                                m_animate->p_animate.setValue(true);
-                        }
-                    }
 
-                    ImGui::BeginChildFrame(ImGui::GetID(this),ImGui::GetContentRegionAvail());
-                    sofa::simulation::Node::SPtr root =  m_simulation->getValue().getRoot();
-                    if (root == NULL) return;
-                    if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
-                        addTreeObjects(fw,node,ImGui::GetContentRegionAvail().x,0,false);
-                    ImGui::EndChildFrame();
-    //            m_simulation->internalData().get_or_create<SofaVisualParamsWidget>(m_simulation->getValue().)
+				std::stringstream ss;
+				ss <<"Simulation time : "<<m_simulation->getValue().getRoot()->getTime()<<"s";
+				ImGui::Text(ss.str().c_str());
+				if(m_animate)
+				{
+					if (ImGui::Button("Step"))
+						m_animate->animate();
+
+					ImGui::SameLine();
+					if (m_animate->p_animate.getValue())
+					{
+						if (ImGui::Button("Pause"))
+							m_animate->p_animate.setValue(false);
+					}
+					else
+					{
+						if (ImGui::Button("Animate"))
+							m_animate->p_animate.setValue(true);
+					}
+				}
+
+				ImGui::BeginChildFrame(ImGui::GetID(this),ImGui::GetContentRegionAvail());
+				sofa::simulation::Node::SPtr root =  m_simulation->getValue().getRoot();
+				if (root == NULL) return;
+				if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
+					addTreeObjects(fw,node,ImGui::GetContentRegionAvail().x,0,false);
+				ImGui::EndChildFrame();
+//            m_simulation->internalData().get_or_create<SofaVisualParamsWidget>(m_simulation->getValue().)
 
                 ImGui::EndTabItem();
             }

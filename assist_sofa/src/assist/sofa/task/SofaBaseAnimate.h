@@ -52,9 +52,9 @@ public:
 	}
 
 
-    inline void addListener(core::BaseDataContainer::Listener * l) { m_listener.insert(l); }
+    inline void addListener(core::DataListener * l) { m_listener.insert(l); }
 
-    inline void delListener(core::BaseDataContainer::Listener * l) { m_listener.erase(l); }
+    inline void delListener(core::DataListener * l) { m_listener.erase(l); }
 
     inline void notify_listeners() {
         for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
@@ -63,7 +63,7 @@ public:
 
     virtual void animate() = 0;
 protected:
-    std::set<core::BaseDataContainer::Listener*> m_listener;
+    std::set<core::DataListener*> m_listener;
 
 
 
