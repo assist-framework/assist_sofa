@@ -100,6 +100,11 @@ public:
 			}
 		}
 
+		for(auto obj : d_simulation->getValue().getAddedObjects())
+		{
+			d_simulation->beginEdit().getRoot()->getContext()->removeObject(obj);
+		}
+		d_simulation->beginEdit().delAddedObjects();
 
 		sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
 

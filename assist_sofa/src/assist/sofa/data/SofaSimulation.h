@@ -32,12 +32,39 @@ public:
 
 	}
 
+	void addObject(sofa::core::sptr<sofa::core::objectmodel::BaseObject> obj, sofa::core::objectmodel::BaseContext* ctx,sofa::core::objectmodel::TypeOfInsertion TOI)
+	{
+		if(ctx)
+			ctx->addObject(obj, TOI);
+
+		m_addedObjects.insert(obj);
+	}
+
+	void removeObject(sofa::core::sptr<sofa::core::objectmodel::BaseObject> obj)
+	{
+		if(m_root)
+			m_root->getContext()->removeObject(obj);
+		m_addedObjects.erase(obj);
+
+	}
+
+	const std::set<sofa::core::sptr<sofa::core::objectmodel::BaseObject>> & getAddedObjects() const
+	{
+		return m_addedObjects;
+	}
+
+	void delAddedObjects()
+	{
+		m_addedObjects.clear();
+	}
+
 	bool getDirty() { return m_dirty; }
 	void setDirty(bool dirty) { m_dirty = dirty; }
 
 private:
    sofa::simulation::Node::SPtr m_root;
    bool m_dirty;
+   std::set<sofa::core::sptr<sofa::core::objectmodel::BaseObject>> m_addedObjects;
 };
 
 }

@@ -20,6 +20,7 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/sofa/data/SofaSimulation.h>
 #include <assist/sofa/task/SofaBaseAnimate.h>
+#include <assist/sofa/task/SofaSimulationLoader.h>
 
 
 namespace assist::sofaplugin {
@@ -50,31 +51,44 @@ public:
 
         if( m_simulation && m_simulation->getValue().getRoot())
         {
-            if (ImGui::BeginTabItem("Root"))
+			SofaBaseAnimate * animate = NULL;
+			if(ImGui::IsKeyReleased(ImGuiKey_Space))
+			{
+				if(animate || (animate = getAnimate()))
+					animate->p_animate.setValue(!animate->p_animate.getValue());
+			}
+
+			if (ImGui::BeginTabItem("Root"))
             {
 
-				if(ImGui::IsKeyReleased(ImGuiKey_Space))
-					m_animate->p_animate.setValue(!m_animate->p_animate.getValue());
 
 
 				std::stringstream ss;
 				ss <<"Simulation time : "<<m_simulation->getValue().getRoot()->getTime()<<"s";
 				ImGui::Text(ss.str().c_str());
-				if(m_animate)
+				if(animate || (animate = getAnimate()))
 				{
 					if (ImGui::Button("Step"))
-						m_animate->animate();
+						animate->animate();
 
 					ImGui::SameLine();
-					if (m_animate->p_animate.getValue())
+					if (animate->p_animate.getValue())
 					{
 						if (ImGui::Button("Pause"))
-							m_animate->p_animate.setValue(false);
+							animate->p_animate.setValue(false);
 					}
 					else
 					{
 						if (ImGui::Button("Animate"))
-							m_animate->p_animate.setValue(true);
+							animate->p_animate.setValue(true);
+					}
+					ImGui::SameLine();
+
+					if (ImGui::Button("Reload"))
+					{
+						SofaSimulationLoader* loader = NULL;
+						if(loader = getLoader())
+							loader->d_reload.setValue(true);
 					}
 				}
 
@@ -132,8 +146,6 @@ public:
     virtual void notify_data_deleted()
     {
         m_simulation = NULL;
-        m_animate = NULL;
-        core::helper::Scheduler::executeLater([this](){findSimu();});
     }
 
 
@@ -152,19 +164,7 @@ public:
         else
         {
             m_simulation->addListener(this);
-            m_animate = NULL;
-            for(auto task : core::Context::getRootContext()->getTasks())
-            {
-                if(auto animate = dynamic_cast<SofaBaseAnimate*>(task))
-                {
-                    if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(animate->d_simulation.getLinked())->getName() == d_sofaSimulationName.getValue())
-                    {
-                        m_animate = animate;
-                    }
-                }
-            }
-            if(m_animate)
-                m_animate->addListener(this);
+
         }
     }
 
@@ -275,12 +275,43 @@ public:
         return true;
     }
 
+	SofaBaseAnimate* getAnimate()
+	{
+		SofaBaseAnimate* animate = NULL;
+		for(auto task : core::Context::getRootContext()->getTasks())
+		{
+			if(animate = dynamic_cast<SofaBaseAnimate*>(task))
+			{
+				if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(animate->d_simulation.getLinked()) == m_simulation)
+				{
+					return animate;
+				}
+			}
+		}
+		return NULL;
 
+	}
+
+	SofaSimulationLoader* getLoader()
+	{
+		SofaSimulationLoader* loader = NULL;
+		for(auto task : core::Context::getRootContext()->getTasks())
+		{
+			if(loader = dynamic_cast<SofaSimulationLoader*>(task))
+			{
+				if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(loader->d_simulation.getLinked()) == m_simulation)
+				{
+					return loader;
+				}
+			}
+		}
+		return NULL;
+
+	}
 
 private:
 
     core::DataNode<DataSofaSimulation>* m_simulation;
-    SofaBaseAnimate* m_animate;
 //	float m_w;
 //	std::unordered_map<core::BaseNode *, bool> m_manuallySelectedNodes; //No need for shared pointed because if there is no nodeEditor, the item cannot be deleted;
 };
