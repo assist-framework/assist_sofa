@@ -16,7 +16,7 @@ namespace assist::sofaplugin {
 class DataSofaSimulation {
 public:
 
-	DataSofaSimulation() : m_root(NULL) {}
+	DataSofaSimulation() : m_root(NULL), m_dirty(false) {}
 
 	friend std::istream& operator >> ( std::istream& in, DataSofaSimulation & ) { return in; }
 
@@ -25,15 +25,19 @@ public:
 
 	sofa::simulation::Node::SPtr getRoot() const { return m_root; }
 
-	void setRoot(sofa::simulation::Node::SPtr s) { m_root = s; }
+	void setRoot(sofa::simulation::Node::SPtr s) { m_root = s; m_dirty= true; }
 
 	void stepSimulation() const {
 		sofa::simulation::getSimulation()->animate(m_root.get(),m_root->getDt());
 
 	}
 
+	bool getDirty() { return m_dirty; }
+	void setDirty(bool dirty) { m_dirty = dirty; }
+
 private:
    sofa::simulation::Node::SPtr m_root;
+   bool m_dirty;
 };
 
 }

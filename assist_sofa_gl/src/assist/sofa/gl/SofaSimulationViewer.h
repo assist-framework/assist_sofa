@@ -52,6 +52,7 @@ public:
     SofaSimulationViewer(assist::core::BaseDataContainer * simulation)
     : gl::VisualModel<DataSofaSimulation>(simulation)
     , m_initVisual(false)
+	, m_oldRoot(NULL)
     , d_params(initParams(&d_params , "params",  "Visual Params")) {
         sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
@@ -167,10 +168,11 @@ public:
         glColor4f(1, 1, 1, 1);
         glDisable(GL_COLOR_MATERIAL);
 
-		if(!m_initVisual)
+		if(simu->getDirty() || !m_initVisual)
 		{
 			sofa::simulation::getSimulation()->initTextures(root.get());
 			m_initVisual = true;
+			simu->setDirty(false);
 		}
 		sofa::simulation::getSimulation()->updateVisual(root.get());
 
@@ -237,6 +239,7 @@ public:
 private:
     sofa::gl::DrawToolGL m_drawTools;
     bool m_initVisual;
+	sofa::simulation::Node * m_oldRoot;
 //    mutable sofa::core::visual::VisualParams m_vparams;
 };
 

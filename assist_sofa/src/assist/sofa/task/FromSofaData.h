@@ -32,7 +32,14 @@ public:
 
         });
 
-		installTask({&d_simulation}, [this](){ changePathIfDirty();});
+		installTask({&d_simulation}, [this](){ pathChanged();})
+		.addPolicy<core::TaskPolicy_OnConnection>();
+
+		installTask({&d_simulation}, [this](){ changePathIfDirty();})
+		.addPolicy<core::TaskPolicy_OnModification>();
+
+		installTask({&d_simulation}, [this](){ m_data->setData(NULL); m_sofa_data = NULL; })
+		.addPolicy<core::TaskPolicy_OnDisconnection>();
 
 		d_dataPath.addCallback([this]{pathChanged();});
 

@@ -48,7 +48,12 @@ public:
     }
 
     void setData(sofa::core::objectmodel::BaseData * data) {
-        if (auto tdata = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T>*>(data)) {
+		if(!data)
+		{
+			m_dataSofa = NULL;
+		}
+        else if (auto tdata = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T>*>(data))
+		{
             if (m_dataSofa) c_callback.delInput(m_dataSofa);
 
             m_dataSofa = tdata;
@@ -95,7 +100,9 @@ public:
 
 
     void setData(sofa::core::objectmodel::BaseData * data) {
-        if (auto tdata = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T>*>(data)) {
+		if(!data)
+			m_dataSofa = NULL;
+        else if (auto tdata = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T>*>(data)) {
             m_dataSofa = tdata;
 			notify_data_change();
         } else {

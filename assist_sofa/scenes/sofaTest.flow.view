@@ -1,12 +1,13 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <LeftPane drawnItems="Context" width="200" />
+        <LeftPane drawnItems="Context, SofaGui94021576940912" width="200" />
         <CustomGuiContext>
             <SelectionInsight name="SelectionInsight" />
             <ContextInspector name="Context" />
             <GLRenderingFrame name="GLRender" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="-0.22952 0.108762 0.527074" camera_orientation="-0.11359 -0.481776 -0.0130706 0.868803" />
-            <NodeView name="NodeView" />
+            <NodeView name="NodeView" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="0 0 0 0" resizePadding="4" />
+            <SofaGui name="SofaGui94021576940912" sofaSimulationName="SofaSimulation" />
         </CustomGuiContext>
         <PopUp drawnItems="" />
         <MainView drawnItems="NodeView, GLRender" width="1284" />
@@ -16,27 +17,27 @@
     </Context>
     <DataNode name="SofaSimulation">
         <SofaSimulationViewer params="" />
-        <DataNodeGui position="-3101 44" size="425 40" />
+        <DataNodeGui position="-3101 44" size="425 44" />
     </DataNode>
     <DataNode name="DataNode94290314335088">
-        <DataNodeGui position="-2436 -436" size="361 40" />
+        <DataNodeGui position="-2436 -436" size="361 44" />
     </DataNode>
     <DataNode name="InsertionAuto">
         <DataNodeGui position="-3780 108" size="242 70" />
     </DataNode>
     <DataNode name="SofaInputPoints">
-        <DataNodeGui position="-4331 300" size="789 40" />
+        <DataNodeGui position="-4331 300" size="789 44" />
         <PointCloudDebug scale="0.005" color="1 0 0 1" />
     </DataNode>
     <DataNode name="SofaOutputPoints">
-        <DataNodeGui position="-2164 428" size="789 40" />
+        <DataNodeGui position="-2164 428" size="789 44" />
         <PointCloudDebug scale="0" color="1 0 0 1" />
     </DataNode>
     <DataNode name="PositionObjective">
-        <DataNodeGui position="-1980 -100" size="474 40" />
+        <DataNodeGui position="-1980 -100" size="474 44" />
     </DataNode>
     <DataNode name="DataNode93993467846112">
-        <DataNodeGui position="-1876 140" size="242 136" />
+        <DataNodeGui position="-1876 140" size="246 136" />
     </DataNode>
     <SofaSimulationLoader name="SofaSimulationLoader">
         <NodeTaskGui position="-3400 -42" />

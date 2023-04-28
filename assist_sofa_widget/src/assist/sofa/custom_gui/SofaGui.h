@@ -140,7 +140,7 @@ public:
     void findSimu()
     {
         m_simulation = dynamic_cast<core::DataNode<DataSofaSimulation>*>(core::utils::getObjectFromName(d_sofaSimulationName.getValue(),core::Context::getRootContext()->getData()));
-        if(!m_simulation)
+        if(!m_simulation && d_sofaSimulationName.getValue()!="")
         {
             std::cout << "ERROR sofa simulation : "<<"no sofa simulation called "<<d_sofaSimulationName.getValue()<<std::endl;
             d_sofaSimulationName.setValue("");

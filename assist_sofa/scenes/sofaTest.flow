@@ -3,19 +3,19 @@
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_sofa" />
     <DataNode name="SofaSimulation" saveValue="1" template="assist::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" saveValue="1" template="assist::core::DataRTScheduler" value="423" />
+    <DataNode name="DataNode94290314335088" saveValue="1" template="assist::core::DataRTScheduler" value="267" />
     <DataNode name="InsertionAuto" saveValue="1" template="bool" value="1" />
     <DataNode name="SofaInputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
     <DataNode name="SofaOutputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
-    <DataNode name="PositionObjective" saveValue="1" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="-2.44594e-06 -0.000805809 -0.000614619" />
+    <DataNode name="PositionObjective" saveValue="1" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="" />
     <DataNode name="DataNode93993467846112" saveValue="1" template="bool" value="1" />
-    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
+    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" reload="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
         <OutputLink name="simulation" linked="SofaSimulation" />
     </SofaSimulationLoader>
     <RTScheduler ellapsed="25" name="RTScheduler94290314855864" printLog="0">
         <OutputLink name="scheduler" linked="DataNode94290314335088" />
     </RTScheduler>
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="1">
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="0">
         <InOutLink name="scheduler" linked="DataNode94290314335088" />
         <InOutLink name="simulation" linked="SofaSimulation" />
     </SofaSimulationAnimate>

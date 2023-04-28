@@ -12,8 +12,11 @@
 #include <sofa/simulation/graph/DAGNode.h>
 
 #include <assist/sofa/data/SofaSimulation.h>
+#include <assist/sofa/task/ToSofaData.h>
+#include <assist/sofa/task/FromSofaData.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/model/TaskPolicy.h>
+#include <assist/core/Context.h>
 
 
 namespace assist::sofaplugin {
@@ -24,18 +27,20 @@ public:
 
 
     core::DataLinkOut<DataSofaSimulation> d_simulation;
+    core::Params<bool> d_reload;
     core::Params<core::Filename> d_filename;
 
 
 	SofaSimulationLoader()
     : d_filename(initParams(&d_filename, "filename","scene loaded"))
-    , d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+	, d_reload(initParams(&d_reload, "reload","Simulation data"))
+	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     {
 
-        m_task =  installTask({ }, std::bind(&SofaSimulationLoader::execute,this))
+        m_task =  installTask({ }, std::bind(&SofaSimulationLoader::load,this))
                 .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation});
 
-
+		d_reload.addCallback(std::bind(&SofaSimulationLoader::reload,this));
 
         d_filename.addCallback([=](){ m_task.execute();});
     }
@@ -45,7 +50,7 @@ public:
         m_task.execute();
     }
 
-    virtual void execute()
+    virtual void load()
 	{
 		if (d_filename.getValue().empty()) return;
 		if (!d_simulation.isConnected()) return;
@@ -69,6 +74,63 @@ public:
 		d_simulation->endEdit();
 
 	}
+
+
+	virtual void reload()
+	{
+		if (d_filename.getValue().empty()) return;
+		if (!d_simulation.isConnected()) return;
+
+
+		std::vector<ToSofaData*> toSofa;
+		std::vector<FromSofaData*> fromSofa;
+		for(auto tasks : core::Context::getRootContext()->getTasks())
+		{
+			FromSofaData* from;
+			ToSofaData* to;
+			if((from = dynamic_cast<FromSofaData*>(tasks)) && (from->d_simulation.getLinked() == d_simulation.getLinked()))
+			{
+				from->d_simulation.disconnect();
+				fromSofa.push_back(from);
+			}
+			else if((to = dynamic_cast<ToSofaData*>(tasks)) && (to->d_simulation.getLinked() == d_simulation.getLinked()))
+			{
+				to->d_simulation.disconnect();
+				toSofa.push_back(to);
+			}
+		}
+
+
+		sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
+
+		simu->unload(d_simulation->beginEdit().getRoot());
+		d_simulation->beginEdit().setRoot(NULL);
+		sofa::simulation::Node::SPtr root = simu->load(d_filename.getValue());
+
+		if (root == NULL)
+		{
+			std::cout << "Error loadling sofa file : " << d_filename.getValue() << std::endl;
+			return;
+		}
+
+		sofa::helper::system::DataRepository.addLastPath(d_filename.getValue());
+
+		sofa::simulation::getSimulation()->init(root.get());
+
+		d_simulation->beginEdit().setRoot(root);
+
+		d_simulation->endEdit();
+
+
+		for(auto tasks : toSofa)
+			tasks->d_simulation.connect(d_simulation.getLinked());
+
+		for(auto tasks : fromSofa)
+			tasks->d_simulation.connect(d_simulation.getLinked());
+
+
+	}
+
     core::TaskNode::LocalTask::SPtr m_task;
 
 };
