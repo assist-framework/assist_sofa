@@ -133,18 +133,21 @@ public:
     {
         m_simulation = NULL;
         m_animate = NULL;
-        findSimu();
+        core::helper::Scheduler::executeLater([this](){findSimu();});
     }
 
 
     void findSimu()
     {
         m_simulation = dynamic_cast<core::DataNode<DataSofaSimulation>*>(core::utils::getObjectFromName(d_sofaSimulationName.getValue(),core::Context::getRootContext()->getData()));
-        if(!m_simulation && d_sofaSimulationName.getValue()!="")
+        if(!m_simulation )
         {
-            std::cout << "ERROR sofa simulation : "<<"no sofa simulation called "<<d_sofaSimulationName.getValue()<<std::endl;
-            d_sofaSimulationName.setValue("");
-
+			if( d_sofaSimulationName.getValue()!="")
+			{
+				std::cout << "ERROR sofa simulation : " << "no sofa simulation called "
+						  << d_sofaSimulationName.getValue() << std::endl;
+				d_sofaSimulationName.setValue("");
+			}
         }
         else
         {
