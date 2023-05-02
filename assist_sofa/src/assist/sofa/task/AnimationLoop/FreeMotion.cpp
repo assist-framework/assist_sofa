@@ -4,7 +4,7 @@
 namespace assist::sofaplugin {
 
 int FreeMotionClass = core::RegisterObject("FreeMotion")
-.add<FreeMotion>();
+.add_task<FreeMotion>();
 
 }
 

@@ -40,7 +40,7 @@ public:
 
     virtual ~SofaBaseAnimate() {
         for (auto it=m_listener.cbegin();it!=m_listener.cend();it++)
-            (*it)->notify_data_deleted();
+            (*it)->notify_data_deleted(NULL);
     }
 
 	virtual void execute()
@@ -58,7 +58,7 @@ public:
 
     inline void notify_listeners() {
         for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
-            (*it)->notify_data_change();
+            (*it)->notify_data_change(NULL);
     }
 
     virtual void animate() = 0;

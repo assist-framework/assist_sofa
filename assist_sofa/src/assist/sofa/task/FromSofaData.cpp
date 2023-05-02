@@ -4,7 +4,7 @@
 namespace assist::sofaplugin {
 
 int FromSofaDataClass = core::RegisterObject("FromSofaData")
-.add<FromSofaData>();
+.add_task<FromSofaData>();
 
 }
 

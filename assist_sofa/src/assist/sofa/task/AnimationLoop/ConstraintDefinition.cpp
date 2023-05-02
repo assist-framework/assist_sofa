@@ -4,7 +4,7 @@
 namespace assist::sofaplugin {
 
 int ConstraintDefinitionClass = core::RegisterObject("ConstraintDefinition")
-.add<ConstraintDefinition>();
+.add_task<ConstraintDefinition>();
 
 }
 

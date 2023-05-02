@@ -7,7 +7,7 @@
 namespace assist::sofaplugin {
 
 	int SofaSimulationClass = core::RegisterObject("SofaSimulation")
-								.add<core::DataNode<DataSofaSimulation> >();
+								.add_data<DataSofaSimulation>();
 
 
 }

@@ -4,7 +4,7 @@
 namespace assist::sofaplugin {
 
 int SofaSimulationLoaderClass = core::RegisterObject("SofaSimulationLoader")
-.add<SofaSimulationLoader>();
+.add_task<SofaSimulationLoader>();
 
 }
 

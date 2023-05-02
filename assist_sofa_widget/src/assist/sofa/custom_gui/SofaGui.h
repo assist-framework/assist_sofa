@@ -142,8 +142,8 @@ public:
 
     }
 
-    virtual void notify_data_change() {};
-    virtual void notify_data_deleted()
+    virtual void notify_data_change(core::BaseDataContainer * ) override {};
+    virtual void notify_data_deleted(core::BaseDataContainer * ) override
     {
         m_simulation = NULL;
     }

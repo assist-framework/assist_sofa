@@ -4,7 +4,7 @@
 namespace assist::sofaplugin {
 
 int ConstraintResolutionClass = core::RegisterObject("ConstraintResolution")
-.add<ConstraintResolution>();
+.add_task<ConstraintResolution>();
 
 }
 

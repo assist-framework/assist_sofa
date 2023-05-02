@@ -4,7 +4,7 @@
 namespace assist::sofaplugin {
 
 int MotionCorrectionClass = core::RegisterObject("MotionCorrection")
-.add<MotionCorrection>();
+.add_task<MotionCorrection>();
 
 }
 
