@@ -4,6 +4,10 @@
 @PACKAGE_INIT@
 
 find_package( Eigen3 REQUIRED )
+find_package(Sofa.Component.LinearSystem REQUIRED)
+find_package(Sofa.Component.LinearSolver REQUIRED)
+find_package(Sofa.Component.LinearSolver.Direct REQUIRED)
+find_package(Sofa.Component.LinearSolver.Iterative REQUIRED)
 find_package(SofaFramework REQUIRED)
 find_package(Sofa.Core REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)

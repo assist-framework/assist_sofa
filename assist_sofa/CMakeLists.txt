@@ -38,7 +38,10 @@ file(GLOB_RECURSE SCENES_FILES
     "scenes/*.scn"
 )
 
-
+find_package(Sofa.Component.LinearSystem REQUIRED)
+find_package(Sofa.Component.LinearSolver REQUIRED)
+find_package(Sofa.Component.LinearSolver.Direct REQUIRED)
+find_package(Sofa.Component.LinearSolver.Iterative REQUIRED)
 find_package(SofaFramework REQUIRED)
 find_package(Sofa.Core REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)
@@ -57,13 +60,18 @@ set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR
 
 
 target_link_libraries(${PROJECT_NAME}
+    Sofa.Component.LinearSystem
+    Sofa.Component.LinearSolver
+    Sofa.Component.LinearSolver.Direct
+    Sofa.Component.LinearSolver.Iterative
     SofaFramework
     Sofa.Core
     Sofa.Simulation.Core
     Sofa.Simulation.Graph
     Sofa.Simulation.Common
     Sofa.Component.Constraint.Lagrangian
-    assist_core)
+    assist_core
+        )
 
 create_package()
 
