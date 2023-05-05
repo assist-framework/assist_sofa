@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <sofa/helper/BackTrace.h>
 #include <sofa/simulation/graph/DAGSimulation.h>
+#include <assist/sofa/data/Timer.h>
 #include <assist/core/helper/PluginRepository.h>
 
 #define QUOTE(x) Q(x)
@@ -33,6 +34,8 @@ static void initPlugin(void) {
     if (sofa::simulation::getSimulation() == NULL)
         sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
 
+
+	sofa::helper::AdvancedTimer::setTimerWrapper(new sofa::helper::AssistTimerWrapper);
 //#ifdef PLUGIN_SCENE_DIR
 //    auto src_path = std::filesystem::canonical(QUOTE(PLUGIN_SCENE_DIR));
 //    sofa::helper::system::DataRepository.addLastPath(src_path);

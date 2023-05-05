@@ -2,21 +2,18 @@
 <Node>
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_sofa" />
-    <DataNode name="SofaSimulation" saveValue="1" template="assist::sofaplugin::DataSofaSimulation" value="" />
-    <DataNode name="DataNode94290314335088" saveValue="1" template="assist::core::DataRTScheduler" value="267" />
-    <DataNode name="InsertionAuto" saveValue="1" template="bool" value="1" />
-    <DataNode name="SofaInputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
-    <DataNode name="SofaOutputPoints" saveValue="0" template="std::vector&lt;assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; &gt; " />
-    <DataNode name="PositionObjective" saveValue="1" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="" />
-    <DataNode name="DataNode93993467846112" saveValue="1" template="bool" value="1" />
+    <DataNode classname="DataSofaSimulation" name="SofaSimulation" saveValue="1" value="" />
+    <DataNode classname="bool" name="DataNode93993467846112" saveValue="1" value="1" />
+    <DataNode classname="bool" name="InsertionAuto" saveValue="1" value="1" />
+    <DataNode classname="vector" name="SofaInputPoints" saveValue="0" template="assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; " />
+    <DataNode classname="vector" name="SofaOutputPoints" saveValue="0" template="assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; " />
+    <DataNode classname="vector" name="PositionObjective" saveValue="1" template="double, std::allocator&lt;double&gt; " value="" />
     <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" reload="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
         <OutputLink name="simulation" linked="SofaSimulation" />
     </SofaSimulationLoader>
-    <RTScheduler ellapsed="25" name="RTScheduler94290314855864" printLog="0">
-        <OutputLink name="scheduler" linked="DataNode94290314335088" />
-    </RTScheduler>
+    <RTScheduler name="RTScheduler94290314855864" printLog="0" ellapsed="25" />
     <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="0">
-        <InOutLink name="scheduler" linked="DataNode94290314335088" />
+        <InOutLink name="scheduler" linked="RTScheduler94290314855864.signal" />
         <InOutLink name="simulation" linked="SofaSimulation" />
     </SofaSimulationAnimate>
     <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;">

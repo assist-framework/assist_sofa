@@ -12,10 +12,10 @@ namespace assist::sofaplugin {
 class SofaVisualParamsWidget : public assist::visual::WidgetData {
 public:
 
-    SofaVisualParamsWidget(core::Params<std::map<std::string,bool>> * p) : WidgetData(p), m_data(p) {}
-//    SofaVisualParamsWidget(core::Parasms<std::map<std::string,bool>> * p) : m_data(p) {}
+    SofaVisualParamsWidget(core::Params<std::map<std::string,bool>> * p) : assist::visual::WidgetData(p), m_data(p) {}
 
-    void internal_draw(float width, float height) override     {
+    void internal_draw(float width, float height) override
+    {
 
         for(auto it=m_data->beginEdit().begin(); it != m_data->beginEdit().end(); ++it )
           ImGui::Checkbox(it->first.c_str(), &it->second);
@@ -32,8 +32,8 @@ private:
 class SofaSimulationWidget : public assist::visual::WidgetData {
 public:
 
-    SofaSimulationWidget(core::BaseDataContainer * p) : WidgetData(p), m_data(p) {}
-//    SofaSimulationWidget(core::BaseDataContainer * p) :  m_data(p) {}
+	SofaSimulationWidget(core::BaseDataContainer * p) : assist::visual::WidgetData(p), m_data(p) {}
+
     void internal_draw(float width, float height) override
     {
 		if(m_data == NULL) return;
