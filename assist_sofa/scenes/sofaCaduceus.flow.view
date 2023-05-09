@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<Node>
+    <Context>
+        <LeftPane drawnItems="SofaGui94445535690992, SofaGui" width="265" />
+        <CustomGuiContext>
+            <GLRenderingFrame name="GLRenderingFrame" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="0 0 0" camera_orientation="0 0 0 1" />
+            <SofaGui name="SofaGui" sofaSimulationName="SofaSimulation" />
+            <NodeView name="NodeView94445535758960" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="0 0 0 0" resizePadding="4" />
+        </CustomGuiContext>
+        <PopUp drawnItems="" />
+        <MainView drawnItems="GLRenderingFrame94445535632944, GLRenderingFrame, NodeView94445535758960" width="800" />
+        <RightPane drawnItems="" />
+    </Context>
+    <DataNode name="DataNode94290314335088">
+        <DataNodeGui position="-20 -148" size="246 44" />
+    </DataNode>
+    <DataNode name="SofaSimulation">
+        <SofaSimulationViewer params="" />
+        <DataNodeGui position="12 28" size="190 44" />
+    </DataNode>
+    <SofaSimulationLoader name="SofaSimulationLoader">
+        <NodeTaskGui position="-344 194" />
+    </SofaSimulationLoader>
+    <RTScheduler name="RTScheduler94290314855864">
+        <NodeTaskGui position="-181 -334" />
+    </RTScheduler>
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
+        <NodeTaskGui position="486 -250" />
+    </SofaSimulationAnimate>
+</Node>
