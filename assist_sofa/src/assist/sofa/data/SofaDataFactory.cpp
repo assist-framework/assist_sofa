@@ -100,6 +100,30 @@ void toSofa(const Rigid & d_flow, RigidCoord3d & d_sofa) {
     d_sofa[6] = d_flow.getOrientation()[3];
 }
 
+template<>
+void fromSofa(Rigid & d_flow, const sofa::type::vector<RigidCoord3d> & d_sofa) {
+    if(d_sofa.size())
+	{
+		d_flow.getCenter() = Vec3d(d_sofa[0][0], d_sofa[0][1], d_sofa[0][2]);
+		d_flow.getOrientation() = Quat(d_sofa[0][3], d_sofa[0][4], d_sofa[0][5], d_sofa[0][6]);
+	}
+//    std::cout << d_flow.getCenter() << std::endl;
+//    std::cout << d_flow.getOrientation() << std::endl;
+}
+
+
+template<>
+void toSofa(const Rigid & d_flow, sofa::type::vector<RigidCoord3d> & d_sofa) {
+	d_sofa.resize(1);
+    d_sofa[0][0] = d_flow.getCenter()[0];
+    d_sofa[0][1] = d_flow.getCenter()[1];
+    d_sofa[0][2] = d_flow.getCenter()[2];
+    d_sofa[0][3] = d_flow.getOrientation()[0];
+    d_sofa[0][4] = d_flow.getOrientation()[1];
+    d_sofa[0][5] = d_flow.getOrientation()[2];
+    d_sofa[0][6] = d_flow.getOrientation()[3];
+}
+
 
 template<>
 void fromSofa(std::vector<Rigid> & d_flow,const sofa::type::vector<RigidCoord3d> & d_sofa) {
@@ -358,6 +382,7 @@ int regSofaConv = SofaDataFactory::RegisterClass()
 .add_copy<std::vector<Vec4i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra> >("sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra")
 .add_copy<Rigid3dTypes,RigidDeriv3d>("RigidDeriv3d")
 .add_copy<std::vector<Rigid3dTypes>, sofa::type::vector<RigidDeriv3d>>("sofa::type::vector<RigidDeriv3d>")
+.add_copy<Rigid, sofa::type::vector<RigidCoord3d>>("Rigid->sofa::type::vector<RigidCoord3d>")
 ;
 }
 
