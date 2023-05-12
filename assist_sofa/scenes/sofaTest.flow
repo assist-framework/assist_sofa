@@ -1,39 +1,39 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="assist_gl" />
+    <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="assist_sofa" />
-    <DataNode classname="DataSofaSimulation" name="SofaSimulation" saveValue="1" value="" />
-    <DataNode classname="bool" name="DataNode93993467846112" saveValue="1" value="1" />
-    <DataNode classname="bool" name="InsertionAuto" saveValue="1" value="1" />
-    <DataNode classname="vector" name="SofaInputPoints" saveValue="0" template="assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; " />
-    <DataNode classname="vector" name="SofaOutputPoints" saveValue="0" template="assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; " />
-    <DataNode classname="vector" name="PositionObjective" saveValue="1" template="double, std::allocator&lt;double&gt; " value="" />
-    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" reload="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
-        <OutputLink name="simulation" linked="SofaSimulation" />
+    <DataNode name="Data_TextFile1" classname="TextFile" saveValue="1" filename="methods.py" value="methods.py" id="-1912023520" />
+    <DataNode name="SofaSimulation" classname="DataSofaSimulation" saveValue="1" value="" id="-642505712" />
+    <DataNode name="DataNode93993467846112" classname="bool" saveValue="1" value="0" id="-642504184" />
+    <DataNode name="Data_double1" classname="double" saveValue="1" value="0" id="1818159208" />
+    <DataNode name="InsertionAuto" classname="bool" saveValue="1" value="0" id="-642105576" />
+    <DataNode name="PositionObjective" classname="vector" saveValue="1" template="double, std::allocator&lt;double&gt; " value="-2.48093e-06 0.00282893 -0.00877757" id="-642100968" />
+    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" reload="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn" id="-642179648">
+        <Connection out="simulation" data_id="-642505712" />
     </SofaSimulationLoader>
-    <RTScheduler name="RTScheduler94290314855864" printLog="0" ellapsed="25" />
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="0">
-        <InOutLink name="scheduler" linked="RTScheduler94290314855864.signal" />
-        <InOutLink name="simulation" linked="SofaSimulation" />
+    <RTScheduler name="RTScheduler94290314855864" printLog="0" ellapsed="25" id="-642176160" />
+    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="0" id="-642173136">
+        <Connection inout="scheduler" task_id="-642176160" link_out="signal" />
+        <Connection inout="simulation" data_id="-642505712" />
     </SofaSimulationAnimate>
-    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;">
-        <InputLink name="simulation" linked="SofaSimulation" />
-        <OutputLink name="data" linked="PositionObjective" />
+    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;" id="-642169152">
+        <Connection in="simulation" data_id="-642505712" />
+        <Connection out="data" data_id="-642100968" />
     </FromSofaData>
-    <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
-        <InputLink name="data" linked="InsertionAuto" />
-        <OutputLink name="simulation" linked="SofaSimulation" />
+    <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool" id="-642163136">
+        <Connection in="data" data_id="-642105576" />
+        <Connection out="simulation" data_id="-642505712" />
     </ToSofaData>
-    <ToSofaData name="ToSofaData94113853875616" printLog="1" path="/pythonTest/EngineToTopology.position" type="sofa::type::vector&lt;sofa::type::Vec3d&gt;">
-        <InputLink name="data" linked="SofaInputPoints" />
-        <OutputLink name="simulation" linked="SofaSimulation" />
-    </ToSofaData>
-    <FromSofaData name="FromSofaData94113854032816" printLog="1" path="/FEM/mstate.position" type="sofa::type::vector&lt;sofa::type::Vec3d&gt;">
-        <InputLink name="simulation" linked="SofaSimulation" />
-        <OutputLink name="data" linked="SofaOutputPoints" />
+    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool" id="-641272640">
+        <Connection in="simulation" data_id="-642505712" />
+        <Connection out="data" data_id="-642504184" />
     </FromSofaData>
-    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool">
-        <InputLink name="simulation" linked="SofaSimulation" />
-        <OutputLink name="data" linked="DataNode93993467846112" />
-    </FromSofaData>
+    <TextFileToString name="Task_TextFileToString1" printLog="0" id="-1911842896">
+        <Connection in="texfile" data_id="-1912023520" />
+    </TextFileToString>
+    <PyExecuteString name="Task_PyExecuteString1" printLog="0" id="-1911695024">
+        <Connection in="script" task_id="-1911842896" link_out="script" />
+        <Connection signal="signal" task_id="-1911842896" link_out="script" />
+    </PyExecuteString>
 </Node>

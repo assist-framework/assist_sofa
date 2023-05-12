@@ -3,28 +3,25 @@
     <Context>
         <LeftPane drawnItems="SofaGui94445535690992, SofaGui" width="265" />
         <CustomGuiContext>
-            <GLRenderingFrame name="GLRenderingFrame" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="0 0 0" camera_orientation="0 0 0 1" />
             <SofaGui name="SofaGui" sofaSimulationName="SofaSimulation" />
-            <NodeView name="NodeView94445535758960" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="0 0 0 0" resizePadding="4" />
+            <GLRenderingFrame name="GLRenderingFrame" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="0.28965 33.4315 111.141" camera_orientation="0 0 0 1" />
+            <NodeView name="NodeView" alpha="0.95" task_color="0.145464 0.156863 0.135333 1" data_color="0.209343 0.352941 0.217789 1" viewLocation="-3601 -1608 2579 1547" resizePadding="1" nodeRounding="4.8" borderWidth="0" />
         </CustomGuiContext>
         <PopUp drawnItems="" />
-        <MainView drawnItems="GLRenderingFrame94445535632944, GLRenderingFrame, NodeView94445535758960" width="800" />
+        <MainView drawnItems="GLRenderingFrame94445535632944, GLRenderingFrame, NodeView94445535758960, NodeView" width="800" />
         <RightPane drawnItems="" />
     </Context>
-    <DataNode name="DataNode94290314335088">
-        <DataNodeGui position="-20 -148" size="246 44" />
-    </DataNode>
-    <DataNode name="SofaSimulation">
+    <DataNode id="-196419632">
         <SofaSimulationViewer params="" />
-        <DataNodeGui position="12 28" size="190 44" />
+        <DataNodeGui position="-4 12" size="357 197" />
     </DataNode>
-    <SofaSimulationLoader name="SofaSimulationLoader">
+    <SofaSimulationLoader id="-196419488">
         <NodeTaskGui position="-344 194" />
     </SofaSimulationLoader>
-    <RTScheduler name="RTScheduler94290314855864">
+    <RTScheduler id="-196416000">
         <NodeTaskGui position="-181 -334" />
     </RTScheduler>
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
+    <SofaSimulationAnimate id="-196093280">
         <NodeTaskGui position="486 -250" />
     </SofaSimulationAnimate>
 </Node>

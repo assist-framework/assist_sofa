@@ -1,13 +1,13 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <LeftPane drawnItems="Context, SofaGui94021576940912" width="200" />
+        <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
         <CustomGuiContext>
+            <SofaGui name="SofaGui" sofaSimulationName="SofaSimulation" />
             <ContextInspector name="Context" />
             <SelectionInsight name="SelectionInsight" />
             <GLRenderingFrame name="GLRender" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="-0.22952 0.108762 0.527074" camera_orientation="-0.11359 -0.481776 -0.0130706 0.868803" />
-            <SofaGui name="SofaGui94021576940912" sofaSimulationName="SofaSimulation" />
-            <NodeView name="NodeView" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="0 0 0 0" resizePadding="4" />
+            <NodeView name="NodeView" alpha="0.95" task_color="0.145464 0.156863 0.135333 1" data_color="0.209343 0.352941 0.217789 1" viewLocation="-3601 -1608 2579 1547" resizePadding="1" nodeRounding="4.8" borderWidth="0" />
         </CustomGuiContext>
         <PopUp drawnItems="" />
         <MainView drawnItems="NodeView, GLRender" width="1284" />
@@ -15,49 +15,47 @@
         <GuiLocation viewLocation="-4041.72 -493.045 -2253.11 847.003" />
         <TimerScheduler timeIntegration="1000" printLog="0" />
     </Context>
-    <DataNode name="SofaSimulation">
+    <DataNode id="-1912023520">
+        <DataNodeGui position="-1924 -212" size="184 38" />
+    </DataNode>
+    <DataNode id="-642505712">
         <SofaSimulationViewer params="" />
-        <DataNodeGui position="-3101 44" size="425 44" />
+        <DataNodeGui position="-3101 44" size="425 277" />
     </DataNode>
-    <DataNode name="DataNode93993467846112">
-        <DataNodeGui position="-1876 140" size="246 136" />
+    <DataNode id="-642504184">
+        <DataNodeGui position="-2162 236" size="246 136" />
     </DataNode>
-    <DataNode name="InsertionAuto">
+    <DataNode id="1818159208">
+        <DataNodeGui position="-1163.89 -40.7793" size="170 73" />
+    </DataNode>
+    <DataNode id="-642105576">
         <DataNodeGui position="-3780 108" size="242 70" />
     </DataNode>
-    <DataNode name="SofaInputPoints">
-        <DataNodeGui position="-4331 300" size="789 44" />
-        <PointCloudDebug scale="0.005" color="1 0 0 1" />
+    <DataNode id="-642100968">
+        <DataNodeGui position="-2154 -4" size="474 104" />
     </DataNode>
-    <DataNode name="SofaOutputPoints">
-        <DataNodeGui position="-2164 428" size="789 44" />
-        <PointCloudDebug scale="0" color="1 0 0 1" />
-    </DataNode>
-    <DataNode name="PositionObjective">
-        <DataNodeGui position="-1980 -100" size="474 44" />
-    </DataNode>
-    <SofaSimulationLoader name="SofaSimulationLoader">
+    <SofaSimulationLoader id="-642179648">
         <NodeTaskGui position="-3400 -42" />
     </SofaSimulationLoader>
-    <RTScheduler name="RTScheduler94290314855864">
-        <NodeTaskGui position="-2661 -474" />
+    <RTScheduler id="-642176160">
+        <NodeTaskGui position="-2853 -222" />
     </RTScheduler>
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440">
-        <NodeTaskGui position="-2036 -474" />
+    <SofaSimulationAnimate id="-642173136">
+        <NodeTaskGui position="-2516 -218" />
     </SofaSimulationAnimate>
-    <FromSofaData name="FromSofaData94606453125872">
+    <FromSofaData id="-642169152">
         <NodeTaskGui position="-2464 22" />
     </FromSofaData>
-    <ToSofaData name="ToSofaData94283943328768">
+    <ToSofaData id="-642163136">
         <NodeTaskGui position="-3412 86" />
     </ToSofaData>
-    <ToSofaData name="ToSofaData94113853875616">
-        <NodeTaskGui position="-3412 278" />
-    </ToSofaData>
-    <FromSofaData name="FromSofaData94113854032816">
-        <NodeTaskGui position="-2468 374" />
-    </FromSofaData>
-    <FromSofaData name="FromSofaData93993476995840">
+    <FromSofaData id="-641272640">
         <NodeTaskGui position="-2464 134" />
     </FromSofaData>
+    <TextFileToString id="-1911842896">
+        <NodeTaskGui position="-1673 -254" />
+    </TextFileToString>
+    <PyExecuteString id="-1911695024">
+        <NodeTaskGui position="-1348 -282" />
+    </PyExecuteString>
 </Node>
