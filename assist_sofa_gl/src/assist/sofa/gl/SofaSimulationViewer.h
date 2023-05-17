@@ -44,13 +44,13 @@ inline std::ostream& operator<<(std::ostream& out, const std::map<std::string,bo
 
 namespace assist::sofaplugin {
 
-class SofaSimulationViewer : public gl::VisualModel<DataSofaSimulation> {
+class SofaSimulationViewer : public gl::VisualModel<core::BaseTDataContainer<DataSofaSimulation> > {
 public:
 
     core::Params<std::map<std::string,bool> > d_params;
 
-    SofaSimulationViewer(assist::core::BaseDataContainer * simulation)
-    : gl::VisualModel<DataSofaSimulation>(simulation)
+    SofaSimulationViewer(core::InternalDataOwner * simu)
+    : assist::gl::VisualModel<core::BaseTDataContainer<DataSofaSimulation> >(simu)
     , m_initVisual(false)
 	, m_oldRoot(NULL)
     , d_params(initParams(&d_params , "params",  "Visual Params")) {
@@ -89,8 +89,10 @@ public:
     }
 
 
-    void computeBBox(DataSofaSimulation * simu, gl::BaseCamera * cam) override {
-        auto root = simu->getRoot();
+    void computeBBox(gl::BaseCamera * cam) override {
+        core::BaseTDataContainer<DataSofaSimulation> * simu = getThis();
+
+        auto root = simu->getValue().getRoot();
         if (root == NULL) return;
 
         root->execute<sofa::simulation::UpdateBoundingBoxVisitor>(sofa::core::ExecParams::defaultInstance());
@@ -134,8 +136,8 @@ public:
     }
 
 
-    void draw(DataSofaSimulation * simu, gl::BaseCamera * /*cam*/) override {
-        auto root = simu->getRoot();
+    void draw(core::BaseTDataContainer<DataSofaSimulation> * simu, gl::BaseCamera * /*cam*/) override {
+        auto root = simu->getValue().getRoot();
         if (root == NULL) return;
 
 
@@ -168,11 +170,11 @@ public:
         glColor4f(1, 1, 1, 1);
         glDisable(GL_COLOR_MATERIAL);
 
-		if(simu->getDirty() || !m_initVisual)
+        if(simu->getValue().getDirty() || !m_initVisual)
 		{
 			sofa::simulation::getSimulation()->initTextures(root.get());
 			m_initVisual = true;
-			simu->setDirty(false);
+            simu->getValue().setDirty(false);
 		}
 		sofa::simulation::getSimulation()->updateVisual(root.get());
 
@@ -239,7 +241,7 @@ public:
 private:
     sofa::gl::DrawToolGL m_drawTools;
     bool m_initVisual;
-	sofa::simulation::Node * m_oldRoot;
+    sofa::simulation::Node * m_oldRoot;
 //    mutable sofa::core::visual::VisualParams m_vparams;
 };
 

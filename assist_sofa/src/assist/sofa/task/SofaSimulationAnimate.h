@@ -28,7 +28,7 @@ public:
 
 	virtual void animate() override
 	{
-			d_simulation->getValue().stepSimulation();
+            d_simulation.getValue().stepSimulation();
 	}
 
 };

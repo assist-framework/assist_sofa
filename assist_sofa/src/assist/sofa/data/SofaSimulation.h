@@ -9,6 +9,7 @@
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/core/objectmodel/BaseNode.h>
 #include <sofa/simulation/graph/DAGNode.h>
+#include <assist/core/model/InternalData.h>
 
 namespace assist::sofaplugin {
 
@@ -16,7 +17,7 @@ namespace assist::sofaplugin {
 class DataSofaSimulation {
 public:
 
-	DataSofaSimulation() : m_root(NULL), m_dirty(false) {}
+    DataSofaSimulation() : m_root(NULL), m_dirty(false) {}
 
 	friend std::istream& operator >> ( std::istream& in, DataSofaSimulation & ) { return in; }
 
@@ -25,7 +26,7 @@ public:
 
 	sofa::simulation::Node::SPtr getRoot() const { return m_root; }
 
-	void setRoot(sofa::simulation::Node::SPtr s) { m_root = s; m_dirty= true; }
+    void setRoot(sofa::simulation::Node::SPtr s) { m_root = s; m_dirty= true; }
 
 	void stepSimulation() const {
 		sofa::simulation::getSimulation()->animate(m_root.get(),m_root->getDt());
@@ -58,12 +59,12 @@ public:
 		m_addedObjects.clear();
 	}
 
-	bool getDirty() { return m_dirty; }
-	void setDirty(bool dirty) { m_dirty = dirty; }
+    bool getDirty() const { return m_dirty; }
+    void setDirty(bool dirty) const { m_dirty = dirty; }
 
 private:
    sofa::simulation::Node::SPtr m_root;
-   bool m_dirty;
+   mutable bool m_dirty;
    std::set<sofa::core::sptr<sofa::core::objectmodel::BaseObject>> m_addedObjects;
 };
 

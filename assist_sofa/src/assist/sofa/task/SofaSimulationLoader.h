@@ -69,9 +69,9 @@ public:
 
 		sofa::simulation::getSimulation()->init(root.get());
 
-		d_simulation->beginEdit().setRoot(root);
+        d_simulation.beginEdit().setRoot(root);
 
-		d_simulation->endEdit();
+        d_simulation.endEdit();
 
 	}
 
@@ -100,16 +100,16 @@ public:
 			}
 		}
 
-		for(auto obj : d_simulation->getValue().getAddedObjects())
+        for(auto obj : d_simulation.getValue().getAddedObjects())
 		{
-			d_simulation->beginEdit().getRoot()->getContext()->removeObject(obj);
+            d_simulation.beginEdit().getRoot()->getContext()->removeObject(obj);
 		}
-		d_simulation->beginEdit().delAddedObjects();
+        d_simulation.beginEdit().delAddedObjects();
 
 		sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
 
-		simu->unload(d_simulation->beginEdit().getRoot());
-		d_simulation->beginEdit().setRoot(NULL);
+        simu->unload(d_simulation.beginEdit().getRoot());
+        d_simulation.beginEdit().setRoot(NULL);
 		sofa::simulation::Node::SPtr root = simu->load(d_filename.getValue());
 
 		if (root == NULL)
@@ -122,9 +122,9 @@ public:
 
 		sofa::simulation::getSimulation()->init(root.get());
 
-		d_simulation->beginEdit().setRoot(root);
+        d_simulation.beginEdit().setRoot(root);
 
-		d_simulation->endEdit();
+        d_simulation.endEdit();
 
 
 		for(auto tasks : toSofa)

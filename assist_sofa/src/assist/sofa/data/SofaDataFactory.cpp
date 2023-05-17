@@ -47,8 +47,8 @@ void DataFromSofa_Copy<FLOW_T,SOFA_T>::update () {
     if (!m_flowData.isConnected() || !dynamic_cast<FromSofaData*>(m_flowData.getOwner())->d_simulation.isConnected()) return;
 	core::helper::AdvancedTimer::stepBegin(m_owner->getName());
 
-    fromSofa<FLOW_T,SOFA_T>(m_flowData->beginEdit(),m_dataSofa->getValue());
-    m_flowData->endEdit();
+    fromSofa<FLOW_T,SOFA_T>(m_flowData.beginEdit(),m_dataSofa->getValue());
+    m_flowData.endEdit();
     core::helper::AdvancedTimer::stepEnd(m_owner->getName());
 
 }

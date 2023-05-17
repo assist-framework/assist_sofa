@@ -61,12 +61,12 @@ public:
 	{
 		m_isDirty = true;
 		if (!d_simulation.isConnected()) return;
-		if (d_simulation->getValue().getRoot() == NULL) return;
+        if (d_simulation.getValue().getRoot() == NULL) return;
 
 
 
 
-		auto root = d_simulation->getValue().getRoot();
+        auto root = d_simulation.getValue().getRoot();
 
 		char delimiter = '.';
 		std::string path = d_dataPath.getValue();

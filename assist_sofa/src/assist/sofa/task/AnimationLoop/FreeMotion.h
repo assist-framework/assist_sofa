@@ -124,10 +124,10 @@ public:
 		if(!m_init)
 			init();
 
-		if (l_constraintSolver && (d_simulation->getValue().getRoot() != NULL) && p_animate.getValue() )
+        if (l_constraintSolver && (d_simulation.getValue().getRoot() != NULL) && p_animate.getValue() )
 		{
 			sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
-			freeMotion(params,d_simulation->getValue().getRoot()->getDt(),d_simulation->getValue().getRoot());
+            freeMotion(params,d_simulation.getValue().getRoot()->getDt(),d_simulation.getValue().getRoot());
 		}
 	}
 

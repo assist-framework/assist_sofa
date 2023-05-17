@@ -45,7 +45,7 @@ public:
 
 	virtual void execute()
 	{
-		if (!((d_simulation->getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
+        if (!((d_simulation.getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
 		{
 			animate();
 		}
