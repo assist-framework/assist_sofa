@@ -12,7 +12,9 @@ namespace assist::sofaplugin {
 class SofaVisualParamsWidget : public assist::visual::WidgetData {
 public:
 
-    SofaVisualParamsWidget(core::Params<std::map<std::string,bool>> * p) : assist::visual::WidgetData(p), m_data(p) {}
+    SofaVisualParamsWidget(core::BaseTDataContainer<std::map<std::string,bool> > * p) 
+	: assist::visual::WidgetData(p)
+	, m_data(p) {}
 
     void internal_draw(float width, float height) override
     {
@@ -23,7 +25,7 @@ public:
     }
 
 private:
-    core::Params<std::map<std::string,bool>> * m_data;
+    core::BaseTDataContainer<std::map<std::string,bool>> * m_data;
 };
 
 
@@ -32,7 +34,9 @@ private:
 class SofaSimulationWidget : public assist::visual::WidgetData {
 public:
 
-	SofaSimulationWidget(core::BaseDataContainer * p) : assist::visual::WidgetData(p), m_data(p) {}
+	SofaSimulationWidget(core::BaseTDataContainer<DataSofaSimulation> * p) 
+	: assist::visual::WidgetData(p)
+	, m_data(p) {}
 
     void internal_draw(float width, float height) override
     {
@@ -45,7 +49,7 @@ public:
 //			return;
 //		}
 
-		sofa::simulation::Node::SPtr root =  dynamic_cast<core::DataNode<DataSofaSimulation>*>(m_data)->getValue().getRoot();
+		sofa::simulation::Node::SPtr root =  m_data->getValue().getRoot();
 		if (root == NULL) return;
 
 		ImGui::BeginChildFrame(reinterpret_cast<unsigned long>(this),ImVec2(width,height - 10),false);
@@ -129,7 +133,7 @@ public:
 
 
 private:
-	core::BaseDataContainer * m_data;
+	core::BaseTDataContainer<DataSofaSimulation> * m_data;
 	std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
 
 };
