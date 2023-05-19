@@ -4,8 +4,7 @@
 namespace assist::sofaplugin {
 
 int imageWidgets = visual::WidgetFactory::RegisterClass()
-.add<core::Params<std::map<std::string,bool>>, SofaVisualParamsWidget >()
-.add<core::DataNode<sofaplugin::DataSofaSimulation>, SofaSimulationWidget >()
-        ;
+.add_widget<std::map<std::string,bool>, SofaVisualParamsWidget >()
+.add_widget<sofaplugin::DataSofaSimulation, SofaSimulationWidget >();
 
 }
