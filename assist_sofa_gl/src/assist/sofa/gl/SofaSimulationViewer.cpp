@@ -4,7 +4,7 @@
 namespace assist::sofaplugin {
 
 int SofaSimulationViewerClass = gl::VisualFactory::RegisterClass()
-.add<core::BaseTDataContainer<DataSofaSimulation>,SofaSimulationViewer>();
+.add<DataSofaSimulation,SofaSimulationViewer>();
 
 }
 
