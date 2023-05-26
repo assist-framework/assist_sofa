@@ -12,7 +12,7 @@ struct AssistTimerWrapper : public AdvancedTimer::BaseTimerMethodWrapper
 			assist::core::helper::AdvancedTimer::stepBegin((std::string)id);
 		}
 
-		virtual void stepBegin(AdvancedTimer::IdStep id, AdvancedTimer::IdObj obj)
+        virtual void stepBegin(AdvancedTimer::IdStep id, AdvancedTimer::IdObj /*obj*/)
 		{
 			assist::core::helper::AdvancedTimer::stepBegin((std::string)id);
 		}
@@ -20,7 +20,7 @@ struct AssistTimerWrapper : public AdvancedTimer::BaseTimerMethodWrapper
 		{
 			assist::core::helper::AdvancedTimer::stepEnd((std::string)id);
 		}
-		virtual void stepEnd  (AdvancedTimer::IdStep id, AdvancedTimer::IdObj obj)
+        virtual void stepEnd  (AdvancedTimer::IdStep id, AdvancedTimer::IdObj /*obj*/)
 		{
 			assist::core::helper::AdvancedTimer::stepEnd((std::string)id);
 		}

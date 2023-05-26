@@ -31,7 +31,7 @@ static void initPlugin(void) {
 
 //    sofa::helper::BackTrace::autodump();
 
-    if (sofa::simulation::getSimulation() == NULL)
+    if ((sofa::simulation::getSimulation() == NULL))
         sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
 
 
