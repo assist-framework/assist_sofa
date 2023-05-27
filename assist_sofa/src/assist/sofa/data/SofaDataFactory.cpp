@@ -264,6 +264,35 @@ void toSofa(const std::vector<Vec2i> & d_flow, sofa::type::vector<sofa::core::to
 }
 
 template<>
+void fromSofa(std::vector<Vec2i> & d_flow,const sofa::type::vector<sofa::type::Vec2i> & d_sofa) {
+    d_flow.clear();
+    for (unsigned i=0;i<d_sofa.size();i++)
+        d_flow.push_back(Vec2i(d_sofa[i].data()));
+}
+
+template<>
+void toSofa(const std::vector<Vec2i> & d_flow,sofa::type::vector<sofa::type::Vec2i> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0;i<d_flow.size();i++)
+        d_sofa.push_back(sofa::type::Vec2i(d_flow[i].data()));
+}
+
+template<>
+void fromSofa(std::vector<Vec2u> & d_flow,const sofa::type::vector<sofa::type::Vec2u> & d_sofa) {
+    d_flow.clear();
+    for (unsigned i=0;i<d_sofa.size();i++)
+        d_flow.push_back(Vec2u(d_sofa[i].data()));
+}
+
+template<>
+void toSofa(const std::vector<Vec2u> & d_flow,sofa::type::vector<sofa::type::Vec2u> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0;i<d_flow.size();i++)
+        d_sofa.push_back(sofa::type::Vec2u(d_flow[i].data()));
+}
+
+
+template<>
 void fromSofa(std::vector<Vec3i> & d_flow,const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle> & d_sofa) {
     d_flow.resize(d_sofa.size());
     for (unsigned i=0;i<d_sofa.size();i++)
@@ -383,6 +412,8 @@ int regSofaConv = SofaDataFactory::RegisterClass()
 .add_copy<Rigid3dTypes,RigidDeriv3d>("RigidDeriv3d")
 .add_copy<std::vector<Rigid3dTypes>, sofa::type::vector<RigidDeriv3d>>("sofa::type::vector<RigidDeriv3d>")
 .add_copy<Rigid, sofa::type::vector<RigidCoord3d>>("Rigid->sofa::type::vector<RigidCoord3d>")
+.add_copy<std::vector<Vec2u>, sofa::type::vector<sofa::type::Vec2u>>("sofa::type::vector<sofa::type::Vec2u>")
+.add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::type::Vec2i>>("sofa::type::vector<sofa::type::Vec2i>")
 ;
 }
 
