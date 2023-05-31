@@ -17,15 +17,15 @@
         <Connection inout="scheduler" task_id="-642176160" link_out="signal" />
         <Connection inout="simulation" data_id="-642505712" />
     </SofaSimulationAnimate>
-    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="sofa::type::vector&lt;double&gt;" id="-642169152">
+    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="vector&lt;double, sofa::type::CPUMemoryManager&lt;double&gt; &gt; | vector&lt;double, std::allocator&lt;double&gt; &gt;" id="-642169152">
         <Connection in="simulation" data_id="-642505712" />
         <Connection out="data" data_id="-642100968" />
     </FromSofaData>
-    <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool" id="-642163136">
+    <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool | bool" id="-642163136">
         <Connection in="data" data_id="-642105576" />
         <Connection out="simulation" data_id="-642505712" />
     </ToSofaData>
-    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool" id="-641272640">
+    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool | bool" id="-641272640">
         <Connection in="simulation" data_id="-642505712" />
         <Connection out="data" data_id="-642504184" />
     </FromSofaData>

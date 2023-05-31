@@ -39,6 +39,12 @@ void DataToSofa_Copy<FLOW_T,SOFA_T>::notify_data_change()
 
 }
 
+template<class FLOW_T,class SOFA_T>
+sofaFactoryKey DataToSofa_Copy<FLOW_T,SOFA_T>::getTypes()
+{
+	return SofaDataFactory::computeKey<FLOW_T,SOFA_T>();
+}
+
 
 template<class FLOW_T,class SOFA_T>
 void DataFromSofa_Copy<FLOW_T,SOFA_T>::update () {
@@ -51,6 +57,12 @@ void DataFromSofa_Copy<FLOW_T,SOFA_T>::update () {
     m_flowData.endEdit();
     core::helper::AdvancedTimer::stepEnd(m_owner->getName());
 
+}
+
+template<class FLOW_T,class SOFA_T>
+sofaFactoryKey DataFromSofa_Copy<FLOW_T,SOFA_T>::getTypes()
+{
+	return SofaDataFactory::computeKey<FLOW_T,SOFA_T>();
 }
 
 
@@ -389,31 +401,31 @@ void toSofa(const Vec6d & d_flow,sofa::type::Vector6 & d_sofa) {
 typedef core::Rigid<3,double> Rigid;
 
 int regSofaConv = SofaDataFactory::RegisterClass()
-.add_cast<int,int>("int")
-.add_cast<double,double>("double")
-.add_cast<bool,bool>("bool")
-.add_cast<std::string,std::string>("std::string")
-.add_copy<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>("sofa::core::topology::BaseMeshTopology::Edge")
-.add_copy<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>("sofa::core::topology::BaseMeshTopology::Triangle")
-.add_copy<Vec4i,sofa::core::topology::BaseMeshTopology::Tetra>("sofa::core::topology::BaseMeshTopology::Tetra")
-.add_copy<std::vector<Vec3d>, sofa::type::vector<sofa::type::Vec3d>>("sofa::type::vector<sofa::type::Vec3d>")
-.add_copy<Rigid, RigidCoord3d>("RigidCoord3d")
-.add_copy<std::vector<Rigid>, sofa::type::vector<RigidCoord3d>>("sofa::type::vector<RigidCoord3d>")
-.add_copy<std::vector<double>, sofa::type::vector<double>>("sofa::type::vector<double>")
-.add_copy<std::vector<Index>, sofa::type::vector<Index>>("sofa::type::vector<Index>")
-.add_copy<std::vector<unsigned>, sofa::type::vector<Index>>("sofa::type::vector<Index>")
+.add_cast<int,int>()
+.add_cast<double,double>()
+.add_cast<bool,bool>()
+.add_cast<std::string,std::string>()
+.add_copy<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
+.add_copy<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
+.add_copy<Vec4i,sofa::core::topology::BaseMeshTopology::Tetra>()
+.add_copy<std::vector<Vec3d>, sofa::type::vector<sofa::type::Vec3d>>()
+.add_copy<Rigid, RigidCoord3d>()
+.add_copy<std::vector<Rigid>, sofa::type::vector<RigidCoord3d>>()
+.add_copy<std::vector<double>, sofa::type::vector<double>>()
+.add_copy<std::vector<Index>, sofa::type::vector<Index>>()
+.add_copy<std::vector<unsigned>, sofa::type::vector<Index>>()
 //.add_copy<std::vector<Index>, sofa::type::vector<unsigned>>()
-.add_copy<Vec3d, sofa::type::Vec3d>("sofa::type::Vec3d")
-.add_copy<Vec6d, sofa::type::Vec6d>("sofa::type::Vec6d")
-.add_copy<std::vector<Vec3d>, sofa::type::Vec3d>("std::vector<Vec3d>")
-.add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Edge> >("sofa::type::vector<sofa::core::topology::BaseMeshTopology::Edge>")
-.add_copy<std::vector<Vec3i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle> >("sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle")
-.add_copy<std::vector<Vec4i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra> >("sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra")
-.add_copy<Rigid3dTypes,RigidDeriv3d>("RigidDeriv3d")
-.add_copy<std::vector<Rigid3dTypes>, sofa::type::vector<RigidDeriv3d>>("sofa::type::vector<RigidDeriv3d>")
-.add_copy<Rigid, sofa::type::vector<RigidCoord3d>>("Rigid->sofa::type::vector<RigidCoord3d>")
-.add_copy<std::vector<Vec2u>, sofa::type::vector<sofa::type::Vec2u>>("sofa::type::vector<sofa::type::Vec2u>")
-.add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::type::Vec2i>>("sofa::type::vector<sofa::type::Vec2i>")
+.add_copy<Vec3d, sofa::type::Vec3d>()
+.add_copy<Vec6d, sofa::type::Vec6d>()
+.add_copy<std::vector<Vec3d>, sofa::type::Vec3d>()
+.add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Edge> >()
+.add_copy<std::vector<Vec3i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle> >()
+.add_copy<std::vector<Vec4i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra> >()
+.add_copy<Rigid3dTypes,RigidDeriv3d>()
+.add_copy<std::vector<Rigid3dTypes>, sofa::type::vector<RigidDeriv3d>>()
+.add_copy<Rigid, sofa::type::vector<RigidCoord3d>>()
+.add_copy<std::vector<Vec2u>, sofa::type::vector<sofa::type::Vec2u>>()
+.add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::type::Vec2i>>()
 ;
 }
 
