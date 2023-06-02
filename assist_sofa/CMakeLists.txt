@@ -18,6 +18,7 @@ set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
+find_package( tinyxml REQUIRED )
 
 include_directories(src/)
 
@@ -73,6 +74,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Simulation.Common
     Sofa.Component.Constraint.Lagrangian
     assist_core
+    tinyxml
         )
 
 create_package()

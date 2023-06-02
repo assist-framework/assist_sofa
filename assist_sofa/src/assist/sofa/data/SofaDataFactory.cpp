@@ -21,18 +21,16 @@ void DataToSofa_Copy<FLOW_T,SOFA_T>::installTask()
     m_owner->installTask({&m_flowData}, [this]()
 	{
 		static_cast<ToSofaData*>(m_owner)->changePathIfDirty();
-		notify_data_change();
+        update();
 	},"sofaDataModification");
 
 }
 
 template<class FLOW_T,class SOFA_T>
-void DataToSofa_Copy<FLOW_T,SOFA_T>::notify_data_change()
+void DataToSofa_Copy<FLOW_T,SOFA_T>::update()
 {
 
     if (!m_flowData.isConnected() || !m_dataSofa) return;
-
-//    static_cast<ToSofaData*>(m_owner)->execute();
 
     toSofa(m_flowData.getValue(),*m_dataSofa->beginEdit());
     m_dataSofa->endEdit();

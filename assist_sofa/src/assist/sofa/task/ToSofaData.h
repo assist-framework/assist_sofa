@@ -60,7 +60,7 @@ public:
 	void pathChanged()
 	{
 		m_isDirty = true;
-		if (!d_simulation.isConnected()) return;
+        if (!d_simulation.isConnected()) return;
         if (d_simulation.getValue().getRoot() == NULL) return;
 
 
@@ -92,15 +92,17 @@ public:
 		}
 
 		if (m_data != NULL) {
-			if (m_data->getTypes() == d_type.getValue().selected()) return;
+			if (m_data->getTypes() != d_type.getValue().selected()) return;
 		}
 
 		if (m_data!=NULL && m_sofa_data!=NULL)
 		{
 			m_data->setData(m_sofa_data);
 			m_isDirty = false;
+            m_data -> update();
 
-		}
+
+        }
 	}
 
 protected:

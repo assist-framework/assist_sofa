@@ -31,6 +31,8 @@ public:
 
 	virtual sofaFactoryKey getTypes() = 0;
 
+    virtual void update () = 0;
+
 };
 
 template<class FLOW_T,class SOFA_T>
@@ -65,7 +67,7 @@ public:
         }
     }
 
-    void update ();
+    virtual void update() override;
 
 	virtual sofaFactoryKey getTypes() override final;
 
@@ -97,7 +99,7 @@ public:
 
 	virtual void installTask();
 
-	virtual void notify_data_change();
+	virtual void update() override;
 
 
     void setData(sofa::core::objectmodel::BaseData * data) {
@@ -105,7 +107,7 @@ public:
 			m_dataSofa = NULL;
         else if (auto tdata = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T>*>(data)) {
             m_dataSofa = tdata;
-			notify_data_change();
+            update();
         } else {
             std::cerr << "Cannot set data of type " << data->getValueTypeString() << " to a flowdata of type " << getTypes() << std::endl;
         }

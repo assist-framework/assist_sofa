@@ -88,7 +88,11 @@ public:
 		}
 
 		if (m_data!=NULL && m_sofa_data!=NULL)
-			m_data->setData(m_sofa_data);
+        {
+            m_data->setData(m_sofa_data);
+            m_data -> update();
+        }
+
 	}
 
 protected:
