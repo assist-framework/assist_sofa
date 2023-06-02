@@ -58,8 +58,9 @@ public:
 
     inline void notify_listeners() {
         for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
-            (*it)->notify_data_change(NULL);
+            (*it)->notify_data(NULL,NULL);
     }
+
 
     virtual void animate() = 0;
 protected:
