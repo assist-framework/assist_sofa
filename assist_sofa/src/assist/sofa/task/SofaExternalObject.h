@@ -13,13 +13,50 @@
 namespace assist::sofaplugin
 {
 
+
+class SofaDataWrapper
+{
+public:
+    friend std::istream& operator >> ( std::istream& in, SofaDataWrapper & d)
+    {
+        return in;
+    }
+
+    friend std::ostream& operator << ( std::ostream& out, const SofaDataWrapper & d)
+    {
+        return out;
+    }
+
+    void addDataExposition(std::string dataName, sofaFactoryKey conversionKey)
+    {
+        m_conversionsKeys[dataName] = conversionKey;
+    }
+
+    bool isExternalized(std::string i) const
+    {
+        return m_conversionsKeys.find(i) != m_conversionsKeys.end();
+    }
+
+    void delIndex(std::string i)
+    {
+        m_conversionsKeys.erase(i);
+    }
+
+    void clear()
+    {
+        m_conversionsKeys.clear();
+    }
+
+    std::map<std::string,sofaFactoryKey> m_conversionsKeys;
+};
+
 class SofaExternalObject : public core::TaskNode
 {
 public:
 
 //	Params<SofaDataType> p_object_type;
-//	Params<SofaDataWrapper> p_in_args;
-//	Params<SofaDataWrapper> p_out_args;
+	Params<SofaDataWrapper> p_in_data;
+	Params<SofaDataWrapper> p_out_data;
 
 	Params<std::string> p_sofaXMLDefinition;
 	Params<std::string> p_insertionPath;
@@ -27,7 +64,9 @@ public:
 	core::DataLinkInOut<DataSofaSimulation> d_simulation;
 
 	SofaExternalObject()
-	: p_sofaXMLDefinition(initParams(&p_sofaXMLDefinition,"sofaXMLDefinition","template of sofa object to create"))
+	: p_in_data(initParams(&p_in_data,"in_data","template of sofa object to create"))
+    , p_out_data(initParams(&p_out_data,"out_data","template of sofa object to create"))
+    , p_sofaXMLDefinition(initParams(&p_sofaXMLDefinition,"sofaXMLDefinition","template of sofa object to create"))
 	, p_insertionPath(initParams(&p_insertionPath,"insertionPath","path in the root node to insert the sofa object"))
     , p_requiredPlugins(initParams(&p_requiredPlugins,"requiredPlugins","path in the root node to insert the sofa object"))
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
@@ -38,12 +77,82 @@ public:
         p_requiredPlugins.addCallback([this](){m_isDirty = true;}); //TODO add required plugins to the graph
 
 		p_sofaXMLDefinition.addCallback([this](){ m_isDirty = true;
-                                                  m_isDirty = !objectCreation();});
+                                                  m_isDirty = !objectCreation();}); 
+
+        p_in_data.addCallback([this](){updateInputs();}); //TODO dirty mechanism if m_object = NULL or if the object is changed
+        p_out_data.addCallback([this](){updateOutputs();}); //TODO dirty mechanism if m_object = NULL or if the object is changed
+
+
         installTask({&d_simulation},[this](){m_isDirty = !objectCreation();})
         .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
 
 
 	}
+
+    void updateInputs()
+    {
+        //Update
+        std::set<DataSofa::SPtr> deleteLink;
+        std::set<std::string> currentLinks;
+        for(auto sofaData : m_in_data)
+        {
+            if(p_in_data.getValue().isExternalized(sofaData->getSofaDataName()))
+                deleteLink.insert(sofaData);
+            else
+                currentLinks.insert(sofaData->getSofaDataName());
+        }
+        for(auto sofaData : deleteLink)
+        {
+            m_in_data.erase(sofaData);
+        }
+        
+        //Add new
+        for(auto link : p_in_data.beginEdit().m_conversionsKeys)
+        {
+            if(currentLinks.find(link.first) == currentLinks.end())
+            {
+                DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"in_"+link.first);
+                m_in_data.insert(data);
+            }
+        }
+        
+    }
+
+    void updateOutputs()
+    {
+        //Update
+        std::set<DataSofa::SPtr> deleteLink;
+        std::set<std::string> currentLinks;
+        for(auto sofaData : m_out_data)
+        {
+            if(p_out_data.getValue().isExternalized(sofaData->getSofaDataName()))
+                deleteLink.insert(sofaData);
+            else
+                currentLinks.insert(sofaData->getSofaDataName());
+        }
+        for(auto sofaData : deleteLink)
+        {
+            m_out_data.erase(sofaData);
+        }
+
+        //Add new
+        for(auto link : p_out_data.beginEdit().m_conversionsKeys)
+        {
+            if(currentLinks.find(link.first) == currentLinks.end())
+            {
+                DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"out_"+link.first);
+                m_out_data.insert(data);
+            }
+        }
+    }
+
+    void delAllExternalization()
+    {
+        p_in_data.beginEdit().clear();
+        p_out_data.beginEdit().clear();
+        p_in_data.endEdit();
+        p_out_data.endEdit();
+    }
 
     bool objectCreation()
     {
@@ -91,7 +200,10 @@ public:
 
 
             if(m_object)
+            {
+                delAllExternalization();
                 d_simulation.getValue().getRoot()->removeObject(m_object);
+            }
 
             m_object = sofa::core::ObjectFactory::CreateObject(node,object);
             m_isDirty = false;
@@ -104,10 +216,6 @@ public:
         }
     }
 
-//	: p_in_args(initParams(&p_in_args,"input","types of input params"))
-//	, p_out_args(initParams(&p_out_args,"ouput","types of output params"))
-
-
 	virtual ~SofaExternalObject() = default;
 
 
@@ -117,8 +225,8 @@ private:
     sofa::core::objectmodel::BaseObject::SPtr m_object;
     bool m_isDirty;
 
-//	std::vector<core::BaseDataLinkIn*> m_in_args;
-//	std::vector<core::BaseDataLinkOut*> m_out_args;
+	std::set<DataSofa::SPtr> m_in_data;
+	std::set<DataSofa::SPtr> m_out_data;
 };
 
 }
