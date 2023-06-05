@@ -50,20 +50,52 @@ public:
             m_transcriptionSelected = 0;
         }
 
-        std::cout<<"Selected type : "<<sofaDatas[m_dataSelected]->getValueTypeInfo()->getTypeName()<<std::endl;
-        std::cout<<"Available transcriptions : "<< SofaDataFactory::getFactory()->getsofaToFlowConversionKeys().find(sofaDatas[m_dataSelected]->getValueTypeInfo()->getTypeName())->second<<std::endl;
+
+		std::string sofa_name = core::helper::NameDecoder::decodeClassName(*sofaDatas[m_dataSelected]->getValueTypeInfo()->type_info());
+		std::string sofa_template = core::helper::NameDecoder::decodeTemplateName(*sofaDatas[m_dataSelected]->getValueTypeInfo()->type_info());
+		if(sofa_template.size()) sofa_name += "<" + sofa_template + ">";
 
 
-//        std::vector<std::string> sofaTranscriptionNames;
+		auto conversionKeys = SofaDataFactory::getFactory()->getsofaToFlowConversionKeys().find(sofa_name);
 
-//        visual::ImGuiMainWindow::WindowFrame::comboSelection(sofaDataNames, m_transcriptionSelected, "Transcription");
-//        if(ImGui::Button("Add link"))
-//        {
-//            m_data->beginEdit().addDataExposition(sofaDataNames[m_selected],);
-//            m_data->endEdit();
-//        }
+		if(conversionKeys != SofaDataFactory::getFactory()->getsofaToFlowConversionKeys().end())
+		{
+			m_transcriptionSelected = 0;
+			visual::ImGuiMainWindow::WindowFrame::comboSelection(conversionKeys->second, m_transcriptionSelected, "Conversion");
+			if(ImGui::Button("Add link"))
+			{
+				m_data->beginEdit().addDataExposition(sofaDataNames[m_dataSelected],
+													  std::make_pair(conversionKeys->first,
+																	 conversionKeys->second[m_transcriptionSelected]));
+				m_data->endEdit();
+			}
+		}
+		else
+		{
+			ImGui::TextWrapped("No conversion method available.");
+		}
 
+		deleteLink();
+	}
 
+	void deleteLink()
+	{
+		ImGui::Separator();
+		ImGui::TextWrapped("Current links.");
+		std::vector<std::string> deletedLinks;
+		for(auto link : m_data->getValue().m_conversionsKeys)
+		{
+			if(ImGui::Selectable(link.first.c_str()))
+				deletedLinks.push_back(link.first);
+		}
+		if(deletedLinks.size())
+		{
+			for(auto link : deletedLinks)
+			{
+				m_data->beginEdit().delIndex(link);
+			}
+			m_data->endEdit();
+		}
 	}
 
 

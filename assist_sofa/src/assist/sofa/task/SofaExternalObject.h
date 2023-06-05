@@ -152,7 +152,7 @@ public:
         {
             if(currentLinks.find(link.first) == currentLinks.end())
             {
-                DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"out_"+link.first);
+                DataSofa::SPtr data = SofaDataFactory::createFromSofaData(link.second,this,"out_"+link.first);
                 data->setData(m_object->findData(link.first));
                 m_out_data.insert(data);
             }

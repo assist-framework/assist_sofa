@@ -48,7 +48,7 @@ public:
 //        m_flowData.setName("data");
 //        m_flowData.setOption(core::LinkOption::REQUIRED);
 //        m_flowData.setOwner(own);
-        c_callback.addCallback([=]() { update(); });
+        c_callback.addCallback([=]() { DataFromSofa_Copy::update(); });
     }
 
     void setData(sofa::core::objectmodel::BaseData * data) {
@@ -191,8 +191,8 @@ public:
 			getFactory()->m_keys.push_back(key);
 
 
-			getFactory()->m_flowToSofaConversionMap[key.first].insert(key.second);
-			getFactory()->m_sofaToFlowConversionMap[key.second].insert(key.first);
+			getFactory()->m_sofaToFlowConversionMap[key.first].push_back(key.second);
+			getFactory()->m_flowToSofaConversionMap[key.second].push_back(key.first);
             return RegisterClass();
         }
 
@@ -205,8 +205,8 @@ public:
 			getFactory()->m_keys.push_back(key);
 
 
-			getFactory()->m_flowToSofaConversionMap[key.first].insert(key.second);
-			getFactory()->m_sofaToFlowConversionMap[key.second].insert(key.first);
+			getFactory()->m_sofaToFlowConversionMap[key.first].push_back(key.second);
+			getFactory()->m_flowToSofaConversionMap[key.second].push_back(key.first);
 
             return RegisterClass();
         }
@@ -253,7 +253,7 @@ public:
     }
 
 	template<class SOFA_T>
-    static const std::set<std::string > &  getAllPossibleFromSofaConversion()
+    static const std::vector<std::string > &  getAllPossibleFromSofaConversion()
 	{
 		std::string sofa_name = core::helper::NameDecoder::decodeClassName(typeid(SOFA_T));
 		std::string sofa_template = core::helper::NameDecoder::decodeTemplateName(typeid(SOFA_T));
@@ -263,7 +263,7 @@ public:
     }
 
 	template<class FLOW_T>
-    static const std::set<std::string >  &  getAllPossibleFromFlowConversion()
+    static const std::vector<std::string >  &  getAllPossibleFromFlowConversion()
 	{
 		std::string flow_name = core::helper::NameDecoder::decodeClassName(typeid(FLOW_T));
 		std::string flow_template = core::helper::NameDecoder::decodeTemplateName(typeid(FLOW_T));
@@ -273,7 +273,7 @@ public:
     }
 
 
-    const std::map<std::string,std::set<std::string> > & getsofaToFlowConversionKeys() const
+    const std::map<std::string,std::vector<std::string> > & getsofaToFlowConversionKeys() const
     {
         return m_sofaToFlowConversionMap;
     }
@@ -283,8 +283,8 @@ private:
 
     std::map<sofaFactoryKey, std::shared_ptr<BaseCreator> > m_creators;
     std::vector<sofaFactoryKey > m_keys;
-    std::map<std::string,std::set<std::string > > m_flowToSofaConversionMap;
-    std::map<std::string,std::set<std::string> > m_sofaToFlowConversionMap;
+    std::map<std::string,std::vector<std::string > > m_flowToSofaConversionMap;
+    std::map<std::string,std::vector<std::string> > m_sofaToFlowConversionMap;
 
     SofaDataFactory() {
 //        m_keys.push_back("");
