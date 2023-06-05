@@ -25,6 +25,15 @@ struct AssistTimerWrapper : public AdvancedTimer::BaseTimerMethodWrapper
 			assist::core::helper::AdvancedTimer::stepEnd((std::string)id);
 		}
 
+        virtual void valSet(AdvancedTimer::IdVal id, double val)
+        {
+            assist::core::helper::AdvancedTimer::valSet((std::string)id, val);
+        }
+        virtual void valAdd(AdvancedTimer::IdVal id, double val)
+        {
+            assist::core::helper::AdvancedTimer::valAdd((std::string)id, val);
+        }
+
 };
 
 }
