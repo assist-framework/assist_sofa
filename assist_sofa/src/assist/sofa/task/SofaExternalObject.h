@@ -47,7 +47,18 @@ public:
         m_conversionsKeys.clear();
     }
 
+    void setSofaObject(sofa::core::objectmodel::BaseObject::SPtr object)
+    {
+        m_object = object;
+    }
+
+    sofa::core::objectmodel::BaseObject::SPtr getSofaObject()
+    {
+        return m_object;
+    }
+
     std::map<std::string,sofaFactoryKey> m_conversionsKeys;
+    sofa::core::objectmodel::BaseObject::SPtr m_object;
 };
 
 class SofaExternalObject : public core::TaskNode
@@ -77,9 +88,9 @@ public:
         p_requiredPlugins.addCallback([this](){m_isDirty = true;}); //TODO add required plugins to the graph
 
 		p_sofaXMLDefinition.addCallback([this](){ m_isDirty = true;
-                                                  m_isDirty = !objectCreation();}); 
+                                                  m_isDirty = !objectCreation();});
 
-        p_in_data.addCallback([this](){updateInputs();}); //TODO dirty mechanism if m_object = NULL or if the object is changed
+        p_in_data.addCallback([this](){updateInputs();});   //TODO dirty mechanism if m_object = NULL or if the object is changed
         p_out_data.addCallback([this](){updateOutputs();}); //TODO dirty mechanism if m_object = NULL or if the object is changed
 
 
@@ -112,6 +123,7 @@ public:
             if(currentLinks.find(link.first) == currentLinks.end())
             {
                 DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"in_"+link.first);
+                data->setData(m_object->findData(link.first));
                 m_in_data.insert(data);
             }
         }
@@ -141,23 +153,28 @@ public:
             if(currentLinks.find(link.first) == currentLinks.end())
             {
                 DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"out_"+link.first);
+                data->setData(m_object->findData(link.first));
                 m_out_data.insert(data);
             }
         }
     }
 
-    void delAllExternalization()
+
+    void setObjectExternalization(sofa::core::objectmodel::BaseObject::SPtr object)
     {
         p_in_data.beginEdit().clear();
         p_out_data.beginEdit().clear();
+        p_in_data.beginEdit().setSofaObject(object);
+        p_out_data.beginEdit().setSofaObject(object);
         p_in_data.endEdit();
         p_out_data.endEdit();
+
     }
 
     bool objectCreation()
     {
         if(!m_isDirty)
-            return false;
+            return true;
 
         if(!d_simulation.isConnectedToData())
             return false;
@@ -201,11 +218,12 @@ public:
 
             if(m_object)
             {
-                delAllExternalization();
                 d_simulation.getValue().getRoot()->removeObject(m_object);
             }
 
             m_object = sofa::core::ObjectFactory::CreateObject(node,object);
+            setObjectExternalization(m_object);
+
             m_isDirty = false;
             return true;
         }

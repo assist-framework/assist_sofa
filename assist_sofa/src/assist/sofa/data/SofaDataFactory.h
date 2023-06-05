@@ -273,8 +273,13 @@ public:
     }
 
 
-private:
+    const std::map<std::string,std::set<std::string> > & getsofaToFlowConversionKeys() const
+    {
+        return m_sofaToFlowConversionMap;
+    }
+
     static SofaDataFactory * getFactory();
+private:
 
     std::map<sofaFactoryKey, std::shared_ptr<BaseCreator> > m_creators;
     std::vector<sofaFactoryKey > m_keys;
