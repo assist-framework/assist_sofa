@@ -76,6 +76,7 @@ public:
 		}
 
 		deleteLink();
+        ImGui::Spacing();
 	}
 
 	void deleteLink()
@@ -83,9 +84,10 @@ public:
 		ImGui::Separator();
 		ImGui::TextWrapped("Current links.");
 		std::vector<std::string> deletedLinks;
+        ImGui::Indent();
 		for(auto link : m_data->getValue().m_conversionsKeys)
 		{
-			if(ImGui::Selectable(link.first.c_str()))
+			if(ImGui::Button(   link.first.c_str()))
 				deletedLinks.push_back(link.first);
 		}
 		if(deletedLinks.size())
@@ -96,7 +98,9 @@ public:
 			}
 			m_data->endEdit();
 		}
-	}
+        ImGui::Unindent();
+
+    }
 
 
 

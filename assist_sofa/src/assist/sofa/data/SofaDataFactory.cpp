@@ -29,7 +29,6 @@ void DataToSofa_Copy<FLOW_T,SOFA_T>::installTask()
 template<class FLOW_T,class SOFA_T>
 void DataToSofa_Copy<FLOW_T,SOFA_T>::update()
 {
-
     if (!m_flowData.isConnected() || !m_dataSofa) return;
 
     toSofa(m_flowData.getValue(),*m_dataSofa->beginEdit());
@@ -47,12 +46,14 @@ sofaFactoryKey DataToSofa_Copy<FLOW_T,SOFA_T>::getTypes()
 template<class FLOW_T,class SOFA_T>
 void DataFromSofa_Copy<FLOW_T,SOFA_T>::update () {
 
-//    std::cout<<"FROM SOFA"<<std::endl;
-    if (!m_flowData.isConnected() || !dynamic_cast<FromSofaData*>(m_flowData.getOwner())->d_simulation.isConnected()) return;
-	core::helper::AdvancedTimer::stepBegin(m_owner->getName());
+    if (!m_flowData.isConnected() || !m_dataSofa) return;
+
+    core::helper::AdvancedTimer::stepBegin(m_owner->getName());
 
     fromSofa<FLOW_T,SOFA_T>(m_flowData.beginEdit(),m_dataSofa->getValue());
+
     m_flowData.endEdit();
+
     core::helper::AdvancedTimer::stepEnd(m_owner->getName());
 
 }

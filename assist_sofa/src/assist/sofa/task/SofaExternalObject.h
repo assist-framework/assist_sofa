@@ -19,11 +19,30 @@ class SofaDataWrapper
 public:
     friend std::istream& operator >> ( std::istream& in, SofaDataWrapper & d)
     {
+        std::string key0;
+        std::string key1;
+        std::string key2;
+
+        while(1)
+        {
+            if(!std::getline(in,key0,'|'))
+                return in;
+            if(!std::getline(in,key1,'|'))
+                return in;
+            if(!std::getline(in,key2,'|'))
+                return in;
+            d.m_conversionsKeys[key0] = std::make_pair(key1,key2);
+        }
+
         return in;
     }
 
     friend std::ostream& operator << ( std::ostream& out, const SofaDataWrapper & d)
     {
+        for(auto key :  d.m_conversionsKeys)
+        {
+            out << key.first << "|" << key.second.first<< "|"<< key.second.second<<"|";
+        }
         return out;
     }
 
@@ -88,26 +107,33 @@ public:
         p_requiredPlugins.addCallback([this](){m_isDirty = true;}); //TODO add required plugins to the graph
 
 		p_sofaXMLDefinition.addCallback([this](){ m_isDirty = true;
-                                                  m_isDirty = !objectCreation();});
+                                                  m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());});
 
-        p_in_data.addCallback([this](){updateInputs();});   //TODO dirty mechanism if m_object = NULL or if the object is changed
-        p_out_data.addCallback([this](){updateOutputs();}); //TODO dirty mechanism if m_object = NULL or if the object is changed
+        p_in_data.addCallback([this](){m_isDirty = !updateInputs();});   //TODO dirty mechanism if m_object = NULL or if the object is changed
+        p_out_data.addCallback([this](){m_isDirty = !updateOutputs();}); //TODO dirty mechanism if m_object = NULL or if the object is changed
 
 
-        installTask({&d_simulation},[this](){m_isDirty = !objectCreation();})
+        installTask({&d_simulation},[this](){m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());})
         .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
 
 
 	}
 
-    void updateInputs()
+    bool updateInputs()
     {
+        std::cout<<"updateInputs : "<<std::endl;
+        for(auto key : p_in_data.getValue().m_conversionsKeys)
+            std::cout<<" - ("<<key.first<<", ("<<key.second.first<<", "<<key.second.second<<")"<<std::endl;
+
+        if(!m_object)
+            return false;
+
         //Update
         std::set<DataSofa::SPtr> deleteLink;
         std::set<std::string> currentLinks;
         for(auto sofaData : m_in_data)
         {
-            if(p_in_data.getValue().isExternalized(sofaData->getSofaDataName()))
+            if(!p_in_data.getValue().isExternalized(sofaData->getSofaDataName()))
                 deleteLink.insert(sofaData);
             else
                 currentLinks.insert(sofaData->getSofaDataName());
@@ -123,21 +149,35 @@ public:
             if(currentLinks.find(link.first) == currentLinks.end())
             {
                 DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"in_"+link.first);
-                data->setData(m_object->findData(link.first));
-                m_in_data.insert(data);
+                if(data)
+                {
+                    data->setData(m_object->findData(link.first));
+                    m_in_data.insert(data);
+                }
+                else
+                {
+                    return false;
+                }
             }
         }
-        
+
+        return true;
     }
 
-    void updateOutputs()
+    bool updateOutputs()
     {
+        std::cout<<"updateOutputs : "<<std::endl;
+        for(auto key : p_out_data.getValue().m_conversionsKeys)
+            std::cout<<" - ("<<key.first<<", ("<<key.second.first<<", "<<key.second.second<<")"<<std::endl;
+
+        if(!m_object)
+            return false;
         //Update
         std::set<DataSofa::SPtr> deleteLink;
         std::set<std::string> currentLinks;
         for(auto sofaData : m_out_data)
         {
-            if(p_out_data.getValue().isExternalized(sofaData->getSofaDataName()))
+            if(!p_out_data.getValue().isExternalized(sofaData->getSofaDataName()))
                 deleteLink.insert(sofaData);
             else
                 currentLinks.insert(sofaData->getSofaDataName());
@@ -153,22 +193,36 @@ public:
             if(currentLinks.find(link.first) == currentLinks.end())
             {
                 DataSofa::SPtr data = SofaDataFactory::createFromSofaData(link.second,this,"out_"+link.first);
-                data->setData(m_object->findData(link.first));
-                m_out_data.insert(data);
+                if(data)
+                {
+                    data->setData(m_object->findData(link.first));
+                    m_out_data.insert(data);
+                }
+                else
+                {
+                    return false;
+                }
             }
         }
+        return true;
+
     }
 
 
     void setObjectExternalization(sofa::core::objectmodel::BaseObject::SPtr object)
     {
-        p_in_data.beginEdit().clear();
-        p_out_data.beginEdit().clear();
         p_in_data.beginEdit().setSofaObject(object);
         p_out_data.beginEdit().setSofaObject(object);
         p_in_data.endEdit();
         p_out_data.endEdit();
+    }
 
+    void clearExternalization()
+    {
+        p_in_data.beginEdit().clear();
+        p_out_data.beginEdit().clear();
+        p_in_data.endEdit();
+        p_out_data.endEdit();
     }
 
     bool objectCreation()
@@ -218,6 +272,7 @@ public:
 
             if(m_object)
             {
+                clearExternalization();
                 d_simulation.getValue().getRoot()->removeObject(m_object);
             }
 
