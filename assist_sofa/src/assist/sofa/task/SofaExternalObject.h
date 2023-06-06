@@ -230,19 +230,23 @@ public:
         if(!m_isDirty)
             return true;
 
-        if(!d_simulation.isConnectedToData())
-            return false;
+//        if(!d_simulation.isConnectedToData())
+//            return false;
+//
+//        if(!d_simulation.getValue().getRoot())
+//            return false;
 
-        if(!d_simulation.getValue().getRoot())
-            return false;
+        sofa::simulation::Node * node = NULL;
 
-        sofa::simulation::Node * node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
-
-        if(!node)
+        if(d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
         {
-            serr<<"Node with path "<<p_insertionPath.getValue()<<" does not exist"<<sendl;
-            return false;
+            node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
+            if(!node)
+            {
+                serr<<"Node with path "<<p_insertionPath.getValue()<<" does not exist"<<sendl;
+            }
         }
+
 
         TiXmlDocument* doc = new TiXmlDocument; // the resulting document tree
         doc->Parse(p_sofaXMLDefinition.getValue().c_str());
@@ -273,7 +277,8 @@ public:
             if(m_object)
             {
                 clearExternalization();
-                d_simulation.getValue().getRoot()->removeObject(m_object);
+                if(node)
+                    d_simulation.getValue().getRoot()->removeObject(m_object);
             }
 
             m_object = sofa::core::ObjectFactory::CreateObject(node,object);
