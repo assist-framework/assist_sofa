@@ -16,6 +16,7 @@
 #include <assist/core/type/FileName.h>
 #include <assist/sofa/data/SofaSimulation.h>
 #include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/TaskEvent.h>
 
 
 namespace assist::sofaplugin {
@@ -58,7 +59,7 @@ public:
 
     inline void notify_listeners() {
         for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
-            (*it)->notify_data_change(NULL);
+            (*it)->notify_data(core::TaskEvent_Modification::create(), NULL);
     }
 
     virtual void animate() = 0;
