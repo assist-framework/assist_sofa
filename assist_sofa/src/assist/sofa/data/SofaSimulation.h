@@ -33,6 +33,11 @@ public:
 
 	}
 
+    void reset() const {
+        sofa::simulation::getSimulation()->reset(m_root.get());
+
+    }
+
 	void addObject(sofa::core::sptr<sofa::core::objectmodel::BaseObject> obj, sofa::core::objectmodel::BaseContext* ctx,sofa::core::objectmodel::TypeOfInsertion TOI)
 	{
 		if(ctx)
