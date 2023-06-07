@@ -9,6 +9,8 @@
 #include <tinyxml/tinyxml.h>
 #include <sofa/simulation/common/xml/XML.h>
 #include <sofa/simulation/common/xml/BaseElement.h>
+#include <sofa/helper/system/PluginManager.h>
+
 
 namespace assist::sofaplugin
 {
@@ -96,21 +98,44 @@ public:
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , m_object(NULL)
 	{
-        m_isDirty = true;
+        m_isDirty = false;
 
-        p_requiredPlugins.addCallback([this](){m_isDirty = true;}); //TODO add required plugins to the graph
+        p_requiredPlugins.addCallback([this]()
+        {
+            auto& pluginManager = sofa::helper::system::PluginManager::getInstance();
+            for(std::string plug : p_requiredPlugins.getValue())
+            {
+                pluginManager.loadPlugin(plug);
+            }
+
+            if(m_isDirty)
+                m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());
+        });
 
 		p_sofaXMLDefinition.addCallback([this](){ m_isDirty = true;
                                                   m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());});
 
-        p_in_data.addCallback([this](){m_isDirty = !updateInputs();});   //TODO dirty mechanism if m_object = NULL or if the object is changed
-        p_out_data.addCallback([this](){m_isDirty = !updateOutputs();}); //TODO dirty mechanism if m_object = NULL or if the object is changed
+        p_in_data.addCallback([this]() { updateInputs(); });
+        p_out_data.addCallback([this](){ updateOutputs();});
 
-//
-//        installTask({&d_simulation},[this](){addToGraph();})
-//        .addPolicy<core::TaskPolicy_OnConnection>();
-//        installTask({&d_simulation},[this](){removeFromGraph();})
-//        .addPolicy<core::TaskPolicy_OnDisconnection>();
+
+        p_insertionPath.addCallback([this]()
+        {
+            removeFromGraph();
+            addToGraph();
+            m_oldPath = p_insertionPath.getValue();
+        });
+
+        installTask({&d_simulation},[this](){addToGraph();})
+        .addPolicy<core::TaskPolicy_OnConnection>();
+        installTask({&d_simulation},[this]()
+        {
+            removeFromGraph();
+            addToGraph();
+        })
+        .addPolicy<core::TaskPolicy_OnModification>();
+        installTask({&d_simulation},[this](){removeFromGraph();})
+        .addPolicy<core::TaskPolicy_OnDisconnection>();
 
 
 	}
@@ -127,7 +152,20 @@ public:
 				serr<<"Node with path "<<p_insertionPath.getValue()<<" does not exist"<<sendl;
 				return false;
 			}
+
 			node->addObject(m_object);
+            for(auto paths : m_sofaLinks)
+            {
+                if(!p_in_data.getValue().isExternalized(paths.first))
+                {
+                    sofa::core::objectmodel::BaseData* sofaData = m_object->findData(paths.first);
+                    if(sofaData)
+                    {
+                        sofaData->setParent(paths.second);
+//                        sofaData->update();
+                    }
+                }
+            }
 			return true;
 
 		}
@@ -138,7 +176,13 @@ public:
 	{
 		if(m_object && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
 		{
-			d_simulation.getValue().getRoot()->removeObject(m_object);
+            sofa::simulation::Node * node = d_simulation.getValue().getRoot()->getNodeInGraph(m_oldPath);
+            if(!node)
+            {
+                serr<<"Node with path "<<m_oldPath<<" does not exist"<<sendl;
+                return false;
+            }
+            node->removeObject(m_object);
 			return true;
 
 		}
@@ -148,9 +192,6 @@ public:
 
     bool updateInputs()
     {
-        std::cout<<"updateInputs : "<<std::endl;
-        for(auto key : p_in_data.getValue().m_conversionsKeys)
-            std::cout<<" - ("<<key.first<<", ("<<key.second.first<<", "<<key.second.second<<")"<<std::endl;
 
         if(!m_object)
             return false;
@@ -193,10 +234,6 @@ public:
 
     bool updateOutputs()
     {
-        std::cout<<"updateOutputs : "<<std::endl;
-        for(auto key : p_out_data.getValue().m_conversionsKeys)
-            std::cout<<" - ("<<key.first<<", ("<<key.second.first<<", "<<key.second.second<<")"<<std::endl;
-
         if(!m_object)
             return false;
         //Update
@@ -254,13 +291,12 @@ public:
 
     bool objectCreation()
     {
-		std::cout<<"OBJECT CREATION"<<std::endl;
-
 		if(!m_isDirty)
             return true;
 
         TiXmlDocument* doc = new TiXmlDocument; // the resulting document tree
         doc->Parse(p_sofaXMLDefinition.getValue().c_str());
+
 
 
         if(doc->FirstChildElement())
@@ -276,13 +312,18 @@ public:
 
             sofa::simulation::xml::BaseElement* object = sofa::simulation::xml::BaseElement::Create(classType,core::TaskNode::getName(),type);
 
+            m_sofaLinks.clear();
+
             for (TiXmlAttribute *attr = doc->FirstChildElement()->FirstAttribute(); attr; attr = attr->Next())
             {
                 if (attr->Value() == nullptr) continue;
                 if (!(strcmp(attr->Name(), "name"))) continue;
                 if (!(strcmp(attr->Name(), "type"))) continue;
                 object->setAttribute(attr->Name(), std::string(attr->Value()));
+                if( std::string(attr->Value()).size() && std::string(attr->Value())[0] == '@')
+                    m_sofaLinks[std::string(attr->Name())] = std::string(attr->Value());
             }
+
 
 
             if(m_object)
@@ -292,7 +333,6 @@ public:
             }
 
             m_object = sofa::core::ObjectFactory::CreateObject(NULL,object);
-			std::cout<<"OBJECT AFTER CREATION : "<<m_object<<std::endl;
 			addToGraph();
             setObjectExternalization(m_object);
 
@@ -317,6 +357,9 @@ private:
 
 	std::set<DataSofa::SPtr> m_in_data;
 	std::set<DataSofa::SPtr> m_out_data;
+
+    std::map<std::string, std::string> m_sofaLinks;
+    std::string m_oldPath;
 };
 
 }
