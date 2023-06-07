@@ -11,78 +11,15 @@
 #include <sofa/simulation/common/xml/BaseElement.h>
 #include <sofa/helper/system/PluginManager.h>
 
+#include <assist/sofa/task/BaseSofaObject.h>
 
 namespace assist::sofaplugin
 {
 
-
-class SofaDataWrapper
-{
-public:
-    friend std::istream& operator >> ( std::istream& in, SofaDataWrapper & d)
-    {
-        std::string key0;
-        std::string key1;
-        std::string key2;
-
-        while(std::getline(in,key0,'|') && std::getline(in,key1,'|') && std::getline(in,key2,'|'))
-        {
-            d.m_conversionsKeys[key0] = std::make_pair(key1,key2);
-        }
-
-        return in;
-    }
-
-    friend std::ostream& operator << ( std::ostream& out, const SofaDataWrapper & d)
-    {
-        for(auto key :  d.m_conversionsKeys)
-        {
-            out << key.first << "|" << key.second.first<< "|"<< key.second.second<<"|";
-        }
-        return out;
-    }
-
-    void addDataExposition(std::string dataName, sofaFactoryKey conversionKey)
-    {
-        m_conversionsKeys[dataName] = conversionKey;
-    }
-
-    bool isExternalized(std::string i) const
-    {
-        return m_conversionsKeys.find(i) != m_conversionsKeys.end();
-    }
-
-    void delIndex(std::string i)
-    {
-        m_conversionsKeys.erase(i);
-    }
-
-    void clear()
-    {
-        m_conversionsKeys.clear();
-    }
-
-    void setSofaObject(sofa::core::objectmodel::BaseObject::SPtr object)
-    {
-        m_object = object;
-    }
-
-    sofa::core::objectmodel::BaseObject::SPtr getSofaObject()
-    {
-        return m_object;
-    }
-
-    std::map<std::string,sofaFactoryKey> m_conversionsKeys;
-    sofa::core::objectmodel::BaseObject::SPtr m_object;
-};
-
-class SofaExternalObject : public core::TaskNode
+class SofaExternalObject : public BaseSofaObject
 {
 public:
 
-//	Params<SofaDataType> p_object_type;
-	Params<SofaDataWrapper> p_in_data;
-	Params<SofaDataWrapper> p_out_data;
 
 	Params<std::string> p_sofaXMLDefinition;
 	Params<std::string> p_insertionPath;
@@ -90,13 +27,11 @@ public:
 	core::DataLinkInOut<DataSofaSimulation> d_simulation;
 
 	SofaExternalObject()
-	: p_in_data(initParams(&p_in_data,"in_data","template of sofa object to create"))
-    , p_out_data(initParams(&p_out_data,"out_data","template of sofa object to create"))
-    , p_sofaXMLDefinition(initParams(&p_sofaXMLDefinition,"sofaXMLDefinition","template of sofa object to create"))
+	: p_sofaXMLDefinition(initParams(&p_sofaXMLDefinition,"sofaXMLDefinition","template of sofa object to create"))
 	, p_insertionPath(initParams(&p_insertionPath,"insertionPath","path in the root node to insert the sofa object"))
     , p_requiredPlugins(initParams(&p_requiredPlugins,"requiredPlugins","path in the root node to insert the sofa object"))
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
-    , m_object(NULL)
+    , m_realObject(NULL)
 	{
         m_isDirty = false;
 
@@ -114,9 +49,6 @@ public:
 
 		p_sofaXMLDefinition.addCallback([this](){ m_isDirty = true;
                                                   m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());});
-
-        p_in_data.addCallback([this]() { updateInputs(); });
-        p_out_data.addCallback([this](){ updateOutputs();});
 
 
         p_insertionPath.addCallback([this]()
@@ -144,7 +76,7 @@ public:
 	{
 		sofa::simulation::Node * node = NULL;
 
-		if(m_object && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+		if(m_realObject && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
 		{
 			node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
 			if(!node)
@@ -153,12 +85,12 @@ public:
 				return false;
 			}
 
-			node->addObject(m_object);
+			node->addObject(m_realObject);
             for(auto paths : m_sofaLinks)
             {
                 if(!p_in_data.getValue().isExternalized(paths.first))
                 {
-                    sofa::core::objectmodel::BaseData* sofaData = m_object->findData(paths.first);
+                    sofa::core::objectmodel::BaseData* sofaData = m_realObject->findData(paths.first);
                     if(sofaData)
                     {
                         sofaData->setParent(paths.second);
@@ -174,7 +106,7 @@ public:
 
 	bool removeFromGraph()
 	{
-		if(m_object && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+		if(m_realObject && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
 		{
             sofa::simulation::Node * node = d_simulation.getValue().getRoot()->getNodeInGraph(m_oldPath);
             if(!node)
@@ -182,112 +114,13 @@ public:
                 serr<<"Node with path "<<m_oldPath<<" does not exist"<<sendl;
                 return false;
             }
-            node->removeObject(m_object);
+            node->removeObject(m_realObject);
 			return true;
 
 		}
 		return false;
 
 	}
-
-    bool updateInputs()
-    {
-
-        if(!m_object)
-            return false;
-
-        //Update
-        std::set<DataSofa::SPtr> deleteLink;
-        std::set<std::string> currentLinks;
-        for(auto sofaData : m_in_data)
-        {
-            if(!p_in_data.getValue().isExternalized(sofaData->getSofaDataName()))
-                deleteLink.insert(sofaData);
-            else
-                currentLinks.insert(sofaData->getSofaDataName());
-        }
-        for(auto sofaData : deleteLink)
-        {
-            m_in_data.erase(sofaData);
-        }
-
-        //Add new
-        for(auto link : p_in_data.beginEdit().m_conversionsKeys)
-        {
-            if(currentLinks.find(link.first) == currentLinks.end())
-            {
-                DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"in_"+link.first);
-                if(data)
-                {
-                    data->setData(m_object->findData(link.first));
-                    m_in_data.insert(data);
-                }
-                else
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    bool updateOutputs()
-    {
-        if(!m_object)
-            return false;
-        //Update
-        std::set<DataSofa::SPtr> deleteLink;
-        std::set<std::string> currentLinks;
-        for(auto sofaData : m_out_data)
-        {
-            if(!p_out_data.getValue().isExternalized(sofaData->getSofaDataName()))
-                deleteLink.insert(sofaData);
-            else
-                currentLinks.insert(sofaData->getSofaDataName());
-        }
-        for(auto sofaData : deleteLink)
-        {
-            m_out_data.erase(sofaData);
-        }
-
-        //Add new
-        for(auto link : p_out_data.beginEdit().m_conversionsKeys)
-        {
-            if(currentLinks.find(link.first) == currentLinks.end())
-            {
-                DataSofa::SPtr data = SofaDataFactory::createFromSofaData(link.second,this,"out_"+link.first);
-                if(data)
-                {
-                    data->setData(m_object->findData(link.first));
-                    m_out_data.insert(data);
-                }
-                else
-                {
-                    return false;
-                }
-            }
-        }
-        return true;
-
-    }
-
-
-    void setObjectExternalization(sofa::core::objectmodel::BaseObject::SPtr object)
-    {
-        p_in_data.beginEdit().setSofaObject(object);
-        p_out_data.beginEdit().setSofaObject(object);
-        p_in_data.endEdit();
-        p_out_data.endEdit();
-    }
-
-    void clearExternalization()
-    {
-        p_in_data.beginEdit().clear();
-        p_out_data.beginEdit().clear();
-        p_in_data.endEdit();
-        p_out_data.endEdit();
-    }
 
     bool objectCreation()
     {
@@ -326,15 +159,17 @@ public:
 
 
 
-            if(m_object)
+            if(m_realObject)
             {
                 clearExternalization();
+                setObjectExternalization(NULL);
 				removeFromGraph();
+                //delete m_realObject;
             }
 
-            m_object = sofa::core::ObjectFactory::CreateObject(NULL,object);
+            m_realObject = sofa::core::ObjectFactory::CreateObject(NULL,object).get();
 			addToGraph();
-            setObjectExternalization(m_object);
+            setObjectExternalization(m_realObject.get());
 
             m_isDirty = false;
             return true;
@@ -351,13 +186,9 @@ public:
 
 
 private:
-
-    sofa::core::objectmodel::BaseObject::SPtr m_object;
     bool m_isDirty;
 
-	std::set<DataSofa::SPtr> m_in_data;
-	std::set<DataSofa::SPtr> m_out_data;
-
+    sofa::core::objectmodel::BaseObject::SPtr m_realObject;
     std::map<std::string, std::string> m_sofaLinks;
     std::string m_oldPath;
 };
