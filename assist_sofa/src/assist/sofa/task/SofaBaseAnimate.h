@@ -25,16 +25,16 @@ class SofaBaseAnimate : public core::TaskNode {
 public:
 
 
-	core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
-	core::DataLinkInOut<DataSofaSimulation> d_simulation;
-	core::Params<bool> p_animate;
+    core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
+    core::DataLinkInOut<DataSofaSimulation> d_simulation;
+    core::Params<bool> p_animate;
 
 
-	SofaBaseAnimate()
-	: d_scheduler(initLink(&d_scheduler, "scheduler","Simulation data"))
-	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
-	, p_animate(initParams(&p_animate, false, "animate","Simulation data"))
-	{
+    SofaBaseAnimate()
+    : d_scheduler(initLink(&d_scheduler, "scheduler","Simulation data"))
+    , d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+    , p_animate(initParams(&p_animate, false, "animate","Simulation data"))
+    {
         installTask({&d_scheduler}, std::bind(&SofaBaseAnimate::execute,this))
                 .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation,&d_scheduler});
     }
@@ -44,13 +44,13 @@ public:
             (*it)->notify_data_deleted(NULL);
     }
 
-	virtual void execute()
-	{
+    virtual void execute()
+    {
         if (!((d_simulation.getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
-		{
-			animate();
-		}
-	}
+        {
+            animate();
+        }
+    }
 
 
     inline void addListener(core::DataListener * l) { m_listener.insert(l); }
@@ -59,7 +59,7 @@ public:
 
     inline void notify_listeners() {
         for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
-            (*it)->notify_data(core::TaskEvent_Modification::create(), NULL);
+            (*it)->notify_data(core::TaskEvent_Modification::create(NULL));
     }
 
     virtual void animate() = 0;
