@@ -23,14 +23,8 @@ public:
         std::string key1;
         std::string key2;
 
-        while(1)
+        while(std::getline(in,key0,'|') && std::getline(in,key1,'|') && std::getline(in,key2,'|'))
         {
-            if(!std::getline(in,key0,'|'))
-                return in;
-            if(!std::getline(in,key1,'|'))
-                return in;
-            if(!std::getline(in,key2,'|'))
-                return in;
             d.m_conversionsKeys[key0] = std::make_pair(key1,key2);
         }
 
@@ -112,10 +106,43 @@ public:
         p_in_data.addCallback([this](){m_isDirty = !updateInputs();});   //TODO dirty mechanism if m_object = NULL or if the object is changed
         p_out_data.addCallback([this](){m_isDirty = !updateOutputs();}); //TODO dirty mechanism if m_object = NULL or if the object is changed
 
+//
+//        installTask({&d_simulation},[this](){addToGraph();})
+//        .addPolicy<core::TaskPolicy_OnConnection>();
+//        installTask({&d_simulation},[this](){removeFromGraph();})
+//        .addPolicy<core::TaskPolicy_OnDisconnection>();
 
-        installTask({&d_simulation},[this](){m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());})
-        .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
 
+	}
+
+	bool addToGraph()
+	{
+		sofa::simulation::Node * node = NULL;
+
+		if(m_object && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+		{
+			node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
+			if(!node)
+			{
+				serr<<"Node with path "<<p_insertionPath.getValue()<<" does not exist"<<sendl;
+				return false;
+			}
+			node->addObject(m_object);
+			return true;
+
+		}
+		return false;
+	}
+
+	bool removeFromGraph()
+	{
+		if(m_object && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+		{
+			d_simulation.getValue().getRoot()->removeObject(m_object);
+			return true;
+
+		}
+		return false;
 
 	}
 
@@ -142,7 +169,7 @@ public:
         {
             m_in_data.erase(sofaData);
         }
-        
+
         //Add new
         for(auto link : p_in_data.beginEdit().m_conversionsKeys)
         {
@@ -227,26 +254,10 @@ public:
 
     bool objectCreation()
     {
-        if(!m_isDirty)
+		std::cout<<"OBJECT CREATION"<<std::endl;
+
+		if(!m_isDirty)
             return true;
-
-//        if(!d_simulation.isConnectedToData())
-//            return false;
-//
-//        if(!d_simulation.getValue().getRoot())
-//            return false;
-
-        sofa::simulation::Node * node = NULL;
-
-        if(d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
-        {
-            node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
-            if(!node)
-            {
-                serr<<"Node with path "<<p_insertionPath.getValue()<<" does not exist"<<sendl;
-            }
-        }
-
 
         TiXmlDocument* doc = new TiXmlDocument; // the resulting document tree
         doc->Parse(p_sofaXMLDefinition.getValue().c_str());
@@ -277,11 +288,12 @@ public:
             if(m_object)
             {
                 clearExternalization();
-                if(node)
-                    d_simulation.getValue().getRoot()->removeObject(m_object);
+				removeFromGraph();
             }
 
-            m_object = sofa::core::ObjectFactory::CreateObject(node,object);
+            m_object = sofa::core::ObjectFactory::CreateObject(NULL,object);
+			std::cout<<"OBJECT AFTER CREATION : "<<m_object<<std::endl;
+			addToGraph();
             setObjectExternalization(m_object);
 
             m_isDirty = false;
