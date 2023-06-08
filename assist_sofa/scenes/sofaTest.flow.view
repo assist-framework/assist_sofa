@@ -3,11 +3,11 @@
     <Context>
         <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
         <CustomGuiContext>
-            <SofaGui name="SofaGui" sofaSimulationName="SofaSimulation" />
             <ContextInspector name="Context" />
             <SelectionInsight name="SelectionInsight" />
+            <SofaGui name="SofaGui" sofaSimulationName="SofaSimulation" />
             <GLRenderingFrame name="GLRender" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="-0.22952 0.108762 0.527074" camera_orientation="-0.11359 -0.481776 -0.0130706 0.868803" />
-            <NodeView name="NodeView" alpha="0.95" task_color="0.145464 0.156863 0.135333 1" data_color="0.209343 0.352941 0.217789 1" viewLocation="-3601 -1608 2579 1547" resizePadding="1" nodeRounding="4.8" borderWidth="0" />
+            <NodeView name="NodeView" alpha="0.95" task_color="0.145464 0.156863 0.135333 1" data_color="0.209343 0.352941 0.217789 1" viewLocation="-4617.91 -1240.04 -775.487 1569.05" resizePadding="1" nodeRounding="4.8" borderWidth="0" />
         </CustomGuiContext>
         <PopUp drawnItems="" />
         <MainView drawnItems="NodeView, GLRender" width="1284" />
@@ -32,7 +32,7 @@
         <DataNodeGui position="-3780 108" size="242 70" />
     </DataNode>
     <DataNode id="-642100968">
-        <DataNodeGui position="-2154 -4" size="474 104" />
+        <DataNodeGui position="-2154 -4" size="205 38" />
     </DataNode>
     <SofaSimulationLoader id="-642179648">
         <NodeTaskGui position="-3400 -42" />

@@ -1,0 +1,196 @@
+#pragma once
+
+#include <assist/sofa/data/SofaSimulation.h>
+#include <sofa/core/objectmodel/DataCallback.h>
+#include <sofa/core/ObjectFactory.h>
+#include <assist/sofa/data/SofaDataFactory.h>
+#include <assist/core/type/DataListOption.h>
+#include <assist/core/type/vector.h>
+#include <tinyxml/tinyxml.h>
+#include <sofa/simulation/common/xml/XML.h>
+#include <sofa/simulation/common/xml/BaseElement.h>
+#include <sofa/helper/system/PluginManager.h>
+
+#include <assist/sofa/task/BaseSofaObject.h>
+
+namespace assist::sofaplugin
+{
+
+class SofaExternalObject : public BaseSofaObject
+{
+public:
+
+
+	Params<std::string> p_sofaXMLDefinition;
+	Params<std::string> p_insertionPath;
+	Params<std::vector<std::string> > p_requiredPlugins;
+	core::DataLinkInOut<DataSofaSimulation> d_simulation;
+
+	SofaExternalObject()
+	: p_sofaXMLDefinition(initParams(&p_sofaXMLDefinition,"sofaXMLDefinition","template of sofa object to create"))
+	, p_insertionPath(initParams(&p_insertionPath,"insertionPath","path in the root node to insert the sofa object"))
+    , p_requiredPlugins(initParams(&p_requiredPlugins,"requiredPlugins","path in the root node to insert the sofa object"))
+	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+    , m_realObject(NULL)
+	{
+        m_isDirty = false;
+
+        p_requiredPlugins.addCallback([this]()
+        {
+            auto& pluginManager = sofa::helper::system::PluginManager::getInstance();
+            for(std::string plug : p_requiredPlugins.getValue())
+            {
+                pluginManager.loadPlugin(plug);
+            }
+
+            if(m_isDirty)
+                m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());
+        });
+
+		p_sofaXMLDefinition.addCallback([this](){ m_isDirty = true;
+                                                  m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());});
+
+
+        p_insertionPath.addCallback([this]()
+        {
+            removeFromGraph();
+            addToGraph();
+            m_oldPath = p_insertionPath.getValue();
+        });
+
+        installTask({&d_simulation},[this](){addToGraph();})
+        .addPolicy<core::TaskPolicy_OnConnection>();
+        installTask({&d_simulation},[this]()
+        {
+            removeFromGraph();
+            addToGraph();
+        })
+        .addPolicy<core::TaskPolicy_OnModification>();
+        installTask({&d_simulation},[this](){removeFromGraph();})
+        .addPolicy<core::TaskPolicy_OnDisconnection>();
+
+
+	}
+
+	bool addToGraph()
+	{
+		sofa::simulation::Node * node = NULL;
+
+		if(m_realObject && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+		{
+			node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
+			if(!node)
+			{
+				serr<<"Node with path "<<p_insertionPath.getValue()<<" does not exist"<<sendl;
+				return false;
+			}
+
+			node->addObject(m_realObject);
+            for(auto paths : m_sofaLinks)
+            {
+                if(!p_in_data.getValue().isExternalized(paths.first))
+                {
+                    sofa::core::objectmodel::BaseData* sofaData = m_realObject->findData(paths.first);
+                    if(sofaData)
+                    {
+                        sofaData->setParent(paths.second);
+//                        sofaData->update();
+                    }
+                }
+            }
+			return true;
+
+		}
+		return false;
+	}
+
+	bool removeFromGraph()
+	{
+		if(m_realObject && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+		{
+            sofa::simulation::Node * node = d_simulation.getValue().getRoot()->getNodeInGraph(m_oldPath);
+            if(!node)
+            {
+                serr<<"Node with path "<<m_oldPath<<" does not exist"<<sendl;
+                return false;
+            }
+            node->removeObject(m_realObject);
+			return true;
+
+		}
+		return false;
+
+	}
+
+    bool objectCreation()
+    {
+		if(!m_isDirty)
+            return true;
+
+        TiXmlDocument* doc = new TiXmlDocument; // the resulting document tree
+        doc->Parse(p_sofaXMLDefinition.getValue().c_str());
+
+
+
+        if(doc->FirstChildElement())
+        {
+            std::string type = doc->FirstChildElement()->ValueStr();
+            std::string classType = "Object";
+
+            if(! sofa::core::ObjectFactory::getInstance()->hasCreator(type))
+            {
+                serr<<"Object of type "<<type<<" is not in the Sofa Factory"<<sendl;
+                return false;
+            }
+
+            sofa::simulation::xml::BaseElement* object = sofa::simulation::xml::BaseElement::Create(classType,core::TaskNode::getName(),type);
+
+            m_sofaLinks.clear();
+
+            for (TiXmlAttribute *attr = doc->FirstChildElement()->FirstAttribute(); attr; attr = attr->Next())
+            {
+                if (attr->Value() == nullptr) continue;
+                if (!(strcmp(attr->Name(), "name"))) continue;
+                if (!(strcmp(attr->Name(), "type"))) continue;
+                object->setAttribute(attr->Name(), std::string(attr->Value()));
+                if( std::string(attr->Value()).size() && std::string(attr->Value())[0] == '@')
+                    m_sofaLinks[std::string(attr->Name())] = std::string(attr->Value());
+            }
+
+
+
+            if(m_realObject)
+            {
+                clearExternalization();
+                setObjectExternalization(NULL);
+				removeFromGraph();
+                //delete m_realObject;
+            }
+
+            m_realObject = sofa::core::ObjectFactory::CreateObject(NULL,object).get();
+			addToGraph();
+            setObjectExternalization(m_realObject.get());
+
+            m_isDirty = false;
+            return true;
+        }
+        else
+        {
+            serr<<"No element found in XML"<<sendl;
+            return false;
+        }
+    }
+
+	virtual ~SofaExternalObject() = default;
+
+
+
+private:
+    bool m_isDirty;
+
+    sofa::core::objectmodel::BaseObject::SPtr m_realObject;
+    std::map<std::string, std::string> m_sofaLinks;
+    std::string m_oldPath;
+};
+
+}

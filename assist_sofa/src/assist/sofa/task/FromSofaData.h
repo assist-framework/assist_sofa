@@ -12,20 +12,20 @@ public:
 
     core::DataLinkIn<DataSofaSimulation> d_simulation;
 	core::Params<std::string> d_dataPath;
-    core::Params<core::ListOption<std::string>> d_type;
+	core::Params<core::ListOption<sofaFactoryKey>> d_type;
 
     FromSofaData()
     : d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , d_dataPath(initParams(&d_dataPath, "path","Data path in sofa"))
-    , d_type(initParams(&d_type,core::ListOption<std::string>(&SofaDataFactory::getRegisteredKeys()), "type","Data type from sofa"))
+    , d_type(initParams(&d_type,core::ListOption<sofaFactoryKey>(&SofaDataFactory::getRegisteredKeys()), "type","Data type from sofa"))
 	, m_isDirty(true)
 	, m_data(NULL)
     , m_sofa_data(NULL)
 	{
-//        d_simulation.setOption(core::LinkOption::REQUIRED);
+
 		d_type.addCallback([this](){
             m_data = NULL;
-            m_data = SofaDataFactory::createFromSofaData(d_type.getValueString(),this);
+            m_data = SofaDataFactory::createFromSofaData(d_type.beginEdit().selected(),this);
 			changePathIfDirty();
             if (m_data!=NULL && m_sofa_data!=NULL)
                 m_data->setData(m_sofa_data);
@@ -88,7 +88,11 @@ public:
 		}
 
 		if (m_data!=NULL && m_sofa_data!=NULL)
-			m_data->setData(m_sofa_data);
+        {
+            m_data->setData(m_sofa_data);
+            m_data -> update();
+        }
+
 	}
 
 protected:

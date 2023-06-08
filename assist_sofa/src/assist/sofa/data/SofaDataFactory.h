@@ -7,8 +7,13 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/helper/AdvancedTimer.h>
+#include <assist/core/type/Pair.h>
 
 namespace assist::sofaplugin {
+
+typedef std::pair<std::string,std::string> sofaFactoryKey;
+
+
 
 template<class FLOW_T,class SOFA_T>
 void fromSofa(FLOW_T & d_flow,const SOFA_T & d_sofa) { d_flow = d_sofa; }
@@ -24,27 +29,27 @@ public:
 
     virtual void setData(sofa::core::objectmodel::BaseData *) = 0;
 
-    inline std::string getType() { return m_type;}
+    virtual const std::string& getSofaDataName() = 0;
+    virtual const std::string& getFlowDataName() = 0;
 
-    inline void setType(std::string t) { m_type = t; }
+	virtual sofaFactoryKey getTypes() = 0;
 
-private:
-    std::string m_type;
+    virtual void update () = 0;
+
 };
 
 template<class FLOW_T,class SOFA_T>
 class DataFromSofa_Copy : public DataSofa {
 public:
 
-    DataFromSofa_Copy(std::string type,core::TaskNode * own)
-    : m_type(type)
-	, m_owner(own)
-	, m_flowData(own->core::TaskNode::initLink(&m_flowData,"data","Data out"))
+    DataFromSofa_Copy(core::TaskNode * own,std::string dataName)
+	: m_owner(own)
+	, m_flowData(own->core::TaskNode::initLink(&m_flowData,dataName.c_str(),"Data out"))
     , m_dataSofa(NULL) {
 //        m_flowData.setName("data");
 //        m_flowData.setOption(core::LinkOption::REQUIRED);
 //        m_flowData.setOwner(own);
-        c_callback.addCallback([=]() { update(); });
+        c_callback.addCallback([=]() { DataFromSofa_Copy::update(); });
     }
 
     void setData(sofa::core::objectmodel::BaseData * data) {
@@ -61,14 +66,28 @@ public:
 
             update();
         } else {
-            std::cerr << "Cannot set data of type " << data->getValueTypeString() << " to a flowdata of type " << m_type << std::endl;
+            std::cerr << "Cannot set data of type " << data->getValueTypeString() << " to a flowdata of type " << getTypes() << std::endl;
         }
     }
 
-    void update ();
+    virtual void update() override final;
+
+	virtual sofaFactoryKey getTypes() override final;
+
+    virtual const std::string& getSofaDataName() override final
+    {
+        return m_dataSofa->getName();
+    }
+
+    virtual const std::string& getFlowDataName() override final
+    {
+        return m_flowData.getName();
+    }
+
+
+
 
 private:
-    std::string m_type;
 	core::TaskNode * m_owner;
     core::DataLinkOut<FLOW_T> m_flowData;
     sofa::core::objectmodel::Data<SOFA_T> * m_dataSofa;
@@ -79,10 +98,9 @@ template<class FLOW_T,class SOFA_T>
 class DataToSofa_Copy : public DataSofa {
 public:
 
-    DataToSofa_Copy(std::string type,core::TaskNode * own)
-    : m_type(type)
-	, m_owner(own)
-	, m_flowData(own->core::TaskNode::initLink(&m_flowData,"data","Data out"))
+    DataToSofa_Copy(core::TaskNode * own,std::string dataName)
+    :  m_owner(own)
+	, m_flowData(own->core::TaskNode::initLink(&m_flowData,dataName.c_str(),"Data out"))
     , m_dataSofa(NULL)
     {
 		installTask();
@@ -96,7 +114,7 @@ public:
 
 	virtual void installTask();
 
-	virtual void notify_data_change();
+	virtual void update() override final;
 
 
     void setData(sofa::core::objectmodel::BaseData * data) {
@@ -104,14 +122,25 @@ public:
 			m_dataSofa = NULL;
         else if (auto tdata = dynamic_cast<sofa::core::objectmodel::Data<SOFA_T>*>(data)) {
             m_dataSofa = tdata;
-			notify_data_change();
+            update();
         } else {
-            std::cerr << "Cannot set data of type " << data->getValueTypeString() << " to a flowdata of type " << m_type << std::endl;
+            std::cerr << "Cannot set data of type " << data->getValueTypeString() << " to a flowdata of type " << getTypes() << std::endl;
         }
     }
 
+    virtual const std::string& getSofaDataName() override final
+    {
+        return m_dataSofa->getName();
+    }
+
+	virtual const std::string& getFlowDataName() override final
+	{
+		return m_flowData.getName();
+	}
+
+	virtual sofaFactoryKey getTypes() override final;
+
 private:
-    std::string m_type;
 	core::TaskNode * m_owner;
 	core::DataLinkIn<FLOW_T> m_flowData;
     sofa::core::objectmodel::Data<SOFA_T> * m_dataSofa;
@@ -130,9 +159,9 @@ public:
     public:
         typedef std::shared_ptr<BaseCreator> SPtr;
 
-        virtual DataSofa::SPtr createFromSofa(std::string sofa_type,core::TaskNode * o) = 0;
+        virtual DataSofa::SPtr createFromSofa(core::TaskNode * o,std::string dataName) = 0;
 
-        virtual DataSofa::SPtr createToSofa(std::string sofa_type,core::TaskNode * o) = 0;
+        virtual DataSofa::SPtr createToSofa(core::TaskNode * o,std::string dataName) = 0;
     };
 
     template<class FLOW_T,class SOFA_T>
@@ -140,13 +169,13 @@ public:
     public:
         Creator_Copy() {}
 
-        DataSofa::SPtr createFromSofa(std::string sofa_type,core::TaskNode * o) override {
-            return DataSofa::SPtr(new DataFromSofa_Copy<FLOW_T,SOFA_T>(sofa_type,o));
+        DataSofa::SPtr createFromSofa(core::TaskNode * o,std::string dataName) override {
+            return DataSofa::SPtr(new DataFromSofa_Copy<FLOW_T,SOFA_T>(o,dataName));
         }
 
-        DataSofa::SPtr createToSofa(std::string sofa_type,core::TaskNode * o) override {
+        DataSofa::SPtr createToSofa(core::TaskNode * o,std::string dataName) override {
             std::cerr << "DataToSofa_Cast is not implemented I use copy instead " << std::endl;
-            return DataSofa::SPtr(new DataToSofa_Copy<FLOW_T,SOFA_T>(sofa_type,o));
+            return DataSofa::SPtr(new DataToSofa_Copy<FLOW_T,SOFA_T>(o,dataName));
         }
     };
 
@@ -155,13 +184,13 @@ public:
     public:
         Creator_Cast() {}
 
-        DataSofa::SPtr createFromSofa(std::string sofa_type,core::TaskNode * o) override {
-            return DataSofa::SPtr(new DataFromSofa_Copy<FLOW_T,SOFA_T>(sofa_type,o));
+        DataSofa::SPtr createFromSofa(core::TaskNode * o,std::string dataName) override {
+            return DataSofa::SPtr(new DataFromSofa_Copy<FLOW_T,SOFA_T>(o,dataName));
         }
 
-        DataSofa::SPtr createToSofa(std::string sofa_type,core::TaskNode * o) override {
+        DataSofa::SPtr createToSofa(core::TaskNode * o,std::string dataName) override {
             std::cerr << "DataToSofa_Cast is not implemented I use copy instead " << std::endl;
-            return DataSofa::SPtr(new DataToSofa_Copy<FLOW_T,SOFA_T>(sofa_type,o));
+            return DataSofa::SPtr(new DataToSofa_Copy<FLOW_T,SOFA_T>(o,dataName));
         }
     };
 
@@ -169,23 +198,29 @@ public:
     public:
 
         template<class FLOW_T,class SOFA_T>
-        static RegisterClass add_copy(std::string typeName) {
-//            sofa::core::objectmodel::Data<SOFA_T> d;
-//            bool (*func)(sofa::core::objectmodel::BaseData*) = &can_cast<SOFA_T>;
-            getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator_Copy<FLOW_T,SOFA_T>());
+        static RegisterClass add_copy() {
+			sofaFactoryKey key = computeKey<FLOW_T,SOFA_T>();
 
-            getFactory()->m_keys.push_back(typeName);
+			getFactory()->m_creators[key] = BaseCreator::SPtr(new Creator_Copy<FLOW_T,SOFA_T>());
+			getFactory()->m_keys.push_back(key);
 
+
+			getFactory()->m_sofaToFlowConversionMap[key.first].push_back(key.second);
+			getFactory()->m_flowToSofaConversionMap[key.second].push_back(key.first);
             return RegisterClass();
         }
 
         template<class FLOW_T,class SOFA_T>
-        static RegisterClass add_cast(std::string typeName) {
-//            sofa::core::objectmodel::Data<SOFA_T> d;
-//            bool (*func)(sofa::core::objectmodel::BaseData*) = &can_cast<SOFA_T>;
-            getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator_Cast<FLOW_T,SOFA_T>());
+        static RegisterClass add_cast()
+		{
+			sofaFactoryKey key = computeKey<FLOW_T,SOFA_T>();
 
-            getFactory()->m_keys.push_back(typeName);
+			getFactory()->m_creators[key] = BaseCreator::SPtr(new Creator_Cast<FLOW_T,SOFA_T>());
+			getFactory()->m_keys.push_back(key);
+
+
+			getFactory()->m_sofaToFlowConversionMap[key.first].push_back(key.second);
+			getFactory()->m_flowToSofaConversionMap[key.second].push_back(key.first);
 
             return RegisterClass();
         }
@@ -193,64 +228,80 @@ public:
         operator int() { return 0; }
     };
 
-    static DataSofa::SPtr createFromSofaData(std::string sofa_type,core::TaskNode * container) {
+    static DataSofa::SPtr createFromSofaData(const sofaFactoryKey & sofa_type,core::TaskNode * container,std::string dataName = "data") {
         auto it = getFactory()->m_creators.find(sofa_type);
-//        while(it!=getFactory()->m_creators.end())
-//        {
-//            if(it->first(data))
-//                break;
-//            ++it;
-//        }
-//        if (it == getFactory()->m_creators.end()) {
-//            std::cerr << "Cannot create data from sofa with type " << data->getValueTypeString() << ". The type is not registered in the factory !!! " << std::endl;
-//            return NULL;
-//        }
-//        DataSofa::SPtr res = it->second->createFromSofa(container);
-//        res->setType(data->getValueTypeString());
+
         if (it == getFactory()->m_creators.end()) {
-            std::cerr << "Cannot create data from sofa with type " << sofa_type << ". The type is not registered in the factory !!! " << std::endl;
+            std::cerr << "Cannot create data from sofa with key " << sofa_type << ". The key is not registered in the factory !!! " << std::endl;
             return NULL;
         }
 
-        return it->second->createFromSofa(sofa_type,container);
+        return it->second->createFromSofa(container,dataName);
     }
 
-    static DataSofa::SPtr createToSofaData(std::string sofa_type,core::TaskNode * container) {
+    static DataSofa::SPtr createToSofaData(const sofaFactoryKey & sofa_type,core::TaskNode * container,std::string dataName = "data") {
         auto it = getFactory()->m_creators.find(sofa_type);
-//        auto it = getFactory()->m_creators.begin();
-//        while(it!=getFactory()->m_creators.end())
-//        {
-//            if(it->first(data))
-//                break;
-//            ++it;
-//        }
-//        if (it == getFactory()->m_creators.end()) {
-//            std::cerr << "Cannot create data from sofa with type " << data->getValueTypeString() << ". The type is not registered in the factory !!! " << std::endl;
-//            return NULL;
-//        }
-//        DataSofa::SPtr res = it->second->createToSofa(container);
-//        res->setType(data->getValueTypeString());
+
         if (it == getFactory()->m_creators.end()) {
-            std::cerr << "Cannot create data from sofa with type " << sofa_type << ". The type is not registered in the factory !!! " << std::endl;
+            std::cerr << "Cannot create data from sofa with key " << sofa_type << ". The key is not registered in the factory !!! " << std::endl;
             return NULL;
         }
 
-        return it->second->createToSofa(sofa_type,container);;
+        return it->second->createToSofa(container,dataName);;
     }
 
-    static const std::vector<std::string> &  getRegisteredKeys() {
+	template<class FLOW_T,class SOFA_T>
+	static const sofaFactoryKey  computeKey() {
+		std::string flow_name = core::helper::NameDecoder::decodeClassName(typeid(FLOW_T));
+		std::string flow_template = core::helper::NameDecoder::decodeTemplateName(typeid(FLOW_T));
+		if(flow_template.size()) flow_name += "<" + flow_template + ">";
+		std::string sofa_name = core::helper::NameDecoder::decodeClassName(typeid(SOFA_T));
+		std::string sofa_template = core::helper::NameDecoder::decodeTemplateName(typeid(SOFA_T));
+		if(sofa_template.size()) sofa_name += "<" + sofa_template + ">";
+
+		return std::make_pair(sofa_name,flow_name);
+    }
+
+    static const std::vector<sofaFactoryKey > &  getRegisteredKeys() {
         return getFactory()->m_keys;
     }
 
+	template<class SOFA_T>
+    static const std::vector<std::string > &  getAllPossibleFromSofaConversion()
+	{
+		std::string sofa_name = core::helper::NameDecoder::decodeClassName(typeid(SOFA_T));
+		std::string sofa_template = core::helper::NameDecoder::decodeTemplateName(typeid(SOFA_T));
+		if(sofa_template.size()) sofa_name += "<" + sofa_template + ">";
 
-private:
+		return getFactory()->m_sofaToFlowConversionMap[sofa_name];
+    }
+
+	template<class FLOW_T>
+    static const std::vector<std::string >  &  getAllPossibleFromFlowConversion()
+	{
+		std::string flow_name = core::helper::NameDecoder::decodeClassName(typeid(FLOW_T));
+		std::string flow_template = core::helper::NameDecoder::decodeTemplateName(typeid(FLOW_T));
+		if(flow_template.size()) flow_name += "<" + flow_template + ">";
+
+		return getFactory()->m_flowToSofaConversionMap[flow_name];
+    }
+
+
+    const std::map<std::string,std::vector<std::string> > & getsofaToFlowConversionKeys() const
+    {
+        return m_sofaToFlowConversionMap;
+    }
+
     static SofaDataFactory * getFactory();
+private:
 
-    std::map<std::string, std::shared_ptr<BaseCreator> > m_creators;
-    std::vector<std::string> m_keys;
+    std::map<sofaFactoryKey, std::shared_ptr<BaseCreator> > m_creators;
+    std::vector<sofaFactoryKey > m_keys;
+    std::map<std::string,std::vector<std::string > > m_flowToSofaConversionMap;
+    std::map<std::string,std::vector<std::string> > m_sofaToFlowConversionMap;
 
     SofaDataFactory() {
-        m_keys.push_back("");
+//        m_keys.push_back("");
     }
 };
 
