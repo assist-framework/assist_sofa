@@ -32,8 +32,6 @@ public:
                 .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_scheduler,&d_simulation});
 
         m_activationState = 0;
-
-        testCounter=0;
     }
 
     bool checkOrder() {
@@ -44,34 +42,41 @@ public:
         return true;
     }
 
-    bool isAboveMin() {
-        if(!checkOrder()) return false;
-
-        if (d_simulation.getValue().getRoot() == NULL) return false;
-
+    SReal getTimeStep() {
+        if (d_simulation.getValue().getRoot() == NULL) return -1.0;
         m_timeSimu = d_simulation.getValue().getRoot()->getTime();
         m_DtSimu = d_simulation.getValue().getRoot()->getDt();
-        if (m_DtSimu == 0) return false;
+        if (m_DtSimu == 0) return -1.0;
 
-        return (m_timeSimu * 1.0/m_DtSimu >= p_stepRange.getValue()[0]);
+        return m_timeSimu * 1.0/m_DtSimu;
     }
 
-    bool isAboveMax() {
+    bool isAboveMin(SReal timeStep) {
         if(!checkOrder()) return false;
-        if (d_simulation.getValue().getRoot() == NULL) return false;
+        if (timeStep<0) {
+            std::cerr << "Incorrect timeStep" << std::endl;
+            return false;
+        }
 
-        m_timeSimu = d_simulation.getValue().getRoot()->getTime();
-        m_DtSimu = d_simulation.getValue().getRoot()->getDt();
-        if (m_DtSimu == 0) return false;
+        return (timeStep >= p_stepRange.getValue()[0]);
+    }
 
-        return (m_timeSimu * 1.0/m_DtSimu > p_stepRange.getValue()[1]);
+    bool isAboveMax(SReal timeStep) {
+        if(!checkOrder()) return false;
+        if (timeStep<0) {
+            std::cerr << "Incorrect timeStep Value" << std::endl;
+            return false;
+        }
+
+        return (timeStep > p_stepRange.getValue()[1]);
     }
 
     void changeTimerActivity() {
-        if (m_activationState==1) testCounter++;
+        SReal timeStep = getTimeStep();
 
-        if (isAboveMin() && m_activationState==0) // m_activationState==0 --> The timer has not been activated yet by this component
+        if (isAboveMin(timeStep) && m_activationState==0) // m_activationState==0 --> The timer has not been activated yet by this component
         {
+            AdvancedTimer::setFrequencyUpdate((p_stepRange.getValue()[1]-p_stepRange.getValue()[0]) * m_DtSimu * 1000 * 10);
             AdvancedTimer::save();
             AdvancedTimer::clear();
             AdvancedTimer::setActivate(true);
@@ -79,12 +84,11 @@ public:
             m_activationState ++;
             std::cout << "m_activationState : " << m_activationState << std::endl;
         }
-        else if (isAboveMax() && m_activationState==1) // m_activationState==1 --> The timer has been activated once by this component
+        else if (isAboveMax(timeStep) && m_activationState==1) // m_activationState==1 --> The timer has been activated once by this component
         {
             AdvancedTimer::setActivate(false);
             m_activationState ++;
             std::cout << "m_activationState : " << m_activationState << std::endl;
-            std::cout << "testCounter : " << testCounter << std::endl;
         }
     }
 
@@ -96,9 +100,6 @@ private:
     SReal m_timeSimu;
     SReal m_DtSimu;
     unsigned m_activationState;
-
-    unsigned testCounter;
-
 };
 
 }
