@@ -37,18 +37,16 @@ public:
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     {
 
-        m_task =  installTask({ }, std::bind(&SofaSimulationLoader::load,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation});
+        m_task =  installTask({ &d_simulation}, std::bind(&SofaSimulationLoader::load,this))
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation})
+				.addPolicy<core::TaskPolicy_OnConnection>();
 
 		d_reload.addCallback(std::bind(&SofaSimulationLoader::reload,this));
 
-        d_filename.addCallback([=](){ m_task.execute();});
+        d_filename.addCallback([=](){if(d_simulation.isConnected()) SofaSimulationLoader::load();});
     }
 
-    virtual void init() override
-    {
-        m_task.execute();
-    }
+
 
     virtual void load()
 	{

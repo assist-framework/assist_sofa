@@ -53,17 +53,22 @@ public:
 
         p_insertionPath.addCallback([this]()
         {
+			if(p_insertionPath.getValue().empty())
+				return;
             removeFromGraph();
             addToGraph();
             m_oldPath = p_insertionPath.getValue();
         });
 
-        installTask({&d_simulation},[this](){addToGraph();})
+        installTask({&d_simulation},[this]()
+		{
+			m_isDirty = true;
+			m_isDirty = !addToGraph();
+		})
         .addPolicy<core::TaskPolicy_OnConnection>();
         installTask({&d_simulation},[this]()
         {
-            removeFromGraph();
-            addToGraph();
+			m_isDirty = !addToGraph();
         })
         .addPolicy<core::TaskPolicy_OnModification>();
         installTask({&d_simulation},[this](){removeFromGraph();})
@@ -74,9 +79,12 @@ public:
 
 	bool addToGraph()
 	{
+
+		if(!m_isDirty)
+			return true;
 		sofa::simulation::Node * node = NULL;
 
-		if(m_realObject && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+		if(m_realObject.get() && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
 		{
 			node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
 			if(!node)
@@ -106,7 +114,7 @@ public:
 
 	bool removeFromGraph()
 	{
-		if(m_realObject && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+		if(m_realObject.get() && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
 		{
             sofa::simulation::Node * node = d_simulation.getValue().getRoot()->getNodeInGraph(m_oldPath);
             if(!node)
@@ -115,6 +123,7 @@ public:
                 return false;
             }
             node->removeObject(m_realObject);
+			sofa::core::objectmodel::BaseContext::getDefault()->addObject(m_realObject);
 			return true;
 
 		}
@@ -159,7 +168,7 @@ public:
 
 
 
-            if(m_realObject)
+            if(m_realObject.get())
             {
                 clearExternalization();
                 setObjectExternalization(NULL);
@@ -167,12 +176,12 @@ public:
                 //delete m_realObject;
             }
 
-            m_realObject = sofa::core::ObjectFactory::CreateObject(NULL,object).get();
-			addToGraph();
+            m_realObject = sofa::core::ObjectFactory::CreateObject(sofa::core::objectmodel::BaseContext::getDefault(),object);
+			m_isDirty = !addToGraph();
             setObjectExternalization(m_realObject.get());
 
-            m_isDirty = false;
-            return true;
+
+            return !m_isDirty;
         }
         else
         {
