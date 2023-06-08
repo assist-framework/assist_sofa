@@ -59,7 +59,7 @@ public:
 
     inline void notify_listeners() {
         for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
-            (*it)->notify_data(core::TaskEvent_Modification::create(), NULL);
+            (*it)->notify_data(core::TaskEvent_Modification::create(NULL));
     }
 
     virtual void animate() = 0;

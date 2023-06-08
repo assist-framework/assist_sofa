@@ -28,23 +28,35 @@ public:
 	: p_objectPath(initParams(&p_objectPath,"insertionPath","path in the root node to insert the sofa object"))
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , m_object(NULL)
+	, m_initialized(false)
     {
         p_objectPath.addCallback([this]()
         {
-            clearExternalization();
+			if(m_initialized)
+            	clearExternalization();
             m_object = NULL;
             if(getFromGraph())
-                setObjectExternalization(m_object);
+			{
+				m_initialized = true;
+				setObjectExternalization(m_object);
+			}
         });
 
-        installTask({&d_simulation},[this](){
+        installTask({&d_simulation},[this]()
+		{
             if(!m_object && getFromGraph())
-                setObjectExternalization(m_object);
+			{
+				m_initialized = true;
+				setObjectExternalization(m_object);
+			}
         })
         .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
-        installTask({&d_simulation},[this](){
-            clearExternalization();
-            m_object = NULL;})
+        installTask({&d_simulation},[this]()
+		{
+			if(m_initialized)
+				clearExternalization();
+			m_object = NULL;
+		})
         .addPolicy<core::TaskPolicy_OnDisconnection>();
 	}
 
@@ -84,7 +96,7 @@ public:
 
 
 private:
-    bool m_isDirty;
+    bool m_initialized;
     sofa::core::objectmodel::BaseObject* m_object;
 
     std::map<std::string, std::string> m_sofaLinks;

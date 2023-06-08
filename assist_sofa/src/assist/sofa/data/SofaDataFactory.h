@@ -30,6 +30,7 @@ public:
     virtual void setData(sofa::core::objectmodel::BaseData *) = 0;
 
     virtual const std::string& getSofaDataName() = 0;
+    virtual const std::string& getFlowDataName() = 0;
 
 	virtual sofaFactoryKey getTypes() = 0;
 
@@ -78,6 +79,14 @@ public:
         return m_dataSofa->getName();
     }
 
+    virtual const std::string& getFlowDataName() override final
+    {
+        return m_flowData.getName();
+    }
+
+
+
+
 private:
 	core::TaskNode * m_owner;
     core::DataLinkOut<FLOW_T> m_flowData;
@@ -123,6 +132,11 @@ public:
     {
         return m_dataSofa->getName();
     }
+
+	virtual const std::string& getFlowDataName() override final
+	{
+		return m_flowData.getName();
+	}
 
 	virtual sofaFactoryKey getTypes() override final;
 

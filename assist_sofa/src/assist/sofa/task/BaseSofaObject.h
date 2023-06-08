@@ -100,22 +100,23 @@ public:
     bool updateInputs()
     {
 
-        if(!p_in_data.getValue().m_object)
-            return false;
+//        if(!p_in_data.getValue().m_object)
+//            return false;
 
         //Update
         std::set<DataSofa::SPtr> deleteLink;
         std::set<std::string> currentLinks;
+
         for(auto sofaData : m_in_data)
         {
-            if(!p_in_data.getValue().isExternalized(sofaData->getSofaDataName()))
+            if(!p_in_data.getValue().isExternalized(sofaData->getFlowDataName().substr(3)))
                 deleteLink.insert(sofaData);
             else
-                currentLinks.insert(sofaData->getSofaDataName());
+                currentLinks.insert(sofaData->getFlowDataName().substr(3));
         }
         for(auto sofaData : deleteLink)
         {
-            m_in_data.erase(sofaData);
+			m_in_data.erase(sofaData);
         }
 
         //Add new
@@ -123,35 +124,41 @@ public:
         {
             if(currentLinks.find(link.first) == currentLinks.end())
             {
-                DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"in_"+link.first);
+				DataSofa::SPtr data = SofaDataFactory::createToSofaData(link.second,this,"in_"+link.first);
                 if(data)
                 {
-                    data->setData(p_in_data.getValue().m_object->findData(link.first));
-                    m_in_data.insert(data);
-                }
+					m_in_data.insert(data);
+				}
                 else
                 {
                     return false;
                 }
             }
         }
+		if(p_in_data.getValue().m_object)
+		{
+			for( auto sofaData : m_in_data)
+			{
+				sofaData->setData(p_in_data.getValue().m_object->findData(sofaData->getFlowDataName().substr(3)));
+			}
+		}
+
 
         return true;
     }
 
     bool updateOutputs()
     {
-        if(!p_out_data.getValue().m_object)
-            return false;
+
         //Update
         std::set<DataSofa::SPtr> deleteLink;
         std::set<std::string> currentLinks;
         for(auto sofaData : m_out_data)
         {
-            if(!p_out_data.getValue().isExternalized(sofaData->getSofaDataName()))
+            if(!p_out_data.getValue().isExternalized(sofaData->getFlowDataName().substr(4)))
                 deleteLink.insert(sofaData);
             else
-                currentLinks.insert(sofaData->getSofaDataName());
+                currentLinks.insert(sofaData->getFlowDataName().substr(4));
         }
         for(auto sofaData : deleteLink)
         {
@@ -163,10 +170,9 @@ public:
         {
             if(currentLinks.find(link.first) == currentLinks.end())
             {
-                DataSofa::SPtr data = SofaDataFactory::createFromSofaData(link.second,this,"out_"+link.first);
+				DataSofa::SPtr data = SofaDataFactory::createFromSofaData(link.second,this,"out_"+link.first);
                 if(data)
                 {
-                    data->setData(p_out_data.getValue().m_object->findData(link.first));
                     m_out_data.insert(data);
                 }
                 else
@@ -175,7 +181,17 @@ public:
                 }
             }
         }
-        return true;
+
+		if(p_out_data.getValue().m_object)
+		{
+			for( auto sofaData : m_out_data)
+			{
+				sofaData->setData(p_out_data.getValue().m_object->findData(sofaData->getFlowDataName().substr(4)));
+			}
+		}
+
+
+		return true;
 
     }
 
