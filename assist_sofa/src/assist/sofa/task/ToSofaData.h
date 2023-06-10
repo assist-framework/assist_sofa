@@ -38,7 +38,7 @@ public:
 		installTask({&d_simulation}, [this](){ changePathIfDirty();})
 				.addPolicy<core::TaskPolicy_OnModification>();
 
-		installTask({&d_simulation}, [this](){ m_data->setData(NULL); m_sofa_data = NULL; })
+        installTask({&d_simulation}, [this](){ m_data->setData(NULL); m_sofa_data = NULL; m_isDirty=true; })
 				.addPolicy<core::TaskPolicy_OnDisconnection>();
 
 		d_dataPath.addCallback([this]{pathChanged();});
