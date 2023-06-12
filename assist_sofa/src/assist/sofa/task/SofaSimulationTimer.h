@@ -80,6 +80,7 @@ public:
             AdvancedTimer::save();
             AdvancedTimer::clear();
             AdvancedTimer::setActivate(true);
+            AdvancedTimer::stepBegin(this->getName().c_str());
 
             m_activationState ++;
             std::cout << "m_activationState : " << m_activationState << std::endl;
