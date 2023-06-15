@@ -1,5 +1,6 @@
 //#include <assist/sofa/FromSofaData.h>
 #include <assist/sofa/task/ToSofaData.h>
+#include <assist/core/model/TaskPolicy.h>
 #include <assist/sofa/task/FromSofaData.h>
 #include <assist/sofa/data/SofaDataFactory.h>
 #include <assist/core/ObjectFactory.h>
@@ -18,11 +19,13 @@ typedef core::Rigid<3,double> Rigid3dTypes;
 template<class FLOW_T,class SOFA_T>
 void DataToSofa_Copy<FLOW_T,SOFA_T>::installTask()
 {
-    m_owner->installTask({&m_flowData}, [this]()
+    m_owner->installTask([this]()
 	{
 		static_cast<ToSofaData*>(m_owner)->changePathIfDirty();
         update();
-	},"sofaDataModification");
+	},"sofaDataModification")
+	.template addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&m_flowData})
+	.template addRequirements<core::TaskRequirement_Connected>({&m_flowData});
 
 }
 

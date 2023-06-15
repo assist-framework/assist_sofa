@@ -109,7 +109,7 @@ public:
 
 	~DataToSofa_Copy()
 	{
-		m_owner->unregisterInputLink(&m_flowData);
+		m_owner->clearLinkFromTasks(&m_flowData);
 	}
 
 	virtual void installTask();

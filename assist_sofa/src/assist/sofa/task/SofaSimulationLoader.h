@@ -37,9 +37,9 @@ public:
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     {
 
-        m_task =  installTask({ &d_simulation}, std::bind(&SofaSimulationLoader::load,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation})
-				.addPolicy<core::TaskPolicy_OnConnection>();
+        m_task =  installTask( std::bind(&SofaSimulationLoader::load,this))
+                .addRequirements<core::TaskRequirement_Connected>({&d_simulation})
+				.addInputs<core::TaskInput_OnValidation>();
 
 		d_reload.addCallback(std::bind(&SofaSimulationLoader::reload,this));
 

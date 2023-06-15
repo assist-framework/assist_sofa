@@ -35,8 +35,10 @@ public:
     , d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , p_animate(initParams(&p_animate, false, "animate","Simulation data"))
     {
-        installTask({&d_scheduler}, std::bind(&SofaBaseAnimate::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_simulation,&d_scheduler});
+
+        installTask(std::bind(&SofaBaseAnimate::execute,this))
+		.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_scheduler})
+		.addRequirements<core::TaskRequirement_Connected>({&d_simulation,&d_scheduler});
     }
 
     virtual ~SofaBaseAnimate() {

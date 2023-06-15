@@ -28,8 +28,12 @@ public:
     , d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , p_stepRange(initParams(&p_stepRange, "stepRange","Simulation step range data"))
     {
-        installTask({&d_scheduler}, std::bind(&SofaSimulationTimer::changeTimerActivity,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_scheduler,&d_simulation});
+
+
+		installTask(std::bind(&SofaSimulationTimer::changeTimerActivity,this))
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_scheduler})
+				.addRequirements<core::TaskRequirement_Connected>({&d_simulation,&d_scheduler});
+		
 
         m_activationState = 0;
     }

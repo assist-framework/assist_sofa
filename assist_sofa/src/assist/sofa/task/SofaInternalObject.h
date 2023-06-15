@@ -42,7 +42,7 @@ public:
 			}
         });
 
-        installTask({&d_simulation},[this]()
+        installTask([this]()
 		{
             if(!m_object && getFromGraph())
 			{
@@ -50,14 +50,15 @@ public:
 				setObjectExternalization(m_object);
 			}
         })
-        .addPolicy<core::TaskPolicy_OnConnectionAndModification>();
-        installTask({&d_simulation},[this]()
+        .addInputs<core::TaskInput_OnEvent< core::TaskEvent_Modification, core::TaskEvent_Connection> >({&d_simulation});
+
+        installTask([this]()
 		{
 			if(m_initialized)
 				clearExternalization();
 			m_object = NULL;
 		})
-        .addPolicy<core::TaskPolicy_OnDisconnection>();
+		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Disconnection> >({&d_simulation});
 	}
 
 	bool getFromGraph()

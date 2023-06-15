@@ -32,14 +32,17 @@ public:
 
         });
 
-		installTask({&d_simulation}, [this](){ pathChanged();})
-		.addPolicy<core::TaskPolicy_OnConnection>();
+		installTask( [this](){ pathChanged();})
+		.addRequirements<core::TaskRequirement_Connected>({&d_simulation})
+		.addInputs<core::TaskInput_OnValidation>();
 
-		installTask({&d_simulation}, [this](){ changePathIfDirty();})
-		.addPolicy<core::TaskPolicy_OnModification>();
+		installTask([this](){ changePathIfDirty();})
+		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Modification> >({&d_simulation})
+		.addRequirements<core::TaskRequirement_Connected>({&d_simulation});
 
-		installTask({&d_simulation}, [this](){ m_data->setData(NULL); m_sofa_data = NULL; })
-		.addPolicy<core::TaskPolicy_OnDisconnection>();
+		installTask([this](){ m_data->setData(NULL); m_sofa_data = NULL; })
+		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Disconnection> >({&d_simulation});
+
 
 		d_dataPath.addCallback([this]{pathChanged();});
 

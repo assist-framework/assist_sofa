@@ -60,19 +60,19 @@ public:
             m_oldPath = p_insertionPath.getValue();
         });
 
-        installTask({&d_simulation},[this]()
+        installTask([this]()
 		{
 			m_isDirty = true;
 			m_isDirty = !addToGraph();
 		})
-        .addPolicy<core::TaskPolicy_OnConnection>();
-        installTask({&d_simulation},[this]()
+		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Connection> >({&d_simulation});
+        installTask([this]()
         {
 			m_isDirty = !addToGraph();
         })
-        .addPolicy<core::TaskPolicy_OnModification>();
-        installTask({&d_simulation},[this](){removeFromGraph();})
-        .addPolicy<core::TaskPolicy_OnDisconnection>();
+		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Modification> >({&d_simulation});
+        installTask([this](){removeFromGraph();})
+		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Disconnection> >({&d_simulation});
 
 
 	}
