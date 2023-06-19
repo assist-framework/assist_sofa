@@ -59,9 +59,13 @@ public:
 
     inline void delListener(core::DataListener * l) { m_listener.erase(l); }
 
-    inline void notify_listeners() {
+    inline void notify_listeners()
+    {
+        core::TaskEvent::UPtr tempEvent = core::TaskEvent_Modification::create(NULL);
         for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
-            (*it)->notify_data(core::TaskEvent_Modification::create(NULL));
+        {
+            (*it)->notify_data(tempEvent);
+        }
     }
 
     virtual void animate() = 0;

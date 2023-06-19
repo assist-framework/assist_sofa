@@ -142,7 +142,7 @@ public:
 
     }
 
-    virtual void notify_data(core::TaskEvent::SPtr) override {};
+    virtual void notify_data(core::TaskEvent::UPtr&) override {};
     virtual void notify_data_deleted(core::BaseDataContainer * ) override
     {
         m_simulation = NULL;

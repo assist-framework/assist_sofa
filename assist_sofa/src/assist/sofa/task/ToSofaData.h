@@ -34,7 +34,7 @@ public:
 
 		installTask( [this](){ pathChanged();})
 				.addRequirements<core::TaskRequirement_Connected>({&d_simulation})
-				.addInputs<core::TaskInput_OnValidation>();
+				.addInputs<core::TaskInput_OnTaskValidation>();
 
 		installTask([this](){ changePathIfDirty();})
 				.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Modification> >({&d_simulation})
