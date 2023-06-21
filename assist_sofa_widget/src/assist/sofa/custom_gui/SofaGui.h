@@ -151,7 +151,7 @@ public:
 
     void findSimu()
     {
-        m_simulation = dynamic_cast<core::DataNode<DataSofaSimulation>*>(core::utils::getObjectFromName(d_sofaSimulationName.getValue(),core::Context::getRootContext()->getData()));
+        m_simulation = dynamic_cast<core::DataNode<DataSofaSimulation>*>(core::utils::getObjectFromName(d_sofaSimulationName.getValue(),core::Context::getRootContext()->getDatas()));
         if(!m_simulation )
         {
 			if( d_sofaSimulationName.getValue()!="")
@@ -189,7 +189,7 @@ public:
 
 
         std::vector<std::string> ICVNames;
-        auto & tasks = core::Context::getRootContext()->getData();
+        auto & tasks = core::Context::getRootContext()->getDatas();
         core::DataNode<DataSofaSimulation>* test;
         for (auto it=tasks.cbegin();it!=tasks.cend();it++) {
             if ((test = dynamic_cast<core::DataNode<DataSofaSimulation>*>(*it)))
@@ -205,7 +205,7 @@ public:
 
 
         unsigned selected = 0;
-        if(visual::ImGuiMainWindow::WindowFrame::comboSelection(ICVNames,selected,"Select simulation"))
+        if(visual::WindowFrame::comboSelection(ICVNames,selected,"Select simulation"))
             d_sofaSimulationName.setValue(ICVNames[selected]);
 
         if(!m_simulation & ICVNames.size()==1)
