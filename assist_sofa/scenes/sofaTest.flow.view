@@ -7,10 +7,10 @@
             <SelectionInsight name="SelectionInsight" />
             <SofaGui name="SofaGui" sofaSimulationName="SofaSimulation" />
             <GLRenderingFrame name="GLRender" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="-0.22952 0.108762 0.527074" camera_orientation="-0.11359 -0.481776 -0.0130706 0.868803" />
-            <NodeView name="NodeView" alpha="0.95" task_color="0.145464 0.156863 0.135333 1" data_color="0.209343 0.352941 0.217789 1" viewLocation="-4617.91 -1240.04 -775.487 1569.05" resizePadding="1" nodeRounding="4.8" borderWidth="0" />
+            <NodeView name="NodeView" alpha="0.95" task_color="0.145464 0.156863 0.135333 1" data_color="0.209343 0.352941 0.217789 1" viewLocation="-2398.42 -595.809 -619.415 691.191" resizePadding="1" nodeRounding="4.8" borderWidth="0" />
         </CustomGuiContext>
         <PopUp drawnItems="" />
-        <MainView drawnItems="NodeView, GLRender" width="1284" />
+        <MainView drawnItems="NodeView, GLRender" width="1795" />
         <RightPane drawnItems="SelectionInsight94082340781152, SelectionInsight" />
         <GuiLocation viewLocation="-4041.72 -493.045 -2253.11 847.003" />
         <TimerScheduler timeIntegration="1000" printLog="0" />
@@ -26,13 +26,16 @@
         <DataNodeGui position="-2162 236" size="246 136" />
     </DataNode>
     <DataNode id="1818159208">
-        <DataNodeGui position="-1163.89 -40.7793" size="170 73" />
+        <DataNodeGui position="-1533 -4" size="170 73" />
     </DataNode>
     <DataNode id="-642105576">
         <DataNodeGui position="-3780 108" size="242 70" />
     </DataNode>
     <DataNode id="-642100968">
-        <DataNodeGui position="-2154 -4" size="205 38" />
+        <DataNodeGui position="-2154 -4" size="205 101" />
+    </DataNode>
+    <DataNode id="1616466752">
+        <DataNodeGui position="-1844 124" size="247 101" />
     </DataNode>
     <SofaSimulationLoader id="-642179648">
         <NodeTaskGui position="-3400 -42" />
@@ -58,4 +61,7 @@
     <PyExecuteString id="-1911695024">
         <NodeTaskGui position="-1348 -282" />
     </PyExecuteString>
+    <Ros2Publisher id="1596118832">
+        <NodeTaskGui position="-1060 114" />
+    </Ros2Publisher>
 </Node>

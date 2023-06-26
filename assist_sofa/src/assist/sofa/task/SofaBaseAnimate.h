@@ -27,12 +27,14 @@ public:
 
     core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
     core::DataLinkInOut<DataSofaSimulation> d_simulation;
+    core::DataOut<double> d_time;
     core::Params<bool> p_animate;
 
 
     SofaBaseAnimate()
     : d_scheduler(initLink(&d_scheduler, "scheduler","Simulation data"))
     , d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+    , d_time(initLink(&d_time, "time","Simulation data"))
     , p_animate(initParams(&p_animate, false, "animate","Simulation data"))
     {
 
@@ -51,6 +53,7 @@ public:
         if (!((d_simulation.getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
         {
             animate();
+			d_time.setValue(d_simulation.getValue().getRoot()->getTime());
         }
     }
 

@@ -1,5 +1,5 @@
 //#include <assist/sofa/data/FromSofaData.h>
-#include <assist/sofa/data/SofaDataFactory.h>
+#include <assist/sofa/data/SofaDataFactory.inl>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/Mat.h>
@@ -12,11 +12,6 @@
 
 
 namespace assist::sofaplugin {
-
-static SofaDataFactory * s_factory = NULL;
-
-
-
 
 template<>
 void fromSofa(opencv::ProjectionMatrixData & d_flow,const sofa::registrationcst::ProjectionMatrixData & d_sofa) {
@@ -53,7 +48,7 @@ void toSofa(const opencv::ProjectionMatrixData & d_flow, sofa::registrationcst::
 typedef core::Rigid<3,double> Rigid;
 
 int regSofaConv = SofaDataFactory::RegisterClass()
-.add_copy<opencv::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>("sofa::registrationcst::ProjectionMatrixData")
+.add_copy<opencv::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
 ;
 }
 

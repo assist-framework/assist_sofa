@@ -2,13 +2,15 @@
 <Node>
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_pylib" />
+    <RequiredPlugin plugin="assist_ros2plugin" />
     <RequiredPlugin plugin="assist_sofa" />
-    <DataNode name="Data_TextFile1" classname="TextFile" saveValue="1" filename="methods.py" value="methods.py" id="-1912023520" />
-    <DataNode name="SofaSimulation" classname="DataSofaSimulation" saveValue="1" value="" id="-642505712" />
-    <DataNode name="DataNode93993467846112" classname="bool" saveValue="1" value="0" id="-642504184" />
-    <DataNode name="Data_double1" classname="double" saveValue="1" value="0" id="1818159208" />
-    <DataNode name="InsertionAuto" classname="bool" saveValue="1" value="0" id="-642105576" />
-    <DataNode name="PositionObjective" classname="vector" saveValue="1" template="double, std::allocator&lt;double&gt; " value="-2.48093e-06 0.00282893 -0.00877757" id="-642100968" />
+    <DataNode classname="TextFile" name="Data_TextFile1" saveValue="1" filename="methods.py" value="methods.py" id="-1912023520" />
+    <DataNode classname="DataSofaSimulation" name="SofaSimulation" saveValue="1" value="" id="-642505712" />
+    <DataNode classname="bool" name="DataNode93993467846112" saveValue="1" value="0" id="-642504184" />
+    <DataNode classname="double" name="Data_double1" saveValue="1" value="1" id="1818159208" />
+    <DataNode classname="bool" name="InsertionAuto" saveValue="1" value="0" id="-642105576" />
+    <DataNode classname="vector" name="PositionObjective" saveValue="1" template="double, std::allocator&lt;double&gt; " value="1.20421e-06 -4.81277e-05 0.000193998" id="-642100968" />
+    <DataNode classname="QualityOfService" name="Data_QualityOfService16" saveValue="1" topic="/output" depth="1" bestEffort="0" value="" id="1616466752" />
     <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" reload="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn" id="-642179648">
         <Connection out="simulation" data_id="-642505712" />
     </SofaSimulationLoader>
@@ -36,4 +38,8 @@
         <Connection in="script" task_id="-1911842896" link_out="script" />
         <Connection signal="signal" task_id="-1911842896" link_out="script" />
     </PyExecuteString>
+    <Ros2Publisher name="Task_Ros2Publisher1596156129" printLog="0" type="std_msgs/msg/Float64" id="1596118832">
+        <Connection in="data" data_id="1818159208" />
+        <Connection in="qos" data_id="1616466752" />
+    </Ros2Publisher>
 </Node>
