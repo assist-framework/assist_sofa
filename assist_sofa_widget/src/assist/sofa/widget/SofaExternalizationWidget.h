@@ -45,7 +45,7 @@ public:
         {
             sofaDataNames.push_back(data->getName());
         }
-        if(visual::WindowFrame::comboSelection(sofaDataNames, m_dataSelected, "Sofa Data"))
+        if(visual::comboSelection(sofaDataNames, m_dataSelected, "Sofa Data"))
         {
             m_transcriptionSelected = 0;
         }
@@ -61,7 +61,7 @@ public:
 		if(conversionKeys != SofaDataFactory::getFactory()->getsofaToFlowConversionKeys().end())
 		{
 			m_transcriptionSelected = 0;
-			visual::WindowFrame::comboSelection(conversionKeys->second, m_transcriptionSelected, "Conversion");
+			visual::comboSelection(conversionKeys->second, m_transcriptionSelected, "Conversion");
 			if(ImGui::Button("Add link"))
 			{
 				m_data->beginEdit().addDataExposition(sofaDataNames[m_dataSelected],

@@ -10,7 +10,7 @@
 
 #include <assist/core/model/Base.h>
 
-#include <assist/core/visual/FlowView.h>
+#include <assist/core/visual/Utils.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/visual/custom_gui/CustomGUI/Utils.h>
 
@@ -41,7 +41,7 @@ public:
 
 
 
-    virtual void draw(visual::FlowView * fw) override
+    virtual void draw() override
     {
 
         ImGui::BeginTabBar("SOFAGUITAB",ImGuiTabBarFlags_NoCloseWithMiddleMouseButton);
@@ -96,7 +96,7 @@ public:
 				sofa::simulation::Node::SPtr root =  m_simulation->getValue().getRoot();
 				if (root == NULL) return;
 				if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
-					addTreeObjects(fw,node,ImGui::GetContentRegionAvail().x,0,false);
+					addTreeObjects(node,ImGui::GetContentRegionAvail().x,0,false);
 				ImGui::EndChildFrame();
 //            m_simulation->internalData().get_or_create<SofaVisualParamsWidget>(m_simulation->getValue().)
 
@@ -126,12 +126,12 @@ public:
         }
         else
         {
-            parametrize();
+            visual::parametrize(m_simulation);
         }
 
 
         ImGui::EndTabBar();
-
+		m_simulation->internalData().get_or_create<visual::TemporaryPopUpContainer>()->doCycle();
 
 
 
@@ -169,24 +169,8 @@ public:
     }
 
 
-    virtual void parametrize() override
+    virtual void parametrize()
     {
-        if (ImGui::TreeNode("name"))
-        {
-            auto data = d_name.internalData().get<visual::WidgetData>();
-
-            if (data == NULL)
-            {
-                auto new_data = visual::WidgetFactory::getFactory()->create(&d_name);
-                d_name.internalData().set<visual::WidgetData>(new_data);
-                data = new_data;
-            }
-
-            data->draw(ImGui::GetWindowContentRegionWidth(), -1);
-
-            ImGui::TreePop();
-        }
-
 
         std::vector<std::string> ICVNames;
         auto & tasks = core::Context::getRootContext()->getDatas();
@@ -205,7 +189,7 @@ public:
 
 
         unsigned selected = 0;
-        if(visual::WindowFrame::comboSelection(ICVNames,selected,"Select simulation"))
+        if(visual::comboSelection(ICVNames,selected,"Select simulation"))
             d_sofaSimulationName.setValue(ICVNames[selected]);
 
         if(!m_simulation & ICVNames.size()==1)
@@ -214,7 +198,7 @@ public:
         return;
     }
 
-    void addTreeObjects(visual::FlowView * fw, sofa::core::objectmodel::BaseNode * node, float width, int level = 0, bool addTreeNode = true)
+    void addTreeObjects( sofa::core::objectmodel::BaseNode * node, float width, int level = 0, bool addTreeNode = true)
     {
         bool draw = true;
         if(addTreeNode)
@@ -235,14 +219,13 @@ public:
                 if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None|ImGuiSelectableFlags_AllowDoubleClick,ImVec2(width-5,ImGui::GetFontSize())))
                 {
                     sofa::core::objectmodel::BaseObject * sofaObject = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
-                    if( ! fw->getPopup(std::string("Sofa object : ") + sofaObject->getName()) )
-                        fw->addPopUp(std::bind(&drawSofaObject, sofaObject),std::string("Sofa object : ") + sofaObject->getName());
+					m_simulation->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup(std::bind(&drawSofaObject, sofaObject),std::string("Sofa object : ") + sofaObject->getName());
                 }
             }
 
             for (unsigned i = 0; i < node->getChildren().size(); i++)
             {
-                addTreeObjects(fw,node->getChildren()[i],width,level+1);
+                addTreeObjects(node->getChildren()[i],width,level+1);
             }
 
         }
