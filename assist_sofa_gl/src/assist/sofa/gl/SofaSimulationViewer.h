@@ -88,16 +88,21 @@ public:
         d_params.endEdit();
     }
 
+	virtual void computeBBox(assist::gl::BoundingBox & bbx) override
+	{
+		core::BaseTDataContainer<DataSofaSimulation> * simu = getThis();
+
+		auto root = simu->getValue().getRoot();
+		if (root == NULL) return;
+
+		root->execute<sofa::simulation::UpdateBoundingBoxVisitor>(sofa::core::ExecParams::defaultInstance());
+		bbx.include(root->f_bbox.getValue().minBBox());
+		bbx.include(root->f_bbox.getValue().maxBBox());
+	}
+
 
     void computeBBox(gl::BaseCamera * cam) override {
-        core::BaseTDataContainer<DataSofaSimulation> * simu = getThis();
-
-        auto root = simu->getValue().getRoot();
-        if (root == NULL) return;
-
-        root->execute<sofa::simulation::UpdateBoundingBoxVisitor>(sofa::core::ExecParams::defaultInstance());
-        cam->getBBox().include(root->f_bbox.getValue().minBBox());
-		cam->getBBox().include(root->f_bbox.getValue().maxBBox());
+		computeBBox(cam->getBBox());
     }
 
 //    void initVisual(SofaSimulation * simu) override {
@@ -134,7 +139,6 @@ public:
         std::map<std::string,bool> & flags = d_params.beginEdit();
         return flags.find(str)!=flags.cend();
     }
-
 
     void draw(core::BaseTDataContainer<DataSofaSimulation> * simu, gl::BaseCamera * /*cam*/) override {
         auto root = simu->getValue().getRoot();
