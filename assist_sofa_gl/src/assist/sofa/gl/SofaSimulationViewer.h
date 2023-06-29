@@ -6,6 +6,7 @@
 #include <Eigen/Geometry>
 #include <sofa/gl/DrawToolGL.h>
 #include <assist/gl/visual/VisualModel.h>
+#include <assist/gl/GLContext.h>
 
 #include <assist/sofa/data/SofaSimulation.h>
 #include <sofa/core/ExecParams.h>
@@ -102,7 +103,7 @@ public:
 
 
     void computeBBox(gl::BaseCamera * cam) override {
-		computeBBox(cam->getBBox());
+		computeBBox(cam->getContext()->getBBox());
     }
 
 //    void initVisual(SofaSimulation * simu) override {

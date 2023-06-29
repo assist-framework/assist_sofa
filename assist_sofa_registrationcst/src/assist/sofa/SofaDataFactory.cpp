@@ -4,7 +4,8 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/Mat.h>
 
-#include <assist/opencv/data/ProjectionTypes.h>
+#include <assist/image/data/ProjectionTypes.h>
+
 #include <sofa/defaulttype/RigidTypes.h>
 #include <sofa/registrationcst/ProjectionTypes.h>
 //#include <sofa/core/topology/BaseTopology.h>
@@ -14,7 +15,7 @@
 namespace assist::sofaplugin {
 
 template<>
-void fromSofa(opencv::ProjectionMatrixData & d_flow,const sofa::registrationcst::ProjectionMatrixData & d_sofa) {
+void fromSofa(image::ProjectionMatrixData & d_flow,const sofa::registrationcst::ProjectionMatrixData & d_sofa) {
 
     Mat3x4d flowP;
 
@@ -25,11 +26,11 @@ void fromSofa(opencv::ProjectionMatrixData & d_flow,const sofa::registrationcst:
             flowP[i][j] = d_sofa.getMatrix()[i][j];
         }
     }
-    d_flow = opencv::ProjectionMatrixData(flowP);
+    d_flow = image::ProjectionMatrixData(flowP);
 }
 
 template<>
-void toSofa(const opencv::ProjectionMatrixData & d_flow, sofa::registrationcst::ProjectionMatrixData& d_sofa) {
+void toSofa(const image::ProjectionMatrixData & d_flow, sofa::registrationcst::ProjectionMatrixData& d_sofa) {
 
     sofa::type::Mat3x4d sofaP;
 
@@ -48,7 +49,7 @@ void toSofa(const opencv::ProjectionMatrixData & d_flow, sofa::registrationcst::
 typedef core::Rigid<3,double> Rigid;
 
 int regSofaConv = SofaDataFactory::RegisterClass()
-.add_copy<opencv::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
+.add_copy<image::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
 ;
 }
 
