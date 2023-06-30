@@ -19,6 +19,7 @@
 #include <sofa/core/visual/VisualManager.h>
 #include <assist/gl/camera/BaseCamera.h>
 #include <assist/core/helper/Scheduler.h>
+#include <assist/sofa/task/SofaSimulationDrawer.h>
 
 namespace std {
 
@@ -45,14 +46,13 @@ inline std::ostream& operator<<(std::ostream& out, const std::map<std::string,bo
 
 namespace assist::sofaplugin {
 
-class SofaSimulationViewer : public gl::VisualModel<core::BaseTDataContainer<DataSofaSimulation> > {
+class SofaSimulationViewer : public gl::VisualModel<SofaSimulationDrawer > {
 public:
 
     core::Params<std::map<std::string,bool> > d_params;
 
-    SofaSimulationViewer(core::InternalDataOwner * simu)
-    : assist::gl::VisualModel<core::BaseTDataContainer<DataSofaSimulation> >(simu)
-    , m_initVisual(false)
+    SofaSimulationViewer()
+    : m_initVisual(false)
 	, m_oldRoot(NULL)
     , d_params(initParams(&d_params , "params",  "Visual Params")) {
         sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
@@ -91,9 +91,10 @@ public:
 
 	virtual void computeBBox(assist::gl::BoundingBox & bbx) override
 	{
-		core::BaseTDataContainer<DataSofaSimulation> * simu = getThis();
+		if(!getThis()->isDataAvail()) return;
+		const DataSofaSimulation & simu = getThis()->getData();
 
-		auto root = simu->getValue().getRoot();
+		auto root = simu.getRoot();
 		if (root == NULL) return;
 
 		root->execute<sofa::simulation::UpdateBoundingBoxVisitor>(sofa::core::ExecParams::defaultInstance());
@@ -141,8 +142,11 @@ public:
         return flags.find(str)!=flags.cend();
     }
 
-    void draw(core::BaseTDataContainer<DataSofaSimulation> * simu, gl::BaseCamera * /*cam*/) override {
-        auto root = simu->getValue().getRoot();
+    virtual void draw( gl::BaseCamera * /*cam*/) override {
+		if(!getThis()->isDataAvail()) return;
+		const DataSofaSimulation & simu = getThis()->getData();
+
+		auto root = simu.getRoot();
         if (root == NULL) return;
 
 
@@ -175,11 +179,11 @@ public:
         glColor4f(1, 1, 1, 1);
         glDisable(GL_COLOR_MATERIAL);
 
-        if(simu->getValue().getDirty() || !m_initVisual)
+        if(simu.getDirty() || !m_initVisual)
 		{
 			sofa::simulation::getSimulation()->initTextures(root.get());
 			m_initVisual = true;
-            simu->getValue().setDirty(false);
+            simu.setDirty(false);
 		}
 		sofa::simulation::getSimulation()->updateVisual(root.get());
 
