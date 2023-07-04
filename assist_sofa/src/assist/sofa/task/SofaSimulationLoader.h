@@ -24,7 +24,8 @@ namespace assist::sofaplugin {
 class SofaSimulationLoader : public core::TaskNode {
 public:
 
-
+    typedef std::shared_ptr<SofaSimulationLoader> SPtr;
+    typedef std::weak_ptr<SofaSimulationLoader> WPtr;
 
     core::DataLinkOut<DataSofaSimulation> d_simulation;
     core::Params<bool> d_reload;
@@ -80,18 +81,18 @@ public:
 		if (!d_simulation.isConnected()) return;
 
 
-		std::vector<ToSofaData*> toSofa;
-		std::vector<FromSofaData*> fromSofa;
+        std::vector<ToSofaData::SPtr> toSofa;
+        std::vector<FromSofaData::SPtr> fromSofa;
 		for(auto tasks : core::Context::getRootContext()->getTasks())
 		{
-			FromSofaData* from;
-			ToSofaData* to;
-			if((from = dynamic_cast<FromSofaData*>(tasks)) && (from->d_simulation.getLinked() == d_simulation.getLinked()))
+            FromSofaData::SPtr from;
+            ToSofaData::SPtr to;
+            if((from = std::dynamic_pointer_cast<FromSofaData>(tasks)) && (from->d_simulation.getLinked() == d_simulation.getLinked()))
 			{
 				from->d_simulation.disconnect();
 				fromSofa.push_back(from);
 			}
-			else if((to = dynamic_cast<ToSofaData*>(tasks)) && (to->d_simulation.getLinked() == d_simulation.getLinked()))
+            else if((to = std::dynamic_pointer_cast<ToSofaData>(tasks)) && (to->d_simulation.getLinked() == d_simulation.getLinked()))
 			{
 				to->d_simulation.disconnect();
 				toSofa.push_back(to);

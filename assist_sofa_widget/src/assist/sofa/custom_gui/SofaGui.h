@@ -25,7 +25,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaGui : public visual::BaseCustomGUI, public core::DataListener {
+class SofaGui : public visual::BaseCustomGUI {
 public:
 
     core::Params<std::string > d_sofaSimulationName;
@@ -141,13 +141,6 @@ public:
 //        ImGui::EndChildFrame();
 
     }
-
-    virtual void notify_data(core::TaskEvent::UPtr&) override {};
-    virtual void notify_data_deleted(core::BaseDataContainer * ) override
-    {
-        m_simulation = NULL;
-    }
-
 
     void findSimu()
     {
@@ -276,13 +269,13 @@ public:
 	}
 
 	SofaSimulationLoader* getLoader()
-	{
-		SofaSimulationLoader* loader = NULL;
+    {
+        SofaSimulationLoader* loader = NULL;
 		for(auto task : core::Context::getRootContext()->getTasks())
 		{
-			if(loader = dynamic_cast<SofaSimulationLoader*>(task))
+            if(loader = dynamic_cast<SofaSimulationLoader*>(task))
 			{
-				if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(loader->d_simulation.getLinked()) == m_simulation)
+                if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(loader->d_simulation.getLinked()) == m_simulation)
 				{
 					return loader;
 				}

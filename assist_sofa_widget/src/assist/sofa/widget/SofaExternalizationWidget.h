@@ -12,27 +12,29 @@
 
 namespace assist::sofaplugin {
 
-class SofaExternalizationWidget : public assist::visual::WidgetData {
+class SofaExternalizationWidget : public assist::visual::TWidgetData<SofaDataWrapper> {
 public:
 
-	SofaExternalizationWidget(core::BaseTDataContainer<SofaDataWrapper> * p)
-	: assist::visual::WidgetData(p)
-	, m_data(p)
+    typedef assist::visual::TWidgetData<SofaDataWrapper> Inherit;
+    typedef typename Inherit::DATA DATA;
+
+    SofaExternalizationWidget(typename DATA::WPtr p)
+    : Inherit(p)
     {
         m_dataSelected = 0;
         m_transcriptionSelected = 0;
     }
 
-    void internal_draw(float width, float height) override
+    void internal_draw(DATA * data, float width, float height) override
     {
 
-        if(!(m_data->beginEdit().getSofaObject()))
+        if(!(data->beginEdit().getSofaObject()))
         {
             ImGui::TextWrapped("No associated sofa object.");
             return;
         }
 
-        auto sofaDatas = m_data->beginEdit().getSofaObject()->getDataFields();
+        auto sofaDatas = data->beginEdit().getSofaObject()->getDataFields();
 
         if(sofaDatas.empty())
         {
@@ -64,10 +66,10 @@ public:
 			visual::comboSelection(conversionKeys->second, m_transcriptionSelected, "Conversion");
 			if(ImGui::Button("Add link"))
 			{
-				m_data->beginEdit().addDataExposition(sofaDataNames[m_dataSelected],
+                data->beginEdit().addDataExposition(sofaDataNames[m_dataSelected],
 													  std::make_pair(conversionKeys->first,
 																	 conversionKeys->second[m_transcriptionSelected]));
-				m_data->endEdit();
+                data->endEdit();
 			}
 		}
 		else
@@ -75,17 +77,17 @@ public:
 			ImGui::TextWrapped("No conversion method available.");
 		}
 
-		deleteLink();
+        deleteLink(data);
         ImGui::Spacing();
 	}
 
-	void deleteLink()
+    void deleteLink(DATA * data)
 	{
 		ImGui::Separator();
 		ImGui::TextWrapped("Current links.");
 		std::vector<std::string> deletedLinks;
         ImGui::Indent();
-		for(auto link : m_data->getValue().m_conversionsKeys)
+        for(auto link : data->getValue().m_conversionsKeys)
 		{
 			if(ImGui::Button(   link.first.c_str()))
 				deletedLinks.push_back(link.first);
@@ -94,9 +96,9 @@ public:
 		{
 			for(auto link : deletedLinks)
 			{
-				m_data->beginEdit().delIndex(link);
+                data->beginEdit().delIndex(link);
 			}
-			m_data->endEdit();
+            data->endEdit();
 		}
         ImGui::Unindent();
 
@@ -105,7 +107,6 @@ public:
 
 
 private:
-	core::BaseTDataContainer<SofaDataWrapper> * m_data;
     unsigned m_dataSelected;
     unsigned m_transcriptionSelected;
 

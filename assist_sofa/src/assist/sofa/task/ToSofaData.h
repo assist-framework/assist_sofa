@@ -15,6 +15,9 @@ public:
 	core::Params<std::string> d_dataPath;
 	core::Params<core::ListOption<sofaFactoryKey>> d_type;
 
+    typedef std::shared_ptr<ToSofaData> SPtr;
+    typedef std::weak_ptr<ToSofaData> WPtr;
+
     ToSofaData()
     : d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , d_dataPath(initParams(&d_dataPath, "path","Data path in sofa"))

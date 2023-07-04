@@ -9,38 +9,39 @@
 
 namespace assist::sofaplugin {
 
-class SofaVisualParamsWidget : public assist::visual::WidgetData {
+class SofaVisualParamsWidget : public assist::visual::TWidgetData<std::map<std::string,bool>> {
 public:
 
-    SofaVisualParamsWidget(core::BaseTDataContainer<std::map<std::string,bool> > * p) 
-	: assist::visual::WidgetData(p)
-	, m_data(p) {}
+    typedef TWidgetData<std::map<std::string,bool>> Inherit;
+    typedef typename Inherit::DATA DATA;
 
-    void internal_draw(float width, float height) override
+    SofaVisualParamsWidget(typename DATA::WPtr p)
+    : Inherit(p) {}
+
+    void internal_draw(DATA * data, float width, float height) override
     {
 
-        for(auto it=m_data->beginEdit().begin(); it != m_data->beginEdit().end(); ++it )
+        for(auto it=data->beginEdit().begin(); it != data->beginEdit().end(); ++it )
           ImGui::Checkbox(it->first.c_str(), &it->second);
 
     }
-
-private:
-    core::BaseTDataContainer<std::map<std::string,bool>> * m_data;
 };
 
 
 
 
-class SofaSimulationWidget : public assist::visual::WidgetData {
+class SofaSimulationWidget : public assist::visual::TWidgetData<DataSofaSimulation> {
 public:
 
-	SofaSimulationWidget(core::BaseTDataContainer<DataSofaSimulation> * p) 
-	: assist::visual::WidgetData(p)
-	, m_data(p) {}
+    typedef TWidgetData<DataSofaSimulation> Inherit;
+    typedef typename Inherit::DATA DATA;
 
-    void internal_draw(float width, float height) override
+    SofaSimulationWidget(typename DATA::WPtr p)
+    : Inherit(p) {}
+
+    void internal_draw(DATA * data, float width, float height) override
     {
-		if(m_data == NULL) return;
+        if(data == NULL) return;
 //		if(height>=0) //Il it is the node widget and not the left pane
 //		{
 //			ImGui::PushItemWidth(width);
@@ -49,7 +50,7 @@ public:
 //			return;
 //		}
 
-		sofa::simulation::Node::SPtr root =  m_data->getValue().getRoot();
+        sofa::simulation::Node::SPtr root =  data->getValue().getRoot();
 		if (root == NULL) return;
 
 		ImGui::BeginChildFrame(reinterpret_cast<unsigned long>(this),ImVec2(width,height - 10),false);
@@ -133,7 +134,6 @@ public:
 
 
 private:
-	core::BaseTDataContainer<DataSofaSimulation> * m_data;
 	std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
 
 };
