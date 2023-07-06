@@ -25,7 +25,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaGui : public visual::BaseCustomGUI {
+class SofaGui : public visual::BaseCustomGUI, public core::DataListener {
 public:
 
     core::Params<std::string > d_sofaSimulationName;
@@ -110,12 +110,14 @@ public:
                     if (ImGui::BeginTabItem("Visual"))
                     {
                         //TODO Weak but knid of the only solution if we want to get the access to this widget even when GL is not loaded
-                        core::Params<std::map<std::string,bool> > * param = dynamic_cast<core::Params<std::map<std::string,bool> > *>(*(dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())->getParams().begin()));
-                        auto data = param->internalData().get<visual::WidgetData>();
+                        core::Params<std::map<std::string,bool> > ::WPtr param = std::dynamic_pointer_cast<core::Params<std::map<std::string,bool> > >(*dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())->getParams().begin());
+//                        core::Params<std::map<std::string,bool> > ::WPtr param = (dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())->getParams().begin())->get();
+						auto sptr = param.lock();
+						auto data = sptr->internalData().get<visual::WidgetData>();
                         if (data) data->draw(ImGui::GetWindowContentRegionWidth(),-1);
                         else {
                             auto new_data = visual::WidgetFactory::getFactory()->create(param);
-                            param->internalData().set<visual::WidgetData>(new_data);
+							sptr->internalData().set<visual::WidgetData>(new_data);
                             new_data->draw(ImGui::GetWindowContentRegionWidth(),-1);
                         }
                         ImGui::EndTabItem();
@@ -144,7 +146,7 @@ public:
 
     void findSimu()
     {
-        m_simulation = dynamic_cast<core::DataNode<DataSofaSimulation>*>(core::utils::getObjectFromName(d_sofaSimulationName.getValue(),core::Context::getRootContext()->getDatas()));
+        m_simulation = std::dynamic_pointer_cast<core::DataNode<DataSofaSimulation>>(core::Context::getRootContext()->getGlobalData(d_sofaSimulationName.getValue()).lock());
         if(!m_simulation )
         {
 			if( d_sofaSimulationName.getValue()!="")
@@ -161,6 +163,11 @@ public:
         }
     }
 
+	//TODO
+	virtual void notify_data(core::TaskEvent::UPtr& ev) {};
+
+	//TODO
+    virtual void notify_data_deleted(core::BaseDataContainer * d) {};
 
     virtual void parametrize()
     {
@@ -169,7 +176,7 @@ public:
         auto & tasks = core::Context::getRootContext()->getDatas();
         core::DataNode<DataSofaSimulation>* test;
         for (auto it=tasks.cbegin();it!=tasks.cend();it++) {
-            if ((test = dynamic_cast<core::DataNode<DataSofaSimulation>*>(*it)))
+            if ((test = dynamic_cast<core::DataNode<DataSofaSimulation>*>(it->get())))
                 ICVNames.push_back(test->getName());
         }
 
@@ -256,9 +263,9 @@ public:
 		SofaBaseAnimate* animate = NULL;
 		for(auto task : core::Context::getRootContext()->getTasks())
 		{
-			if(animate = dynamic_cast<SofaBaseAnimate*>(task))
+			if(animate = dynamic_cast<SofaBaseAnimate*>(task.get()))
 			{
-				if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(animate->d_simulation.getLinked()) == m_simulation)
+				if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(animate->d_simulation.getLinked()) == m_simulation.get())
 				{
 					return animate;
 				}
@@ -273,9 +280,9 @@ public:
         SofaSimulationLoader* loader = NULL;
 		for(auto task : core::Context::getRootContext()->getTasks())
 		{
-            if(loader = dynamic_cast<SofaSimulationLoader*>(task))
+            if(loader = dynamic_cast<SofaSimulationLoader*>(task.get()))
 			{
-                if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(loader->d_simulation.getLinked()) == m_simulation)
+                if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(loader->d_simulation.getLinked()) == m_simulation.get())
 				{
 					return loader;
 				}
@@ -287,7 +294,7 @@ public:
 
 private:
 
-    core::DataNode<DataSofaSimulation>* m_simulation;
+    std::shared_ptr<core::DataNode<DataSofaSimulation>> m_simulation;
 //	float m_w;
 //	std::unordered_map<core::BaseNode *, bool> m_manuallySelectedNodes; //No need for shared pointed because if there is no nodeEditor, the item cannot be deleted;
 };

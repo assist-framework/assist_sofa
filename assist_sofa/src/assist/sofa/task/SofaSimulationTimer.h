@@ -99,7 +99,7 @@ public:
 
 
 
-    core::TaskNode::LocalTask::SPtr m_task;
+    core::LocalTask::SPtr m_task;
 
 private:
     SReal m_timeSimu;
