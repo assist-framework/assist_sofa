@@ -10,6 +10,7 @@
 //#include <sofa/core/topology/BaseTopology.h>
 #include <sofa/core/topology/BaseMeshTopology.h>
 #include <assist/core/type/vector.h>
+#include <Eigen/Core>
 
 
 namespace assist::sofaplugin {
@@ -346,6 +347,27 @@ void toSofa(const Vec6d & d_flow,sofa::type::Vector6 & d_sofa) {
 }
 
 
+template<>
+void fromSofa(Eigen::VectorXd &vector, const sofa::type::vector<double>& msg)
+{
+    vector.resize(msg.size());
+    for(unsigned i =0; i<vector.size(); ++i)
+    {
+        vector[i] = msg[i];
+    }
+}
+
+
+template<>
+void toSofa(const Eigen::VectorXd  &vector,  sofa::type::vector<double>& msg)
+{
+    msg.resize(vector.size());
+    for(unsigned i =0; i<vector.size(); ++i)
+    {
+        msg[i] = vector[i];
+    }
+}
+
 
 
 typedef core::Rigid<3,double> Rigid;
@@ -376,6 +398,7 @@ int regSofaConv = SofaDataFactory::RegisterClass()
 .add_copy<Rigid, sofa::type::vector<RigidCoord3d>>()
 .add_copy<std::vector<Vec2u>, sofa::type::vector<sofa::type::Vec2u>>()
 .add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::type::Vec2i>>()
+.add_copy<Eigen::VectorXd, sofa::type::vector<double>>()
 ;
 }
 
