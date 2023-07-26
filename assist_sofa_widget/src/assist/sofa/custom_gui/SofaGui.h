@@ -33,7 +33,6 @@ public:
 
     SofaGui()
     : d_sofaSimulationName(initParams(&d_sofaSimulationName,"sofaSimulationName","task name"))
-    , m_simulation(NULL)
     {
         d_sofaSimulationName.addCallback([this](){findSimu();});
     }
@@ -49,7 +48,7 @@ public:
 
 
 
-        if( m_simulation && m_simulation->getValue().getRoot())
+        if( m_simulation.lock() && m_simulation.lock()->getValue().getRoot())
         {
 			SofaBaseAnimate * animate = NULL;
 			if(ImGui::IsKeyReleased(ImGuiKey_Space))
@@ -64,7 +63,7 @@ public:
 
 
 				std::stringstream ss;
-				ss <<"Simulation time : "<<m_simulation->getValue().getRoot()->getTime()<<"s";
+				ss <<"Simulation time : "<<m_simulation.lock()->getValue().getRoot()->getTime()<<"s";
 				ImGui::Text(ss.str().c_str());
 				if(animate || (animate = getAnimate()))
 				{
@@ -93,7 +92,7 @@ public:
 				}
 
 				ImGui::BeginChildFrame(ImGui::GetID(this),ImGui::GetContentRegionAvail());
-				sofa::simulation::Node::SPtr root =  m_simulation->getValue().getRoot();
+				sofa::simulation::Node::SPtr root =  m_simulation.lock()->getValue().getRoot();
 				if (root == NULL) return;
 				if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
 					addTreeObjects(node,ImGui::GetContentRegionAvail().x,0,false);
@@ -103,7 +102,7 @@ public:
                 ImGui::EndTabItem();
             }
 
-            for(auto it = m_simulation->internalData().cbegin(); it != m_simulation->internalData().cend(); ++it)
+            for(auto it = m_simulation.lock()->internalData().cbegin(); it != m_simulation.lock()->internalData().cend(); ++it)
             {
                 if(it->second->getName() == "SofaSimulationViewer")
                 {
@@ -128,12 +127,12 @@ public:
         }
         else
         {
-            visual::parametrize(m_simulation);
+            visual::parametrize(m_simulation.lock());
         }
 
 
         ImGui::EndTabBar();
-		m_simulation->internalData().get_or_create<visual::TemporaryPopUpContainer>()->doCycle();
+		m_simulation.lock()->internalData().get_or_create<visual::TemporaryPopUpContainer>()->doCycle();
 
 
 
@@ -147,7 +146,7 @@ public:
     void findSimu()
     {
         m_simulation = std::dynamic_pointer_cast<core::DataNode<DataSofaSimulation>>(core::Context::getRootContext()->getGlobalData(d_sofaSimulationName.getValue()).lock());
-        if(!m_simulation )
+        if(!m_simulation.lock() )
         {
 			if( d_sofaSimulationName.getValue()!="")
 			{
@@ -158,7 +157,7 @@ public:
         }
         else
         {
-            m_simulation->addListener(this);
+            m_simulation.lock()->addListener(this);
 
         }
     }
@@ -192,7 +191,7 @@ public:
         if(visual::comboSelection(ICVNames,selected,"Select simulation"))
             d_sofaSimulationName.setValue(ICVNames[selected]);
 
-        if(!m_simulation & ICVNames.size()==1)
+        if(!m_simulation.lock() & ICVNames.size()==1)
             d_sofaSimulationName.setValue(ICVNames[0]);
 
         return;
@@ -219,7 +218,7 @@ public:
                 if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None|ImGuiSelectableFlags_AllowDoubleClick,ImVec2(width-5,ImGui::GetFontSize())))
                 {
                     sofa::core::objectmodel::BaseObject * sofaObject = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
-					m_simulation->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup(std::bind(&drawSofaObject, sofaObject),std::string("Sofa object : ") + sofaObject->getName());
+					m_simulation.lock()->internalData().get_or_create<visual::TemporaryPopUpContainer>()->addPopup(std::bind(&drawSofaObject, sofaObject),std::string("Sofa object : ") + sofaObject->getName());
                 }
             }
 
@@ -265,7 +264,7 @@ public:
 		{
 			if(animate = dynamic_cast<SofaBaseAnimate*>(task.get()))
 			{
-				if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(animate->d_simulation.getLinked()) == m_simulation.get())
+				if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(animate->d_simulation.getLinked()) == m_simulation.lock().get())
 				{
 					return animate;
 				}
@@ -282,7 +281,7 @@ public:
 		{
             if(loader = dynamic_cast<SofaSimulationLoader*>(task.get()))
 			{
-                if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(loader->d_simulation.getLinked()) == m_simulation.get())
+                if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(loader->d_simulation.getLinked()) == m_simulation.lock().get())
 				{
 					return loader;
 				}
@@ -294,7 +293,7 @@ public:
 
 private:
 
-    std::shared_ptr<core::DataNode<DataSofaSimulation>> m_simulation;
+    std::weak_ptr<core::DataNode<DataSofaSimulation>> m_simulation;
 //	float m_w;
 //	std::unordered_map<core::BaseNode *, bool> m_manuallySelectedNodes; //No need for shared pointed because if there is no nodeEditor, the item cannot be deleted;
 };
