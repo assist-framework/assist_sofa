@@ -35,15 +35,15 @@ public:
 
         });
 
-		installTask( [this](){ pathChanged();})
+        installTask("pathChanged", [this](core::TaskEvent *){ pathChanged();})
 		.addRequirements<core::TaskRequirement_Connected>({&d_simulation})
 		.addInputs<core::TaskInput_OnTaskValidation>();
 
-		installTask([this](){ changePathIfDirty();})
+        installTask("changePathIfDirty", [this](core::TaskEvent * ){ changePathIfDirty();})
 		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Modification> >({&d_simulation})
 		.addRequirements<core::TaskRequirement_Connected>({&d_simulation});
 
-		installTask([this](){ m_data->setData(NULL); m_sofa_data = NULL; })
+        installTask("Disconnection", [this](core::TaskEvent *){ m_data->setData(NULL); m_sofa_data = NULL; })
 		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Disconnection> >({&d_simulation});
 
 

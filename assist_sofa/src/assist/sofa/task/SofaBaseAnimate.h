@@ -38,7 +38,7 @@ public:
     , p_animate(initParams(&p_animate, false, "animate","Simulation data"))
     {
 
-        installTask(std::bind(&SofaBaseAnimate::execute,this))
+        installTask("execute", std::bind(&SofaBaseAnimate::execute,this,std::placeholders::_1))
 		.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_scheduler})
 		.addRequirements<core::TaskRequirement_Connected>({&d_simulation,&d_scheduler});
     }
@@ -48,7 +48,7 @@ public:
             (*it)->notify_data_deleted(NULL);
     }
 
-    virtual void execute()
+    virtual void execute(core::TaskEvent *)
     {
         if (!((d_simulation.getValue().getRoot() == NULL) || (!p_animate.getValue()) ))
         {
@@ -64,7 +64,7 @@ public:
 
     inline void notify_listeners()
     {
-        core::TaskEvent::UPtr tempEvent = core::TaskEvent_Modification::create(NULL);
+        core::TaskEvent::SPtr tempEvent = core::TaskEvent_Modification::create(NULL);
         for (auto it=this->m_listener.cbegin();it!=this->m_listener.cend();it++)
         {
             (*it)->notify_data(tempEvent);

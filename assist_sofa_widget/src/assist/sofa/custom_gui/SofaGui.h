@@ -163,10 +163,10 @@ public:
     }
 
 	//TODO
-	virtual void notify_data(core::TaskEvent::UPtr& ev) {};
+    virtual void notify_data(core::TaskEvent::SPtr& ev) {}
 
 	//TODO
-    virtual void notify_data_deleted(core::BaseDataContainer * d) {};
+    virtual void notify_data_deleted(core::BaseDataContainer * d) {}
 
     virtual void parametrize()
     {

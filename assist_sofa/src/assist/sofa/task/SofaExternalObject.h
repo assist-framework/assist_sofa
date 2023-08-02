@@ -60,19 +60,23 @@ public:
             m_oldPath = p_insertionPath.getValue();
         });
 
-        installTask([this]()
+        installTask("connection", [this](core::TaskEvent *)
 		{
 			m_isDirty = true;
 			m_isDirty = !addToGraph();
 		})
 		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Connection> >({&d_simulation});
-        installTask([this]()
+
+        installTask("modification", [this](core::TaskEvent *)
         {
 			m_isDirty = !addToGraph();
         })
-		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Modification> >({&d_simulation});
-        installTask([this](){removeFromGraph();})
-		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Disconnection> >({&d_simulation});
+        .addInputs<core::TaskInput_OnModification >({&d_simulation});
+
+        installTask("disconnection", [this](core::TaskEvent *){
+            removeFromGraph();
+        })
+        .addInputs<core::TaskInput_OnDisconnection >({&d_simulation});
 
 
 	}
@@ -84,7 +88,7 @@ public:
 			return true;
 		sofa::simulation::Node * node = NULL;
 
-		if(m_realObject.get() && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+        if(m_realObject.get() && d_simulation.isConnected() && d_simulation.getValue().getRoot())
 		{
 			node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
 			if(!node)
@@ -114,7 +118,7 @@ public:
 
 	bool removeFromGraph()
 	{
-		if(m_realObject.get() && d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+        if(m_realObject.get() && d_simulation.isConnected() && d_simulation.getValue().getRoot())
 		{
             sofa::simulation::Node * node = d_simulation.getValue().getRoot()->getNodeInGraph(m_oldPath);
             if(!node)

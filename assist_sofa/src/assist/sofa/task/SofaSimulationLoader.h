@@ -38,18 +38,17 @@ public:
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     {
 
-        m_task =  installTask( std::bind(&SofaSimulationLoader::load,this))
-                .addRequirements<core::TaskRequirement_Connected>({&d_simulation})
-				.addInputs<core::TaskInput_OnTaskValidation>();
+        m_task =  installTask("load",std::bind(&SofaSimulationLoader::load,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_simulation})
+        .addInputs<core::TaskInput_OnTaskValidation>()
+        .addInputs<core::TaskInput_OnModification>({&d_filename});
 
 		d_reload.addCallback(std::bind(&SofaSimulationLoader::reload,this));
-
-        d_filename.addCallback([=](){if(d_simulation.isConnected()) SofaSimulationLoader::load();});
     }
 
 
 
-    virtual void load()
+    virtual void load(core::TaskEvent *)
 	{
 		if (d_filename.getValue().empty()) return;
 		if (!d_simulation.isConnected()) return;

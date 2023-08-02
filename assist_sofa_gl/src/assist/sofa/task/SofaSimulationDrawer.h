@@ -23,7 +23,7 @@ public:
 
 	virtual bool isDataAvail()
 	{
-		return d_input.isConnectedToData();
+        return d_input.isConnected();
 	}
 
 	virtual const DataSofaSimulation& getData()
