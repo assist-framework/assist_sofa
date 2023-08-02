@@ -25,7 +25,9 @@
 
 namespace assist::sofaplugin {
 
-class SofaGui : public visual::BaseCustomGUI, public core::DataListener {
+class SofaGui : public visual::BaseCustomGUI
+//        , public core::DataListener
+{
 public:
 
     core::Params<std::string > d_sofaSimulationName;
@@ -155,11 +157,11 @@ public:
 				d_sofaSimulationName.setValue("");
 			}
         }
-        else
-        {
-            m_simulation.lock()->addListener(this);
+//        else
+//        {
+//            m_simulation.lock()->addListener(this);
 
-        }
+//        }
     }
 
 	//TODO
