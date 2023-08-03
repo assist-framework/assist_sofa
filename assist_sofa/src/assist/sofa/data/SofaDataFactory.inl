@@ -12,23 +12,20 @@
 #include <sofa/core/topology/BaseMeshTopology.h>
 #include <assist/core/type/vector.h>
 
+namespace assist::sofaplugin {
 
-
-namespace assist::sofaplugin
-{
 typedef core::Rigid<3, double> Rigid3dTypes;
 
 template<class FLOW_T, class SOFA_T>
 void DataToSofa_Copy<FLOW_T, SOFA_T>::installTask()
 {
-	m_owner->installTask([this]()
-						 {
-							 static_cast<ToSofaData *>(m_owner)->changePathIfDirty();
-							 update();
-						 }, "sofaDataModification")
-			.template addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&m_flowData})
-			.
-					template addRequirements<core::TaskRequirement_Connected>({&m_flowData});
+    m_owner->installTask("sofaDataModification", [this](core::TaskEvent *)
+     {
+         static_cast<ToSofaData *>(m_owner)->changePathIfDirty();
+         update();
+     })
+    .template addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&m_flowData})
+    .template addRequirements<core::TaskRequirement_Connected>({&m_flowData});
 
 }
 

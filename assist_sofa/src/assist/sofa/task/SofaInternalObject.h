@@ -42,7 +42,7 @@ public:
 			}
         });
 
-        installTask([this]()
+        installTask("modification", [this](core::TaskEvent *)
 		{
             if(!m_object && getFromGraph())
 			{
@@ -50,9 +50,10 @@ public:
 				setObjectExternalization(m_object);
 			}
         })
-        .addInputs<core::TaskInput_OnEvent< core::TaskEvent_Modification, core::TaskEvent_Connection> >({&d_simulation});
+        .addInputs<core::TaskInput_OnModification >({&d_simulation})
+        .addInputs<core::TaskInput_OnConnection >({&d_simulation});
 
-        installTask([this]()
+        installTask("disconnection", [this](core::TaskEvent *)
 		{
 			if(m_initialized)
 				clearExternalization();
@@ -65,7 +66,7 @@ public:
 	{
         sofa::core::objectmodel::BaseObject * node = NULL;
 
-		if(d_simulation.isConnectedToData() && d_simulation.getValue().getRoot())
+        if(d_simulation.isConnected() && d_simulation.getValue().getRoot())
 		{
 			node = d_simulation.getValue().getRoot()->get<sofa::core::objectmodel::BaseObject>(p_objectPath.getValue());
 			if(!node)

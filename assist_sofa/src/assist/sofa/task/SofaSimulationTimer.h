@@ -30,9 +30,9 @@ public:
     {
 
 
-		installTask(std::bind(&SofaSimulationTimer::changeTimerActivity,this))
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_scheduler})
-				.addRequirements<core::TaskRequirement_Connected>({&d_simulation,&d_scheduler});
+        installTask("changeTimerActivity", std::bind(&SofaSimulationTimer::changeTimerActivity,this,std::placeholders::_1))
+        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_scheduler})
+        .addRequirements<core::TaskRequirement_Connected>({&d_simulation,&d_scheduler});
 		
 
         m_activationState = 0;
@@ -75,7 +75,7 @@ public:
         return (timeStep > p_stepRange.getValue()[1]);
     }
 
-    void changeTimerActivity() {
+    void changeTimerActivity(core::TaskEvent *) {
         SReal timeStep = getTimeStep();
 
         if (isAboveMin(timeStep) && m_activationState==0) // m_activationState==0 --> The timer has not been activated yet by this component
