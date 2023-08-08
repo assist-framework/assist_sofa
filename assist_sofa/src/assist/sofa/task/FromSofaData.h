@@ -21,9 +21,9 @@ public:
     : d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , d_dataPath(initParams(&d_dataPath, "path","Data path in sofa"))
     , d_type(initParams(&d_type,core::ListOption<sofaFactoryKey>(&SofaDataFactory::getRegisteredKeys()), "type","Data type from sofa"))
-	, m_isDirty(true)
 	, m_data(NULL)
     , m_sofa_data(NULL)
+    , m_isDirty(true)
 	{
 
 		d_type.addCallback([this](){

@@ -25,7 +25,7 @@ public:
         m_transcriptionSelected = 0;
     }
 
-    void internal_draw(DATA * data, float width, float height) override
+    void internal_draw(DATA * data, float , float ) override
     {
 
         if(!(data->beginEdit().getSofaObject()))

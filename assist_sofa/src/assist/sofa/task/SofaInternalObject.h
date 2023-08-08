@@ -27,8 +27,8 @@ public:
 	SofaInternalObject()
 	: p_objectPath(initParams(&p_objectPath,"insertionPath","path in the root node to insert the sofa object"))
 	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+    , m_initialized(false)
     , m_object(NULL)
-	, m_initialized(false)
     {
         p_objectPath.addCallback([this]()
         {

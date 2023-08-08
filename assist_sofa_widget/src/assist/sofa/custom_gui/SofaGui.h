@@ -66,7 +66,7 @@ public:
 
 				std::stringstream ss;
 				ss <<"Simulation time : "<<m_simulation.lock()->getValue().getRoot()->getTime()<<"s";
-				ImGui::Text(ss.str().c_str());
+                ImGui::Text("%s",ss.str().c_str());
 				if(animate || (animate = getAnimate()))
 				{
 					if (ImGui::Button("Step"))
@@ -88,7 +88,7 @@ public:
 					if (ImGui::Button("Reload"))
 					{
 						SofaSimulationLoader* loader = NULL;
-						if(loader = getLoader())
+                        if((loader = getLoader()))
 							loader->d_reload.setValue(true);
 					}
 				}
@@ -164,11 +164,11 @@ public:
 //        }
     }
 
-	//TODO
-    virtual void notify_data(core::TaskEvent::SPtr& ev) {}
+//	//TODO
+//    virtual void notify_data(core::TaskEvent::SPtr& ) {}
 
-	//TODO
-    virtual void notify_data_deleted(core::BaseDataContainer * d) {}
+//	//TODO
+//    virtual void notify_data_deleted(core::BaseDataContainer * ) {}
 
     virtual void parametrize()
     {
@@ -193,7 +193,7 @@ public:
         if(visual::comboSelection(ICVNames,selected,"Select simulation"))
             d_sofaSimulationName.setValue(ICVNames[selected]);
 
-        if(!m_simulation.lock() & ICVNames.size()==1)
+        if(!m_simulation.lock() && ICVNames.size()==1)
             d_sofaSimulationName.setValue(ICVNames[0]);
 
         return;
@@ -245,7 +245,7 @@ public:
                 int inputSize = std::max(500,(int) ((*it)->getValueString().size())*2);
                 inputChar = new char[inputSize];
                 strcpy(inputChar,(*it)->getValueString().c_str());
-                if(ImGui::InputText(" ",inputChar,inputSize));
+                if(ImGui::InputText(" ",inputChar,inputSize))
                 {
                     (*it)->read(std::string(inputChar));
                 }
@@ -262,9 +262,9 @@ public:
 	SofaBaseAnimate* getAnimate()
 	{
 		SofaBaseAnimate* animate = NULL;
-		for(auto task : core::Context::getRootContext()->getTasks())
+        for(auto & task : core::Context::getRootContext()->getTasks())
 		{
-			if(animate = dynamic_cast<SofaBaseAnimate*>(task.get()))
+            if((animate = dynamic_cast<SofaBaseAnimate*>(task.get())))
 			{
 				if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(animate->d_simulation.getLinked()) == m_simulation.lock().get())
 				{
@@ -281,7 +281,7 @@ public:
         SofaSimulationLoader* loader = NULL;
 		for(auto task : core::Context::getRootContext()->getTasks())
 		{
-            if(loader = dynamic_cast<SofaSimulationLoader*>(task.get()))
+            if((loader = dynamic_cast<SofaSimulationLoader*>(task.get())))
 			{
                 if(dynamic_cast<core::DataNode<DataSofaSimulation>*>(loader->d_simulation.getLinked()) == m_simulation.lock().get())
 				{

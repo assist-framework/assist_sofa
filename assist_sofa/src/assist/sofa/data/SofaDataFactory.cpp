@@ -25,14 +25,14 @@ SofaDataFactory * SofaDataFactory::getFactory() {
 }
 
 template<>
-void fromSofa(std::vector<Vec3d> & d_flow,const sofa::type::vector<sofa::type::Vector3> & d_sofa) {
+void fromSofa(std::vector<Vec3d> & d_flow,const sofa::type::vector<sofa::type::Vec3> & d_sofa) {
     d_flow.clear();
     for (unsigned i=0;i<d_sofa.size();i++)
         d_flow.push_back(Vec3d(d_sofa[i].data()));
 }
 
 template<>
-void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::vector<sofa::type::Vector3> & d_sofa) {
+void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::vector<sofa::type::Vec3> & d_sofa) {
     d_sofa.clear();
     for (unsigned i=0;i<d_flow.size();i++)
         d_sofa.push_back(sofa::type::Vector3(d_flow[i].data()));
@@ -149,26 +149,26 @@ void toSofa(const std::vector<Index> & d_flow, sofa::type::vector<Index> & d_sof
 
 
 template<>
-void fromSofa(Vec3d & d_flow,const sofa::type::Vector3 & d_sofa) {
+void fromSofa(Vec3d & d_flow,const sofa::type::Vec3 & d_sofa) {
     d_flow.clear();
     d_flow = Vec3d(d_sofa.data());
 }
 
 template<>
-void toSofa(const Vec3d & d_flow,sofa::type::Vector3 & d_sofa) {
+void toSofa(const Vec3d & d_flow,sofa::type::Vec3 & d_sofa) {
     d_sofa.clear();
     d_sofa = sofa::type::Vector3(d_flow.data());
 }
 
 
 template<>
-void fromSofa(std::vector<Vec3d> & d_flow,const sofa::type::Vector3 & d_sofa) {
+void fromSofa(std::vector<Vec3d> & d_flow,const sofa::type::Vec3 & d_sofa) {
     d_flow.clear();
     d_flow.push_back(Vec3d(d_sofa.data()));
 }
 
 template<>
-void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::Vector3 & d_sofa) {
+void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::Vec3 & d_sofa) {
     d_sofa.clear();
     d_sofa = sofa::type::Vector3(d_flow[0].data());
 }
@@ -335,13 +335,13 @@ void toSofa(const std::vector<Rigid3dTypes> & d_flow, sofa::type::vector<RigidDe
 
 
 template<>
-void fromSofa(Vec6d & d_flow,const sofa::type::Vector6 & d_sofa) {
+void fromSofa(Vec6d & d_flow,const sofa::type::Vec6 & d_sofa) {
     d_flow.clear();
     d_flow = Vec6d(d_sofa.data());
 }
 
 template<>
-void toSofa(const Vec6d & d_flow,sofa::type::Vector6 & d_sofa) {
+void toSofa(const Vec6d & d_flow,sofa::type::Vec6 & d_sofa) {
     d_sofa.clear();
     d_sofa = sofa::type::Vector6(d_flow.data());
 }

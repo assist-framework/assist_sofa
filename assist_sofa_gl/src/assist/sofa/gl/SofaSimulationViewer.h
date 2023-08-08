@@ -52,9 +52,10 @@ public:
     core::Params<std::map<std::string,bool> > d_params;
 
     SofaSimulationViewer()
-    : m_initVisual(false)
+    : d_params(initParams(&d_params , "params",  "Visual Params"))
+    , m_initVisual(false)
 	, m_oldRoot(NULL)
-    , d_params(initParams(&d_params , "params",  "Visual Params")) {
+    {
         sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
         vparams->drawTool() = &m_drawTools;
@@ -189,7 +190,7 @@ public:
 
 
 		vparams->update();
-		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
+//		sofa::core::ExecParams* params = sofa::core::execparams::defaultInstance();
 
         if (root->visualManager.empty())
         {

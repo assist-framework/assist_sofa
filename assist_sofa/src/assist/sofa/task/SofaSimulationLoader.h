@@ -27,9 +27,9 @@ public:
     typedef std::shared_ptr<SofaSimulationLoader> SPtr;
     typedef std::weak_ptr<SofaSimulationLoader> WPtr;
 
-    core::DataLinkOut<DataSofaSimulation> d_simulation;
-    core::Params<bool> d_reload;
     core::Params<core::Filename> d_filename;
+    core::Params<bool> d_reload;
+    core::DataLinkOut<DataSofaSimulation> d_simulation;
 
 
 	SofaSimulationLoader()

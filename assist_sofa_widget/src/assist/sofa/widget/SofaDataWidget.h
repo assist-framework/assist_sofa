@@ -18,7 +18,7 @@ public:
     SofaVisualParamsWidget(typename DATA::WPtr p)
     : Inherit(p) {}
 
-    void internal_draw(DATA * data, float width, float height) override
+    void internal_draw(DATA * data, float , float ) override
     {
 
         for(auto it=data->beginEdit().begin(); it != data->beginEdit().end(); ++it )
@@ -116,7 +116,7 @@ public:
 				int inputSize = std::max(500,(int) ((*it)->getValueString().size())*2);
 				inputChar = new char[inputSize];
 				strcpy(inputChar,(*it)->getValueString().c_str());
-				if(ImGui::InputText(" ",inputChar,inputSize));
+                if(ImGui::InputText(" ",inputChar,inputSize))
 				{
 					(*it)->read(std::string(inputChar));
 				}
