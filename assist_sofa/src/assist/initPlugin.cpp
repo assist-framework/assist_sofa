@@ -45,7 +45,6 @@ static void initPlugin(void) {
 
 //    return 0;
 
-
 }
 
 }
