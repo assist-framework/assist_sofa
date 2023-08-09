@@ -8,7 +8,7 @@ set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
-find_package( tinyxml REQUIRED )
+find_package(mytinyxml REQUIRED )
 
 include_directories(src/)
 
@@ -29,11 +29,11 @@ file(GLOB_RECURSE SCENES_FILES
     "scenes/*.scn"
 )
 
+find_package(SofaFramework REQUIRED)
 find_package(Sofa.Component.LinearSystem REQUIRED)
 find_package(Sofa.Component.LinearSolver REQUIRED)
 find_package(Sofa.Component.LinearSolver.Direct REQUIRED)
 find_package(Sofa.Component.LinearSolver.Iterative REQUIRED)
-find_package(SofaFramework REQUIRED)
 find_package(Sofa.Helper REQUIRED)
 find_package(Sofa.Core REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)
@@ -43,11 +43,9 @@ find_package(Sofa.Component.Constraint.Lagrangian REQUIRED)
 find_package(assist_core REQUIRED)
 
 
-get_property(SOFA_SOURCE_DIR_ALL TARGET SofaFramework PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
-list(GET SOFA_SOURCE_DIR_ALL 0 SOFA_SOURCE_DIR)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENES_FILES})
-set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"${SofaFramework_DIR}/..\" -DSOFA_SOURCE_DIR=\"${SOFA_SOURCE_DIR}\" ")
+set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_PLUGIN_DIR=\"${SOFA_PLUGIN_DIR}\" -DSOFA_SOURCE_DIR=\"${SOFA_SOURCE_DIR}\" ")
 #set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"/home/tlha/work/build/sofaPluginsBuild\" -DSOFA_SOURCE_DIR=\"/home/tlha/work/github.com/mimesis-inria/sofa\" ")
 
 
@@ -64,8 +62,8 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Simulation.Common
     Sofa.Component.Constraint.Lagrangian
     assist_core
-    tinyxml
-        )
+    mytinyxml
+)
 
 create_package()
 

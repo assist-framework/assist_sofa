@@ -1,16 +1,6 @@
 cmake_minimum_required(VERSION 3.5)
 project(assist_sofa_gl)
 
-set(SOFA_INSTALL_DIR "$ENV{SOFA_INSTALL_DIR}" CACHE PATH "Path to install directory")
-
-if ("${SOFA_INSTALL_DIR}" STREQUAL "")
-    message(FATAL_ERROR "Please specify variable SOFA_INSTALL_DIR in cmake")
-endif()
-
-
-#message("BUILDDIR:${CMAKE_BINARY_DIR}")
-list(APPEND CMAKE_PREFIX_PATH ${SOFA_INSTALL_DIR})
-
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
 
