@@ -18,13 +18,13 @@ static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
 #ifdef SOFA_PLUGIN_DIR
     auto lib_path = std::filesystem::canonical(QUOTE(SOFA_PLUGIN_DIR));
-    std::cout << "PLUGIN DIR IS = " << lib_path << std::endl;
+//    std::cout << "PLUGIN DIR IS = " << lib_path << std::endl;
     sofa::helper::system::PluginRepository.addFirstPath(lib_path);
 #endif
 
 #ifdef SOFA_SOURCE_DIR
     auto src_path = std::filesystem::canonical(QUOTE(SOFA_SOURCE_DIR));
-    std::cout << "SOURCE DIR IS = " << src_path << std::endl;
+//    std::cout << "SOURCE DIR IS = " << src_path << std::endl;
     sofa::helper::system::DataRepository.addLastPath(src_path);
 #endif
 
