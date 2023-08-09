@@ -22,6 +22,8 @@ static void initPlugin(void) {
     sofa::helper::system::PluginRepository.addFirstPath(lib_path);
 #endif
 
+    sofa::helper::system::PluginRepository.addFirstPath(core::helper::PluginRepository::getPluginDirPath());
+
 #ifdef SOFA_SOURCE_DIR
     auto src_path = std::filesystem::canonical(QUOTE(SOFA_SOURCE_DIR));
 //    std::cout << "SOURCE DIR IS = " << src_path << std::endl;
