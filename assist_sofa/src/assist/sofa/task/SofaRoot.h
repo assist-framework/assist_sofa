@@ -27,7 +27,6 @@ public:
         m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
         desc.setAttribute("name","root");
         sofa::simulation::getSimulation()->init(m_node.get());
-
     }
 
     friend void operator<<(core::DataEvent_Init & init,SofaRoot & v) {
@@ -36,7 +35,6 @@ public:
         if (core::DataNode<SofaRoot> * dn = dynamic_cast<core::DataNode<SofaRoot>*>(node)) {
             v.m_node->setName(dn->d_name.getValue());
             dn->d_name.addCallback([v,dn]() {
-                std::cout << "SET ROOT NAME TO " << dn->d_name.getValue()<< std::endl;
                 v.m_node->setName(dn->d_name.getValue());
             });
         }
@@ -49,7 +47,6 @@ public:
 private:
     sofa::simulation::graph::DAGNode::SPtr m_node;
 };
-
 
 class DataSofaContext : public BaseDataSofaContext {
 public:
@@ -74,11 +71,8 @@ private:
     sofa::simulation::graph::DAGNode::SPtr m_root;
 };
 
-
-
 class SofaContext : public core::TaskNode {
 public:
-
 
     DataLinkIn<BaseDataSofaContext> d_root;
     DataOut<DataSofaContext> d_context;
@@ -105,9 +99,6 @@ public:
             d_context.beginEdit().setName(d_name.getValue());
         });
     }
-
-private:
-
 };
 
 }
