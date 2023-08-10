@@ -29,11 +29,11 @@ public:
 
 
 
-
-class SofaSimulationWidget : public assist::visual::TWidgetData<DataSofaSimulation> {
+template<class T>
+class SofaSimulationWidget : public assist::visual::TWidgetData<T> {
 public:
 
-    typedef TWidgetData<DataSofaSimulation> Inherit;
+    typedef typename assist::visual::TWidgetData<T> Inherit;
     typedef typename Inherit::DATA DATA;
 
     SofaSimulationWidget(typename DATA::WPtr p)

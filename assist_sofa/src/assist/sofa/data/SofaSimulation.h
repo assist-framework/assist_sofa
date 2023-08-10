@@ -43,7 +43,7 @@ public:
 		if(ctx)
 			ctx->addObject(obj, TOI);
 
-		m_addedObjects.insert(obj);
+        m_addedObjects.insert(obj);
 	}
 
 	void removeObject(sofa::core::sptr<sofa::core::objectmodel::BaseObject> obj)
