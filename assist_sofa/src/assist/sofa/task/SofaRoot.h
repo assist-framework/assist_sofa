@@ -84,10 +84,9 @@ public:
              d_root.getValue().getRoot()->addChild(d_context.getValue().getRoot());
         })
         .addRequirements(core::TaskRequirement_Connected::create({&d_root}))
-//        .addInputs(core::TaskInput_OnConnection::create({&d_root}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
+//        .addInputs(core::TaskInput_OnConnection::create({&d_root}))
         ;
-
 
         installTask("Disconnection",[this](core::TaskEvent*){
             d_root.getValue().getRoot()->removeChild(d_context.getValue().getRoot());
