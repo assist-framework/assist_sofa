@@ -65,18 +65,21 @@ public:
 			m_isDirty = true;
 			m_isDirty = !addToGraph();
 		})
-		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Connection> >({&d_simulation});
+        .addInputs(core::TaskInput_OnConnection::create({&d_simulation}))
+        ;
 
         installTask("modification", [this](core::TaskEvent *)
         {
 			m_isDirty = !addToGraph();
         })
-        .addInputs<core::TaskInput_OnModification >({&d_simulation});
+        .addInputs(core::TaskInput_OnModification::create({&d_simulation}))
+        ;
 
         installTask("disconnection", [this](core::TaskEvent *){
             removeFromGraph();
         })
-        .addInputs<core::TaskInput_OnDisconnection >({&d_simulation});
+        .addInputs(core::TaskInput_OnDisconnection::create({&d_simulation}))
+        ;
 
 
 	}

@@ -31,8 +31,9 @@ public:
 
 
         installTask("changeTimerActivity", std::bind(&SofaSimulationTimer::changeTimerActivity,this,std::placeholders::_1))
-        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification>>({&d_scheduler})
-        .addRequirements<core::TaskRequirement_Connected>({&d_simulation,&d_scheduler});
+        .addInputs(core::TaskInput_OnModification::create({&d_scheduler}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation,&d_scheduler}))
+        ;
 		
 
         m_activationState = 0;

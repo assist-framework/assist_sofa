@@ -39,9 +39,10 @@ public:
     {
 
         m_task =  installTask("load",std::bind(&SofaSimulationLoader::load,this,std::placeholders::_1))
-        .addRequirements<core::TaskRequirement_Connected>({&d_simulation})
-        .addInputs<core::TaskInput_OnTaskValidation>()
-        .addInputs<core::TaskInput_OnModification>({&d_filename});
+        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnModification::create({&d_filename}))
+        ;
 
 		d_reload.addCallback(std::bind(&SofaSimulationLoader::reload,this));
     }

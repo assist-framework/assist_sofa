@@ -36,15 +36,18 @@ public:
 
 
         installTask("pathChanged", [this](core::TaskEvent *){ pathChanged();})
-				.addRequirements<core::TaskRequirement_Connected>({&d_simulation})
-				.addInputs<core::TaskInput_OnTaskValidation>();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
         installTask("changePathIfDirty",[this](core::TaskEvent *){ changePathIfDirty();})
-				.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Modification> >({&d_simulation})
-				.addRequirements<core::TaskRequirement_Connected>({&d_simulation});
+        .addInputs(core::TaskInput_OnModification::create({&d_simulation}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
+        ;
 
         installTask("Disconnection", [this](core::TaskEvent *){ m_data->setData(NULL); m_sofa_data = NULL; m_isDirty=true; })
-                .addInputs<core::TaskInput_OnDisconnection >({&d_simulation});
+        .addInputs(core::TaskInput_OnDisconnection::create({&d_simulation}))
+        ;
 
 
 

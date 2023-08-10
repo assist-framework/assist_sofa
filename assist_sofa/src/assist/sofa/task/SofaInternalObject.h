@@ -50,8 +50,9 @@ public:
 				setObjectExternalization(m_object);
 			}
         })
-        .addInputs<core::TaskInput_OnModification >({&d_simulation})
-        .addInputs<core::TaskInput_OnConnection >({&d_simulation});
+        .addInputs(core::TaskInput_OnModification::create({&d_simulation}))
+        .addInputs(core::TaskInput_OnConnection::create({&d_simulation}))
+        ;
 
         installTask("disconnection", [this](core::TaskEvent *)
 		{
@@ -59,7 +60,8 @@ public:
 				clearExternalization();
 			m_object = NULL;
 		})
-		.addInputs<core::TaskInput_OnEvent< core::TaskEvent_Disconnection> >({&d_simulation});
+        .addInputs(core::TaskInput_OnDisconnection::create({&d_simulation}))
+        ;
 	}
 
 	bool getFromGraph()

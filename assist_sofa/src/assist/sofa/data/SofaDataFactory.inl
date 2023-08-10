@@ -24,8 +24,9 @@ void DataToSofa_Copy<FLOW_T, SOFA_T>::installTask()
          static_cast<ToSofaData *>(m_owner)->changePathIfDirty();
          update();
      })
-    .template addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&m_flowData})
-    .template addRequirements<core::TaskRequirement_Connected>({&m_flowData});
+    .addInputs(core::TaskInput_OnModification::create({&m_flowData}))
+    .addRequirements(core::TaskRequirement_Connected::create({&m_flowData}))
+    ;
 
 }
 
