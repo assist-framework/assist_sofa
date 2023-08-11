@@ -33,6 +33,17 @@ public:
         })
         .addInputs(core::TaskInput_OnDisconnection::create({&d_root}))
         ;
+
+        d_name.addCallback([=]() {
+            m_object->setName(d_name.getValue());
+        });
+
+        for (auto it=m_object->getDataFields().cbegin();it!=m_object->getDataFields().cend();it++) {
+            sofa::core::objectmodel::BaseData * data = (*it);
+            std::cout << data->getName() << std::endl;
+            std::cout << core::helper::NameDecoder::decodeFullName(typeid(data)) << std::endl;
+            std::cout << "VALUE = " << core::helper::NameDecoder::decodeFullName(*(data->getValueTypeInfo()->type_info())) << std::endl;
+        }
     }
 
 

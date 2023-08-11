@@ -86,6 +86,10 @@ private:
         return core::FactoryIterator::SPtr(new SofaFactoryIterator());
     }
 
+    virtual bool hasTask() const override { return true; }
+
+    virtual bool hasData() const override { return false; }
+
 private:
     SofaFactory() {}
 
