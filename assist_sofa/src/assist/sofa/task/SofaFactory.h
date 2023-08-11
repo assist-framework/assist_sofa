@@ -16,56 +16,43 @@ namespace assist::sofaplugin {
 class SofaEntry : public core::ClassEntry {
 public:
 
-    SofaEntry(sofa::core::ObjectFactory::ClassEntry::SPtr e)
-    : core::ClassEntry(e->className,"sofa",e->defaultTemplate)
-    , m_sofa_entry(e) {}
+    SofaEntry(const std::string & c, sofa::core::ObjectFactory::Creator::SPtr creator)
+    : core::ClassEntry(c,
+                       core::helper::NameDecoder::decodeNamespaceName(creator->type()),
+                       core::helper::NameDecoder::decodeTemplateName(creator->type()))
+    , m_sofa_creator(creator) {}
 
     virtual core::BaseNode::SPtr create() {
+        sofa::core::objectmodel::BaseObjectDescription arg;
+        arg.setAttribute("type",_className);
+        arg.setAttribute("template",_templateName);
 
-        sofa::core::objectmodel::BaseObject::SPtr obj;
-        for (auto it=m_sofa_entry->creatorMap.cbegin();it!=m_sofa_entry->creatorMap.cend();it++) {
-//            if (it->first == _templateName) {
-                sofa::core::ObjectFactory::Creator::SPtr creator = it->second;
-
-                sofa::core::objectmodel::BaseObjectDescription arg;
-                arg.setAttribute("type",_className);
-                arg.setAttribute("template",_templateName);
-
-                sofa::core::objectmodel::BaseContext * ctx = NULL;//sofa::core::objectmodel::BaseContext::getDefault();
-                sofa::core::objectmodel::BaseObject::SPtr obj = creator->createInstance(ctx,&arg);
-
-                if (obj) {
-                    return core::BaseNode::SPtr(new SofaObject(obj));
-                }
-//            }
-        }
+        sofa::core::objectmodel::BaseContext * ctx = NULL;//sofa::core::objectmodel::BaseContext::getDefault();
+        sofa::core::objectmodel::BaseObject::SPtr obj = m_sofa_creator->createInstance(ctx,&arg);
+        if (obj) return core::BaseNode::SPtr(new SofaObject(obj));
 
         return NULL;
     }
 
 private:
-    sofa::core::ObjectFactory::ClassEntry::SPtr m_sofa_entry;
+    sofa::core::ObjectFactory::Creator::SPtr m_sofa_creator;
 };
 
 class SofaFactoryIterator : public core::FactoryIterator {
 public:
 
-    SofaFactoryIterator() {
-        sofa::core::ObjectFactory::getInstance()->getAllEntries(m_entries);
-        m_iterator = m_entries.begin();
-    }
+    SofaFactoryIterator(const std::vector<core::ClassEntry::SPtr> & entries)
+    : m_entries(entries) { m_iterator = entries.cbegin(); }
 
-    core::ClassEntry::SPtr get() {
-        return core::ClassEntry::SPtr(new SofaEntry(*m_iterator));
-    }
+    core::ClassEntry::SPtr get() { return *m_iterator; }
 
     void next() { m_iterator++; }
 
     bool end() { return m_iterator==m_entries.cend(); }
 
 private:
-    std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> m_entries;
-    std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr>::const_iterator m_iterator;
+    const std::vector<core::ClassEntry::SPtr> & m_entries;
+    std::vector<core::ClassEntry::SPtr>::const_iterator m_iterator;
 };
 
 class SofaFactory : public core::ObjectFactory {
@@ -83,16 +70,34 @@ private:
     const std::string getName() const override { return "Sofa"; }
 
     core::FactoryIterator::SPtr iterator() const override {
-        return core::FactoryIterator::SPtr(new SofaFactoryIterator());
+        update_sofa_entries();
+        return core::FactoryIterator::SPtr(new SofaFactoryIterator(m_entries));
     }
 
     virtual bool hasTask() const override { return true; }
 
     virtual bool hasData() const override { return false; }
 
+    void update_sofa_entries() const {
+        std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> sofa_entries;
+        sofa::core::ObjectFactory::getInstance()->getAllEntries(sofa_entries);
+
+        m_entries.clear();
+        for (unsigned i=0;i<sofa_entries.size();i++) {
+            sofa::core::ObjectFactory::ClassEntry::SPtr e = sofa_entries[i];
+
+            for (auto it=e->creatorMap.cbegin();it!=e->creatorMap.cend();it++) {
+               sofa::core::ObjectFactory::Creator::SPtr creator = it->second;
+
+               m_entries.push_back(core::ClassEntry::SPtr(new SofaEntry(e->className,creator)));
+            }
+        }
+    }
+
 private:
     SofaFactory() {}
 
+    mutable std::vector<core::ClassEntry::SPtr> m_entries;
 };
 
 }

@@ -41,7 +41,7 @@ find_package(Sofa.Simulation.Graph REQUIRED)
 find_package(Sofa.Simulation.Common REQUIRED)
 find_package(Sofa.Component.Constraint.Lagrangian REQUIRED)
 find_package(assist_core REQUIRED)
-
+find_package(Sofa.Component.StateContainer REQUIRED)
 
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENES_FILES})
@@ -61,6 +61,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Simulation.Graph
     Sofa.Simulation.Common
     Sofa.Component.Constraint.Lagrangian
+    Sofa.Component.StateContainer
     assist_core
     mytinyxml
 )
