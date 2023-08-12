@@ -176,20 +176,20 @@ public:
 
     bool hasData(core::BaseDataContainer * d) override { return d==getLinked(); }
 
-    void add_task_on_event(const std::type_info & info, core::TaskNode * i,core::LocalTask* t) override {
+    void add_task_on_event(const std::type_info & /*info*/, core::TaskNode * /*i*/,core::LocalTask* /*t*/) override {
 //        if (m_link) m_link->add_task_on_event(info,i,t);
     }
 
-    void del_task_on_event(const std::type_info & info, core::TaskNode * i,core::LocalTask* t) override {
+    void del_task_on_event(const std::type_info & /*info*/, core::TaskNode * /*i*/,core::LocalTask* /*t*/) override {
 //        if (m_link) m_link->del_task_on_event(info,i,t);
     }
 
 
-    bool canConnect(core::BaseDataContainer * l) {
+    bool canConnect(core::BaseDataContainer * /*l*/) {
         return false;
     }
 
-    void connect(core::BaseDataContainer * l) {}
+    void connect(core::BaseDataContainer * /*l*/) {}
 
     const std::type_info& getTypeInfo() const {
         return *m_data->getValueTypeInfo()->type_info();

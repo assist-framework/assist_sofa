@@ -65,6 +65,9 @@ public:
         }
     }
 
+    sofa::core::objectmodel::BaseObject::SPtr getSofaObject() {
+        return m_object;
+    }
 
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_object;
