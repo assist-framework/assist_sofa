@@ -9,7 +9,8 @@
 #include <assist/sofa/data/Timer.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/ObjectFactory.h>
-#include <assist/sofa/task/SofaFactory.h>
+
+#include <assist/sofa/SofaFactory.h>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x

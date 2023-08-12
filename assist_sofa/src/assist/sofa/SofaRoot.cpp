@@ -1,4 +1,4 @@
-#include <assist/sofa/task/SofaRoot.h>
+#include <assist/sofa/SofaRoot.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::sofaplugin {

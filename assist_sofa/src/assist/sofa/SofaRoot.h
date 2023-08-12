@@ -1,11 +1,16 @@
 #pragma once
 
-#include <assist/sofa/data/SofaSimulation.h>
 #include <sofa/core/objectmodel/DataCallback.h>
-#include <assist/sofa/data/SofaDataFactory.h>
-#include <assist/core/type/DataListOption.h>
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
+#include <assist/sofa/data/SofaSimulation.h>
+#include <sofa/core/objectmodel/DataCallback.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/links/DataLinks.h>
+#include <assist/core/helper/AdvancedTimer.h>
+#include <assist/core/type/Pair.h>
 
 namespace assist::sofaplugin {
 
