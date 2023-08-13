@@ -13,10 +13,10 @@ namespace assist::sofaplugin {
 class SofaObject : public core::TaskNode {
 public:
 
-    DataLinkIn<BaseDataSofaContext> d_root;
+    DataLinkInOut<BaseDataSofaContext> d_root;
 
     SofaObject(sofa::core::objectmodel::BaseObject::SPtr obj)
-    : d_root(initLink(&d_root,"root","root of sofa"))
+    : d_root(initLink(&d_root,"SofaObject","root of sofa"))
     , m_object(obj)
     {
         installTask("Connection",[this](core::TaskEvent*){

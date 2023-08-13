@@ -89,12 +89,12 @@ public:
             ToSofaData::SPtr to;
             if((from = std::dynamic_pointer_cast<FromSofaData>(tasks)) && (from->d_simulation.getLinked() == d_simulation.getLinked()))
 			{
-				from->d_simulation.disconnect();
+                from->d_simulation.disconnect();
 				fromSofa.push_back(from);
 			}
             else if((to = std::dynamic_pointer_cast<ToSofaData>(tasks)) && (to->d_simulation.getLinked() == d_simulation.getLinked()))
 			{
-				to->d_simulation.disconnect();
+                to->d_simulation.disconnect();
 				toSofa.push_back(to);
 			}
 		}

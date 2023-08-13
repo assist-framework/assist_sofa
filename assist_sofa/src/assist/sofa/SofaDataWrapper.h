@@ -48,12 +48,16 @@ public:
         m_data->read(str);
     }
 
-    void * getValueVoid() override {
+    const void * getValueVoid() override {
+        return (const void*) m_data->getValueVoidPtr();
+    }
+
+    void * beginEditVoid() override {
         return (void*) m_data->getValueVoidPtr();
     }
 
     long getNumberOfModification() const override {
-        return 0;
+        return m_nmodifs;
     }
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
@@ -120,7 +124,11 @@ public:
         m_data->read(str);
     }
 
-    void * getValueVoid() override {
+    const void * getValueVoid() override {
+        return (void*) m_data->getValueVoidPtr();
+    }
+
+    void * beginEditVoid() override {
         return (void*) m_data->getValueVoidPtr();
     }
 
@@ -166,7 +174,7 @@ public:
         return NULL;
     }
 
-    void disconnect() {
+    void disconnect(core::BaseDataContainer * ) {
 
     }
 
@@ -185,7 +193,7 @@ public:
     }
 
 
-    bool canConnect(core::BaseDataContainer * /*l*/) {
+    bool canConnect(const std::type_info & /*l*/) {
         return false;
     }
 
