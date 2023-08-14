@@ -1,0 +1,34 @@
+#include <sofa/gl/DrawToolGL.h>
+#include <assist/gl/visual/VisualModel.h>
+#include <assist/gl/GLContext.h>
+
+#include <assist/sofa/data/SofaSimulation.h>
+#include <sofa/core/ExecParams.h>
+#include <sofa/simulation/VisualVisitor.h>
+#include <sofa/core/visual/VisualParams.h>
+#include <sofa/simulation/UpdateBoundingBoxVisitor.h>
+#include <sofa/core/visual/VisualLoop.h>
+#include <GL/gl.h>
+#include <sofa/simulation/UpdateContextVisitor.h>
+#include <sofa/core/visual/VisualManager.h>
+#include <assist/gl/camera/BaseCamera.h>
+#include <assist/core/helper/Scheduler.h>
+#include <assist/sofa/task/SofaSimulationDrawer.h>
+#include <assist/gl/visual/VisualModel.h>
+#include <assist/gl/GLContext.h>
+
+namespace assist::sofaplugin {
+
+static void initPlugin(void) __attribute__((constructor));
+static void initPlugin(void) {
+
+    static sofa::gl::DrawToolGL m_drawTools;
+    sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
+
+    vparams->drawTool() = &m_drawTools;
+    vparams->setSupported(sofa::core::visual::API_OpenGL);
+
+}
+
+}
+

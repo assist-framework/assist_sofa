@@ -33,11 +33,11 @@ public:
     };
 
     Params<SofaParamExporter> d_params_exporter;
-    DataLinkInOut<BaseDataSofaContext> d_root;
+    DataLinkIn<BaseDataSofaContext> d_root;
 
     SofaObject(sofa::core::objectmodel::BaseObject::SPtr obj)
     : d_params_exporter(initParams(&d_params_exporter,SofaParamExporter(this), "ParamExporter","List of exported sofa params"))
-    , d_root(initLink(&d_root,"SofaObject","root of sofa"))
+    , d_root(initLink(&d_root,"Context","root of sofa"))
     , m_object(obj)
     {
         installTask("Connection",[this](core::TaskEvent*){
@@ -75,14 +75,21 @@ public:
 
 //            core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
 //            SofaDataOut::SPtr dataout(new SofaDataOut(initLink,data));
-//            m_sofa_params_out.insert(dataout);
+//            m_sofa_dataout.insert(dataout);
 
 //            SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(initLink,data));
-//            m_sofa_params_in.insert(datain);
+//            m_sofa_linkin.insert(datain);
 
 //        }
 
 //        d_params_exporter.addCallback(std::bind(&SofaObject::updateParams,this));
+    }
+
+    virtual ~SofaObject() {
+        m_sofa_params.clear();
+        m_sofa_dataout.clear();
+        m_sofa_linkin.clear();
+        m_object = NULL;
     }
 
     sofa::core::objectmodel::BaseObject::SPtr getSofaObject() {
@@ -115,47 +122,50 @@ public:
 //        for (auto it=getLinkin().cbegin();it!=exporter.getLinkin().cend();it++) createLinkin(*it);
 //    }
 
-    inline void addParams(const std::string & name) {
+    SofaParam::SPtr addParams(const std::string & name) {
         for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
-            if ((*it)->getName()==name) return;
+            if ((*it)->getName()==name) return *it;
         }
 
         sofa::core::objectmodel::BaseData * data = getSofaData(name);
         if (data == NULL) {
             serr << "Cannot create data with name " << name << sendl;
-            return;
+            return NULL;
         }
         core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
         SofaParam::SPtr param(new SofaParam(initParam,data));
         m_sofa_params.insert(param);
+        return param;
     }
 
-    inline void addDataout(const std::string & name) {
+    SofaDataOut::SPtr addDataout(const std::string & name) {
         for (auto it=m_sofa_dataout.cbegin();it!=m_sofa_dataout.cend();it++) {
-            if ((*it)->getName()==name) return;
+            if ((*it)->getName()==name) return *it;
         }
         sofa::core::objectmodel::BaseData * data = getSofaData(name);
         if (data == NULL) {
             serr << "Cannot create data with name " << name << sendl;
-            return;
+            return NULL;
         }
         core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
         SofaDataOut::SPtr dataout(new SofaDataOut(initLink,data));
         m_sofa_dataout.insert(dataout);
+        return dataout;
     }
 
-    inline void addLinkin(const std::string & name) {
+    SofaDataLinkIn::SPtr addLinkin(const std::string & name) {
         for (auto it=m_sofa_linkin.cbegin();it!=m_sofa_linkin.cend();it++) {
-            if ((*it)->getName()==name) return;
+            if ((*it)->getName()==name) return *it;
         }
         sofa::core::objectmodel::BaseData * data = getSofaData(name);
         if (data == NULL) {
             serr << "Cannot create data with name " << name << sendl;
-            return;
+            return NULL;
         }
         core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
         SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(initLink,data));
         m_sofa_linkin.insert(datain);
+        return datain;
     }
 
     sofa::core::objectmodel::BaseData * getSofaData(const std::string & name) {
@@ -184,8 +194,11 @@ public:
             return;
         }
 
-        data->read(value);
-        addParams(name);
+        SofaParam::SPtr param = addParams(name);
+        if (param) {
+            param->setValueString(value);
+//            data->read(value);
+        }
     }
 
     bool containsParams(const std::string & str) const {
@@ -236,6 +249,26 @@ public:
                 return;
             }
         }
+    }
+
+    void init() {
+        m_object->init() ;
+    }
+
+    core::BaseDataLinkIn::WPtr getInputLink(const std::string & name) override {
+        auto link = TaskNode::getObjectFromName(name,m_links_input);
+        if (link.lock()) return link;
+
+        auto new_link = addLinkin(name);
+        return new_link;
+    }
+
+    core::BaseDataLinkContainer::WPtr getOutputData(const std::string & name) override {
+        auto dataout = TaskNode::getObjectFromName(name,m_data_output);
+        if (dataout.lock()) return dataout;
+
+        auto new_dataout = addDataout(name);
+        return new_dataout;
     }
 
 private:

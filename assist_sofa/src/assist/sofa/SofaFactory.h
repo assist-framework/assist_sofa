@@ -19,10 +19,10 @@ namespace assist::sofaplugin {
 class SofaEntry : public core::ClassEntry {
 public:
 
-    SofaEntry(const std::string & c, sofa::core::ObjectFactory::Creator::SPtr creator)
+    SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator)
     : core::ClassEntry(c,
                        core::helper::NameDecoder::decodeNamespaceName(creator->type()),
-                       core::helper::NameDecoder::decodeTemplateName(creator->type()))
+                       t)
     , m_sofa_creator(creator) {}
 
     virtual core::BaseNode::SPtr create() {
@@ -92,7 +92,7 @@ private:
             for (auto it=e->creatorMap.cbegin();it!=e->creatorMap.cend();it++) {
                sofa::core::ObjectFactory::Creator::SPtr creator = it->second;
 
-               m_entries.push_back(core::ClassEntry::SPtr(new SofaEntry(e->className,creator)));
+               m_entries.push_back(core::ClassEntry::SPtr(new SofaEntry(e->className,it->first,creator)));
             }
         }
     }
