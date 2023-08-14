@@ -20,6 +20,8 @@ public:
         auto bbox_sofa = getThis()->getSofaObject()->f_bbox.getValue();
         bbox.include(Vector3(bbox_sofa.minBBoxPtr()));
         bbox.include(Vector3(bbox_sofa.maxBBoxPtr()));
+
+        std::cout << "SOFA BBOX = " << bbox_sofa << std::endl;
     }
 
 
