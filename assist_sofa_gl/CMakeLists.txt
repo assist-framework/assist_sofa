@@ -21,6 +21,8 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(assist_core REQUIRED)
 find_package(assist_gl REQUIRED)
 find_package(assist_sofa REQUIRED)
+find_package(assist_imgui REQUIRED)
+find_package(assist_imgui_gl REQUIRED)
 
 find_package(SofaDefaultType REQUIRED)
 find_package(SofaHelper REQUIRED)
@@ -29,7 +31,7 @@ find_package(Sofa.GL REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
-    assist_core assist_gl assist_sofa
+    assist_core assist_gl assist_sofa assist_imgui assist_imgui_gl
     SofaDefaultType
     SofaHelper
     Sofa.GL

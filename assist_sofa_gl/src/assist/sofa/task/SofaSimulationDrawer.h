@@ -8,11 +8,11 @@
 
 namespace assist::sofaplugin {
 
-class SofaSimulationDrawer : virtual public core::TaskNode
+class SofaSimulationDrawer : public core::TaskNode
 {
 public:
 
-	core::DataLinkIn<DataSofaSimulation> d_input;
+    core::DataLinkIn<BaseDataSofaContext> d_input;
 
 	SofaSimulationDrawer()
 	: d_input(initLink(&d_input,"input","Input pose of the camera"))
@@ -26,7 +26,7 @@ public:
         return d_input.isConnected();
 	}
 
-	virtual const DataSofaSimulation& getData()
+    virtual const BaseDataSofaContext& getData()
 	{
 		return d_input.getValue();
 	}

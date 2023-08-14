@@ -13,11 +13,24 @@
 
 namespace assist::sofaplugin {
 
-
-class DataSofaSimulation {
+class BaseDataSofaContext {
 public:
 
-    DataSofaSimulation() : m_root(NULL), m_dirty(false) {}
+    BaseDataSofaContext() : m_dirty(false) {}
+
+    virtual sofa::simulation::Node::SPtr getRoot() const = 0;
+
+    bool getDirty() const { return m_dirty; }
+    void setDirty(bool dirty) const { m_dirty = dirty; }
+
+protected:
+    mutable bool m_dirty;
+};
+
+class DataSofaSimulation : public BaseDataSofaContext {
+public:
+
+    DataSofaSimulation() : m_root(NULL) {}
 
 	friend std::istream& operator >> ( std::istream& in, DataSofaSimulation & ) { return in; }
 
@@ -64,12 +77,8 @@ public:
 		m_addedObjects.clear();
 	}
 
-    bool getDirty() const { return m_dirty; }
-    void setDirty(bool dirty) const { m_dirty = dirty; }
-
 private:
    sofa::simulation::Node::SPtr m_root;
-   mutable bool m_dirty;
    std::set<sofa::core::sptr<sofa::core::objectmodel::BaseObject>> m_addedObjects;
 };
 

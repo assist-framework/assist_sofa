@@ -93,7 +93,7 @@ public:
 	virtual void computeBBox(assist::gl::BoundingBox & bbx) override
 	{
 		if(!getThis()->isDataAvail()) return;
-		const DataSofaSimulation & simu = getThis()->getData();
+        const BaseDataSofaContext & simu = getThis()->getData();
 
 		auto root = simu.getRoot();
 		if (root == NULL) return;
@@ -145,7 +145,7 @@ public:
 
     virtual void draw( gl::BaseCamera * /*cam*/) override {
 		if(!getThis()->isDataAvail()) return;
-		const DataSofaSimulation & simu = getThis()->getData();
+        const BaseDataSofaContext & simu = getThis()->getData();
 
 		auto root = simu.getRoot();
         if (root == NULL) return;

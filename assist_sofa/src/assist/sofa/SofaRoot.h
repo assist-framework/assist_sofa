@@ -11,15 +11,16 @@
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/Pair.h>
+#include <assist/sofa/data/SofaSimulation.h>
 
 namespace assist::sofaplugin {
 
-class BaseDataSofaContext {
-public:
+//class BaseDataSofaContext {
+//public:
 
-    virtual sofa::simulation::graph::DAGNode::SPtr getRoot() const  = 0;
+//    virtual sofa::simulation::graph::DAGNode::SPtr getRoot() const  = 0;
 
-};
+//};
 
 class SofaRoot : public BaseDataSofaContext {
 public:
@@ -45,7 +46,8 @@ public:
         }
     }
 
-    sofa::simulation::graph::DAGNode::SPtr getRoot() const {
+    sofa::simulation::Node::SPtr getRoot() const {
+//    sofa::simulation::graph::DAGNode::SPtr getRoot() const {
         return m_node;
     }
 
@@ -70,7 +72,10 @@ public:
 
     inline friend std::ostream& operator << ( std::ostream& out, const DataSofaContext& ) { return out; }
 
-    sofa::simulation::graph::DAGNode::SPtr getRoot() const { return m_root; }
+    sofa::simulation::Node::SPtr getRoot() const {
+//    sofa::simulation::graph::DAGNode::SPtr getRoot() const {
+        return m_root;
+    }
 
 private:
     sofa::simulation::graph::DAGNode::SPtr m_root;

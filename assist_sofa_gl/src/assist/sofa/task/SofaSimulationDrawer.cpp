@@ -9,10 +9,10 @@ namespace assist::sofaplugin
 {
 
 int SofaSimulationDrawerDrawerClass = core::RegisterObject("SofaSimulationDrawer")
-	.add_task<SofaSimulationDrawer>();
+.add_task<SofaSimulationDrawer>();
 
 int SofaSimulationDrawerDebugClass = assist::gl::VisualFactory::RegisterClass()
-						   	.add_gl<SofaSimulationDrawer ,SofaSimulationViewer>();
+.add_gl<SofaSimulationDrawer ,SofaSimulationViewer>();
 
 
 
