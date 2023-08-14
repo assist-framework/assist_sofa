@@ -191,7 +191,8 @@ public:
     , m_data(d)
     , m_internalData(this)
     , m_caster(core::helper::CanCast::create(*m_data->getValueTypeInfo()->type_info()))
-    , m_link(NULL)
+    , m_sofa_link(NULL)
+//    , m_assist_link(NULL)
     {
         init.m_owner->registerInputLink(this);
         m_data->addInput(this);
@@ -207,13 +208,15 @@ public:
     }
 
     core::BaseDataContainer * getLinked() const {
-        if (! m_data->parentData.isSet()) return NULL;
+        if (! m_data->parentData.isSet())
+//            return m_assist_link;
+            return NULL;
 
         sofa::core::objectmodel::BaseData * target = m_data->parentData.getTarget();
 
         for (auto it=target->getInputs().cbegin();it!=target->getInputs().cend();it++) {
-            if (m_link == (*it)) {
-                return m_link;
+            if (m_sofa_link == (*it)) {
+                return m_sofa_link;
             }
         }
         return NULL;
@@ -221,6 +224,7 @@ public:
 
     void disconnect(core::BaseDataContainer * ) {
         m_data->parentData.unSet();
+//        m_assist_link = NULL;
     }
 
     void update() override {
@@ -234,11 +238,11 @@ public:
     bool hasData(core::BaseDataContainer * d) override { return d==getLinked(); }
 
     void add_task_on_event(const std::type_info & info, core::TaskNode * i,core::LocalTask* t) override {
-        if (m_link) m_link->add_task_on_event(info,i,t);
+        if (getLinked()) getLinked()->add_task_on_event(info,i,t);
     }
 
     void del_task_on_event(const std::type_info & info, core::TaskNode * i,core::LocalTask* t) override {
-        if (m_link) m_link->del_task_on_event(info,i,t);
+        if (getLinked()) getLinked()->del_task_on_event(info,i,t);
     }
 
     bool canConnect(const std::type_info & l) {
@@ -246,10 +250,18 @@ public:
     }
 
     void connect(core::BaseDataContainer * l) {
+        if (l==NULL) return;
+        if (! canConnect(l->getTypeInfo())) return;
+
         if (SofaDataOut * sofa = dynamic_cast<SofaDataOut*>(l)) {
             m_data->setParent(sofa->getData());
-            m_link = sofa;
+            m_sofa_link = sofa;
+//            m_assist_link = NULL;
         }
+//        else if (! m_data->parentData.isSet()){
+//            m_assist_link = l;
+//            m_sofa_link = NULL;
+//        }
     }
 
     const std::type_info& getTypeInfo() const {
@@ -262,7 +274,8 @@ private:
     sofa::core::objectmodel::BaseData * m_data;
     core::InternalDataContainer m_internalData;
     core::helper::CanCast::UPtr m_caster;
-    SofaDataOut * m_link;
+    SofaDataOut * m_sofa_link;
+//    core::BaseDataContainer * m_assist_link;
 };
 
 }
