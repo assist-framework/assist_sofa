@@ -49,19 +49,16 @@ public:
             sofa::core::objectmodel::BaseData * data = (*it);
 
             core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
-            core::BaseParameter::SPtr param(new SofaParam(initParam,data));
+            SofaParam::SPtr param(new SofaParam(initParam,data));
             m_sofa_params.insert(param);
 
-            core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
+//            core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
+//            SofaDataOut::SPtr dataout(new SofaDataOut(initLink,data));
+//            m_sofa_params_out.insert(dataout);
 
-            core::BaseDataLinkContainer::SPtr dataout(new SofaDataOut(initLink,data));
-            m_sofa_params_out.insert(dataout);
+//            SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(initLink,data));
+//            m_sofa_params_in.insert(datain);
 
-            core::BaseDataLinkIn::SPtr datain(new SofaDataLinkIn(initLink,data));
-            m_sofa_params_in.insert(datain);
-
-
-//            input->addInput(param.get());
         }
     }
 
@@ -71,9 +68,9 @@ public:
 
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_object;
-    std::set<core::BaseParameter::SPtr> m_sofa_params;
-    std::set<core::BaseDataLinkContainer::SPtr> m_sofa_params_out;
-    std::set<core::BaseDataLinkIn::SPtr> m_sofa_params_in;
+    std::set<SofaParam::SPtr> m_sofa_params;
+    std::set<SofaDataOut::SPtr> m_sofa_params_out;
+    std::set<SofaDataLinkIn::SPtr> m_sofa_params_in;
 };
 
 }

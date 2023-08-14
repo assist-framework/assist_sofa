@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.5)
 project(assist_sofa_widget)
 
 set(CMAKE_CXX_STANDARD 17)
-add_compile_options(-Wall -Wextra -Wpedantic)
+add_compile_options(-Wall -Wextra -Wpedantic -Wno-deprecated -Wno-deprecated-declarations)
 
 include_directories(src/)
 

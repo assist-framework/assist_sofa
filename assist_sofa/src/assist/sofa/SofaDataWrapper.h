@@ -13,6 +13,8 @@ namespace assist::sofaplugin {
 class SofaParam : public core::BaseParameter, public virtual core::BaseDataContainer {
 public:
 
+    typedef std::shared_ptr<SofaParam> SPtr;
+
     sofa::core::objectmodel::DataCallback m_call_back;
 
     SofaParam(const BaseInitParams & init,sofa::core::objectmodel::BaseData * d)
@@ -80,6 +82,8 @@ private:
 
 class SofaDataOut : public core::BaseDataLinkContainer, public virtual core::BaseDataContainer {
 public:
+
+    typedef std::shared_ptr<SofaDataOut> SPtr;
 
     sofa::core::objectmodel::DataCallback m_call_back;
 
@@ -157,6 +161,8 @@ private:
 
 class SofaDataLinkIn : public core::BaseDataLinkIn {
 public:
+
+    typedef std::shared_ptr<SofaDataLinkIn> SPtr;
 
     SofaDataLinkIn(const core::BaseLink::InitLink & init,sofa::core::objectmodel::BaseData * d)
     : BaseDataLinkIn(init)
