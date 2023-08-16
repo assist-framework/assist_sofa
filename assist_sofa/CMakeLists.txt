@@ -67,7 +67,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.Topology.Container.Grid
     Sofa.Component.Topology.Mapping
     assist_core
-    mytinyxml
+    tinyxml
 )
 
 create_package()

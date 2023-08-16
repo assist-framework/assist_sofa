@@ -6,7 +6,7 @@
 #include <assist/sofa/data/SofaDataFactory.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/vector.h>
-#include <tinyxml/tinyxml.h>
+#include <tinyxml.h>
 #include <sofa/simulation/common/xml/XML.h>
 #include <sofa/simulation/common/xml/BaseElement.h>
 #include <sofa/helper/system/PluginManager.h>
@@ -21,18 +21,18 @@ class SofaExternalObject : public BaseSofaObject
 public:
 
 
-	Params<std::string> p_sofaXMLDefinition;
-	Params<std::string> p_insertionPath;
-	Params<std::vector<std::string> > p_requiredPlugins;
-	core::DataLinkInOut<DataSofaSimulation> d_simulation;
+    Params<std::string> p_sofaXMLDefinition;
+    Params<std::string> p_insertionPath;
+    Params<std::vector<std::string> > p_requiredPlugins;
+    core::DataLinkInOut<DataSofaSimulation> d_simulation;
 
-	SofaExternalObject()
-	: p_sofaXMLDefinition(initParams(&p_sofaXMLDefinition,"sofaXMLDefinition","template of sofa object to create"))
-	, p_insertionPath(initParams(&p_insertionPath,"insertionPath","path in the root node to insert the sofa object"))
+    SofaExternalObject()
+    : p_sofaXMLDefinition(initParams(&p_sofaXMLDefinition,"sofaXMLDefinition","template of sofa object to create"))
+    , p_insertionPath(initParams(&p_insertionPath,"insertionPath","path in the root node to insert the sofa object"))
     , p_requiredPlugins(initParams(&p_requiredPlugins,"requiredPlugins","path in the root node to insert the sofa object"))
-	, d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
+    , d_simulation(initLink(&d_simulation, "simulation","Simulation data"))
     , m_realObject(NULL)
-	{
+    {
         m_isDirty = false;
 
         p_requiredPlugins.addCallback([this]()
@@ -47,30 +47,30 @@ public:
                 m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());
         });
 
-		p_sofaXMLDefinition.addCallback([this](){ m_isDirty = true;
+        p_sofaXMLDefinition.addCallback([this](){ m_isDirty = true;
                                                   m_isDirty = (!objectCreation() || !updateInputs() || !updateOutputs());});
 
 
         p_insertionPath.addCallback([this]()
         {
-			if(p_insertionPath.getValue().empty())
-				return;
+            if(p_insertionPath.getValue().empty())
+                return;
             removeFromGraph();
             addToGraph();
             m_oldPath = p_insertionPath.getValue();
         });
 
         installTask("connection", [this](core::TaskEvent *)
-		{
-			m_isDirty = true;
-			m_isDirty = !addToGraph();
-		})
+        {
+            m_isDirty = true;
+            m_isDirty = !addToGraph();
+        })
         .addInputs(core::TaskInput_OnConnection::create({&d_simulation}))
         ;
 
         installTask("modification", [this](core::TaskEvent *)
         {
-			m_isDirty = !addToGraph();
+            m_isDirty = !addToGraph();
         })
         .addInputs(core::TaskInput_OnModification::create({&d_simulation}))
         ;
@@ -82,25 +82,25 @@ public:
         ;
 
 
-	}
+    }
 
-	bool addToGraph()
-	{
+    bool addToGraph()
+    {
 
-		if(!m_isDirty)
-			return true;
-		sofa::simulation::Node * node = NULL;
+        if(!m_isDirty)
+            return true;
+        sofa::simulation::Node * node = NULL;
 
         if(m_realObject.get() && d_simulation.isConnected() && d_simulation.getValue().getRoot())
-		{
-			node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
-			if(!node)
-			{
-				serr<<"Node with path "<<p_insertionPath.getValue()<<" does not exist"<<sendl;
-				return false;
-			}
+        {
+            node = d_simulation.getValue().getRoot()->getNodeInGraph(p_insertionPath.getValue());
+            if(!node)
+            {
+                serr<<"Node with path "<<p_insertionPath.getValue()<<" does not exist"<<sendl;
+                return false;
+            }
 
-			node->addObject(m_realObject);
+            node->addObject(m_realObject);
             for(auto paths : m_sofaLinks)
             {
                 if(!p_in_data.getValue().isExternalized(paths.first))
@@ -113,16 +113,16 @@ public:
                     }
                 }
             }
-			return true;
+            return true;
 
-		}
-		return false;
-	}
+        }
+        return false;
+    }
 
-	bool removeFromGraph()
-	{
+    bool removeFromGraph()
+    {
         if(m_realObject.get() && d_simulation.isConnected() && d_simulation.getValue().getRoot())
-		{
+        {
             sofa::simulation::Node * node = d_simulation.getValue().getRoot()->getNodeInGraph(m_oldPath);
             if(!node)
             {
@@ -130,17 +130,17 @@ public:
                 return false;
             }
             node->removeObject(m_realObject);
-			sofa::core::objectmodel::BaseContext::getDefault()->addObject(m_realObject);
-			return true;
+            sofa::core::objectmodel::BaseContext::getDefault()->addObject(m_realObject);
+            return true;
 
-		}
-		return false;
+        }
+        return false;
 
-	}
+    }
 
     bool objectCreation()
     {
-		if(!m_isDirty)
+        if(!m_isDirty)
             return true;
 
         TiXmlDocument* doc = new TiXmlDocument; // the resulting document tree
@@ -179,12 +179,12 @@ public:
             {
                 clearExternalization();
                 setObjectExternalization(NULL);
-				removeFromGraph();
+                removeFromGraph();
                 //delete m_realObject;
             }
 
             m_realObject = sofa::core::ObjectFactory::CreateObject(sofa::core::objectmodel::BaseContext::getDefault(),object);
-			m_isDirty = !addToGraph();
+            m_isDirty = !addToGraph();
             setObjectExternalization(m_realObject.get());
 
 
@@ -197,7 +197,7 @@ public:
         }
     }
 
-	virtual ~SofaExternalObject() = default;
+    virtual ~SofaExternalObject() = default;
 
 
 
