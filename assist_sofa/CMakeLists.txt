@@ -8,7 +8,8 @@ set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
-find_package(mytinyxml REQUIRED )
+find_package(tinyxml QUIET)
+find_package(TinyXml QUIET)
 
 include_directories(src/)
 
