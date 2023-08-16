@@ -177,12 +177,12 @@ public:
         return NULL;
     }
 
-    void setAttribute(const char * name, const char * value) override {
+    void setAttribute(const std::string & name, const std::string & value) override {
         for (auto it = getParams().cbegin(); it != getParams().cend(); it++) {
             auto data = *it;
 
-            if (data->getName() == std::string(name)) {
-                data->setValueString(value);
+            if (data->getName() == name) {
+                data->setValueString(value.c_str());
                 return;
             }
         }
@@ -196,7 +196,7 @@ public:
 
         SofaParam::SPtr param = addParams(name);
         if (param) {
-            param->setValueString(value);
+            param->setValueString(value.c_str());
 //            data->read(value);
         }
     }
