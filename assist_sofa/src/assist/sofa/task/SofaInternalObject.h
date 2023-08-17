@@ -6,7 +6,6 @@
 #include <assist/sofa/data/SofaDataFactory.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/vector.h>
-#include <tinyxml.h>
 #include <sofa/simulation/common/xml/XML.h>
 #include <sofa/simulation/common/xml/BaseElement.h>
 #include <sofa/helper/system/PluginManager.h>

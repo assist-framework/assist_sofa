@@ -48,8 +48,10 @@ static void initPlugin(void) {
         sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
     }
 
-
+#ifdef NEW_SOFA_TIMER
     sofa::helper::AdvancedTimer::setTimerWrapper(new sofa::helper::AssistTimerWrapper);
+#endif
+
 //#ifdef PLUGIN_SCENE_DIR
 //    auto src_path = std::filesystem::canonical(QUOTE(PLUGIN_SCENE_DIR));
 //    sofa::helper::system::DataRepository.addLastPath(src_path);

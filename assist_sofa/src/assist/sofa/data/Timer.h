@@ -4,26 +4,26 @@
 
 namespace sofa::helper
 {
-
+#ifdef NEW_SOFA_TIMER
 struct AssistTimerWrapper : public AdvancedTimer::BaseTimerMethodWrapper
 {
-		virtual void stepBegin(AdvancedTimer::IdStep id)
-		{
-			assist::core::helper::AdvancedTimer::stepBegin((std::string)id);
-		}
+        virtual void stepBegin(AdvancedTimer::IdStep id)
+        {
+            assist::core::helper::AdvancedTimer::stepBegin((std::string)id);
+        }
 
         virtual void stepBegin(AdvancedTimer::IdStep id, AdvancedTimer::IdObj /*obj*/)
-		{
-			assist::core::helper::AdvancedTimer::stepBegin((std::string)id);
-		}
-		virtual void stepEnd  (AdvancedTimer::IdStep id)
-		{
-			assist::core::helper::AdvancedTimer::stepEnd((std::string)id);
-		}
+        {
+            assist::core::helper::AdvancedTimer::stepBegin((std::string)id);
+        }
+        virtual void stepEnd  (AdvancedTimer::IdStep id)
+        {
+            assist::core::helper::AdvancedTimer::stepEnd((std::string)id);
+        }
         virtual void stepEnd  (AdvancedTimer::IdStep id, AdvancedTimer::IdObj /*obj*/)
-		{
-			assist::core::helper::AdvancedTimer::stepEnd((std::string)id);
-		}
+        {
+            assist::core::helper::AdvancedTimer::stepEnd((std::string)id);
+        }
 
         virtual void valSet(AdvancedTimer::IdVal id, double val)
         {
@@ -35,5 +35,5 @@ struct AssistTimerWrapper : public AdvancedTimer::BaseTimerMethodWrapper
         }
 
 };
-
+#endif
 }

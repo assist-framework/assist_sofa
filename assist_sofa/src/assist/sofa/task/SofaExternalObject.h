@@ -6,7 +6,6 @@
 #include <assist/sofa/data/SofaDataFactory.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/vector.h>
-#include <tinyxml.h>
 #include <sofa/simulation/common/xml/XML.h>
 #include <sofa/simulation/common/xml/BaseElement.h>
 #include <sofa/helper/system/PluginManager.h>
@@ -143,14 +142,18 @@ public:
         if(!m_isDirty)
             return true;
 
-        TiXmlDocument* doc = new TiXmlDocument; // the resulting document tree
-        doc->Parse(p_sofaXMLDefinition.getValue().c_str());
+//        TiXmlDocument* doc = new TiXmlDocument; // the resulting document tree
+//        doc->Parse(p_sofaXMLDefinition.getValue().c_str());
+        assist::core::helper::TreeElement::SPtr tree = NULL;
+        if (! assist::core::helper::XmlLoader::load_document(tree, p_sofaXMLDefinition.getValue())) {
+            serr<<"Cannot load file "<<p_sofaXMLDefinition.getValue()<<sendl;
+            return false;
+        }
 
 
-
-        if(doc->FirstChildElement())
+        if(tree->childs().size())
         {
-            std::string type = doc->FirstChildElement()->ValueStr();
+            std::string type = tree->childs()[0]->Value();
             std::string classType = "Object";
 
             if(! sofa::core::ObjectFactory::getInstance()->hasCreator(type))
@@ -163,14 +166,12 @@ public:
 
             m_sofaLinks.clear();
 
-            for (TiXmlAttribute *attr = doc->FirstChildElement()->FirstAttribute(); attr; attr = attr->Next())
-            {
-                if (attr->Value() == nullptr) continue;
-                if (!(strcmp(attr->Name(), "name"))) continue;
-                if (!(strcmp(attr->Name(), "type"))) continue;
-                object->setAttribute(attr->Name(), std::string(attr->Value()));
-                if( std::string(attr->Value()).size() && std::string(attr->Value())[0] == '@')
-                    m_sofaLinks[std::string(attr->Name())] = std::string(attr->Value());
+            for (auto it=tree->attributes().cbegin();it!=tree->attributes().cend();it++) {
+                if (!(strcmp(it->first.c_str(), "name"))) continue;
+                if (!(strcmp(it->first.c_str(), "type"))) continue;
+                object->setAttribute(it->first, it->second);
+                if (it->first.size() && it->second[0] == '@')
+                    m_sofaLinks[it->first] = it->second;
             }
 
 
