@@ -8,9 +8,6 @@ set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
-find_package(tinyxml QUIET)
-find_package(TinyXml QUIET)
-
 include_directories(src/)
 
 file(GLOB_RECURSE HEADER_FILES
@@ -68,7 +65,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.Topology.Container.Grid
     Sofa.Component.Topology.Mapping
     assist_core
-    tinyxml
+    
 )
 
 create_package()
