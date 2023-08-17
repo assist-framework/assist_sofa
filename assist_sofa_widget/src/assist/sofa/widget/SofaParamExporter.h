@@ -18,7 +18,7 @@ public:
     SofaParamsExporterWidget(typename DATA::WPtr p)
     : Inherit(p) {}
 
-    void internal_draw(DATA * data, float , float ) override {
+    /*void internal_draw(DATA * data, float , float ) override {
         sofaplugin::SofaObject * object = data->getValue().getSofaObject();
 
         ImGui::PushID(this);
@@ -67,6 +67,47 @@ public:
             }
         }
         ImGui::PopID();
+    }*/
+
+    void internal_draw(DATA * data, float , float ) override {
+        sofaplugin::SofaObject * object = data->getValue().getSofaObject();
+
+        for (auto it=object->getSofaObject()->getDataFields().cbegin();it!=object->getSofaObject()->getDataFields().cend();it++) {
+            sofa::core::objectmodel::BaseData * sofa_data = *it;
+            std::string dataName = sofa_data->getName();
+            if (dataName=="name") continue;
+            bool param = object->containsParams(dataName);
+            bool dataout = object->containsDataout(dataName);
+            bool linkin = object->containsLinkin(dataName);
+
+            ImGui::PushID(this);
+            std::stringstream os_param;
+            std::stringstream os_dataout;
+            std::stringstream os_datain;
+
+            os_param << "##param" << sofa_data->getName();
+            os_dataout << "##dataout" << sofa_data->getName();
+            os_datain << "##datain" << sofa_data->getName();
+
+            if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
+                if (param) object->addParams(dataName);
+                else object->delParams(dataName);
+            }
+            ImGui::SameLine();
+            if (ImGui::Checkbox(os_datain.str().c_str(),&linkin)) {
+                if (linkin) object->addLinkin(dataName);
+                else object->delLinkin(dataName);
+            }
+            ImGui::SameLine();
+            if (ImGui::Checkbox(os_dataout.str().c_str(),&dataout)) {
+                if (dataout) object->addDataout(dataName);
+                else object->delDataout(dataName);
+            }
+
+            ImGui::SameLine();
+            ImGui::Text("%s",sofa_data->getName().c_str());
+            ImGui::PopID();
+        }
     }
 };
 
