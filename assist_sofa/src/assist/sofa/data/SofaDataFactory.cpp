@@ -241,6 +241,20 @@ void toSofa(const std::vector<Vec2i> & d_flow,sofa::type::vector<sofa::type::Vec
 }
 
 template<>
+void fromSofa(std::vector<Vec3i> & d_flow,const sofa::type::vector<sofa::type::Vec3i> & d_sofa) {
+    d_flow.clear();
+    for (unsigned i=0;i<d_sofa.size();i++)
+        d_flow.push_back(Vec3i(d_sofa[i].data()));
+}
+
+template<>
+void toSofa(const std::vector<Vec3i> & d_flow,sofa::type::vector<sofa::type::Vec3i> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0;i<d_flow.size();i++)
+        d_sofa.push_back(sofa::type::Vec3i(d_flow[i].data()));
+}
+
+template<>
 void fromSofa(std::vector<Vec2u> & d_flow,const sofa::type::vector<sofa::type::Vec2u> & d_sofa) {
     d_flow.clear();
     for (unsigned i=0;i<d_sofa.size();i++)
@@ -398,6 +412,7 @@ int regSofaConv = SofaDataFactory::RegisterClass()
 .add_copy<Rigid, sofa::type::vector<RigidCoord3d>>()
 .add_copy<std::vector<Vec2u>, sofa::type::vector<sofa::type::Vec2u>>()
 .add_copy<std::vector<Vec2i>, sofa::type::vector<sofa::type::Vec2i>>()
+.add_copy<std::vector<Vec3i>, sofa::type::vector<sofa::type::Vec3i>>()
 .add_copy<Eigen::VectorXd, sofa::type::vector<double>>()
 ;
 }
