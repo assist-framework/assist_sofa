@@ -153,7 +153,7 @@ public:
         auto simulation = m_simulation.lock();
         if (!simulation) return;
 
-        m_simulation = std::dynamic_pointer_cast<core::DataNode<DataSofaSimulation>>(core::Context::getRootContext()->getGlobalData(d_sofaSimulationName.getValue()).lock());
+        m_simulation = std::dynamic_pointer_cast<core::DataNode<DataSofaSimulation>>(core::Context::getRootContext()->getData(d_sofaSimulationName.getValue()).lock());
         if(!simulation)
         {
 			if( d_sofaSimulationName.getValue()!="")
