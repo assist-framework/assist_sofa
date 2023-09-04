@@ -252,7 +252,7 @@ public:
     }
 
     void init() {
-        m_object->init() ;
+//        m_object->init() ;
     }
 
     core::BaseDataLinkIn::WPtr getInputLink(const std::string & name) override {
