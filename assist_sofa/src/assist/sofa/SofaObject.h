@@ -46,7 +46,7 @@ public:
              for (auto it=m_object->getLinks().begin();it!=m_object->getLinks().end();it++) {
                 sofa::core::objectmodel::BaseLink * link = (*it);
                 link->updateLinks();
-std::cout << "link = " << link->getName() << " = " << link->getPath() << std::endl;
+//std::cout << "link = " << link->getName() << " = " << link->getPath() << std::endl;
              }
 
              m_object->init();
