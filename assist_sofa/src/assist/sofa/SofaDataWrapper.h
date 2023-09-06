@@ -91,6 +91,70 @@ private:
     unsigned m_nmodifs;
 };
 
+
+class SofaLink : public core::BaseParameter, public virtual core::BaseDataContainer {
+public:
+
+    typedef std::shared_ptr<SofaLink> SPtr;
+
+    SofaLink(const BaseInitParams & init,sofa::core::objectmodel::BaseLink * d)
+    : BaseParameter(init)
+    , m_link(d)
+    , m_internalData(this)
+    , m_nmodifs(0) {}
+
+    bool hasData(BaseDataContainer * d) override { return d==this; }
+
+    void add_task_on_event(const std::type_info & info, core::TaskNode * i,core::LocalTask* t) override {
+        core::BaseDataContainer::add_task_on_event(info,i,t);
+    }
+
+    void del_task_on_event(const std::type_info & info, core::TaskNode * i,core::LocalTask* t) override {
+        core::BaseDataContainer::del_task_on_event(info,i,t);
+    }
+
+    const std::string & getName() const override {
+        return m_link->getName();
+    }
+
+    std::string getValueString() const override {
+        return m_link->getLinkedPath();
+    }
+
+    void setValueString(const char * str) override {
+        m_link->read(str);
+    }
+
+    const void * getValueVoid() override {
+        return (const void*) m_link;
+    }
+
+    void * beginEditVoid() override {
+        return (void*) m_link;
+    }
+
+    long getNumberOfModification() const override {
+        return m_nmodifs;
+    }
+
+    core::InternalDataContainer & internalData() override { return m_internalData; }
+
+    const std::type_info& getTypeInfo() const {
+        return typeid(*m_link);
+    }
+
+    void endEdit() override {
+//        m_data->endEditVoidPtr();
+        m_nmodifs++;
+        notify_event(core::TaskEvent_Modification::create(this));
+    }
+
+private:
+    sofa::core::objectmodel::BaseLink * m_link;
+    core::InternalDataContainer m_internalData;
+    unsigned m_nmodifs;
+};
+
 class SofaDataOut : public core::BaseDataLinkContainer, public virtual core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
 public:
 

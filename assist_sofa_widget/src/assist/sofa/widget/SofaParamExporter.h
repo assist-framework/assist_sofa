@@ -108,6 +108,29 @@ public:
             ImGui::Text("%s",sofa_data->getName().c_str());
             ImGui::PopID();
         }
+
+
+
+        for (auto it=object->getSofaObject()->getLinks().cbegin();it!=object->getSofaObject()->getLinks().cend();it++) {
+            sofa::core::objectmodel::BaseLink * sofa_link = *it;
+            std::string dataName = sofa_link->getName();
+
+            bool param = object->containsLink(dataName);
+
+            ImGui::PushID(this);
+            std::stringstream os_param;
+
+            os_param << "##link" << sofa_link->getName();
+
+            if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
+                if (param) object->addLink(dataName);
+                else object->delLink(dataName);
+            }
+
+            ImGui::SameLine();
+            ImGui::Text("%s",sofa_link->getName().c_str());
+            ImGui::PopID();
+        }
     }
 };
 
