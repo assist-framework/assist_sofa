@@ -12,6 +12,8 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/Pair.h>
 #include <assist/sofa/data/SofaSimulation.h>
+#include <assist/core/Context.h>
+#include <assist/sofa/SofaObject.h>
 
 namespace assist::sofaplugin {
 
@@ -46,10 +48,7 @@ public:
         }
     }
 
-    sofa::simulation::Node::SPtr getRoot() const {
-//    sofa::simulation::graph::DAGNode::SPtr getRoot() const {
-        return m_node;
-    }
+    sofa::simulation::Node::SPtr getRoot() const { return m_node; }
 
 private:
     sofa::simulation::graph::DAGNode::SPtr m_node;
@@ -64,18 +63,13 @@ public:
         m_root = sofa::simulation::graph::DAGNode::create(NULL,&desc);
     }
 
-    void setName(const std::string & str) {
-        m_root->setName(str);
-    }
+    void setName(const std::string & str) { m_root->setName(str); }
 
     inline friend std::istream& operator >> ( std::istream& in, DataSofaContext& ) { return in; }
 
     inline friend std::ostream& operator << ( std::ostream& out, const DataSofaContext& ) { return out; }
 
-    sofa::simulation::Node::SPtr getRoot() const {
-//    sofa::simulation::graph::DAGNode::SPtr getRoot() const {
-        return m_root;
-    }
+    sofa::simulation::Node::SPtr getRoot() const { return m_root; }
 
 private:
     sofa::simulation::graph::DAGNode::SPtr m_root;
@@ -83,6 +77,7 @@ private:
 
 class SofaContext : public core::TaskNode {
 public:
+    typedef std::shared_ptr<SofaContext> SPtr;
 
     DataLinkIn<BaseDataSofaContext> d_root;
     DataOut<DataSofaContext> d_context;
@@ -95,7 +90,6 @@ public:
         })
         .addRequirements(core::TaskRequirement_Connected::create({&d_root}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
-//        .addInputs(core::TaskInput_OnConnection::create({&d_root}))
         ;
 
         installTask("Disconnection",[this](core::TaskEvent*){
@@ -108,6 +102,30 @@ public:
             d_context.beginEdit().setName(d_name.getValue());
         });
     }
+
+//    void save_object(core::helper::TreeElement::SPtr node) {
+//    }
+
+    void save_object_as_sofa(core::helper::TreeElement::SPtr node) {
+        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("Node");
+        component->setAttribute("name", getName());
+        component->setAttribute("id",getId());
+
+        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+            if ((*it).get() == this) continue;
+
+            if (assist::sofaplugin::SofaObject::SPtr obj = std::dynamic_pointer_cast<assist::sofaplugin::SofaObject>(*it)) {
+                if (obj->d_root.getValue().getRoot() == this->d_context.getValue().getRoot())
+                    obj->save_object_as_sofa(component);
+            } else if (assist::sofaplugin::SofaContext::SPtr ctx = std::dynamic_pointer_cast<assist::sofaplugin::SofaContext>(*it)) {
+                if (ctx->d_root.getValue().getRoot() == this->d_context.getValue().getRoot())
+                    ctx->save_object_as_sofa(component);
+            }
+        }
+
+        node->insertEndChild(component);
+    }
+
 };
 
 }
@@ -115,21 +133,42 @@ public:
 
 namespace assist::core {
 
+//template<>
+//inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::TreeElement::SPtr e) {
+//    for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
+//        if (it->first == "classname") continue;
+//        if (it->first == "template") continue;
+//        if (it->first == "value") continue;
+//        if (it->first == "id") continue;
+
+//        setAttribute(it->first,it->second);
+//    }
+
+////    std::cout << "I AM LOADING A SOFAROOT" << std::endl;
+////    for (unsigned i=0;i<e->childs().size();i++) {
+////        std::cout << "CHILD = " << e->childs()[i]->Value() << std::endl;
+////    }
+//}
+
 template<>
-inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::TreeElement::SPtr e) {
-    for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
-        if (it->first == "classname") continue;
-        if (it->first == "template") continue;
-        if (it->first == "value") continue;
-        if (it->first == "id") continue;
+inline void DataNode<assist::sofaplugin::SofaRoot>::save_object(core::helper::TreeElement::SPtr node) {
 
-        setAttribute(it->first,it->second);
+    core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("DataNode");
+    component->setAttribute("classname", getClassName().c_str());
+    component->setAttribute("name", getName());
+    component->setAttribute("id",getId());
+
+    for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+        if (assist::sofaplugin::SofaObject::SPtr obj = std::dynamic_pointer_cast<assist::sofaplugin::SofaObject>(*it)) {
+            if (obj->d_root.getValue().getRoot() == this->getValue().getRoot())
+                obj->save_object_as_sofa(component);
+        } else if (assist::sofaplugin::SofaContext::SPtr ctx = std::dynamic_pointer_cast<assist::sofaplugin::SofaContext>(*it)) {
+            if (ctx->d_root.getValue().getRoot() == this->getValue().getRoot())
+                ctx->save_object_as_sofa(component);
+        }
     }
 
-    std::cout << "I AM LOADING A SOFAROOT" << std::endl;
-    for (unsigned i=0;i<e->childs().size();i++) {
-        std::cout << "CHILD = " << e->childs()[i]->Value() << std::endl;
-    }
+    node->insertEndChild(component);
 }
 
 }

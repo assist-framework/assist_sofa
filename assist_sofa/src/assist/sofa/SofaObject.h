@@ -4,16 +4,16 @@
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
 
-#include <assist/sofa/SofaRoot.h>
+#include <assist/sofa/data/SofaSimulation.h>
 #include <assist/sofa/SofaDataWrapper.h>
 #include <assist/core/model/TaskNode.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::sofaplugin {
 
-
-
 class SofaObject : public core::TaskNode {
 public:
+    typedef std::shared_ptr<SofaObject> SPtr;
 
     //This class  stores the data you want to see as either Params/DataOut/DataLinkIN
     class SofaParamExporter {
@@ -337,6 +337,19 @@ public:
 
         auto new_dataout = addDataout(name);
         return new_dataout;
+    }
+
+
+//    inline void load_object(core::helper::TreeElement::SPtr e) override {
+//        core::TaskNode::load_object(e);
+//    }
+
+//    inline void save_object(core::helper::TreeElement::SPtr component) override {
+//        core::TaskNode::save_object(component);
+//    }
+
+    void save_object_as_sofa(core::helper::TreeElement::SPtr node) {
+        core::TaskNode::save_object(node);
     }
 
 private:
