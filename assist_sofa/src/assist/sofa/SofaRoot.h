@@ -111,3 +111,25 @@ public:
 };
 
 }
+
+
+namespace assist::core {
+
+template<>
+inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::TreeElement::SPtr e) {
+    for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
+        if (it->first == "classname") continue;
+        if (it->first == "template") continue;
+        if (it->first == "value") continue;
+        if (it->first == "id") continue;
+
+        setAttribute(it->first,it->second);
+    }
+
+    std::cout << "I AM LOADING A SOFAROOT" << std::endl;
+    for (unsigned i=0;i<e->childs().size();i++) {
+        std::cout << "CHILD = " << e->childs()[i]->Value() << std::endl;
+    }
+}
+
+}
