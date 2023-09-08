@@ -14,6 +14,7 @@
 #include <assist/sofa/data/SofaSimulation.h>
 #include <assist/core/Context.h>
 #include <assist/sofa/SofaObject.h>
+#include <assist/core/factory/TaskFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -103,8 +104,62 @@ public:
         });
     }
 
-//    void save_object(core::helper::TreeElement::SPtr node) {
-//    }
+    inline void save_object(core::helper::TreeElement::SPtr component) override {
+        if (d_root.isConnected()) return;
+        core::TaskNode::save_object(component);
+    }
+
+    inline void save_connection(core::helper::TreeElement::SPtr component) override {
+        if (d_root.isConnected()) return;
+        core::TaskNode::save_connection(component);
+    }
+
+    void load_object_as_sofa(core::helper::TreeElement::SPtr node) {
+        for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
+            if (it->first == "classname") continue;
+            else if (it->first == "template") continue;
+            else if (it->first == "value") continue;
+            else if (it->first == "id") {
+                size_t id;
+                std::stringstream ss(it->second);
+                ss>>id;
+                setId(id);
+            } else setAttribute(it->first,it->second);
+        }
+
+        core::Context * ctx = core::Context::getRootContext();
+
+        for (unsigned i=0;i<node->childs().size();i++) {
+            core::helper::TreeElement::SPtr child = node->childs()[i];
+
+            if (child->Value() == std::string("Node")) {
+                assist::core::BaseObjectDescription arg;
+                arg.className = "SofaContext";
+
+                auto obj = core::TaskFactory::create(&arg);
+                if (obj==NULL) {
+                    std::cerr << "Cannot create sofa context" << std::endl;
+                    continue;
+                }
+
+                sofaplugin::SofaContext::SPtr sofa = std::dynamic_pointer_cast<sofaplugin::SofaContext>(obj);
+                if (sofa == NULL) {
+                    std::cerr << "Error cannot create object with type " << arg.className << std::endl;
+                    continue;
+                }
+
+                ctx->addTask(sofa);
+                sofa->d_root.connect(&d_context);
+                sofa->load_object_as_sofa(child);
+            } else {
+                sofaplugin::SofaObject::SPtr sofa = sofaplugin::SofaObject::createSofaObject(child);
+                if (sofa == NULL) continue;
+                ctx->addTask(sofa);
+
+                sofa->d_root.connect(&d_context);
+            }
+        }
+    }
 
     void save_object_as_sofa(core::helper::TreeElement::SPtr node) {
         core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("Node");
@@ -115,9 +170,11 @@ public:
             if ((*it).get() == this) continue;
 
             if (assist::sofaplugin::SofaObject::SPtr obj = std::dynamic_pointer_cast<assist::sofaplugin::SofaObject>(*it)) {
+                if (!obj->d_root.isConnected()) continue;
                 if (obj->d_root.getValue().getRoot() == this->d_context.getValue().getRoot())
                     obj->save_object_as_sofa(component);
             } else if (assist::sofaplugin::SofaContext::SPtr ctx = std::dynamic_pointer_cast<assist::sofaplugin::SofaContext>(*it)) {
+                if (!ctx->d_root.isConnected()) continue;
                 if (ctx->d_root.getValue().getRoot() == this->d_context.getValue().getRoot())
                     ctx->save_object_as_sofa(component);
             }
@@ -133,22 +190,54 @@ public:
 
 namespace assist::core {
 
-//template<>
-//inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::TreeElement::SPtr e) {
-//    for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
-//        if (it->first == "classname") continue;
-//        if (it->first == "template") continue;
-//        if (it->first == "value") continue;
-//        if (it->first == "id") continue;
+template<>
+inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::TreeElement::SPtr e) {
+    for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
+        if (it->first == "classname") continue;
+        else if (it->first == "template") continue;
+        else if (it->first == "value") continue;
+        else if (it->first == "id") {
+            size_t id;
+            std::stringstream ss(it->second);
+            ss>>id;
+            setId(id);
+        } else setAttribute(it->first,it->second);
+    }
 
-//        setAttribute(it->first,it->second);
-//    }
+    core::Context * ctx = Context::getRootContext();
 
-////    std::cout << "I AM LOADING A SOFAROOT" << std::endl;
-////    for (unsigned i=0;i<e->childs().size();i++) {
-////        std::cout << "CHILD = " << e->childs()[i]->Value() << std::endl;
-////    }
-//}
+    for (unsigned i=0;i<e->childs().size();i++) {
+        core::helper::TreeElement::SPtr child = e->childs()[i];
+
+        if (child->Value() == std::string("Node")) {
+            assist::core::BaseObjectDescription arg;
+            arg.className = "SofaContext";
+
+            auto obj = core::TaskFactory::create(&arg);
+            if (obj==NULL) {
+                std::cerr << "Cannot create sofa context" << std::endl;
+                continue;
+            }
+
+            sofaplugin::SofaContext::SPtr sofa = std::dynamic_pointer_cast<sofaplugin::SofaContext>(obj);
+            if (sofa == NULL) {
+                std::cerr << "Error cannot create object with type " << arg.className << std::endl;
+                continue;
+            }
+
+            ctx->addTask(sofa);
+            sofa->d_root.connect(this);
+            sofa->load_object_as_sofa(child);
+        } else {
+            sofaplugin::SofaObject::SPtr sofa = sofaplugin::SofaObject::createSofaObject(child);
+            if (sofa == NULL) continue;
+            ctx->addTask(sofa);
+
+            sofa->d_root.connect(this);
+        }
+    }
+
+}
 
 template<>
 inline void DataNode<assist::sofaplugin::SofaRoot>::save_object(core::helper::TreeElement::SPtr node) {
@@ -160,9 +249,11 @@ inline void DataNode<assist::sofaplugin::SofaRoot>::save_object(core::helper::Tr
 
     for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
         if (assist::sofaplugin::SofaObject::SPtr obj = std::dynamic_pointer_cast<assist::sofaplugin::SofaObject>(*it)) {
+            if (!obj->d_root.isConnected()) continue;
             if (obj->d_root.getValue().getRoot() == this->getValue().getRoot())
                 obj->save_object_as_sofa(component);
         } else if (assist::sofaplugin::SofaContext::SPtr ctx = std::dynamic_pointer_cast<assist::sofaplugin::SofaContext>(*it)) {
+            if (!ctx->d_root.isConnected()) continue;
             if (ctx->d_root.getValue().getRoot() == this->getValue().getRoot())
                 ctx->save_object_as_sofa(component);
         }

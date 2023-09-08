@@ -61,7 +61,7 @@ private:
 class SofaFactory : public core::ObjectFactory {
     friend class RegisterObject;
     friend class ObjectFactory;
-private:
+public:
 
     typedef std::map<std::string, std::map<std::string, core::ClassEntry::SPtr> > EntryMap;
 
@@ -96,6 +96,8 @@ private:
             }
         }
     }
+
+    static SofaFactory * getInstance();
 
 private:
     SofaFactory() {}

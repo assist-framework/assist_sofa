@@ -8,6 +8,7 @@
 #include <assist/sofa/SofaDataWrapper.h>
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/model/TaskPolicy.h>
+#include <assist/core/Context.h>
 
 namespace assist::sofaplugin {
 
@@ -344,13 +345,22 @@ public:
 //        core::TaskNode::load_object(e);
 //    }
 
-//    inline void save_object(core::helper::TreeElement::SPtr component) override {
-//        core::TaskNode::save_object(component);
-//    }
+    inline void save_object(core::helper::TreeElement::SPtr component) override {
+        if (d_root.isConnected()) return;
+        core::TaskNode::save_object(component);
+    }
+
+    inline void save_connection(core::helper::TreeElement::SPtr component) override {
+        if (d_root.isConnected()) return;
+        core::TaskNode::save_connection(component);
+    }
 
     void save_object_as_sofa(core::helper::TreeElement::SPtr node) {
         core::TaskNode::save_object(node);
     }
+
+
+    static SofaObject::SPtr createSofaObject(core::helper::TreeElement::SPtr node);
 
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_object;

@@ -59,9 +59,6 @@ static void initPlugin(void) {
 //#endif
 
 //    return 0;
-
-    core::ObjectFactory::register_factory<SofaFactory,SofaFactory>();
-
 }
 
 }
