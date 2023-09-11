@@ -9,8 +9,45 @@
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/Context.h>
+#include <sofa/core/objectmodel/DataCallback.h>
 
 namespace assist::sofaplugin {
+
+class SofaObject;
+
+class PinSofaObject : public assist::core::BaseDataLinkIn {
+public:
+
+    PinSofaObject(const BaseLink::InitLink & init,SofaObject * obj)
+    : assist::core::BaseDataLinkIn(init)
+    , m_internalData(this)
+    , m_object(obj) {
+        init.m_owner->registerInputLink(this);
+    }
+
+   virtual ~PinSofaObject() {
+       if (m_owner)
+           m_owner->unregisterInputLink(this);
+   }
+
+    core::BaseDataContainer * getLinked() const override;
+
+    bool isConnected() const override { return getLinked()!=NULL; }
+
+    bool canConnect(const std::type_info & l) override;
+
+    void connect(core::BaseDataContainer * l) override;
+
+    void disconnect(core::BaseDataContainer * l = NULL) override;
+
+    const std::type_info& getTypeInfo() const { return typeid(PinSofaObject);}
+
+    core::InternalDataContainer & internalData() override { return m_internalData; }
+
+private:
+    core::InternalDataContainer m_internalData;
+    SofaObject * m_object;
+};
 
 class SofaObject : public core::TaskNode {
 public:
@@ -34,71 +71,37 @@ public:
     };
 
     Params<SofaParamExporter> d_params_exporter;
-    DataLinkIn<BaseDataSofaContext> d_root;
+    PinSofaObject d_sofa_object;
 
     SofaObject(sofa::core::objectmodel::BaseObject::SPtr obj)
     : d_params_exporter(initParams(&d_params_exporter,SofaParamExporter(this), "ParamExporter","List of exported sofa params"))
-    , d_root(initLink(&d_root,"Context","root of sofa"))
-    , m_object(obj)
-    {
-        installTask("Connection",[this](core::TaskEvent*){
-             d_root.getValue().getRoot()->addObject(m_object);
+    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+    , m_object(obj) {
+        setSofaId();
 
-             for (auto it=m_object->getLinks().begin();it!=m_object->getLinks().end();it++) {
-                sofa::core::objectmodel::BaseLink * link = (*it);
-                link->updateLinks();
-//std::cout << "link = " << link->getName() << " = " << link->getPath() << std::endl;
-             }
-
-             m_object->init();
-        })
-        .addRequirements(core::TaskRequirement_Connected::create({&d_root}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-//        .addInputs(core::TaskInput_OnConnection::create({&d_root}))
-        ;
-
-        installTask("Disconnection",[this](core::TaskEvent*){
-            d_root.getValue().getRoot()->removeObject(m_object);
-        })
-        .addInputs(core::TaskInput_OnDisconnection::create({&d_root}))
-        ;
-
-
-//        core::TaskInput_OnModification::SPtr input = core::TaskInput_OnModification::create({});
-//        installTask("PARAMCALLBACK",[this](core::TaskEvent*){
-//            std::cout << "PARAMCALLBACK" << std::endl;
-//        })
-//        .addInputs(input)
-//        ;
-
-        d_name.addCallback([=]() {
+        d_name.addCallback([this](){
             m_object->setName(d_name.getValue());
         });
 
-//        for (auto it=m_object->getDataFields().cbegin();it!=m_object->getDataFields().cend();it++) {
-//            sofa::core::objectmodel::BaseData * data = (*it);
-
-//            core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
-//            SofaParam::SPtr param(new SofaParam(initParam,data));
-//            m_sofa_params.insert(param);
-
-//            core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
-//            SofaDataOut::SPtr dataout(new SofaDataOut(initLink,data));
-//            m_assist_dataout.insert(dataout);
-
-//            SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(initLink,data));
-//            m_assist_linkin.insert(datain);
-
-//        }
-
-//        d_params_exporter.addCallback(std::bind(&SofaObject::updateParams,this));
+        m_nameCallback.addInput(&m_object->name);
+        m_nameCallback.addCallback([this]() { setSofaId(); });
     }
 
     virtual ~SofaObject() {
         m_sofa_params.clear();
         m_assist_dataout.clear();
         m_assist_linkin.clear();
-        m_object = NULL;
+    }
+
+    void setSofaId() {
+//        d_name.setValue(getSofaObject()->getName());
+        if (getSofaObject()->getContext() == NULL) {
+            setId((size_t) this);
+        } else {
+            std::string path = getSofaObject()->getPathName();
+            std::size_t id = std::hash<std::string>{}(path);
+            setId(id);
+        }
     }
 
     sofa::core::objectmodel::BaseObject::SPtr getSofaObject() {
@@ -195,7 +198,7 @@ public:
     }
 
     sofa::core::objectmodel::BaseData * getSofaData(const std::string & name) {
-        for (auto it=m_object->getDataFields().cbegin();it!=m_object->getDataFields().cend();it++) {
+        for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
             sofa::core::objectmodel::BaseData * data = (*it);
 
             if (data->getName() == name) return data;
@@ -204,7 +207,7 @@ public:
     }
 
     sofa::core::objectmodel::BaseLink * getSofaLink(const std::string & name) {
-        for (auto it=m_object->getLinks().cbegin();it!=m_object->getLinks().cend();it++) {
+        for (auto it=getSofaObject()->getLinks().cbegin();it!=getSofaObject()->getLinks().cend();it++) {
             sofa::core::objectmodel::BaseLink * link = (*it);
 
             if (link->getName() == name) return link;
@@ -346,12 +349,12 @@ public:
 //    }
 
     inline void save_object(core::helper::TreeElement::SPtr component) override {
-        if (d_root.isConnected()) return;
+        if (d_sofa_object.isConnected()) return;
         core::TaskNode::save_object(component);
     }
 
     inline void save_connection(core::helper::TreeElement::SPtr component) override {
-        if (d_root.isConnected()) return;
+        if (d_sofa_object.isConnected()) return;
         core::TaskNode::save_connection(component);
     }
 
@@ -363,9 +366,10 @@ public:
     static SofaObject::SPtr createSofaObject(core::helper::TreeElement::SPtr node);
 
 private:
-    sofa::core::objectmodel::BaseObject::SPtr m_object;
     std::set<SofaParam::SPtr> m_sofa_params;
     std::set<SofaLink::SPtr> m_sofa_link;
+    sofa::core::objectmodel::BaseObject::SPtr m_object;
+    sofa::core::objectmodel::DataCallback m_nameCallback;
 
     std::set<SofaDataOut::SPtr> m_assist_dataout;
     std::set<SofaDataLinkIn::SPtr> m_assist_linkin;

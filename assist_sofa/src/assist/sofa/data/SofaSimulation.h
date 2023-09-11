@@ -37,7 +37,7 @@ public:
 	/// Write to an output stream
 	friend std::ostream& operator << ( std::ostream& out, const DataSofaSimulation & ) { return out; }
 
-	sofa::simulation::Node::SPtr getRoot() const { return m_root; }
+    sofa::simulation::Node::SPtr getRoot() const { return m_root; }
 
     void setRoot(sofa::simulation::Node::SPtr s) { m_root = s; m_dirty= true; }
 

@@ -4,8 +4,7 @@
 namespace assist::sofaplugin {
 
 int SofaRootClass = core::RegisterObject("SofaRoot")
-.add_data<SofaRoot>()
-.add_task<SofaContext>();
+.add_data<SofaRoot>();
 
 }
 

@@ -13,6 +13,8 @@
 #include <assist/core/ObjectFactory.h>
 
 #include <assist/sofa/SofaObject.h>
+#include <assist/sofa/SofaNode.h>
+
 
 namespace assist::sofaplugin {
 
@@ -39,6 +41,38 @@ public:
 
 private:
     sofa::core::ObjectFactory::Creator::SPtr m_sofa_creator;
+};
+
+class SofaEntrySofaObject : public core::ClassEntry {
+public:
+    SofaEntrySofaObject(sofa::core::objectmodel::BaseObject::SPtr s)
+    : core::ClassEntry(s->getClassName(),
+                       s->getNameSpaceName(),
+                       s->getTemplateName())
+    , m_sofa(s) {}
+
+    virtual core::BaseNode::SPtr create() {
+        return core::BaseNode::SPtr(new SofaObject(m_sofa));
+    }
+
+private:
+    sofa::core::objectmodel::BaseObject::SPtr m_sofa;
+};
+
+class SofaEntrySofaNode : public core::ClassEntry {
+public:
+    SofaEntrySofaNode(sofa::simulation::Node::SPtr s)
+    : core::ClassEntry(s->getClassName(),
+                       s->getNameSpaceName(),
+                       s->getTemplateName())
+    , m_sofa(s) {}
+
+    virtual core::BaseNode::SPtr create() {
+        return core::BaseNode::SPtr(new SofaNode(m_sofa));
+    }
+
+private:
+    sofa::simulation::Node::SPtr m_sofa;
 };
 
 class SofaFactoryIterator : public core::FactoryIterator {

@@ -14,18 +14,15 @@
 #include <assist/sofa/data/SofaSimulation.h>
 #include <assist/core/Context.h>
 #include <assist/sofa/SofaObject.h>
+#include <assist/sofa/SofaNode.h>
 #include <assist/core/factory/TaskFactory.h>
+#include <sofa/simulation/MutationListener.h>
+#include <sofa/core/ObjectFactory.h>
+#include <assist/sofa/SofaFactory.h>
 
 namespace assist::sofaplugin {
 
-//class BaseDataSofaContext {
-//public:
-
-//    virtual sofa::simulation::graph::DAGNode::SPtr getRoot() const  = 0;
-
-//};
-
-class SofaRoot : public BaseDataSofaContext {
+class SofaRoot : public BaseDataSofaContext, public sofa::simulation::MutationListener {
 public:
     inline friend std::istream& operator >> ( std::istream& in, SofaRoot& ) { return in; }
 
@@ -36,6 +33,7 @@ public:
         m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
         desc.setAttribute("name","root");
         sofa::simulation::getSimulation()->init(m_node.get());
+        m_node->addListener(this);
     }
 
     friend void operator<<(core::DataEvent_Init & init,SofaRoot & v) {
@@ -49,146 +47,72 @@ public:
         }
     }
 
-    sofa::simulation::Node::SPtr getRoot() const { return m_node; }
+    void onEndAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) {
+        core::Context * ctx = core::Context::getRootContext();
+
+        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+            if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
+                if (sofa->getSofaObject() == child) return;
+            }
+        }
+
+        auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNode(child)));
+        SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
+        if (!assist_sofa) return;
+        assist_sofa->setSofaId();
+        ctx->addTask(assist_sofa);
+    }
+
+    void onEndAddObject(sofa::simulation::Node * parent, sofa::core::objectmodel::BaseObject * child) {
+        core::Context * ctx = core::Context::getRootContext();
+
+        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+            if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+                if (sofa->getSofaObject() == child) return;
+            }
+        }
+
+        auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObject(child)));
+        SofaObject::SPtr assist_sofa = std::dynamic_pointer_cast<SofaObject>(obj);
+        if (!obj) return;
+        assist_sofa->setSofaId();
+        ctx->addTask(assist_sofa);
+    }
+
+    sofa::simulation::Node::SPtr getRoot() const override { return m_node; }
 
 private:
     sofa::simulation::graph::DAGNode::SPtr m_node;
 };
 
-class DataSofaContext : public BaseDataSofaContext {
-public:
-
-    DataSofaContext() {
-        sofa::core::objectmodel::BaseObjectDescription desc;
-        desc.setAttribute("name","context");
-        m_root = sofa::simulation::graph::DAGNode::create(NULL,&desc);
-    }
-
-    void setName(const std::string & str) { m_root->setName(str); }
-
-    inline friend std::istream& operator >> ( std::istream& in, DataSofaContext& ) { return in; }
-
-    inline friend std::ostream& operator << ( std::ostream& out, const DataSofaContext& ) { return out; }
-
-    sofa::simulation::Node::SPtr getRoot() const { return m_root; }
-
-private:
-    sofa::simulation::graph::DAGNode::SPtr m_root;
-};
-
-class SofaContext : public core::TaskNode {
-public:
-    typedef std::shared_ptr<SofaContext> SPtr;
-
-    DataLinkIn<BaseDataSofaContext> d_root;
-    DataOut<DataSofaContext> d_context;
-
-    SofaContext()
-    : d_root(initLink(&d_root,"root","root of sofa"))
-    , d_context(initData(&d_context,"context","root of sofa")) {
-        installTask("Connection",[this](core::TaskEvent*){
-             d_root.getValue().getRoot()->addChild(d_context.getValue().getRoot());
-        })
-        .addRequirements(core::TaskRequirement_Connected::create({&d_root}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
-
-        installTask("Disconnection",[this](core::TaskEvent*){
-            d_root.getValue().getRoot()->removeChild(d_context.getValue().getRoot());
-        })
-        .addInputs(core::TaskInput_OnDisconnection::create({&d_root}))
-        ;
-
-        d_name.addCallback([this](){
-            d_context.beginEdit().setName(d_name.getValue());
-        });
-    }
-
-    inline void save_object(core::helper::TreeElement::SPtr component) override {
-        if (d_root.isConnected()) return;
-        core::TaskNode::save_object(component);
-    }
-
-    inline void save_connection(core::helper::TreeElement::SPtr component) override {
-        if (d_root.isConnected()) return;
-        core::TaskNode::save_connection(component);
-    }
-
-    void load_object_as_sofa(core::helper::TreeElement::SPtr node) {
-        for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
-            if (it->first == "classname") continue;
-            else if (it->first == "template") continue;
-            else if (it->first == "value") continue;
-            else if (it->first == "id") {
-                size_t id;
-                std::stringstream ss(it->second);
-                ss>>id;
-                setId(id);
-            } else setAttribute(it->first,it->second);
-        }
-
-        core::Context * ctx = core::Context::getRootContext();
-
-        for (unsigned i=0;i<node->childs().size();i++) {
-            core::helper::TreeElement::SPtr child = node->childs()[i];
-
-            if (child->Value() == std::string("Node")) {
-                assist::core::BaseObjectDescription arg;
-                arg.className = "SofaContext";
-
-                auto obj = core::TaskFactory::create(&arg);
-                if (obj==NULL) {
-                    std::cerr << "Cannot create sofa context" << std::endl;
-                    continue;
-                }
-
-                sofaplugin::SofaContext::SPtr sofa = std::dynamic_pointer_cast<sofaplugin::SofaContext>(obj);
-                if (sofa == NULL) {
-                    std::cerr << "Error cannot create object with type " << arg.className << std::endl;
-                    continue;
-                }
-
-                ctx->addTask(sofa);
-                sofa->d_root.connect(&d_context);
-                sofa->load_object_as_sofa(child);
-            } else {
-                sofaplugin::SofaObject::SPtr sofa = sofaplugin::SofaObject::createSofaObject(child);
-                if (sofa == NULL) continue;
-                ctx->addTask(sofa);
-
-                sofa->d_root.connect(&d_context);
-            }
-        }
-    }
-
-    void save_object_as_sofa(core::helper::TreeElement::SPtr node) {
-        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("Node");
-        component->setAttribute("name", getName());
-        component->setAttribute("id",getId());
-
-        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-            if ((*it).get() == this) continue;
-
-            if (assist::sofaplugin::SofaObject::SPtr obj = std::dynamic_pointer_cast<assist::sofaplugin::SofaObject>(*it)) {
-                if (!obj->d_root.isConnected()) continue;
-                if (obj->d_root.getValue().getRoot() == this->d_context.getValue().getRoot())
-                    obj->save_object_as_sofa(component);
-            } else if (assist::sofaplugin::SofaContext::SPtr ctx = std::dynamic_pointer_cast<assist::sofaplugin::SofaContext>(*it)) {
-                if (!ctx->d_root.isConnected()) continue;
-                if (ctx->d_root.getValue().getRoot() == this->d_context.getValue().getRoot())
-                    ctx->save_object_as_sofa(component);
-            }
-        }
-
-        node->insertEndChild(component);
-    }
-
-};
-
 }
 
-
 namespace assist::core {
+
+static void load_sofa_root(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
+
+    sofa::core::objectmodel::BaseObjectDescription arg;
+    arg.setAttribute("type",c->Value());
+    for (auto it=c->attributes().cbegin();it!=c->attributes().cend();it++) {
+        arg.setAttribute(it->first,it->second);
+    }
+
+    if (c->Value() == "Node") {
+        auto child_ctx = sofa::simulation::graph::DAGNode::create(NULL,&arg);
+        if (child_ctx) {
+            ctx->addChild(child_ctx);
+            for (unsigned i=0;i<c->childs().size();i++) {
+                load_sofa_root(c->childs()[i],child_ctx.get());
+            }
+        }
+    } else {
+        auto sofa_object = sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
+
+        if (sofa_object) {
+            ctx->addObject(sofa_object);
+        }
+    }
+}
 
 template<>
 inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::TreeElement::SPtr e) {
@@ -204,39 +128,54 @@ inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::Tr
         } else setAttribute(it->first,it->second);
     }
 
-    core::Context * ctx = Context::getRootContext();
-
     for (unsigned i=0;i<e->childs().size();i++) {
         core::helper::TreeElement::SPtr child = e->childs()[i];
+        load_sofa_root(child,getValue().getRoot().get());
+    }
+}
 
-        if (child->Value() == std::string("Node")) {
-            assist::core::BaseObjectDescription arg;
-            arg.className = "SofaContext";
+static void save_sofa_root(core::helper::TreeElement::SPtr xml, sofa::simulation::Node::SPtr node) {
+    for (unsigned i= 0;i<node->object.size(); i++) {
+        sofa::core::objectmodel::BaseObject::SPtr sofa_object = node->object[i];
+        core::helper::TreeElement::SPtr save_child = core::helper::TreeElement::create(sofa_object->getClassName());
 
-            auto obj = core::TaskFactory::create(&arg);
-            if (obj==NULL) {
-                std::cerr << "Cannot create sofa context" << std::endl;
-                continue;
-            }
+        if (!sofa_object->getTemplateName().empty())
+            save_child->setAttribute("template",sofa_object->getTemplateName());
 
-            sofaplugin::SofaContext::SPtr sofa = std::dynamic_pointer_cast<sofaplugin::SofaContext>(obj);
-            if (sofa == NULL) {
-                std::cerr << "Error cannot create object with type " << arg.className << std::endl;
-                continue;
-            }
+        for (auto it=sofa_object->getDataFields().cbegin();it!=sofa_object->getDataFields().cend();it++) {
+            sofa::core::objectmodel::BaseData* data = *it;
 
-            ctx->addTask(sofa);
-            sofa->d_root.connect(this);
-            sofa->load_object_as_sofa(child);
-        } else {
-            sofaplugin::SofaObject::SPtr sofa = sofaplugin::SofaObject::createSofaObject(child);
-            if (sofa == NULL) continue;
-            ctx->addTask(sofa);
+            if (! data->isSet()) continue;
 
-            sofa->d_root.connect(this);
+            save_child->setAttribute(data->getName(),data->getValueString());
         }
+
+//        std::cout << "OBJ = " << getValue().getRoot()->object[i]->getName() << std::endl;
+
+        xml->insertEndChild(save_child);
     }
 
+
+    for (unsigned i= 0;i<node->child.size(); i++) {
+        sofa::simulation::Node::SPtr sofa_object = node->child[i];
+        core::helper::TreeElement::SPtr save_child = core::helper::TreeElement::create("Node");
+
+//        if (!sofa_object->getTemplateName().empty())
+//            save_child->setAttribute("template",sofa_object->getTemplateName());
+
+        for (auto it=sofa_object->getDataFields().cbegin();it!=sofa_object->getDataFields().cend();it++) {
+            sofa::core::objectmodel::BaseData* data = *it;
+
+            if (! data->isSet()) continue;
+
+            save_child->setAttribute(data->getName(),data->getValueString());
+        }
+
+        save_sofa_root(save_child,sofa_object);
+////        std::cout << "OBJ = " << getValue().getRoot()->object[i]->getName() << std::endl;
+
+        xml->insertEndChild(save_child);
+    }
 }
 
 template<>
@@ -247,17 +186,7 @@ inline void DataNode<assist::sofaplugin::SofaRoot>::save_object(core::helper::Tr
     component->setAttribute("name", getName());
     component->setAttribute("id",getId());
 
-    for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-        if (assist::sofaplugin::SofaObject::SPtr obj = std::dynamic_pointer_cast<assist::sofaplugin::SofaObject>(*it)) {
-            if (!obj->d_root.isConnected()) continue;
-            if (obj->d_root.getValue().getRoot() == this->getValue().getRoot())
-                obj->save_object_as_sofa(component);
-        } else if (assist::sofaplugin::SofaContext::SPtr ctx = std::dynamic_pointer_cast<assist::sofaplugin::SofaContext>(*it)) {
-            if (!ctx->d_root.isConnected()) continue;
-            if (ctx->d_root.getValue().getRoot() == this->getValue().getRoot())
-                ctx->save_object_as_sofa(component);
-        }
-    }
+    save_sofa_root(component,getValue().getRoot());
 
     node->insertEndChild(component);
 }
