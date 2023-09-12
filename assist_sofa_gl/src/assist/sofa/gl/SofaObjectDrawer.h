@@ -26,6 +26,7 @@ public:
 
 
     void draw( gl::BaseCamera * /*cam*/) override {
+        std::cout << "DRAW " << getThis()->getSofaObject()->getName() << std::endl;
         getThis()->getSofaObject()->draw(sofa::core::visual::VisualParams::defaultInstance());
     }
 };

@@ -130,6 +130,8 @@ inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::Tr
         core::helper::TreeElement::SPtr child = e->childs()[i];
         load_sofa_root(child,getValue().getRoot().get());
     }
+
+    sofa::simulation::getSimulation()->init(getValue().getRoot().get());
 }
 
 static void save_sofa_root(core::helper::TreeElement::SPtr xml, sofa::simulation::Node::SPtr node) {
