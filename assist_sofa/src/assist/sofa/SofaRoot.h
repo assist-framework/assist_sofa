@@ -19,6 +19,7 @@
 #include <sofa/simulation/MutationListener.h>
 #include <sofa/core/ObjectFactory.h>
 #include <assist/sofa/SofaFactory.h>
+#include <sofa/core/objectmodel/BaseObjectDescription.h>
 
 namespace assist::sofaplugin {
 
@@ -30,9 +31,9 @@ public:
 
     SofaRoot() {
         sofa::core::objectmodel::BaseObjectDescription desc;
+//        desc.setAttribute("name","root");
         m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
-        desc.setAttribute("name","root");
-        sofa::simulation::getSimulation()->init(m_node.get());
+//        sofa::simulation::getSimulation()->init(m_node.get());
         m_node->addListener(this);
     }
 
@@ -47,7 +48,7 @@ public:
         }
     }
 
-    void onEndAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) {
+    void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
         core::Context * ctx = core::Context::getRootContext();
 
         for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
@@ -59,11 +60,10 @@ public:
         auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNode(child)));
         SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
         if (!assist_sofa) return;
-        assist_sofa->setSofaId();
         ctx->addTask(assist_sofa);
     }
 
-    void onEndAddObject(sofa::simulation::Node * parent, sofa::core::objectmodel::BaseObject * child) {
+    void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
         core::Context * ctx = core::Context::getRootContext();
 
         for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
@@ -75,7 +75,6 @@ public:
         auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObject(child)));
         SofaObject::SPtr assist_sofa = std::dynamic_pointer_cast<SofaObject>(obj);
         if (!obj) return;
-        assist_sofa->setSofaId();
         ctx->addTask(assist_sofa);
     }
 
@@ -97,20 +96,19 @@ static void load_sofa_root(core::helper::TreeElement::SPtr c,sofa::simulation::N
         arg.setAttribute(it->first,it->second);
     }
 
+    if (! c->Attribute("name")) {
+        arg.setAttribute("name",core::ClassEntry::getDefaultName(c->Value()));
+    }
+
     if (c->Value() == "Node") {
         auto child_ctx = sofa::simulation::graph::DAGNode::create(NULL,&arg);
-        if (child_ctx) {
-            ctx->addChild(child_ctx);
-            for (unsigned i=0;i<c->childs().size();i++) {
-                load_sofa_root(c->childs()[i],child_ctx.get());
-            }
-        }
-    } else {
-        auto sofa_object = sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
+        if (! child_ctx) return;
 
-        if (sofa_object) {
-            ctx->addObject(sofa_object);
-        }
+        ctx->addChild(child_ctx);
+        for (unsigned i=0;i<c->childs().size();i++)
+            load_sofa_root(c->childs()[i],child_ctx.get());
+    } else {
+        sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
     }
 }
 
@@ -160,9 +158,6 @@ static void save_sofa_root(core::helper::TreeElement::SPtr xml, sofa::simulation
         sofa::simulation::Node::SPtr sofa_object = node->child[i];
         core::helper::TreeElement::SPtr save_child = core::helper::TreeElement::create("Node");
 
-//        if (!sofa_object->getTemplateName().empty())
-//            save_child->setAttribute("template",sofa_object->getTemplateName());
-
         for (auto it=sofa_object->getDataFields().cbegin();it!=sofa_object->getDataFields().cend();it++) {
             sofa::core::objectmodel::BaseData* data = *it;
 
@@ -172,7 +167,6 @@ static void save_sofa_root(core::helper::TreeElement::SPtr xml, sofa::simulation
         }
 
         save_sofa_root(save_child,sofa_object);
-////        std::cout << "OBJ = " << getValue().getRoot()->object[i]->getName() << std::endl;
 
         xml->insertEndChild(save_child);
     }

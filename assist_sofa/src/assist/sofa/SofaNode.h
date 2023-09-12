@@ -90,6 +90,7 @@ public:
         });
 
         m_nameCallback.addInput(&m_root->name);
+        m_nameCallback.addCallback([this]() { setSofaId(); });
 
         m_root->addListener(this);
     }
@@ -98,14 +99,20 @@ public:
     : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
     , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_root(root) {
+        setSofaId();
+
+        d_name.setValue(root->getName());
         d_name.addCallback([this](){
             m_root->setName(d_name.getValue());
         });
 
         m_nameCallback.addInput(&m_root->name);
+        m_nameCallback.addCallback([this]() { setSofaId(); });
 
         m_root->addListener(this);
     }
+
+
 
     inline void save_object(core::helper::TreeElement::SPtr component) override {
         if (d_sofa_object.isConnected()) return;
@@ -118,7 +125,9 @@ public:
     }
 
     void setSofaId() {
-//        d_name.setValue(getSofaObject()->getName());
+        if (getSofaObject()->getName() != getName())
+            setName(getSofaObject()->getName());
+
         if (getSofaObject()->getContext() == NULL) {
             setId((size_t) this);
         } else {

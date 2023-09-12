@@ -79,6 +79,7 @@ public:
     , m_object(obj) {
         setSofaId();
 
+        d_name.setValue(obj->getName());
         d_name.addCallback([this](){
             m_object->setName(d_name.getValue());
         });
@@ -94,7 +95,9 @@ public:
     }
 
     void setSofaId() {
-//        d_name.setValue(getSofaObject()->getName());
+        if (getSofaObject()->getName() != getName())
+            setName(getSofaObject()->getName());
+
         if (getSofaObject()->getContext() == NULL) {
             setId((size_t) this);
         } else {

@@ -34,9 +34,12 @@ public:
 
         sofa::core::objectmodel::BaseContext * ctx = NULL;//sofa::core::objectmodel::BaseContext::getDefault();
         sofa::core::objectmodel::BaseObject::SPtr obj = m_sofa_creator->createInstance(ctx,&arg);
-        if (obj) return core::BaseNode::SPtr(new SofaObject(obj));
+        if (! obj) return NULL;
+        obj->setName(getDefaultName());
 
-        return NULL;
+        core::BaseNode::SPtr res(new SofaObject(obj));
+//        res->setName(getDefaultName());
+        return res;
     }
 
 private:
@@ -51,8 +54,10 @@ public:
                        s->getTemplateName())
     , m_sofa(s) {}
 
-    virtual core::BaseNode::SPtr create() {
-        return core::BaseNode::SPtr(new SofaObject(m_sofa));
+    core::BaseNode::SPtr create() override {
+        core::BaseNode::SPtr res(new SofaObject(m_sofa));
+//        res->setName(m_sofa->getName());
+        return res;
     }
 
 private:
@@ -68,7 +73,9 @@ public:
     , m_sofa(s) {}
 
     virtual core::BaseNode::SPtr create() {
-        return core::BaseNode::SPtr(new SofaNode(m_sofa));
+        core::BaseNode::SPtr res(new SofaNode(m_sofa));
+//        res->setName(m_sofa->getName());
+        return res;
     }
 
 private:
