@@ -82,8 +82,8 @@ public:
     : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
     , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this) {
         sofa::core::objectmodel::BaseObjectDescription desc;
-        desc.setAttribute("name","root");
-        m_root = sofa::simulation::graph::DAGNode::create(NULL,&desc);
+        auto r = sofa::simulation::graph::DAGNode::create(NULL,&desc);
+        setRoot(r);
 
         d_name.addCallback([this](){
             m_root->setName(d_name.getValue());
@@ -91,14 +91,12 @@ public:
 
         m_nameCallback.addInput(&m_root->name);
         m_nameCallback.addCallback([this]() { setSofaId(); });
-
-        m_root->addListener(this);
     }
 
     SofaNode(sofa::simulation::Node::SPtr root)
     : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
-    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
-    , m_root(root) {
+    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this) {
+        setRoot(root);
         setSofaId();
 
         d_name.setValue(root->getName());
@@ -108,8 +106,6 @@ public:
 
         m_nameCallback.addInput(&m_root->name);
         m_nameCallback.addCallback([this]() { setSofaId(); });
-
-        m_root->addListener(this);
     }
 
 
@@ -142,6 +138,19 @@ public:
     void onEndAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child);
 
     void onEndAddObject(sofa::simulation::Node */*parent*/, sofa::core::objectmodel::BaseObject * child);
+
+    void setRoot(sofa::simulation::Node::SPtr r) {
+        m_root = r;
+        m_root->addListener(this);
+
+        for (unsigned i=0;i<m_root->object.size();i++) {
+            onEndAddObject(m_root.get(),m_root->object[i].get());
+        }
+
+        for (unsigned i=0;i<m_root->child.size();i++) {
+            onEndAddChild(m_root.get(),m_root->child[i].get());
+        }
+    }
 
 private:
     sofa::simulation::Node::SPtr m_root;

@@ -31,10 +31,8 @@ public:
 
     SofaRoot() {
         sofa::core::objectmodel::BaseObjectDescription desc;
-//        desc.setAttribute("name","root");
-        m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
-//        sofa::simulation::getSimulation()->init(m_node.get());
-        m_node->addListener(this);
+        auto node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
+        setRoot(node);
     }
 
     friend void operator<<(core::DataEvent_Init & init,SofaRoot & v) {
@@ -80,111 +78,21 @@ public:
 
     sofa::simulation::Node::SPtr getRoot() const override { return m_node; }
 
+    void setRoot(sofa::simulation::Node::SPtr r) {
+        m_node = r;
+        m_node->addListener(this);
+
+        for (unsigned i=0;i<m_node->object.size();i++) {
+            onEndAddObject(m_node.get(),m_node->object[i].get());
+        }
+
+        for (unsigned i=0;i<m_node->child.size();i++) {
+            onEndAddChild(m_node.get(),m_node->child[i].get());
+        }
+    }
+
 private:
-    sofa::simulation::graph::DAGNode::SPtr m_node;
+    sofa::simulation::Node::SPtr m_node;
 };
-
-}
-
-namespace assist::core {
-
-static void load_sofa_root(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
-
-    sofa::core::objectmodel::BaseObjectDescription arg;
-    arg.setAttribute("type",c->Value());
-    for (auto it=c->attributes().cbegin();it!=c->attributes().cend();it++) {
-        arg.setAttribute(it->first,it->second);
-    }
-
-    if (! c->Attribute("name")) {
-        arg.setAttribute("name",core::ClassEntry::getDefaultName(c->Value()));
-    }
-
-    if (c->Value() == "Node") {
-        auto child_ctx = sofa::simulation::graph::DAGNode::create(NULL,&arg);
-        if (! child_ctx) return;
-
-        ctx->addChild(child_ctx);
-        for (unsigned i=0;i<c->childs().size();i++)
-            load_sofa_root(c->childs()[i],child_ctx.get());
-    } else {
-        sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
-    }
-}
-
-template<>
-inline void DataNode<assist::sofaplugin::SofaRoot>::load_object(core::helper::TreeElement::SPtr e) {
-    for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
-        if (it->first == "classname") continue;
-        else if (it->first == "template") continue;
-        else if (it->first == "value") continue;
-        else if (it->first == "id") {
-            size_t id;
-            std::stringstream ss(it->second);
-            ss>>id;
-            setId(id);
-        } else setAttribute(it->first,it->second);
-    }
-
-    for (unsigned i=0;i<e->childs().size();i++) {
-        core::helper::TreeElement::SPtr child = e->childs()[i];
-        load_sofa_root(child,getValue().getRoot().get());
-    }
-
-    sofa::simulation::getSimulation()->init(getValue().getRoot().get());
-}
-
-static void save_sofa_root(core::helper::TreeElement::SPtr xml, sofa::simulation::Node::SPtr node) {
-    for (unsigned i= 0;i<node->object.size(); i++) {
-        sofa::core::objectmodel::BaseObject::SPtr sofa_object = node->object[i];
-        core::helper::TreeElement::SPtr save_child = core::helper::TreeElement::create(sofa_object->getClassName());
-
-        if (!sofa_object->getTemplateName().empty())
-            save_child->setAttribute("template",sofa_object->getTemplateName());
-
-        for (auto it=sofa_object->getDataFields().cbegin();it!=sofa_object->getDataFields().cend();it++) {
-            sofa::core::objectmodel::BaseData* data = *it;
-
-            if (! data->isSet()) continue;
-
-            save_child->setAttribute(data->getName(),data->getValueString());
-        }
-
-//        std::cout << "OBJ = " << getValue().getRoot()->object[i]->getName() << std::endl;
-
-        xml->insertEndChild(save_child);
-    }
-
-
-    for (unsigned i= 0;i<node->child.size(); i++) {
-        sofa::simulation::Node::SPtr sofa_object = node->child[i];
-        core::helper::TreeElement::SPtr save_child = core::helper::TreeElement::create("Node");
-
-        for (auto it=sofa_object->getDataFields().cbegin();it!=sofa_object->getDataFields().cend();it++) {
-            sofa::core::objectmodel::BaseData* data = *it;
-
-            if (! data->isSet()) continue;
-
-            save_child->setAttribute(data->getName(),data->getValueString());
-        }
-
-        save_sofa_root(save_child,sofa_object);
-
-        xml->insertEndChild(save_child);
-    }
-}
-
-template<>
-inline void DataNode<assist::sofaplugin::SofaRoot>::save_object(core::helper::TreeElement::SPtr node) {
-
-    core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("DataNode");
-    component->setAttribute("classname", getClassName().c_str());
-    component->setAttribute("name", getName());
-    component->setAttribute("id",getId());
-
-    save_sofa_root(component,getValue().getRoot());
-
-    node->insertEndChild(component);
-}
 
 }

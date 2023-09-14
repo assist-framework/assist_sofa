@@ -361,11 +361,6 @@ public:
         core::TaskNode::save_connection(component);
     }
 
-    void save_object_as_sofa(core::helper::TreeElement::SPtr node) {
-        core::TaskNode::save_object(node);
-    }
-
-
     static SofaObject::SPtr createSofaObject(core::helper::TreeElement::SPtr node);
 
 private:
