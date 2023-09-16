@@ -10,10 +10,70 @@
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/gl/DrawToolGL.h>
 
+namespace std {
+
+inline std::istream& operator>>(std::istream& in, std::map<std::string,bool> & map)
+{
+    std::string tempVal;
+
+    while(std::getline(in, tempVal, ' '))
+    {
+        map[tempVal] = true;
+    }
+    return in;
+}
+
+inline std::ostream& operator<<(std::ostream& out, const std::map<std::string,bool>& map)
+{
+    for(auto item : map)
+        if(item.second)
+            out<<item.first<<" ";
+    return out;
+}
+
+}
+
 namespace assist::sofaplugin {
 
 class SofaObjectDrawer : public gl::VisualModel<SofaObject > {
 public:
+
+    core::Params<std::map<std::string,bool> > d_params;
+
+    SofaObjectDrawer()
+    : d_params(initParams(&d_params , "VisualFlags",  "Visual Params")) {
+        std::map<std::string,bool> & flags = d_params.beginEdit();
+
+        flags["showVisualModels"] = false;
+        flags["showBehaviorModels"] = false;
+        flags["showForceFields"] = false;
+        flags["showInteractionForceFields"] = false;
+        flags["showCollisionModels"] = false;
+        flags["showBoundingCollisionModels"] = false;
+        flags["showVisualMappings"]   = false;
+        flags["showMechanicalMappings"] = false;
+        flags["showOptions"]   = false;
+        flags["showAdvancedRendering"] = false;
+        flags["showWireFrame"] = false;
+        flags["showNormals"]   = false;
+
+        d_params.endEdit();
+    }
+
+    bool getFlag(const std::string & str) {
+        const std::map<std::string,bool> & flags = d_params.getValue();
+        auto it = flags.find(str);
+        if (it==flags.cend()) return false;
+        return it->second;
+    }
+
+
+    void setFlag(const std::string & str, bool flag) {
+        std::map<std::string,bool> & flags = d_params.beginEdit();
+        auto it = flags.find(str);
+        if (it==flags.cend()) return;
+         it->second = flag;
+    }
 
     void computeBBox(assist::gl::BoundingBox & bbox) override {
         getThis()->getSofaObject()->computeBBox(sofa::core::ExecParams::defaultInstance());
@@ -29,7 +89,7 @@ public:
     void draw( gl::BaseCamera * /*cam*/) override {
         sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
-        vparams->drawTool() = &m_drawTools;
+        vparams->drawTool() = getDrawTools();
         vparams->setSupported(sofa::core::visual::API_OpenGL);
 
 //        glClearDepth(1.0);
@@ -46,13 +106,28 @@ public:
 
 //                sofa::simulation::getSimulation()->updateVisual(root.get());
 
+        vparams->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
+        vparams->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
+        vparams->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+        vparams->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
+        vparams->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
+        vparams->displayFlags().setShowMappings(getFlag("showMappings"));
+        vparams->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
+        vparams->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
+        vparams->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
+        vparams->displayFlags().setShowNormals(getFlag("showNormals"));
+
         vparams->update();
 
         getThis()->getSofaObject()->draw(vparams);
     }
 
+    static sofa::gl::DrawToolGL * getDrawTools() {
+        static sofa::gl::DrawToolGL s_drawTools;
+        return &s_drawTools;
+    }
+
 private:
-    sofa::gl::DrawToolGL m_drawTools;
 };
 
 }
