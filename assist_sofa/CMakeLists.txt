@@ -41,6 +41,7 @@ find_package(Sofa.Component.Constraint.Lagrangian REQUIRED)
 find_package(Sofa.Component.StateContainer REQUIRED)
 find_package(Sofa.Component.Topology.Container.Grid REQUIRED)
 find_package(Sofa.Component.Topology.Mapping REQUIRED)
+find_package(Sofa.Component.AnimationLoop REQUIRED)
 
 find_package(assist_core REQUIRED)
 
@@ -64,6 +65,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.StateContainer
     Sofa.Component.Topology.Container.Grid
     Sofa.Component.Topology.Mapping
+    Sofa.Component.AnimationLoop
     assist_core
     
 )

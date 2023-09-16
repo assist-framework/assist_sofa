@@ -33,7 +33,8 @@ public:
 
     void draw_menu(gl::GLRenderingFrame *) override {
         find_root();
-        if(! m_root.lock()) {
+        auto r = m_root.lock();
+        if( ! r) {
             ImGui::Text("Cannot find sofaRoot");
             return;
         }
@@ -56,7 +57,7 @@ public:
             step();
         }
 
-        internal_draw();
+        internal_draw(r);
     }
 
     void step() {
@@ -72,10 +73,7 @@ public:
 
 
 
-    void internal_draw() {
-        auto r = m_root.lock();
-        if( ! r) return;
-
+    void internal_draw(core::DataNode<SofaRoot>::SPtr r) {
         sofa::simulation::Node::SPtr root = r->getValue().getRoot();
         if (root == NULL) return;
 
