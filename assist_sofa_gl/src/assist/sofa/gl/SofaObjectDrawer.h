@@ -44,7 +44,7 @@ public:
     : d_params(initParams(&d_params , "VisualFlags",  "Visual Params")) {
         std::map<std::string,bool> & flags = d_params.beginEdit();
 
-        flags["showVisualModels"] = false;
+        flags["showVisualModels"] = true;
         flags["showBehaviorModels"] = false;
         flags["showForceFields"] = false;
         flags["showInteractionForceFields"] = false;
@@ -109,6 +109,8 @@ public:
         vparams->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
         vparams->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
         vparams->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+        vparams->displayFlags().setShowForceFields(getFlag("showForceFields"));
+
         vparams->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
         vparams->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
         vparams->displayFlags().setShowMappings(getFlag("showMappings"));

@@ -18,12 +18,14 @@ public:
     SofaVisualParamsWidget(typename DATA::WPtr p)
     : Inherit(p) {}
 
-    void internal_draw(DATA * data, float , float ) override
-    {
-
-        for(auto it=data->beginEdit().begin(); it != data->beginEdit().end(); ++it )
-          ImGui::Checkbox(it->first.c_str(), &it->second);
-
+    void internal_draw(DATA * data, float , float ) override {
+        ImGui::PushID(this);
+        for(auto it=data->beginEdit().begin(); it != data->beginEdit().end(); ++it ) {
+            bool b = it->second;
+            ImGui::Checkbox(it->first.c_str(), &b);
+            it->second = b;
+        }
+        ImGui::PopID();
     }
 };
 
