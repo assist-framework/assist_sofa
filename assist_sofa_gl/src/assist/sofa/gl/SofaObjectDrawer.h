@@ -9,6 +9,7 @@
 #include <assist/gl/camera/BaseCamera.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/gl/DrawToolGL.h>
+#include <sofa/core/visual/VisualModel.h>
 
 namespace std {
 
@@ -121,7 +122,12 @@ public:
 
         vparams->update();
 
-        getThis()->getSofaObject()->draw(vparams);
+        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject().get();
+        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+            v->drawVisual(vparams);
+        }
+
+        sofa->draw(vparams);
     }
 
     static sofa::gl::DrawToolGL * getDrawTools() {
