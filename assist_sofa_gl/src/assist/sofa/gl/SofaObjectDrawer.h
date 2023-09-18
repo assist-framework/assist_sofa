@@ -39,11 +39,11 @@ namespace assist::sofaplugin {
 class SofaObjectDrawer : public gl::VisualModel<SofaObject > {
 public:
 
-    core::Params<std::map<std::string,bool> > d_params;
+    core::Params<std::map<std::string,bool> > d_visualParams;
 
     SofaObjectDrawer()
-    : d_params(initParams(&d_params , "VisualFlags",  "Visual Params")) {
-        std::map<std::string,bool> & flags = d_params.beginEdit();
+    : d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params")) {
+        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
 
         flags["showVisualModels"] = true;
         flags["showBehaviorModels"] = false;
@@ -51,18 +51,19 @@ public:
         flags["showInteractionForceFields"] = false;
         flags["showCollisionModels"] = false;
         flags["showBoundingCollisionModels"] = false;
-        flags["showVisualMappings"]   = false;
+        flags["showMapping"]   = false;
+        flags["showMappings"]   = false;
         flags["showMechanicalMappings"] = false;
         flags["showOptions"]   = false;
         flags["showAdvancedRendering"] = false;
         flags["showWireFrame"] = false;
         flags["showNormals"]   = false;
 
-        d_params.endEdit();
+        d_visualParams.endEdit();
     }
 
     bool getFlag(const std::string & str) {
-        const std::map<std::string,bool> & flags = d_params.getValue();
+        const std::map<std::string,bool> & flags = d_visualParams.getValue();
         auto it = flags.find(str);
         if (it==flags.cend()) return false;
         return it->second;
@@ -70,7 +71,7 @@ public:
 
 
     void setFlag(const std::string & str, bool flag) {
-        std::map<std::string,bool> & flags = d_params.beginEdit();
+        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
         auto it = flags.find(str);
         if (it==flags.cend()) return;
          it->second = flag;
@@ -114,6 +115,7 @@ public:
 
         vparams->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
         vparams->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
+        vparams->displayFlags().setShowMapping(getFlag("showMapping"));
         vparams->displayFlags().setShowMappings(getFlag("showMappings"));
         vparams->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
         vparams->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));

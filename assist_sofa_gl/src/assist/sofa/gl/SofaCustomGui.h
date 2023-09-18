@@ -7,6 +7,8 @@
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLRenderingMenuFactory.h>
 #include <assist/sofa/SofaRoot.h>
+#include <assist/sofa/gl/SofaObjectDrawer.h>
+#include <assist/gl/GLRenderingFrame.h>
 
 namespace assist::sofaplugin {
 
@@ -15,7 +17,22 @@ public:
 
     SofaCustomGui()
     : m_root(std::weak_ptr<core::DataNode<SofaRoot> >())
-    {}
+    , m_height(400)
+    {
+        showVisualModels = true;
+        showBehaviorModels = false;
+        showInteractionForceFields = false;
+        showForceFields = false;
+
+        showCollisionModels = false;
+        showBoundingCollisionModels = false;
+        showMapping = false;
+        showMappings = false;
+        showMechanicalMappings = false;
+        showAdvancedRendering = false;
+        showWireFrame = false;
+        showNormals = false;
+    }
 
     virtual ~SofaCustomGui() {
         core::helper::Scheduler::removeScheduler(this);
@@ -31,15 +48,28 @@ public:
         }
     }
 
-    void draw_menu(gl::GLRenderingFrame *) override {
+    void draw_menu(gl::GLRenderingFrame * frame) override {
+//        ImGui::BeginTabBar("SofaTabBar",ImGuiTabBarFlags_Reorderable);
+
+//        bool open_sofa = true;
+
+//        if (ImGui::BeginTabItem("Simulation", &open_sofa)) {
+//            drawSofaGUI();
+//            ImGui::EndTabItem();
+//        }
+
+//        bool display_flag = true;
+//        if (ImGui::BeginTabItem("Display Flags", &display_flag)) {
+//            drawDisplayFlags(frame);
+//            ImGui::EndTabItem();
+//        }
+
+//        ImGui::EndTabBar();
+
         find_root();
-        auto r = m_root.lock();
-        if( ! r) {
-            ImGui::Text("Cannot find sofaRoot");
-            return;
-        }
 
 
+        ImGui::BeginChild("Animation", ImVec2(0, 40),true);
         bool animating = core::helper::Scheduler::hasSchedulingData(this);
 
         if (animating) {
@@ -56,24 +86,52 @@ public:
         if (ImGui::Button("Step")) {
             step();
         }
+        ImGui::EndChild();
 
-        internal_draw(r);
+        visual::Splitter("##Selection_Splitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
+        m_bottom_height=ImGui::GetContentRegionAvail().y - m_height;
+        ImGui::BeginChild("Simulation", ImVec2(0, m_height),false);
+            drawSofaGUI();
+        ImGui::EndChild();
+
+        ImGui::BeginChild("Display Flags", ImVec2(0, m_bottom_height),false);
+            drawDisplayFlags(frame);
+        ImGui::EndChild();
     }
 
-    void step() {
+    inline void updateFlags(gl::GLRenderingFrame * frame, const char * str, bool * flag) {
+        if (ImGui::Checkbox(str,flag)) {
+            for (auto it=frame->getContext()->getVisualModelFromContext().cbegin();it!=frame->getContext()->getVisualModelFromContext().cend();it++) {
+                if (SofaObjectDrawer * sofa = dynamic_cast<SofaObjectDrawer*>(*it)) {
+                    sofa->d_visualParams.beginEdit()[str] = *flag;
+                    sofa->d_visualParams.endEdit();
+                }
+            }
+        }
+    }
+
+    void drawDisplayFlags(gl::GLRenderingFrame * frame) {
+        updateFlags(frame,"showVisualModels",&showVisualModels);
+        updateFlags(frame,"showBehaviorModels",&showBehaviorModels);
+        updateFlags(frame,"showInteractionForceFields",&showInteractionForceFields);
+        updateFlags(frame,"showForceFields",&showForceFields);
+        updateFlags(frame,"showCollisionModels",&showCollisionModels);
+        updateFlags(frame,"showBoundingCollisionModels",&showBoundingCollisionModels);
+        updateFlags(frame,"showMapping",&showMapping);
+        updateFlags(frame,"showMappings",&showMappings);
+        updateFlags(frame,"showMechanicalMappings",&showMechanicalMappings);
+        updateFlags(frame,"showAdvancedRendering",&showAdvancedRendering);
+        updateFlags(frame,"showWireFrame",&showWireFrame);
+        updateFlags(frame,"showNormals",&showNormals);
+    }
+
+    void drawSofaGUI() {
         auto r = m_root.lock();
-        if( ! r) return;
-        sofa::simulation::Node::SPtr root = r->getValue().getRoot();
-        if (root == NULL) return;
+        if( ! r) {
+            ImGui::Text("Cannot find sofaRoot");
+            return;
+        }
 
-        sofa::simulation::getSimulation()->animate(root.get(),
-                                                   root->getDt());
-    }
-
-
-
-
-    void internal_draw(core::DataNode<SofaRoot>::SPtr r) {
         sofa::simulation::Node::SPtr root = r->getValue().getRoot();
         if (root == NULL) return;
 
@@ -99,6 +157,16 @@ public:
                 m_viewer.erase(f_it);
             }
         }
+    }
+
+    void step() {
+        auto r = m_root.lock();
+        if( ! r) return;
+        sofa::simulation::Node::SPtr root = r->getValue().getRoot();
+        if (root == NULL) return;
+
+        sofa::simulation::getSimulation()->animate(root.get(),
+                                                   root->getDt());
     }
 
     void addTreeObjects(sofa::core::objectmodel::BaseNode * node, float width, bool addTreeNode = true)
@@ -162,6 +230,21 @@ public:
 private:
     std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
     std::weak_ptr<core::DataNode<SofaRoot> > m_root;
+    float m_height,m_bottom_height;
+
+    bool showVisualModels;
+    bool showBehaviorModels;
+    bool showInteractionForceFields;
+    bool showForceFields;
+
+    bool showCollisionModels;
+    bool showBoundingCollisionModels;
+    bool showMapping;
+    bool showMappings;
+    bool showMechanicalMappings;
+    bool showAdvancedRendering;
+    bool showWireFrame;
+    bool showNormals;
 };
 
 }
