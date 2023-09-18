@@ -95,16 +95,16 @@ public:
         vparams->setSupported(sofa::core::visual::API_OpenGL);
 
 //        glClearDepth(1.0);
-        if(!glIsEnabled(GL_LIGHTING))
-            glEnable(GL_LIGHTING);
-        if(!glIsEnabled(GL_DEPTH_TEST))
-            glEnable(GL_DEPTH_TEST) ;
+//        if(!glIsEnabled(GL_LIGHTING))
+//            glEnable(GL_LIGHTING);
+//        if(!glIsEnabled(GL_DEPTH_TEST))
+//            glEnable(GL_DEPTH_TEST) ;
 
 
-        glShadeModel(GL_SMOOTH);
-        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-        glColor4f(1, 1, 1, 1);
-        glDisable(GL_COLOR_MATERIAL);
+//        glShadeModel(GL_SMOOTH);
+//        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+//        glColor4f(1, 1, 1, 1);
+//        glDisable(GL_COLOR_MATERIAL);
 
 //                sofa::simulation::getSimulation()->updateVisual(root.get());
 
@@ -126,7 +126,12 @@ public:
 
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject().get();
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+            v->updateVisual();
+//            v->updateInternal();
+//            v->drawShadow(vparams);
+//            v->drawTransparent(vparams);
             v->drawVisual(vparams);
+
         }
 
         sofa->draw(vparams);
