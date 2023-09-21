@@ -9,6 +9,7 @@
 #include <assist/sofa/SofaRoot.h>
 #include <assist/sofa/gl/SofaObjectDrawer.h>
 #include <assist/gl/GLRenderingFrame.h>
+#include <assist/gl/interaction/InteractionFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -18,6 +19,7 @@ public:
     SofaCustomGui()
     : m_root(std::weak_ptr<core::DataNode<SofaRoot> >())
     , m_height(400)
+    , m_freq(0)
     {
         showVisualModels = true;
         showBehaviorModels = false;
@@ -69,8 +71,14 @@ public:
         find_root();
 
 
-        ImGui::BeginChild("Animation", ImVec2(0, 40),true);
+        ImGui::BeginChild("Animation", ImVec2(0, 85),true);
         bool animating = core::helper::Scheduler::hasSchedulingData(this);
+
+        if (ImGui::InputDouble("Freq",&m_freq)) {
+            if (animating) {
+                core::helper::Scheduler::getSchedulingData(this)->m_desiredEllapsedTime = m_freq;
+            }
+        }
 
         if (animating) {
             if (ImGui::Button("Stop")) {
@@ -78,7 +86,7 @@ public:
             }
         } else {
             if (ImGui::Button("Animate")) {
-                core::helper::Scheduler::addScheduler(this, "Animate", std::bind(&SofaCustomGui::step,this));
+                core::helper::Scheduler::addScheduler(this, "Animate", std::bind(&SofaCustomGui::step,this),m_freq);
             }
         }
 
@@ -86,6 +94,19 @@ public:
         if (ImGui::Button("Step")) {
             step();
         }
+
+        ImGui::PushItemWidth(ImGui::CalcTextSize("Interaction").x * 1.5);
+        unsigned item_current_idx_interaction = frame->d_interaction.getValue().getSelectedIndex();
+
+        bool hasSelected_interaction = visual::comboSelection(gl::InteractionFactory::getRegisteredKeys(),item_current_idx_interaction,std::string("Interaction type"));
+        if(hasSelected_interaction && (frame->d_interaction.getValue().getSelectedIndex() != item_current_idx_interaction))
+        {
+            frame->d_interaction.beginEdit().setSelectedIndex(item_current_idx_interaction);
+            frame->d_interaction.endEdit();
+        }
+
+        ImGui::PopItemWidth();
+
         ImGui::EndChild();
 
         visual::Splitter("##Selection_Splitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
@@ -245,6 +266,8 @@ private:
     bool showAdvancedRendering;
     bool showWireFrame;
     bool showNormals;
+
+    double m_freq;
 };
 
 }

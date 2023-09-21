@@ -10,26 +10,123 @@
 #include <GL/gl.h>
 #include <assist/gl/GLContext.h>
 #include <assist/sofa/SofaRoot.h>
+#include <sofa/core/behavior/BaseForceField.h>
+#include <sofa/core/visual/VisualParams.h>
 
 namespace assist::sofaplugin {
+
+
+class MouseForceField : public sofa::core::behavior::BaseForceField {
+public:
+    SOFA_CLASS(MouseForceField,sofa::core::behavior::BaseForceField);
+
+    MouseForceField(const sofa::type::Vec3d & o,const sofa::type::Vec3d & d)
+    : m_picked_origin(o)
+    , m_picked_dir(d)
+    , m_state(NULL) {
+        setName("MouseForceField");
+    }
+
+    void addForce(const sofa::core::MechanicalParams* /*mparams*/, sofa::core::MultiVecDerivId fId ) override {
+        std::cout << "ADD FORCE : " << m_force.size() << std::endl;
+//        m_state->addFromBuffer(fId.getId(m_state),m_force.data(),m_force.size());
+    }
+
+    void addDForce(const sofa::core::MechanicalParams* mparams, sofa::core::MultiVecDerivId dfId ) override {
+
+    }
+
+    SReal getPotentialEnergy( const sofa::core::MechanicalParams* /*mparams*/) const override { return 0.0; }
+
+    void addKToMatrix(const sofa::core::MechanicalParams* mparams, const sofa::core::behavior::MultiMatrixAccessor* matrix ) override {
+
+    }
+
+//    void activate(sofa::core::behavior::BaseMechanicalState * m, int i) {
+//        std::cout << "ACTIVATE" << std::endl;
+//        m_state = m;
+//        m_indice = i;
+//        m_state->getContext()->addObject(this);
+
+//        m_force.clear();
+//        m_force.resize(m_state->getSize() * m_state->getDerivDimension());
+
+//        for (unsigned i=0;i<m_state->getSize();i+=m_state->getDerivDimension()) {
+//            m_force[i + 1] = 10.0;
+//        }
+//    }
+
+//    void deactivate() {
+//        if (getContext()) getContext()->removeObject(this);
+//        m_state = NULL;
+//        m_indice = -1;
+//    }
+
+    void draw(const sofa::core::visual::VisualParams * vparams) {
+//        std::cout << "DRAW" << std::endl;
+
+//                std::cout << "TEST = " << m_test << std::endl;
+        if (m_state) {
+            sofa::type::Vec3d p(m_state->getPX(m_indice),m_state->getPY(m_indice),m_state->getPZ(m_indice));
+            vparams->drawTool()->drawSphere(p, 0.5);
+        }
+
+//        vparams->drawTool()->drawSphere(m_picked_dir, 0.5);
+//        vparams->drawTool()->drawSphere(m_picked_dir + m_picked_origin * 2, 0.5);
+    }
+
+
+
+    void addToSofa(sofa::core::behavior::BaseMechanicalState * s, int i) {
+        if (s == NULL) return;
+
+        m_indice = i;
+
+        if (m_state == s) return; // nothing to do
+
+        if (getContext() != NULL && getContext() != s->getContext())
+            getContext()->removeObject(this);
+
+        m_state = s;
+
+        if (getContext() != m_state->getContext())
+            m_state->getContext()->addObject(this);
+    }
+
+    void removeFromSofa() {
+        if (getContext()) {
+            std::cout << "REMOVE OBJECT" << std::endl;
+            getContext()->removeObject(this);
+        }
+
+        m_state = NULL;
+        m_indice = -1;
+    }
+
+private:
+    int m_indice;
+    std::vector<double> m_force;
+
+    const sofa::type::Vec3d & m_picked_origin;
+    const sofa::type::Vec3d & m_picked_dir;
+    sofa::core::behavior::BaseMechanicalState * m_state;
+};
 
 class PickingVisitor : public sofa::simulation::Visitor {
 public:
 
-    PickingVisitor(sofa::type::Vec3d orig,sofa::type::Vec3d dir,bool can_map)
-    : sofa::simulation::Visitor(sofa::core::ExecParams::defaultInstance()) {
-        m_state = NULL;
+    PickingVisitor(const sofa::type::Vec3d & o,const sofa::type::Vec3d & d)
+    : sofa::simulation::Visitor(sofa::core::ExecParams::defaultInstance())
+    , m_picked_origin(o)
+    , m_picked_dir(d)
+    , m_state(NULL)
+    , m_index(-1) {
         m_mindist = std::numeric_limits<double>::max();
-        m_indice = -1;
-        m_picked_origin = orig;
-        m_picked_dir = dir;
-        m_can_map = can_map;
     }
 
     void try_picking(sofa::core::behavior::BaseMechanicalState * mstate) {
         double dotmargin = 0.9995;
 
-        std::cout << "try_picking size = " << mstate->getSize() << std::endl;
         for (unsigned int i=0;i<mstate->getSize();++i) {
             sofa::type::Vec3d p(mstate->getPX(i),mstate->getPY(i),mstate->getPZ(i));
             p -= m_picked_origin;
@@ -40,98 +137,113 @@ public:
             if (pdot / pdist > dotmargin && dist < m_mindist) {
                 m_mindist = dist;
                 m_state = mstate;
-                m_indice = i;
-                return;
+                m_index = i;
             }
         }
     }
 
     sofa::simulation::Visitor::Result processNodeTopDown(sofa::simulation::Node* node) {
-        for_each(this, node, node->object, &PickingVisitor::processObject);
+        for_each(this, node, node->mechanicalState, &PickingVisitor::processMstate);
         return sofa::simulation::Visitor::RESULT_CONTINUE;
     }
 
-    sofa::simulation::Visitor::Result processObject(sofa::simulation::Node */*node*/, sofa::core::objectmodel::BaseObject* obj) {
-        if (sofa::core::behavior::BaseMechanicalState * s = dynamic_cast<sofa::core::behavior::BaseMechanicalState *>(obj)) {
-//            if (m_can_map || s->isMechanical())
-            {
-                std::cout << "FIND " << s->getName() << std::endl;
+    sofa::simulation::Visitor::Result processMstate(sofa::simulation::Node */*node*/, sofa::core::behavior::BaseMechanicalState * obj) {
+        try_picking(obj);
 
-                try_picking(s);
-
-                if (m_state==NULL) return sofa::simulation::Visitor::RESULT_CONTINUE;
-                else return sofa::simulation::Visitor::RESULT_PRUNE;
-            }
-        }
-
-        return sofa::simulation::Visitor::RESULT_CONTINUE;
+//        if ()
+//            return sofa::simulation::Visitor::RESULT_PRUNE;
+//        else
+            return sofa::simulation::Visitor::RESULT_CONTINUE;
     }
 
     sofa::core::behavior::BaseMechanicalState * getPickedState() {
         return m_state;
     }
 
-    int getIndice() {
-        return m_indice;
+    int getPickedIndex() {
+        return m_index;
     }
 
 private :
+    const sofa::type::Vec3d & m_picked_origin;
+    const sofa::type::Vec3d & m_picked_dir;
     sofa::core::behavior::BaseMechanicalState * m_state;
+    int m_index;
     double m_mindist;
-    int m_indice;
-    bool m_can_map;
-    sofa::type::Vec3d m_picked_origin;
-    sofa::type::Vec3d m_picked_dir;
 };
 
 class SofaSpringInteraction : public gl::BaseInteraction {
 public:
 
-    SofaSpringInteraction()
-    {}
+    SofaSpringInteraction() {
+        m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>(m_picked_origin,m_picked_dir);
 
-    void create_picking_forcefield() {
         for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
             if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
+                root->getValue().getRoot()->addObject(m_mouse_forcefield);
+            }
+        }
+    }
 
-                std::cout << "SEARCH STATE" << std::endl;
-                PickingVisitor v(picked_origin,picked_dir,true);
+    virtual ~SofaSpringInteraction() {
+        m_mouse_forcefield->removeFromSofa();
+    }
+
+    void add_picking_to_sofa() {
+        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
+            if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
+                PickingVisitor v(m_picked_origin,m_picked_dir);
                 v.execute(root->getValue().getRoot().get());
-                if (v.getPickedState() == NULL) return;
 
-                std::cout << "GRAB " << v.getPickedState()->getName() << std::endl;
-//                Node * node = dynamic_cast<Node *>(v.getPickedState()->getContext());
-//                node->attach(&pickingForceField);
-//                pickingForceField.d_index.setValue(v.getIndice());
-//                pickingForceField.d_force.setValue(TVec3());
-
-                return;
+                if (v.getPickedState()) {
+                    m_mouse_forcefield->addToSofa(v.getPickedState(),
+                                                  v.getPickedIndex());
+                }
             }
         }
     }
 
     void mouseLeftPressed(int x, int y) override {
+        std::cout << "CLICK " << x << " " << y << std::endl;
         update_picking_org(x,y);
-        create_picking_forcefield();
-
+        add_picking_to_sofa();
     }
 
     void mouseRightPressed(int /*x*/, int /*y*/) override {}
 
-    void mouseLeftReleased() override {}
+    void mouseLeftReleased() override {
+//        m_mouse_forcefield->removeFromSofa();
+    }
 
     void mouseRightReleased() override {}
 
     void mouseMoveEvent(int x, int y) override {
         update_picking_org(x,y);
-        updatePickingForce();
     }
 
     virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
-    void update_picking_org(int x, int y) {
-        if (getContext()->getCamera() == NULL) return;
 
+
+//    void updatePickingForce() {
+//        if (m_mouse_forcefield->getContext() == NULL) return;
+
+//        const std::vector<TVec3> & pos = pickingForceField.getContext()->getMstate()->get(VecID::position);
+//        if (pickingForceField.d_index.getValue() == -1) return;
+
+//        sofa::type::Vec3d particle = pos[pickingForceField.d_index.getValue()];
+//        pickingForceField.d_force.setValue(picked_origin + picked_dir * (particle-picked_origin).dot(picked_dir) - particle);
+//    }
+
+//    void stopForcePicking() {
+//        if (pickingForceField.getContext() == NULL) return;
+//        pickingForceField.d_index.setValue(-1);
+//        Node * node = dynamic_cast<Node *>(pickingForceField.getContext());
+//        node->detach(&pickingForceField);
+//    }
+
+
+    void update_picking_org(int x, int y) {
         double viewmatrix[16];
         glGetDoublev(GL_MODELVIEW_MATRIX,viewmatrix);
         double projmatrix[16];
@@ -141,37 +253,21 @@ public:
         double obj_x = 0, obj_y = 0, obj_z = 0;
         gluUnProject(x, viewport[3]-y, 0, viewmatrix, projmatrix, viewport, &obj_x, &obj_y, &obj_z);
 
-        picked_origin = sofa::type::Vec3d(getContext()->getCamera()->getPosition().data());
+        m_picked_origin = sofa::type::Vec3d(getContext()->getCamera()->getPosition().data());
 
 //        std::cout << " x " << x << " " << y << " " << viewport[2] << " " << viewport[3] << std::endl;
 //        std::cout << picked_origin << std::endl;
-        picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - picked_origin;
+        m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_picked_origin;
 
 //        std::cout << picked_dir << std::endl;
-        picked_dir.normalize();
+        m_picked_dir.normalize();
     }
-
-    void updatePickingForce() {
-//        if (pickingForceField.getContext() == NULL) return;
-
-//        const std::vector<TVec3> & pos = pickingForceField.getContext()->getMstate()->get(VecID::position);
-//        if (pickingForceField.d_index.getValue() == -1) return;
-
-//        TVec3 particle = pos[pickingForceField.d_index.getValue()];
-//        pickingForceField.d_force.setValue(picked_origin + picked_dir * (particle-picked_origin).dot(picked_dir) - particle);
-    }
-
-//    void stopForcePicking() {
-//        if (pickingForceField.getContext() == NULL) return;
-//        pickingForceField.d_index.setValue(-1);
-//        Node * node = dynamic_cast<Node *>(pickingForceField.getContext());
-//        node->detach(&pickingForceField);
-//    }
 
 private:
-    bool m_start_click;
-    sofa::type::Vec3d picked_origin;
-    sofa::type::Vec3d picked_dir;
+    sofa::type::Vec3d m_picked_origin;
+    sofa::type::Vec3d m_picked_dir;
+    MouseForceField::SPtr m_mouse_forcefield;
+
 };
 
 }
