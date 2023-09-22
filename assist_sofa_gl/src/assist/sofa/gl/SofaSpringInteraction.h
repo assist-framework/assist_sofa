@@ -14,6 +14,7 @@
 #include <sofa/core/visual/VisualParams.h>
 #include <assist/core/visual/ImGuiWindow.h>
 #include <assist/core/visual/imgui.h>
+#include <sofa/core/MechanicalParams.h>
 
 namespace assist::sofaplugin {
 
@@ -22,8 +23,11 @@ class MouseForceField : public sofa::core::behavior::BaseForceField {
 public:
     SOFA_CLASS(MouseForceField,sofa::core::behavior::BaseForceField);
 
+    sofa::core::objectmodel::Data<double> d_stiffness;
+
     MouseForceField(const sofa::type::Vec3d & o,const sofa::type::Vec3d & d)
-    : m_picked_origin(o)
+    : d_stiffness(initData(&d_stiffness, 1.0, "stiffness", "stiffness of the sptring"))
+    , m_picked_origin(o)
     , m_picked_dir(d)
     , m_state(NULL) {
         setName("MouseForceField");
@@ -36,15 +40,21 @@ public:
 
         sofa::type::Vec3d force = m_picked_origin + m_picked_dir * dot(particle-m_picked_origin,m_picked_dir) - particle;
 
-        m_force[m_indice*m_state->getDerivDimension() + 0] = force[0] * 10;
-        m_force[m_indice*m_state->getDerivDimension() + 1] = force[1] * 10;
-        m_force[m_indice*m_state->getDerivDimension() + 2] = force[2] * 10;
+        m_force[m_indice*m_state->getDerivDimension() + 0] = force[0] * d_stiffness.getValue();
+        m_force[m_indice*m_state->getDerivDimension() + 1] = force[1] * d_stiffness.getValue();
+        m_force[m_indice*m_state->getDerivDimension() + 2] = force[2] * d_stiffness.getValue();
 
         m_state->addFromBuffer(fId.getId(m_state),m_force.data(),m_force.size());
     }
 
     void addDForce(const sofa::core::MechanicalParams* mparams, sofa::core::MultiVecDerivId dfId ) override {
+        if (m_state == NULL) return;
 
+        m_dforce[m_indice*m_state->getDerivDimension() + 0] = d_stiffness.getValue() * mparams->kFactor();
+        m_dforce[m_indice*m_state->getDerivDimension() + 1] = d_stiffness.getValue() * mparams->kFactor();
+        m_dforce[m_indice*m_state->getDerivDimension() + 2] = d_stiffness.getValue() * mparams->kFactor();
+
+        m_state->addFromBuffer(dfId.getId(m_state),m_dforce.data(),m_dforce.size());
     }
 
     SReal getPotentialEnergy( const sofa::core::MechanicalParams* /*mparams*/) const override { return 0.0; }
@@ -53,37 +63,12 @@ public:
 
     }
 
-//    void activate(sofa::core::behavior::BaseMechanicalState * m, int i) {
-//        std::cout << "ACTIVATE" << std::endl;
-//        m_state = m;
-//        m_indice = i;
-//        m_state->getContext()->addObject(this);
-
-//        m_force.clear();
-//        m_force.resize(m_state->getSize() * m_state->getDerivDimension());
-
-//        for (unsigned i=0;i<m_state->getSize();i+=m_state->getDerivDimension()) {
-//            m_force[i + 1] = 10.0;
-//        }
-//    }
-
-//    void deactivate() {
-//        if (getContext()) getContext()->removeObject(this);
-//        m_state = NULL;
-//        m_indice = -1;
-//    }
-
     void draw(const sofa::core::visual::VisualParams * vparams) {
         if (m_state) {
             sofa::type::Vec3d p(m_state->getPX(m_indice),m_state->getPY(m_indice),m_state->getPZ(m_indice));
             vparams->drawTool()->drawSphere(p, 0.5);
         }
-
-//        vparams->drawTool()->drawSphere(m_picked_origin, 0.1);
-//        vparams->drawTool()->drawSphere(m_picked_origin+m_picked_dir, 0.1);
     }
-
-
 
     void addToSofa(sofa::core::behavior::BaseMechanicalState * s, int i) {
         if (s == NULL) return;
@@ -96,7 +81,8 @@ public:
         m_force.clear();
         m_force.resize(m_state->getSize() * m_state->getDerivDimension());
 
-
+        m_dforce.clear();
+        m_dforce.resize(m_state->getSize() * m_state->getDerivDimension());
 
         if (this->getContext() == NULL) {
             m_state->getContext()->addObject(this);
@@ -108,7 +94,6 @@ public:
 
     void removeFromSofa() {
         if (getContext()) {
-            std::cout << "REMOVE OBJECT" << std::endl;
             getContext()->removeObject(this);
         }
 
@@ -119,6 +104,7 @@ public:
 private:
     int m_indice;
     std::vector<double> m_force;
+    std::vector<double> m_dforce;
 
     const sofa::type::Vec3d & m_picked_origin;
     const sofa::type::Vec3d & m_picked_dir;
@@ -187,11 +173,11 @@ public:
     SofaSpringInteraction() {
         m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>(m_picked_origin,m_picked_dir);
 
-        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
-            if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
-                root->getValue().getRoot()->addObject(m_mouse_forcefield);
-            }
-        }
+//        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
+//            if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
+//                root->getValue().getRoot()->addObject(m_mouse_forcefield);
+//            }
+//        }
     }
 
     virtual ~SofaSpringInteraction() {
@@ -231,8 +217,7 @@ public:
 
     void mouseLeftReleased() override {
         if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
-//        m_mouse_forcefield->removeFromSofa();
-
+            m_mouse_forcefield->removeFromSofa();
         } else if (getContext()->getCamera()) {
             getContext()->getCamera()->mouseLeftReleased();
         }
