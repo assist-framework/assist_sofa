@@ -92,6 +92,9 @@ public:
         m_sofa_params.clear();
         m_assist_dataout.clear();
         m_assist_linkin.clear();
+
+        if (getSofaObject()->getContext() == NULL) return;
+        getSofaObject()->getContext()->removeObject(getSofaObject());
     }
 
     void setSofaId() {
@@ -111,31 +114,10 @@ public:
         return m_object;
     }
 
-//    void updateParams() {
-//        std::set<SofaParam::SPtr> to_delete_sofa_params;
-//        std::set<SofaDataOut::SPtr> to_delete_sofa_dataout;
-//        std::set<SofaDataLinkIn::SPtr> to_delete_sofa_linkin;
-
-//        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
-//            if (! containsParams((*it)->getName())) to_delete_sofa_params.insert(*it);
-//        }
-
-//        for (auto it=m_assist_dataout.cbegin();it!=m_assist_dataout.cend();it++) {
-//            if (! containsDataout((*it)->getName())) to_delete_sofa_dataout.insert(*it);
-//        }
-
-//        for (auto it=m_assist_linkin.cbegin();it!=m_assist_linkin.cend();it++) {
-//            if (! containsLinkin((*it)->getName())) to_delete_sofa_linkin.insert(*it);
-//        }
-
-//        for (auto it=to_delete_sofa_params.cbegin();it!=to_delete_sofa_params.cend();it++) m_sofa_params.erase(*it);
-//        for (auto it=to_delete_sofa_dataout.cbegin();it!=to_delete_sofa_dataout.cend();it++) m_assist_dataout.erase(*it);
-//        for (auto it=to_delete_sofa_linkin.cbegin();it!=to_delete_sofa_linkin.cend();it++) m_assist_linkin.erase(*it);
-
-//        for (auto it=getParams().cbegin();it!=exporter.getParams().cend();it++) createParams(*it);
-//        for (auto it=getDataout().cbegin();it!=exporter.getDataout().cend();it++) createDataout(*it);
-//        for (auto it=getLinkin().cbegin();it!=exporter.getLinkin().cend();it++) createLinkin(*it);
-//    }
+    virtual bool isDynamic() {
+//        return true;
+        return false;
+    }
 
     SofaParam::SPtr addParams(const std::string & name) {
         for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {

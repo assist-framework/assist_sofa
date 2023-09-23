@@ -63,6 +63,7 @@ core::BaseDataContainer * PinSofaObject::getLinked() const {
 
 
 bool PinSofaObject::canConnect(const std::type_info & l) {
+//    return m_caster->canCast(l);
     return true;
 }
 

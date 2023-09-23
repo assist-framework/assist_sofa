@@ -76,6 +76,32 @@ public:
         ctx->addTask(assist_sofa);
     }
 
+    void onEndRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+        core::Context * ctx = core::Context::getRootContext();
+
+        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+            if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
+                if (sofa->getSofaObject() == child) {
+                    if (sofa->isDynamic()) ctx->delTask(*it);
+                    return;
+                }
+            }
+        }
+    }
+
+    void onEndRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
+        core::Context * ctx = core::Context::getRootContext();
+
+        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+            if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+                if (sofa->getSofaObject() == object) {
+                    if (sofa->isDynamic()) ctx->delTask(*it);
+                    return;
+                }
+            }
+        }
+    }
+
     sofa::simulation::Node::SPtr getRoot() const override { return m_node; }
 
     void setRoot(sofa::simulation::Node::SPtr r) {

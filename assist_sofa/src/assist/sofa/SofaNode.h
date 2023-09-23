@@ -84,6 +84,7 @@ public:
         sofa::core::objectmodel::BaseObjectDescription desc;
         auto r = sofa::simulation::graph::DAGNode::create(NULL,&desc);
         setRoot(r);
+        setSofaId();
 
         d_name.addCallback([this](){
             m_root->setName(d_name.getValue());
@@ -108,6 +109,27 @@ public:
         m_nameCallback.addCallback([this]() { setSofaId(); });
     }
 
+    virtual ~SofaNode() {
+        {
+            std::vector<sofa::core::objectmodel::BaseObject*> object_to_delete;
+            for (auto it = getSofaObject()->object.begin();it!=getSofaObject()->object.end();it++) object_to_delete.push_back((*it).get());
+            for (unsigned i=0;i<object_to_delete.size();i++) {
+                getSofaObject()->removeObject(object_to_delete[i]);
+//                onEndRemoveObject(getSofaObject().get(),object_to_delete[i]);
+            }
+        }
+        {
+            std::vector<sofa::simulation::Node *> node_to_delete;
+            for (auto it = getSofaObject()->child.begin();it!=getSofaObject()->child.end();it++) node_to_delete.push_back((*it).get());
+            for (unsigned i=0;i<node_to_delete.size();i++) {
+//                onEndRemoveChild(getSofaObject().get(),node_to_delete[i]);
+                getSofaObject()->removeChild(node_to_delete[i]);
+            }
+        }
+
+        sofa::simulation::Node * parent = dynamic_cast<sofa::simulation::Node *>(getSofaObject()->getFirstParent());
+        if (parent) parent->removeChild(getSofaObject());
+    }
 
 
     inline void save_object(core::helper::TreeElement::SPtr component) override {
@@ -138,6 +160,15 @@ public:
     void onEndAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child);
 
     void onEndAddObject(sofa::simulation::Node */*parent*/, sofa::core::objectmodel::BaseObject * child);
+
+    void onEndRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child);
+
+    void onEndRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object);
+
+    virtual bool isDynamic() {
+        return false;
+//        core::Context::getRootContext()->delObject(this);
+    }
 
     void setRoot(sofa::simulation::Node::SPtr r) {
         m_root = r;

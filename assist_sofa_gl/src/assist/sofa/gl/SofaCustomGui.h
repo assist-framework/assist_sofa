@@ -103,6 +103,7 @@ public:
         {
             frame->d_interaction.beginEdit().setSelectedIndex(item_current_idx_interaction);
             frame->d_interaction.endEdit();
+            frame->getContext()->update();
         }
 
         ImGui::PopItemWidth();
