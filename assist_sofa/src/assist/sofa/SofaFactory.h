@@ -55,7 +55,7 @@ public:
     , m_sofa(s) {}
 
     core::BaseNode::SPtr create() override {
-        core::BaseNode::SPtr res(new SofaObject(m_sofa));
+        core::BaseNode::SPtr res(new SofaObject(m_sofa,true));
 //        res->setName(m_sofa->getName());
         return res;
     }
@@ -73,7 +73,7 @@ public:
     , m_sofa(s) {}
 
     virtual core::BaseNode::SPtr create() {
-        core::BaseNode::SPtr res(new SofaNode(m_sofa));
+        core::BaseNode::SPtr res(new SofaNode(m_sofa,true));
 //        res->setName(m_sofa->getName());
         return res;
     }

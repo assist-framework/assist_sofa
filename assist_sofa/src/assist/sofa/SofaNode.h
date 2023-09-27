@@ -78,9 +78,10 @@ public:
     DataOut<DataSofaNode> d_context;
     PinSofaNode d_sofa_object;
 
-    SofaNode()
+    SofaNode(bool dynamic = false)
     : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
-    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this) {
+    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+    , m_dynamic(dynamic) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         auto r = sofa::simulation::graph::DAGNode::create(NULL,&desc);
         setRoot(r);
@@ -94,9 +95,10 @@ public:
         m_nameCallback.addCallback([this]() { setSofaId(); });
     }
 
-    SofaNode(sofa::simulation::Node::SPtr root)
+    SofaNode(sofa::simulation::Node::SPtr root,bool dynamic = false)
     : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
-    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this) {
+    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+    , m_dynamic(dynamic) {
         setRoot(root);
         setSofaId();
 
@@ -133,12 +135,12 @@ public:
 
 
     inline void save_object(core::helper::TreeElement::SPtr component) override {
-        if (d_sofa_object.isConnected()) return;
+        if (m_dynamic) return;
         core::TaskNode::save_object(component);
     }
 
     inline void save_connection(core::helper::TreeElement::SPtr component) override {
-        if (d_sofa_object.isConnected()) return;
+        if (m_dynamic) return;
         core::TaskNode::save_connection(component);
     }
 
@@ -166,8 +168,7 @@ public:
     void onEndRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object);
 
     virtual bool isDynamic() {
-        return false;
-//        core::Context::getRootContext()->delObject(this);
+        return m_dynamic;
     }
 
     void setRoot(sofa::simulation::Node::SPtr r) {
@@ -186,6 +187,8 @@ public:
 private:
     sofa::simulation::Node::SPtr m_root;
     sofa::core::objectmodel::DataCallback m_nameCallback;
+
+    bool m_dynamic;
 };
 
 }

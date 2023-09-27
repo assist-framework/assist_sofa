@@ -73,10 +73,11 @@ public:
     Params<SofaParamExporter> d_params_exporter;
     PinSofaObject d_sofa_object;
 
-    SofaObject(sofa::core::objectmodel::BaseObject::SPtr obj)
+    SofaObject(sofa::core::objectmodel::BaseObject::SPtr obj, bool dynamic = false)
     : d_params_exporter(initParams(&d_params_exporter,SofaParamExporter(this), "ParamExporter","List of exported sofa params"))
     , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
-    , m_object(obj) {
+    , m_object(obj)
+    , m_dynamic(dynamic) {
         setSofaId();
 
         d_name.setValue(obj->getName());
@@ -116,7 +117,7 @@ public:
 
     virtual bool isDynamic() {
 //        return true;
-        return false;
+        return m_dynamic;
     }
 
     SofaParam::SPtr addParams(const std::string & name) {
@@ -334,12 +335,12 @@ public:
 //    }
 
     inline void save_object(core::helper::TreeElement::SPtr component) override {
-        if (d_sofa_object.isConnected()) return;
+        if (m_dynamic) return;
         core::TaskNode::save_object(component);
     }
 
     inline void save_connection(core::helper::TreeElement::SPtr component) override {
-        if (d_sofa_object.isConnected()) return;
+        if (m_dynamic) return;
         core::TaskNode::save_connection(component);
     }
 
@@ -353,6 +354,8 @@ private:
 
     std::set<SofaDataOut::SPtr> m_assist_dataout;
     std::set<SofaDataLinkIn::SPtr> m_assist_linkin;
+
+    bool m_dynamic;
 };
 
 }
