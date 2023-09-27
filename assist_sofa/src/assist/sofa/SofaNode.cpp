@@ -75,7 +75,7 @@ void SofaNode::onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulatio
 }
 
 
-void SofaNode::onEndRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+void SofaNode::onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
     core::Context * ctx = core::Context::getRootContext();
 
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
@@ -88,7 +88,7 @@ void SofaNode::onEndRemoveChild(sofa::simulation::Node */*parent*/, sofa::simula
     }
 }
 
-void SofaNode::onEndRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
+void SofaNode::onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
     core::Context * ctx = core::Context::getRootContext();
 
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {

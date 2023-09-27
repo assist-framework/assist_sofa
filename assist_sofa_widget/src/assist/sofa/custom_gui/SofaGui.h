@@ -118,11 +118,11 @@ public:
 //                        core::Params<std::map<std::string,bool> > ::WPtr param = (dynamic_cast<core::InternalDataContainer::InternalDataWithParams*>(it->second.get())->getParams().begin())->get();
 						auto sptr = param.lock();
 						auto data = sptr->internalData().get<visual::WidgetData>();
-                        if (data) data->draw(ImGui::GetWindowContentRegionWidth(),-1);
+                        if (data) data->draw(ImGui::GetContentRegionAvail().x,-1);
                         else {
                             auto new_data = visual::WidgetFactory::getFactory()->create(param);
 							sptr->internalData().set<visual::WidgetData>(new_data);
-                            new_data->draw(ImGui::GetWindowContentRegionWidth(),-1);
+                            new_data->draw(ImGui::GetContentRegionAvail().x,-1);
                         }
                         ImGui::EndTabItem();
 

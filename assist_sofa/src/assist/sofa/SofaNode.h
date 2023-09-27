@@ -163,9 +163,9 @@ public:
 
     void onEndAddObject(sofa::simulation::Node */*parent*/, sofa::core::objectmodel::BaseObject * child);
 
-    void onEndRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child);
+    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child);
 
-    void onEndRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object);
+    void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object);
 
     virtual bool isDynamic() {
         return m_dynamic;

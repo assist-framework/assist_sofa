@@ -94,8 +94,9 @@ public:
         m_assist_dataout.clear();
         m_assist_linkin.clear();
 
-        if (getSofaObject()->getContext() == NULL) return;
-        getSofaObject()->getContext()->removeObject(getSofaObject());
+        if (getSofaObject()->getContext() != NULL) {
+            getSofaObject()->getContext()->removeObject(getSofaObject());
+        }
     }
 
     void setSofaId() {

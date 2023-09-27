@@ -62,6 +62,8 @@ public:
     }
 
     void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
+        if (child->getClassName()=="RequiredPlugin") return;
+
         core::Context * ctx = core::Context::getRootContext();
 
         for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
@@ -76,7 +78,7 @@ public:
         ctx->addTask(assist_sofa);
     }
 
-    void onEndRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
         core::Context * ctx = core::Context::getRootContext();
 
         for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
@@ -89,7 +91,7 @@ public:
         }
     }
 
-    void onEndRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
+    void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
         core::Context * ctx = core::Context::getRootContext();
 
         for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
