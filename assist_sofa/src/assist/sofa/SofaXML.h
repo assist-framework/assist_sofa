@@ -45,8 +45,6 @@ public:
             core::helper::TreeElement::SPtr child = e->childs()[i];
             load_sofa_root(child,d_simulation.getValue().getRoot().get());
         }
-
-        sofa::simulation::getSimulation()->init(d_simulation.getValue().getRoot().get());
     }
 
     inline void load_object(core::helper::TreeElement::SPtr e) {

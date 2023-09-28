@@ -35,7 +35,7 @@ public:
         setRoot(node);
     }
 
-    friend void operator<<(core::DataEvent_Init & init,SofaRoot & v) {
+    friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
         core::BaseDataNode * node = init.getOwner();
 
         if (core::DataNode<SofaRoot> * dn = dynamic_cast<core::DataNode<SofaRoot>*>(node)) {
@@ -44,6 +44,10 @@ public:
                 v.m_node->setName(dn->d_name.getValue());
             });
         }
+    }
+
+    friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
+        sofa::simulation::getSimulation()->init(v.getRoot().get());
     }
 
     void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {

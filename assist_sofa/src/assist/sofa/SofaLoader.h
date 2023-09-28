@@ -61,7 +61,7 @@ public:
         d_simulation.beginEdit().setRoot(root);
         d_simulation.endEdit();
 
-        sofa::simulation::getSimulation()->init(root.get());
+
 
 	}
 
