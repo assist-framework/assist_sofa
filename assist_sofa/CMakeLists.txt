@@ -5,9 +5,6 @@ set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-deprecated -Wno-deprecated-declarations)
 set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 
-find_package( Eigen3 REQUIRED )
-include_directories(${EIGEN3_INCLUDE_DIR})
-
 include_directories(src/)
 
 file(GLOB_RECURSE HEADER_FILES
@@ -27,7 +24,11 @@ file(GLOB_RECURSE SCENES_FILES
     "scenes/*.scn"
 )
 
-find_package(SofaFramework REQUIRED)
+
+find_package(Eigen3 REQUIRED )
+include_directories(${EIGEN3_INCLUDE_DIR})
+
+find_package(Sofa.Framework REQUIRED)
 find_package(Sofa.Component.LinearSystem REQUIRED)
 find_package(Sofa.Component.LinearSolver REQUIRED)
 find_package(Sofa.Component.LinearSolver.Direct REQUIRED)
@@ -47,15 +48,12 @@ find_package(assist_core REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENES_FILES})
 set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_PLUGIN_DIR=\"${SOFA_PLUGIN_DIR}\" -DSOFA_SOURCE_DIR=\"${SOFA_SOURCE_DIR}\" ")
-#set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_BUILD_DIR=\"/home/tlha/work/build/sofaPluginsBuild\" -DSOFA_SOURCE_DIR=\"/home/tlha/work/github.com/mimesis-inria/sofa\" ")
-
 
 target_link_libraries(${PROJECT_NAME}
     Sofa.Component.LinearSystem
     Sofa.Component.LinearSolver
     Sofa.Component.LinearSolver.Direct
     Sofa.Component.LinearSolver.Iterative
-    SofaFramework
     Sofa.Helper
     Sofa.Core
     Sofa.Simulation.Core
@@ -66,8 +64,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.Topology.Container.Grid
     Sofa.Component.Topology.Mapping
     Sofa.Component.AnimationLoop
-    assist_core
-    
+    assist_core    
 )
 
 create_package()

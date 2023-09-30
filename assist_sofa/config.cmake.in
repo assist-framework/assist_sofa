@@ -5,8 +5,8 @@
 
 find_package(assist_core REQUIRED)
 
-find_package( Eigen3 REQUIRED )
-find_package(SofaFramework REQUIRED)
+find_package(Eigen3 REQUIRED )
+find_package(Sofa.Framework REQUIRED)
 find_package(Sofa.Component.LinearSystem REQUIRED)
 find_package(Sofa.Component.LinearSolver REQUIRED)
 find_package(Sofa.Component.LinearSolver.Direct REQUIRED)

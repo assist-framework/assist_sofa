@@ -7,6 +7,6 @@ find_package(assist_core REQUIRED)
 find_package(assist_gl REQUIRED)
 find_package(assist_sofa REQUIRED)
 
-find_package(SofaDefaultType REQUIRED)
-find_package(SofaHelper REQUIRED)
+find_package(Sofa.DefaultType REQUIRED)
+find_package(Sofa.Helper REQUIRED)
 find_package(Sofa.GL REQUIRED)
