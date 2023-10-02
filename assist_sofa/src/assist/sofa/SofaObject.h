@@ -10,6 +10,7 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/Context.h>
 #include <sofa/core/objectmodel/DataCallback.h>
+#include <assist/core/helper/Cast.h>
 
 namespace assist::sofaplugin {
 
@@ -18,12 +19,7 @@ class SofaObject;
 class PinSofaObject : public assist::core::BaseDataLinkIn {
 public:
 
-    PinSofaObject(const BaseLink::InitLink & init,SofaObject * obj)
-    : assist::core::BaseDataLinkIn(init)
-    , m_internalData(this)
-    , m_object(obj) {
-        init.m_owner->registerInputLink(this);
-    }
+   PinSofaObject(const BaseLink::InitLink & init,SofaObject * obj);
 
    virtual ~PinSofaObject() {
        if (m_owner)
@@ -47,6 +43,7 @@ public:
 private:
     core::InternalDataContainer m_internalData;
     SofaObject * m_object;
+    core::helper::CanCast::UPtr m_caster;
 };
 
 class SofaObject : public core::TaskNode {

@@ -10,7 +10,7 @@ namespace assist::sofaplugin {
 class FromSofaData : public core::TaskNode {
 public:
 
-    core::DataLinkIn<DataSofaSimulation> d_simulation;
+    core::DataLinkIn<BaseDataSofaContext> d_simulation;
 	core::Params<std::string> d_dataPath;
 	core::Params<core::ListOption<sofaFactoryKey>> d_type;
 

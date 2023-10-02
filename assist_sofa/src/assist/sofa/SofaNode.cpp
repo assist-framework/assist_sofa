@@ -5,6 +5,13 @@
 
 namespace assist::sofaplugin {
 
+PinSofaNode::PinSofaNode(const BaseLink::InitLink & init,SofaNode * node)
+: assist::core::BaseDataLinkIn(init)
+, m_internalData(this)
+, m_node(node)
+, m_caster(core::helper::CanCast::create(typeid(SofaRoot))) {
+    init.m_owner->registerInputLink(this);
+}
 
 core::BaseDataContainer * PinSofaNode::getLinked() const {
     sofa::simulation::Node * parent_node = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
@@ -27,7 +34,7 @@ core::BaseDataContainer * PinSofaNode::getLinked() const {
 
 
 bool PinSofaNode::canConnect(const std::type_info & l) {
-    return true;
+    return m_caster->canCast(l);
 }
 
 void PinSofaNode::connect(core::BaseDataContainer * l) {

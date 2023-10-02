@@ -13,7 +13,7 @@
 
 namespace assist::sofaplugin {
 
-class BaseDataSofaContext {
+class BaseDataSofaContext : public core::ParametricContainer {
 public:
 
     BaseDataSofaContext() : m_dirty(false) {}

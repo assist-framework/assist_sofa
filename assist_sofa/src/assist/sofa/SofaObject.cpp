@@ -4,6 +4,14 @@
 
 namespace assist::sofaplugin {
 
+PinSofaObject::PinSofaObject(const BaseLink::InitLink & init,SofaObject * obj)
+: assist::core::BaseDataLinkIn(init)
+, m_internalData(this)
+, m_object(obj)
+, m_caster(core::helper::CanCast::create(typeid(SofaRoot))) {
+    init.m_owner->registerInputLink(this);
+}
+
 SofaObject::SPtr SofaObject::createSofaObject(core::helper::TreeElement::SPtr node) {
     assist::core::BaseObjectDescription arg;
     arg.className = node->Value();
@@ -63,8 +71,7 @@ core::BaseDataContainer * PinSofaObject::getLinked() const {
 
 
 bool PinSofaObject::canConnect(const std::type_info & l) {
-//    return m_caster->canCast(l);
-    return true;
+    return m_caster->canCast(l);
 }
 
 void PinSofaObject::connect(core::BaseDataContainer * l) {

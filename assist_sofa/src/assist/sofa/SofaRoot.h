@@ -20,6 +20,7 @@
 #include <sofa/core/ObjectFactory.h>
 #include <assist/sofa/SofaFactory.h>
 #include <sofa/core/objectmodel/BaseObjectDescription.h>
+#include <assist/core/type/FileName.h>
 
 namespace assist::sofaplugin {
 
@@ -29,19 +30,25 @@ public:
 
     inline friend std::ostream& operator << ( std::ostream& out, const SofaRoot& ) { return out; }
 
-    SofaRoot() {
+    core::Params<core::Filename> d_filename;
+
+    SofaRoot()
+    : d_filename(initParams(&d_filename,"filename", "Filename path to sofa")) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         auto node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
         setRoot(node);
+
+        d_filename.addCallback([this]() { load(); });
     }
 
     friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
         core::BaseDataNode * node = init.getOwner();
+        v.d_filename.setOwner(node);
 
         if (core::DataNode<SofaRoot> * dn = dynamic_cast<core::DataNode<SofaRoot>*>(node)) {
-            v.m_node->setName(dn->d_name.getValue());
-            dn->d_name.addCallback([v,dn]() {
-                v.m_node->setName(dn->d_name.getValue());
+            v.m_node->setName(node->getName());
+            dn->d_name.addCallback([v,node]() {
+                v.m_node->setName(node->getName());
             });
         }
     }
@@ -123,8 +130,132 @@ public:
         }
     }
 
+    void load() {
+        if (d_filename.getValue().empty()) return;
+
+        sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
+
+        sofa::simulation::Node::SPtr root = simu->load(d_filename.getValue());
+        if (root == NULL)
+        {
+            std::cout << "Error loadling sofa file : " << d_filename.getValue() << std::endl;
+            return;
+        }
+
+        sofa::helper::system::DataRepository.addLastPath(d_filename.getValue());
+//        load_internal_xml();
+        setRoot(root);
+    }
+
+//    void load_internal_xml() {
+//        core::helper::TreeElement::SPtr e = m_loaded_xml;
+
+//        for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
+//            if (it->first == "classname") continue;
+//            else if (it->first == "template") continue;
+//            else if (it->first == "value") continue;
+//            else if (it->first == "id") {
+//                size_t id;
+//                std::stringstream ss(it->second);
+//                ss>>id;
+//                setId(id);
+//            } else setAttribute(it->first,it->second);
+//        }
+
+//        for (unsigned i=0;i<e->childs().size();i++) {
+//            core::helper::TreeElement::SPtr child = e->childs()[i];
+//            load_sofa_root(child,d_simulation.getValue().getRoot().get());
+//        }
+//    }
+
+//    inline void load_object(core::helper::TreeElement::SPtr e) {
+//        m_loaded_xml = e;
+//        core::Ba::load_object(e);
+//    }
+
+//    inline void save_object(core::helper::TreeElement::SPtr node) {
+//        node->insertEndChild(m_loaded_xml);
+
+//        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(getClassName());
+//        component->setAttribute("name", getName());
+//        component->setAttribute("id",getId());
+
+//        if (d_simulation.isConnected())
+//            save_sofa_root(component,d_simulation.getValue().getRoot());
+
+//        node->insertEndChild(component);
+//    }
+
+
+
+    inline void load_sofa_root(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
+
+        sofa::core::objectmodel::BaseObjectDescription arg;
+        arg.setAttribute("type",c->Value());
+        for (auto it=c->attributes().cbegin();it!=c->attributes().cend();it++) {
+            arg.setAttribute(it->first,it->second);
+        }
+
+        if (! c->Attribute("name")) {
+            arg.setAttribute("name",core::ClassEntry::getDefaultName(c->Value()));
+        }
+
+        if (c->Value() == "Node") {
+            auto child_ctx = sofa::simulation::graph::DAGNode::create(NULL,&arg);
+            if (! child_ctx) return;
+
+            ctx->addChild(child_ctx);
+            for (unsigned i=0;i<c->childs().size();i++)
+                load_sofa_root(c->childs()[i],child_ctx.get());
+        } else {
+            sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
+        }
+    }
+
+
+    inline void save_sofa_root(core::helper::TreeElement::SPtr xml, sofa::simulation::Node::SPtr node) {
+        for (unsigned i= 0;i<node->object.size(); i++) {
+            sofa::core::objectmodel::BaseObject::SPtr sofa_object = node->object[i];
+            core::helper::TreeElement::SPtr save_child = core::helper::TreeElement::create(sofa_object->getClassName());
+
+            if (!sofa_object->getTemplateName().empty())
+                save_child->setAttribute("template",sofa_object->getTemplateName());
+
+            for (auto it=sofa_object->getDataFields().cbegin();it!=sofa_object->getDataFields().cend();it++) {
+                sofa::core::objectmodel::BaseData* data = *it;
+
+                if (! data->isSet()) continue;
+
+                save_child->setAttribute(data->getName(),data->getValueString());
+            }
+
+    //        std::cout << "OBJ = " << getValue().getRoot()->object[i]->getName() << std::endl;
+
+            xml->insertEndChild(save_child);
+        }
+
+
+        for (unsigned i= 0;i<node->child.size(); i++) {
+            sofa::simulation::Node::SPtr sofa_object = node->child[i];
+            core::helper::TreeElement::SPtr save_child = core::helper::TreeElement::create("Node");
+
+            for (auto it=sofa_object->getDataFields().cbegin();it!=sofa_object->getDataFields().cend();it++) {
+                sofa::core::objectmodel::BaseData* data = *it;
+
+                if (! data->isSet()) continue;
+
+                save_child->setAttribute(data->getName(),data->getValueString());
+            }
+
+            save_sofa_root(save_child,sofa_object);
+
+            xml->insertEndChild(save_child);
+        }
+    }
+
 private:
     sofa::simulation::Node::SPtr m_node;
+    core::helper::TreeElement::SPtr m_loaded_xml;
 };
 
 }

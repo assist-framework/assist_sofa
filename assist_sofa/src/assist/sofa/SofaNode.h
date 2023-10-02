@@ -24,12 +24,7 @@ class SofaNode;
 class PinSofaNode : public assist::core::BaseDataLinkIn {
 public:
 
-    PinSofaNode(const BaseLink::InitLink & init,SofaNode * node)
-    : assist::core::BaseDataLinkIn(init)
-    , m_internalData(this)
-    , m_node(node) {
-        init.m_owner->registerInputLink(this);
-    }
+   PinSofaNode(const BaseLink::InitLink & init,SofaNode * node);
 
    virtual ~PinSofaNode() {
        if (m_owner)
@@ -53,6 +48,7 @@ public:
 private:
     core::InternalDataContainer m_internalData;
     SofaNode * m_node;
+    core::helper::CanCast::UPtr m_caster;
 };
 
 class SofaNode : public core::TaskNode, public sofa::simulation::MutationListener {

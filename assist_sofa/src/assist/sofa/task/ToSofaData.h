@@ -11,7 +11,7 @@ namespace assist::sofaplugin {
 class ToSofaData : public core::TaskNode {
 public:
 
-	core::DataLinkOut<DataSofaSimulation> d_simulation;
+    core::DataLinkOut<BaseDataSofaContext> d_simulation;
 	core::Params<std::string> d_dataPath;
 	core::Params<core::ListOption<sofaFactoryKey>> d_type;
 
