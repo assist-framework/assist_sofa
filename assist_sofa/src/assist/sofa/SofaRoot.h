@@ -21,6 +21,7 @@
 #include <assist/sofa/SofaFactory.h>
 #include <sofa/core/objectmodel/BaseObjectDescription.h>
 #include <assist/core/type/FileName.h>
+#include <assist/core/type/vector.h>
 
 namespace assist::sofaplugin {
 
@@ -31,19 +32,28 @@ public:
     inline friend std::ostream& operator << ( std::ostream& out, const SofaRoot& ) { return out; }
 
     core::Params<core::Filename> d_filename;
+    core::Params<std::vector<std::string> > d_sofa_path;
 
     SofaRoot()
-    : d_filename(initParams(&d_filename,"filename", "Filename path to sofa")) {
+    : d_filename(initParams(&d_filename,"filename", "Filename path to sofa"))
+    , d_sofa_path(initParams(&d_sofa_path,"sofa_path", "Search path for sofa"))
+    , m_loaded(NULL) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         auto node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
         setRoot(node);
 
         d_filename.addCallback([this]() { load(); });
+        d_sofa_path.addCallback([this]() {
+            for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
+                sofa::helper::system::DataRepository.addLastPath(d_sofa_path.getValue()[i]);
+            }
+        });
     }
 
     friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
         core::BaseDataNode * node = init.getOwner();
         v.d_filename.setOwner(node);
+        v.d_sofa_path.setOwner(node);
 
         if (core::DataNode<SofaRoot> * dn = dynamic_cast<core::DataNode<SofaRoot>*>(node)) {
             v.m_node->setName(node->getName());
@@ -54,6 +64,7 @@ public:
     }
 
     friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
+        std::cout << "SEND INIT" << std::endl;
         sofa::simulation::getSimulation()->init(v.getRoot().get());
     }
 
@@ -147,49 +158,7 @@ public:
         setRoot(root);
     }
 
-//    void load_internal_xml() {
-//        core::helper::TreeElement::SPtr e = m_loaded_xml;
-
-//        for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
-//            if (it->first == "classname") continue;
-//            else if (it->first == "template") continue;
-//            else if (it->first == "value") continue;
-//            else if (it->first == "id") {
-//                size_t id;
-//                std::stringstream ss(it->second);
-//                ss>>id;
-//                setId(id);
-//            } else setAttribute(it->first,it->second);
-//        }
-
-//        for (unsigned i=0;i<e->childs().size();i++) {
-//            core::helper::TreeElement::SPtr child = e->childs()[i];
-//            load_sofa_root(child,d_simulation.getValue().getRoot().get());
-//        }
-//    }
-
-//    inline void load_object(core::helper::TreeElement::SPtr e) {
-//        m_loaded_xml = e;
-//        core::Ba::load_object(e);
-//    }
-
-//    inline void save_object(core::helper::TreeElement::SPtr node) {
-//        node->insertEndChild(m_loaded_xml);
-
-//        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(getClassName());
-//        component->setAttribute("name", getName());
-//        component->setAttribute("id",getId());
-
-//        if (d_simulation.isConnected())
-//            save_sofa_root(component,d_simulation.getValue().getRoot());
-
-//        node->insertEndChild(component);
-//    }
-
-
-
     inline void load_sofa_root(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
-
         sofa::core::objectmodel::BaseObjectDescription arg;
         arg.setAttribute("type",c->Value());
         for (auto it=c->attributes().cbegin();it!=c->attributes().cend();it++) {
@@ -253,9 +222,44 @@ public:
         }
     }
 
+    inline void saveXML(core::helper::TreeElement::SPtr e) const {
+        if (m_loaded == NULL) return;
+
+        //For the moment we simply copy/past what was loaded (no save of sofa internal XML)
+        for (auto it=m_loaded->attributes().cbegin();it!=m_loaded->attributes().cend();it++) {
+            e->setAttribute(it->first,it->second);
+        }
+
+        for (unsigned i=0;i<m_loaded->childs().size();i++) {
+            e->insertEndChild(m_loaded->childs()[i]);
+        }
+    }
+
+    inline void loadXML(core::helper::TreeElement::SPtr e) {
+        for (unsigned i=0;i<e->childs().size();i++)
+            load_sofa_root(e->childs()[i],getRoot().get());
+
+        m_loaded = e;
+    }
+
 private:
     sofa::simulation::Node::SPtr m_node;
-    core::helper::TreeElement::SPtr m_loaded_xml;
+    core::helper::TreeElement::SPtr m_loaded;
 };
+
+}
+
+namespace assist::core {
+
+template<>
+inline void DataNode<sofaplugin::SofaRoot>::load_value(helper::TreeElement::SPtr e) {
+    beginEdit().loadXML(e);
+    endEdit();
+}
+
+template<>
+inline void DataNode<sofaplugin::SofaRoot>::save_value(helper::TreeElement::SPtr e) {
+    getValue().saveXML(e);
+}
 
 }
