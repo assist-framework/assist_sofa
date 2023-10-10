@@ -455,8 +455,8 @@ public:
 
 private:
     sofa::core::objectmodel::BaseData * m_data;
-    AssistSofaDataWrapper m_assist_data;
     core::InternalDataContainer m_internalData;
+    AssistSofaDataWrapper m_assist_data;
 };
 
 }
