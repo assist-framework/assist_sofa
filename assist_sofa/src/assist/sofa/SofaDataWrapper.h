@@ -242,7 +242,7 @@ private:
     unsigned m_nmodifs;
 };
 
-class AssistSofaDataWrapper : public sofa::core::objectmodel::BaseData {
+class AssistSofaDataWrapper : public sofa::core::objectmodel::BaseData, public assist::core::DataDeleteListener {
 public:
 
     class AssisSofaTaskInput : public assist::core::TaskInputs {
@@ -277,7 +277,11 @@ public:
     }
 
     virtual ~AssistSofaDataWrapper() {
-        m_node->uninstallTask(m_task_callback);
+        disconnect();
+    }
+
+    void notify_data_deleted(assist::core::BaseDataContainer * ) override {
+        disconnect();
     }
 
     //these function should never be called
@@ -343,6 +347,8 @@ public:
         m_assist_data->add_task_on_event(typeid(assist::core::TaskEvent_Modification),
                                          m_node,
                                          m_task_callback.get());
+
+        m_assist_data->addListner(this);
     }
 
     inline void disconnect() {
@@ -351,6 +357,8 @@ public:
         m_assist_data->del_task_on_event(typeid(assist::core::TaskEvent_Modification),
                                          m_node,
                                          m_task_callback.get());
+
+        m_assist_data->delListner(this);
 
         m_assist_data = NULL;
     }
@@ -386,6 +394,8 @@ public:
     virtual ~SofaDataLinkIn() {
         if (m_owner)
             m_owner->unregisterInputLink(this);
+
+
     }
 
     core::BaseDataContainer * getLinked() const {
@@ -445,8 +455,8 @@ public:
 
 private:
     sofa::core::objectmodel::BaseData * m_data;
-    core::InternalDataContainer m_internalData;
     AssistSofaDataWrapper m_assist_data;
+    core::InternalDataContainer m_internalData;
 };
 
 }
