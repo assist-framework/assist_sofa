@@ -244,22 +244,46 @@ private:
 
 class AssistSofaDataWrapper : public sofa::core::objectmodel::BaseData {
 public:
-    AssistSofaDataWrapper(const sofa::defaulttype::AbstractTypeInfo* type,const std::string& helpMsg, DataFlags flags = FLAG_DEFAULT)
+
+    class AssisSofaTaskInput : public assist::core::TaskInputs {
+    public:
+
+        typedef std::shared_ptr<AssisSofaTaskInput> SPtr;
+
+        virtual void install() {}
+
+        virtual void uninstall() {}
+
+        virtual void clearLinkFromTasks(assist::core::BaseLink* ) {}
+
+        virtual bool accept_event(assist::core::TaskEvent * ,const void * ) { return true; }
+
+        static inline SPtr create() { return std::shared_ptr<AssisSofaTaskInput>(new AssisSofaTaskInput()); }
+    };
+
+
+    AssistSofaDataWrapper(assist::core::TaskNode * node, const sofa::defaulttype::AbstractTypeInfo* type,const std::string& helpMsg, DataFlags flags = FLAG_DEFAULT)
     : sofa::core::objectmodel::BaseData(helpMsg,flags)
     , m_assist_data(NULL)
     , m_typeinfo(type)
     , m_caster(core::helper::CanCast::create(*type->type_info()))
+    , m_node(node)
     {
-        m_task_input = assist::core::TaskInput_OnModification::create({});
-        m_fake_node.installTask("UpdateData",std::bind(&AssistSofaDataWrapper::endEditVoidPtr,this))
-        .addInputs(m_task_input);
+        m_task_input = AssisSofaTaskInput::create();
+        m_task_callback = m_node->installTask("UpdateSofaData",[this](core::TaskEvent*){
+            this->setDirtyOutputs();
+            this->notifyEndEdit(); // notify sofa that the assist data has been modified
+        }).addInputs(m_task_input);
     }
 
-    virtual bool read(const std::string& value) {
-
+    virtual ~AssistSofaDataWrapper() {
+        m_node->uninstallTask(m_task_callback);
     }
 
-    virtual void printValue(std::ostream&) const {}
+    //these function should never be called
+    virtual bool read(const std::string& /*value*/) { return false; }
+
+    void printValue(std::ostream& os) const { os << getValueString(); }
 
     virtual std::string getValueString() const {
         if (m_assist_data==NULL) return "";
@@ -280,12 +304,14 @@ public:
         return m_typeinfo;
     }
 
-    virtual bool doCopyValueFrom(const BaseData* parent) {
+    //these function should never be called
+    virtual bool doCopyValueFrom(const BaseData* /*parent*/) {
         if (m_assist_data==NULL) return false;
         return false;
     }
 
-    virtual bool doSetValueFromLink(const BaseData* parent) {
+    //these function should never be called
+    virtual bool doSetValueFromLink(const BaseData* /*parent*/) {
         if (m_assist_data==NULL) return false;
         return false;
     }
@@ -311,13 +337,21 @@ public:
     }
 
     inline void connect(core::BaseDataContainer * l) {
-        m_assist_data = l;
+        if (m_assist_data != NULL) disconnect();
 
-//        m_task_input->addInput(l);
+        m_assist_data = l;
+        m_assist_data->add_task_on_event(typeid(assist::core::TaskEvent_Modification),
+                                         m_node,
+                                         m_task_callback.get());
     }
 
     inline void disconnect() {
-//        m_task_input->delInput(m_assist_data);
+        if (m_assist_data == NULL) return;
+
+        m_assist_data->del_task_on_event(typeid(assist::core::TaskEvent_Modification),
+                                         m_node,
+                                         m_task_callback.get());
+
         m_assist_data = NULL;
     }
 
@@ -331,8 +365,9 @@ private:
     core::BaseDataContainer * m_assist_data;
     const sofa::defaulttype::AbstractTypeInfo* m_typeinfo;
     core::helper::CanCast::UPtr m_caster;
-    assist::core::TaskNode m_fake_node;
-    std::shared_ptr<assist::core::TaskInput_OnModification> m_task_input;
+    assist::core::TaskNode * m_node;
+    assist::core::LocalTask::SPtr m_task_callback;
+    AssisSofaTaskInput::SPtr m_task_input;
 };
 
 class SofaDataLinkIn : public core::BaseDataLinkIn {
@@ -340,11 +375,11 @@ public:
 
     typedef std::shared_ptr<SofaDataLinkIn> SPtr;
 
-    SofaDataLinkIn(const core::BaseLink::InitLink & init,sofa::core::objectmodel::BaseData * d)
+    SofaDataLinkIn(assist::core::TaskNode * node,const core::BaseLink::InitLink & init,sofa::core::objectmodel::BaseData * d)
     : BaseDataLinkIn(init)
     , m_data(d)
     , m_internalData(this)
-    , m_assist_data(m_data->getValueTypeInfo(),"assist_sofa_data") {
+    , m_assist_data(node,m_data->getValueTypeInfo(),"assist_sofa_data") {
         init.m_owner->registerInputLink(this);
     }
 

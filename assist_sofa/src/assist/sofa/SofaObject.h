@@ -176,7 +176,7 @@ public:
             return NULL;
         }
         core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
-        SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(initLink,data));
+        SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(this,initLink,data));
         m_assist_linkin.insert(datain);
         return datain;
     }
