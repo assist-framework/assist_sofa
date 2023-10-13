@@ -12,6 +12,11 @@ PinSofaObject::PinSofaObject(const BaseLink::InitLink & init,SofaObject * obj)
     init.m_owner->registerInputLink(this);
 }
 
+void PinSofaObject::save_connection(core::helper::TreeElement::SPtr root) {
+    if (m_object->isDynamic()) return;
+    assist::core::BaseDataLinkIn::save_connection(root);
+}
+
 SofaObject::SPtr SofaObject::createSofaObject(core::helper::TreeElement::SPtr node) {
     assist::core::BaseObjectDescription arg;
     arg.className = node->Value();

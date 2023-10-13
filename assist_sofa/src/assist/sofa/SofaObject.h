@@ -40,6 +40,8 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
+    void save_connection(core::helper::TreeElement::SPtr root) override;
+
 private:
     core::InternalDataContainer m_internalData;
     SofaObject * m_object;
@@ -335,11 +337,6 @@ public:
     inline void save_object(core::helper::TreeElement::SPtr component) override {
         if (m_dynamic) return;
         core::TaskNode::save_object(component);
-    }
-
-    inline void save_connection(core::helper::TreeElement::SPtr component) override {
-        if (m_dynamic) return;
-        core::TaskNode::save_connection(component);
     }
 
     static SofaObject::SPtr createSofaObject(core::helper::TreeElement::SPtr node);
