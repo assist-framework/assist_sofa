@@ -8,6 +8,7 @@
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/Pair.h>
+#include <assist/core/factory/TypeConvFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -196,6 +197,22 @@ public:
 
     class RegisterClass {
     public:
+
+        template<class FLOW_T,class SOFA_T>
+        RegisterClass add() {
+
+            core::TypeConvFactory::RegisterConversion("")
+            .add<FLOW_T,SOFA_T>([](const FLOW_T * in,SOFA_T * out) {
+                toSofa<FLOW_T,SOFA_T>(*in,*out);
+            });
+
+            core::TypeConvFactory::RegisterConversion("")
+            .add<SOFA_T,FLOW_T>([](const SOFA_T * in,FLOW_T * out) {
+                fromSofa<FLOW_T,SOFA_T>(*out,*in);
+            });
+
+            return *this;
+        }
 
         template<class FLOW_T,class SOFA_T>
         static RegisterClass add_copy() {

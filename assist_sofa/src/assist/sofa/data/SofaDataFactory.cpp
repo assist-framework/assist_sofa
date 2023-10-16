@@ -11,6 +11,7 @@
 #include <sofa/core/topology/BaseMeshTopology.h>
 #include <assist/core/type/vector.h>
 #include <Eigen/Core>
+#include <assist/core/factory/TypeConvFactory.h>
 
 
 namespace assist::sofaplugin {
@@ -391,6 +392,30 @@ int regSofaConv = SofaDataFactory::RegisterClass()
 .add_cast<double,double>()
 .add_cast<bool,bool>()
 .add_cast<std::string,std::string>()
+
+.add<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
+.add<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
+.add<Vec4i,sofa::core::topology::BaseMeshTopology::Tetra>()
+.add<std::vector<Vec3d>, sofa::type::vector<sofa::type::Vec3d>>()
+.add<Rigid, RigidCoord3d>()
+.add<std::vector<Rigid>, sofa::type::vector<RigidCoord3d>>()
+.add<std::vector<double>, sofa::type::vector<double>>()
+.add<std::vector<Index>, sofa::type::vector<Index>>()
+.add<std::vector<unsigned>, sofa::type::vector<Index>>()
+.add<Vec3d, sofa::type::Vec3d>()
+.add<Vec6d, sofa::type::Vec6d>()
+.add<std::vector<Vec3d>, sofa::type::Vec3d>()
+.add<std::vector<Vec2i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Edge> >()
+.add<std::vector<Vec3i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle> >()
+.add<std::vector<Vec4i>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetra> >()
+.add<Rigid3dTypes,RigidDeriv3d>()
+.add<std::vector<Rigid3dTypes>, sofa::type::vector<RigidDeriv3d>>()
+.add<Rigid, sofa::type::vector<RigidCoord3d>>()
+.add<std::vector<Vec2u>, sofa::type::vector<sofa::type::Vec2u>>()
+.add<std::vector<Vec2i>, sofa::type::vector<sofa::type::Vec2i>>()
+.add<std::vector<Vec3i>, sofa::type::vector<sofa::type::Vec3i>>()
+.add<Eigen::VectorXd, sofa::type::vector<double>>()
+
 .add_copy<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
 .add_copy<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
 .add_copy<Vec4i,sofa::core::topology::BaseMeshTopology::Tetra>()
