@@ -7,6 +7,7 @@
 #include <imgui_internal.h>
 #include <GLFW/glfw3.h>
 
+
 namespace assist::sofaplugin {
 
 class SofaVisualParamsWidget : public assist::visual::TWidgetData<std::map<std::string,bool>> {
