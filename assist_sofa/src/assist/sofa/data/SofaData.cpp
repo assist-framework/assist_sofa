@@ -8,6 +8,9 @@ namespace assist::sofaplugin {
 typedef sofa::defaulttype::RigidDeriv<3,double> RigidDeriv3d;
 typedef sofa::defaulttype::RigidCoord<3,double> RigidCoord3d;
 
+int SofaVectorDouble = core::RegisterObject("SofaVectorDouble")
+.add_data<sofa::type::vector<double>>();
+
 int SofaVec3 = core::RegisterObject("SofaVec3")
 .add_data<sofa::type::Vec3>();
 
