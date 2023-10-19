@@ -174,7 +174,7 @@ public:
 
     MouseSofaInteraction(sofa::core::objectmodel::BaseObject::SPtr obj)
     : SofaObject(obj) {
-        addParams("stiffness");
+//        addParams("stiffness");
         m_className = "MouseSofaInteraction";
     }
 

@@ -71,13 +71,14 @@ public:
     }
 
     virtual ~SofaObject() {
-        m_sofa_params.clear();
-        m_assist_dataout.clear();
-        m_assist_linkin.clear();
-
         if (getSofaObject()->getContext() != NULL) {
             getSofaObject()->getContext()->removeObject(getSofaObject());
+
         }
+
+//        m_sofa_params.clear();
+        m_assist_dataout.clear();
+        m_assist_linkin.clear();
     }
 
     void setSofaId() {
@@ -102,21 +103,21 @@ public:
         return m_dynamic;
     }
 
-    SofaParam::SPtr addParams(const std::string & name) {
-        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
-            if ((*it)->getName()==name) return *it;
-        }
+//    SofaParam::SPtr addParams(const std::string & name) {
+//        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
+//            if ((*it)->getName()==name) return *it;
+//        }
 
-        sofa::core::objectmodel::BaseData * data = getSofaData(name);
-        if (data == NULL) {
-            serr << "Cannot create data with name " << name << sendl;
-            return NULL;
-        }
-        core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
-        SofaParam::SPtr param(new SofaParam(initParam,data));
-        m_sofa_params.insert(param);
-        return param;
-    }
+//        sofa::core::objectmodel::BaseData * data = getSofaData(name);
+//        if (data == NULL) {
+//            serr << "Cannot create data with name " << name << sendl;
+//            return NULL;
+//        }
+//        core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
+//        SofaParam::SPtr param(new SofaParam(initParam,data));
+//        m_sofa_params.insert(param);
+//        return param;
+//    }
 
     SofaLink::SPtr addLink(const std::string & name) {
         for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
@@ -204,13 +205,16 @@ public:
         auto * data = getSofaData(name);
         if (data == NULL) return false;
 
-        SofaParam::SPtr param = addParams(name);
-        if (param) {
-            param->setValueString(value.c_str());
-//            data->read(value);
-            return true;
-        }
-        return false;
+        data->read(value);
+        return true;
+
+//        SofaParam::SPtr param = addParams(name);
+//        if (param) {
+//            param->setValueString(value.c_str());
+////            data->read(value);
+//            return true;
+//        }
+//        return false;
     }
 
     bool setSofaLink(const std::string & name, const std::string & value) {
@@ -226,12 +230,12 @@ public:
         return false;
     }
 
-    bool containsParams(const std::string & str) const {
-        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
-            if ((*it)->getName() == str) return true;
-        }
-        return false;
-    }
+//    bool containsParams(const std::string & str) const {
+//        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
+//            if ((*it)->getName() == str) return true;
+//        }
+//        return false;
+//    }
 
     bool containsLink(const std::string & str) const {
         for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
@@ -254,14 +258,14 @@ public:
         return false;
     }
 
-    void delParams(const std::string & name) {
-        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
-            if ((*it)->getName() == name) {
-                m_sofa_params.erase(it);
-                return;
-            }
-        }
-    }
+//    void delParams(const std::string & name) {
+//        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
+//            if ((*it)->getName() == name) {
+//                m_sofa_params.erase(it);
+//                return;
+//            }
+//        }
+//    }
 
     void delLink(const std::string & name) {
         for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
@@ -324,7 +328,7 @@ public:
     static SofaObject::SPtr createSofaObject(core::helper::TreeElement::SPtr node);
 
 private:
-    std::set<SofaParam::SPtr> m_sofa_params;
+//    std::set<SofaParam::SPtr> m_sofa_params;
     std::set<SofaLink::SPtr> m_sofa_link;
     sofa::core::objectmodel::BaseObject::SPtr m_object;
     sofa::core::objectmodel::DataCallback m_nameCallback;

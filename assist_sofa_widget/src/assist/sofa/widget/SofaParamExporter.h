@@ -109,7 +109,7 @@ public:
                 sofa::core::objectmodel::BaseData * sofa_data = *it;
                 std::string dataName = sofa_data->getName();
                 if (dataName=="name") continue;
-                bool param = object->containsParams(dataName);
+//                bool param = object->containsParams(dataName);
                 bool dataout = object->containsDataout(dataName);
                 bool linkin = object->containsLinkin(dataName);
 
@@ -118,15 +118,15 @@ public:
                 std::stringstream os_dataout;
                 std::stringstream os_datain;
 
-                os_param << "##param" << sofa_data->getName();
+//                os_param << "##param" << sofa_data->getName();
                 os_dataout << "##dataout" << sofa_data->getName();
                 os_datain << "##datain" << sofa_data->getName();
 
-                if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
-                    if (param) object->addParams(dataName);
-                    else object->delParams(dataName);
-                }
-                ImGui::SameLine();
+//                if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
+//                    if (param) object->addParams(dataName);
+//                    else object->delParams(dataName);
+//                }
+//                ImGui::SameLine();
                 if (ImGui::Checkbox(os_datain.str().c_str(),&linkin)) {
                     if (linkin) object->addLinkin(dataName);
                     else object->delLinkin(dataName);
