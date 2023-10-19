@@ -71,14 +71,28 @@ public:
     }
 
     virtual ~SofaObject() {
-        if (getSofaObject()->getContext() != NULL) {
-            getSofaObject()->getContext()->removeObject(getSofaObject());
-
-        }
-
 //        m_sofa_params.clear();
         m_assist_dataout.clear();
         m_assist_linkin.clear();
+
+        if (getSofaObject()->getContext() != NULL) {
+            getSofaObject()->getContext()->removeObject(getSofaObject());
+        }
+//            for (auto it = getSofaObject()->getLinks().cbegin();it != getSofaObject()->getLinks().cend();it ++) {
+//                if ((*it)->getName() == "context") {
+//                    sofa::core::objectmodel::BaseLink * link = (*it);
+//                    if (link->getSize()) {
+//                        std::cout << "I FOUND THE CONTEXT" << std::endl;
+//                        link->clear();
+//                        std::cout << "LINK SIZE " << link->getSize() << " " << getSofaObject()->getContext() << std::endl;
+//                    }
+//                }
+//            }
+//        }
+
+//            getSofaObject()->getContext()->removeObject(getSofaObject());
+//            getSofaObject()->l_context.reset();
+//        }
     }
 
     void setSofaId() {

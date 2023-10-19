@@ -114,7 +114,7 @@ public:
                 bool linkin = object->containsLinkin(dataName);
 
                 ImGui::PushID(this);
-                std::stringstream os_param;
+//                std::stringstream os_param;
                 std::stringstream os_dataout;
                 std::stringstream os_datain;
 

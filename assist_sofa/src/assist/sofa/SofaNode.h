@@ -108,22 +108,27 @@ public:
     }
 
     virtual ~SofaNode() {
-        {
-            std::vector<sofa::core::objectmodel::BaseObject*> object_to_delete;
-            for (auto it = getSofaObject()->object.begin();it!=getSofaObject()->object.end();it++) object_to_delete.push_back((*it).get());
-            for (unsigned i=0;i<object_to_delete.size();i++) {
-                getSofaObject()->removeObject(object_to_delete[i]);
-//                onEndRemoveObject(getSofaObject().get(),object_to_delete[i]);
-            }
+        auto vec = m_root->getNodeObjects();
+        for (unsigned i=0;i<vec.size();i++) {
+            m_root->removeObject(vec[i]);
         }
-        {
-            std::vector<sofa::simulation::Node *> node_to_delete;
-            for (auto it = getSofaObject()->child.begin();it!=getSofaObject()->child.end();it++) node_to_delete.push_back((*it).get());
-            for (unsigned i=0;i<node_to_delete.size();i++) {
-//                onEndRemoveChild(getSofaObject().get(),node_to_delete[i]);
-                getSofaObject()->removeChild(node_to_delete[i]);
-            }
-        }
+
+//        {
+//            std::vector<sofa::core::objectmodel::BaseObject*> object_to_delete;
+//            for (auto it = getSofaObject()->object.begin();it!=getSofaObject()->object.end();it++) object_to_delete.push_back((*it).get());
+//            for (unsigned i=0;i<object_to_delete.size();i++) {
+//                getSofaObject()->removeObject(object_to_delete[i]);
+////                onEndRemoveObject(getSofaObject().get(),object_to_delete[i]);
+//            }
+//        }
+//        {
+//            std::vector<sofa::simulation::Node *> node_to_delete;
+//            for (auto it = getSofaObject()->child.begin();it!=getSofaObject()->child.end();it++) node_to_delete.push_back((*it).get());
+//            for (unsigned i=0;i<node_to_delete.size();i++) {
+////                onEndRemoveChild(getSofaObject().get(),node_to_delete[i]);
+//                getSofaObject()->removeChild(node_to_delete[i]);
+//            }
+//        }
 
         sofa::simulation::Node * parent = dynamic_cast<sofa::simulation::Node *>(getSofaObject()->getFirstParent());
         if (parent) parent->removeChild(getSofaObject());

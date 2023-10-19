@@ -50,6 +50,13 @@ public:
         });
     }
 
+    virtual ~SofaRoot() {
+        auto vec = m_node->getNodeObjects();
+        for (unsigned i=0;i<vec.size();i++) {
+            m_node->removeObject(vec[i]);
+        }
+    }
+
     friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
         core::BaseDataNode * node = init.getOwner();
         v.d_filename.setOwner(node);
@@ -64,7 +71,6 @@ public:
     }
 
     friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
-        std::cout << "SEND INIT" << std::endl;
         sofa::simulation::getSimulation()->init(v.getRoot().get());
     }
 

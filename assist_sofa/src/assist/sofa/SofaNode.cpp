@@ -98,7 +98,7 @@ void SofaNode::onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simu
 void SofaNode::onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
     core::Context * ctx = core::Context::getRootContext();
 
-    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+    for (auto it=ctx->getTasks().begin();it!=ctx->getTasks().end();it++) {
         if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
             if (sofa->getSofaObject() == object) {
                 if (sofa->isDynamic()) ctx->delTask(*it);
