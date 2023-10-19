@@ -172,16 +172,23 @@ public:
     , m_internalData(this)
     , m_nmodifs(0) {
         init.m_owner->registerOutputData(this);
-        m_data->addInput(this);
+        sofa::core::objectmodel::DDGNode::addInput(m_data);
     }
 
     virtual ~SofaDataOut() {
         if (m_owner)
             m_owner->unregisterOutputData(this);
 
-        for (auto it=m_data->getInputs().cend();it!=m_data->getInputs().cend();it++) {
-            if ((*it)==this) m_data->delInput(this);
-        }
+//        for (auto it=m_data->getInputs().cend();it!=m_data->getInputs().cend();it++) {
+//            if ((*it)==this) m_data->delInput(this);
+//        }
+        sofa::core::objectmodel::DDGNode::delInput(m_data);
+    }
+
+    /// Notify links that the DGNode has been modified
+    void notifyEndEdit() override {
+        endEdit();
+        sofa::core::objectmodel::DDGNode::notifyEndEdit();
     }
 
     bool hasData(BaseDataContainer * d) override { return d==this; }
@@ -410,7 +417,7 @@ public:
 
         //target is the pointer of the parent data
         sofa::core::objectmodel::BaseData * target = m_data->parentData.getTarget();
-        for (auto it=target->getInputs().cbegin();it!=target->getInputs().cend();it++) {
+        for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
             if (core::BaseDataContainer * c = dynamic_cast<core::BaseDataContainer *>(*it)) {
                 return c;
             }

@@ -4,9 +4,7 @@
 
 namespace assist::sofaplugin {
 
-int sofaparamsWidgets = visual::WidgetFactory::RegisterClass()
-.add_widget<sofaplugin::SofaObject::SofaParamExporter, SofaParamsExporterWidget >();
-
 int sofa_menu = visual::MenuNodeFactory::add_menu<SofaComponentMenu>();
+int sofa_param_menu = visual::MenuNodeFactory::add_menu<SofaParamExporterMenu>();
 
 }

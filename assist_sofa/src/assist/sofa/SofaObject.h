@@ -51,30 +51,12 @@ private:
 class SofaObject : public core::TaskNode {
 public:
     typedef std::shared_ptr<SofaObject> SPtr;
+    typedef std::weak_ptr<SofaObject> WPtr;
 
-    //This class  stores the data you want to see as either Params/DataOut/DataLinkIN
-    class SofaParamExporter {
-    public:
-
-        SofaParamExporter(SofaObject * o)
-        : m_object(o) {}
-
-        inline friend std::istream& operator >> ( std::istream& in, SofaParamExporter& ) { return in; }
-
-        inline friend std::ostream& operator << ( std::ostream& out, const SofaParamExporter& ) { return out; }
-
-        SofaObject * getSofaObject() const { return m_object; }
-
-    private:
-        SofaObject * m_object;
-    };
-
-    Params<SofaParamExporter> d_params_exporter;
     PinSofaObject d_sofa_object;
 
     SofaObject(sofa::core::objectmodel::BaseObject::SPtr obj, bool dynamic = false)
-    : d_params_exporter(initParams(&d_params_exporter,SofaParamExporter(this), "ParamExporter","List of exported sofa params"))
-    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+    : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_object(obj)
     , m_dynamic(dynamic) {
         setSofaId();
