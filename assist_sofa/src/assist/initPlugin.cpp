@@ -9,6 +9,7 @@
 #include <assist/sofa/data/Timer.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/ObjectFactory.h>
+#include <assist/core/helper/FileRepository.h>
 
 #include <assist/sofa/SofaFactory.h>
 
@@ -51,6 +52,9 @@ static void initPlugin(void) {
 #ifdef NEW_SOFA_TIMER
     sofa::helper::AdvancedTimer::setTimerWrapper(new sofa::helper::AssistTimerWrapper);
 #endif
+
+    std::filesystem::path path(core::helper::FileRepository::getScenePath());
+    sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(path.parent_path()));
 
 //#ifdef PLUGIN_SCENE_DIR
 //    auto src_path = std::filesystem::canonical(QUOTE(PLUGIN_SCENE_DIR));
