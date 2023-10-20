@@ -43,7 +43,7 @@ find_package(Sofa.Component.StateContainer REQUIRED)
 find_package(Sofa.Component.Topology.Container.Grid REQUIRED)
 find_package(Sofa.Component.Topology.Mapping REQUIRED)
 find_package(Sofa.Component.AnimationLoop REQUIRED)
-
+find_package(RegistrationConstraint REQUIRED)
 find_package(assist_core REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENES_FILES})
@@ -64,6 +64,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.Topology.Container.Grid
     Sofa.Component.Topology.Mapping
     Sofa.Component.AnimationLoop
+    RegistrationConstraint
     assist_core    
 )
 
