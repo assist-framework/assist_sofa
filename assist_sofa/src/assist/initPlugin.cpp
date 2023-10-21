@@ -53,9 +53,10 @@ static void initPlugin(void) {
     sofa::helper::AdvancedTimer::setTimerWrapper(new sofa::helper::AssistTimerWrapper);
 #endif
 
-    std::filesystem::path path(core::helper::FileRepository::getScenePath());
-    sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(path.parent_path()));
-
+    if (!core::helper::FileRepository::getScenePath().empty()) {
+        std::filesystem::path path(core::helper::FileRepository::getScenePath());
+        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(path.parent_path()));
+    }
 //#ifdef PLUGIN_SCENE_DIR
 //    auto src_path = std::filesystem::canonical(QUOTE(PLUGIN_SCENE_DIR));
 //    sofa::helper::system::DataRepository.addLastPath(src_path);
