@@ -402,8 +402,6 @@ public:
     virtual ~SofaDataLinkIn() {
         if (m_owner)
             m_owner->unregisterInputLink(this);
-
-
     }
 
     core::BaseDataContainer * getLinked() const {
@@ -457,6 +455,8 @@ public:
             m_data->setParent(&m_assist_data);
         } else {
             std::cout << "I should call typeconv" << std::endl;
+            m_assist_data.connect(l);
+            m_data->setParent(&m_assist_data);
         }
     }
 
