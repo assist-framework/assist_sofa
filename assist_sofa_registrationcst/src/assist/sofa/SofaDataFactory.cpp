@@ -49,6 +49,8 @@ void toSofa(const image::ProjectionMatrixData & d_flow, sofa::registrationcst::P
 typedef core::Rigid<3,double> Rigid;
 
 int regSofaConv = SofaDataFactory::RegisterClass()
+.add<image::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
+
 .add_copy<image::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
 ;
 }
