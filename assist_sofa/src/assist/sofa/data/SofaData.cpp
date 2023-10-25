@@ -32,6 +32,7 @@ int SofaVectorRigidDeriv3 = core::RegisterObject("SofaVectorRigidDeriv3")
 int SofaProjectionMatrixData= core::RegisterObject("SofaProjectionMatrixData")
 .add_data<sofa::registrationcst::ProjectionMatrixData>();
 
+
 }
 
 
