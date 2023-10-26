@@ -49,9 +49,9 @@ static void initPlugin(void) {
         sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
     }
 
-#ifdef NEW_SOFA_TIMER
+
     sofa::helper::AdvancedTimer::setTimerWrapper(new sofa::helper::AssistTimerWrapper);
-#endif
+
 
     if (!core::helper::FileRepository::getScenePath().empty()) {
         std::filesystem::path path(core::helper::FileRepository::getScenePath());

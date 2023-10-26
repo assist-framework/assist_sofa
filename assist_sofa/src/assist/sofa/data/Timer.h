@@ -4,7 +4,7 @@
 
 namespace sofa::helper
 {
-#ifdef NEW_SOFA_TIMER
+
 struct AssistTimerWrapper : public AdvancedTimer::BaseTimerMethodWrapper
 {
         virtual void stepBegin(AdvancedTimer::IdStep id)
@@ -35,5 +35,5 @@ struct AssistTimerWrapper : public AdvancedTimer::BaseTimerMethodWrapper
         }
 
 };
-#endif
+
 }
