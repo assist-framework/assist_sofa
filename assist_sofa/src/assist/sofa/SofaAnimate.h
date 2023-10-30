@@ -37,7 +37,7 @@ public:
         ;
     }
 
-    void execute(core::TaskEvent *) {
+    virtual void execute(core::TaskEvent *) {
         sofa::simulation::getSimulation()->animate(d_simulation.getValue().getRoot().get(),
                                                    d_simulation.getValue().getRoot()->getDt());
 	}
