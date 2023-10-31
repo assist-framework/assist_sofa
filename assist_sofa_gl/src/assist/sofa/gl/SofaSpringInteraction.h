@@ -12,8 +12,8 @@
 #include <assist/sofa/SofaRoot.h>
 #include <sofa/core/behavior/BaseForceField.h>
 #include <sofa/core/visual/VisualParams.h>
-#include <assist/core/visual/ImGuiWindow.h>
-#include <assist/core/visual/imgui.h>
+#include <assist/visual/ImguiWindow.h>
+#include <assist/visual/imgui.h>
 #include <sofa/core/MechanicalParams.h>
 
 namespace assist::sofaplugin {

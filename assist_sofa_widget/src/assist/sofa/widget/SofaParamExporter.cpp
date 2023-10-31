@@ -1,5 +1,5 @@
 #include <assist/sofa/widget/SofaParamExporter.h>
-#include <assist/core/visual/widget/WidgetFactory.h>
+#include <assist/visual/widget/WidgetFactory.h>
 #include <assist/sofa/SofaRoot.h>
 
 namespace assist::sofaplugin {

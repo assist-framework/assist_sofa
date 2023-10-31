@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/core/type/Vec.h>
-#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/Context.h>
 #include <assist/gl/GLContext.h>

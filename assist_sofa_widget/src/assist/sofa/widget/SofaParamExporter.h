@@ -1,12 +1,12 @@
 #pragma once
 
-#include <assist/core/visual/widget/WidgetData.h>
+#include <assist/visual/widget/WidgetData.h>
 #include <assist/core/model/DataNode.h>
 #include <assist/sofa/SofaObject.h>
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>
 #include <GLFW/glfw3.h>
-#include <assist/core/visual/MenuNodeFactory.h>
+#include <assist/visual/utils/MenuNodeFactory.h>
 
 
 namespace assist::sofaplugin {
