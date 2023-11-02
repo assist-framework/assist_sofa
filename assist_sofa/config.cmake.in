@@ -20,5 +20,4 @@ find_package(Sofa.Component.StateContainer REQUIRED)
 find_package(Sofa.Component.Topology.Container.Grid REQUIRED)
 find_package(Sofa.Component.Topology.Mapping REQUIRED)
 find_package(Sofa.Component.AnimationLoop REQUIRED)
-find_package(RegistrationConstraint REQUIRED)
 

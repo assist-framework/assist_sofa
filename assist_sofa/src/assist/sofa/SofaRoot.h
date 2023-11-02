@@ -45,7 +45,13 @@ public:
         d_filename.addCallback([this]() { load(); });
         d_sofa_path.addCallback([this]() {
             for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
-                sofa::helper::system::DataRepository.addLastPath(d_sofa_path.getValue()[i]);
+                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue()[i]);
+                if (path.empty()) {
+                    std::cout << "Cannot load scene " << d_sofa_path.getValue()[i] << std::endl;
+                    continue;
+                }
+
+                sofa::helper::system::DataRepository.addLastPath(path);
             }
         });
     }
@@ -152,14 +158,21 @@ public:
 
         sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
 
-        sofa::simulation::Node::SPtr root = simu->load(d_filename.getValue());
-        if (root == NULL)
-        {
-            std::cout << "Error loadling sofa file : " << d_filename.getValue() << std::endl;
+        std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
+        if (scene.empty()) {
+            std::cout << "Cannot load scene " << d_filename.getValue() << scene << std::endl;
             return;
         }
 
-        sofa::helper::system::DataRepository.addLastPath(d_filename.getValue());
+        sofa::helper::system::DataRepository.addLastPath(scene);
+        sofa::simulation::Node::SPtr root = simu->load(scene);
+
+        if (root == NULL)
+        {
+            std::cout << "Error loadling sofa file : " << scene << std::endl;
+            return;
+        }
+
 //        load_internal_xml();
         setRoot(root);
     }

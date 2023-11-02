@@ -28,10 +28,6 @@ find_package(assist_core REQUIRED)
 find_package(assist_sofa REQUIRED)
 find_package(CUDA REQUIRED)
 find_package(SofaCUDA REQUIRED)
-find_package(ZLIB REQUIRED)
-
-get_property(SOFA_SOURCE_DIR_ALL TARGET SofaFramework PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
-list(GET SOFA_SOURCE_DIR_ALL 0 SOFA_SOURCE_DIR)
 
 cuda_include_directories("${SofaCUDA_SOURCE_DIR}")
 cuda_include_directories("${CMAKE_BINARY_DIR}/include")
@@ -48,8 +44,7 @@ target_link_libraries(${PROJECT_NAME}
     assist_core
     assist_sofa
     SofaCUDA
-    RegistrationConstraint
-    ZLIB::ZLIB)
+)
 
 create_package()
 
