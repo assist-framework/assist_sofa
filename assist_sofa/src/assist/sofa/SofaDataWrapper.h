@@ -188,7 +188,7 @@ public:
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
-        std::cout << "DATA MOD" << std::endl;
+//        std::cout << "DATA MOD" << std::endl;
         sofa::core::objectmodel::DDGNode::notifyEndEdit();
         m_nmodifs++;
         notify_event(core::TaskEvent_Modification::create(this));
