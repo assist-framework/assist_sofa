@@ -188,8 +188,10 @@ public:
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
-        endEdit();
+        std::cout << "DATA MOD" << std::endl;
         sofa::core::objectmodel::DDGNode::notifyEndEdit();
+        m_nmodifs++;
+        notify_event(core::TaskEvent_Modification::create(this));
     }
 
     bool hasData(BaseDataContainer * d) override { return d==this; }
@@ -233,9 +235,7 @@ public:
     }
 
     void endEdit() override {
-//        m_data->endEditVoidPtr();
-        m_nmodifs++;
-        notify_event(core::TaskEvent_Modification::create(this));
+        m_data->endEditVoidPtr();
     }
 
     void update() override {
