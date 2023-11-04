@@ -44,6 +44,9 @@ find_package(Sofa.Component.Topology.Container.Grid REQUIRED)
 find_package(Sofa.Component.Topology.Mapping REQUIRED)
 find_package(Sofa.Component.AnimationLoop REQUIRED)
 find_package(assist_core REQUIRED)
+find_package(Sofa.Component.SolidMechanics.FEM.Elastic REQUIRED)
+find_package(Sofa.Component.Engine.Select REQUIRED)
+find_package(Sofa.Component.Constraint.Projective REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENES_FILES})
 set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_PLUGIN_DIR=\"${SOFA_PLUGIN_DIR}\" -DSOFA_SOURCE_DIR=\"${SOFA_SOURCE_DIR}\" ")
@@ -63,6 +66,9 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.Topology.Container.Grid
     Sofa.Component.Topology.Mapping
     Sofa.Component.AnimationLoop
+    Sofa.Component.SolidMechanics.FEM.Elastic
+    Sofa.Component.Engine.Select
+    Sofa.Component.Constraint.Projective
     assist_core
 )
 

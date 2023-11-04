@@ -8,20 +8,21 @@
 		<RegularGrid name="HexaTop" n="8 2 2" min="-5 -2 -2" max="5 2 2" />
 		<TetrahedronSetTopologyContainer name="TetraContainer" position="@HexaTop.position" />
 		<TetrahedronSetTopologyModifier name="Modifier"/>
-		<Hexa2TetraTopologicalMapping object1="@HexaTop" object2="@TetraContainer"/>
+		<Hexa2TetraTopologicalMapping input="@HexaTop" output="@TetraContainer"/>
 	</Node>
 	
 	<Node name="DeformArmadillo">
 		<EulerImplicitSolver/>
-		<CGLinearSolver iterations="600" tolerance="1e-10" normType="1" preconditioners="warpingsolver" update_step="1" />
+		<CGLinearSolver iterations="600" tolerance="1e-10" />
 		
-		<TetrahedronSetTopologyContainer src="@loader" name="Container" src="@../RegularGrid" />
+		<TetrahedronSetTopologyContainer name="Container" src="@../RegularGrid/TetraContainer" />
 		
 		<MechanicalObject />
 		<DiagonalMass massDensity="1" />
 		<TetrahedronFEMForceField name="FEM" youngModulus="10000" poissonRatio="0.4" />
 		
-		<BoxConstraint box="-5 2.2 -6  5 1.8 6" drawBoxes="true" />
+		<BoxROI name="box" box="-5 2.2 -6  5 1.8 6" drawBoxes="true" />
+		<FixedConstraint indices="@box.indices"  />
 	</Node>
 
 </Node>	
