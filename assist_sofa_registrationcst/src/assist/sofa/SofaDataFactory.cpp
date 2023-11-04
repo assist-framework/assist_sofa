@@ -1,5 +1,4 @@
 //#include <assist/sofa/data/FromSofaData.h>
-#include <assist/sofa/data/SofaDataFactory.inl>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/Mat.h>
@@ -13,7 +12,7 @@
 
 
 namespace assist::sofaplugin {
-
+/*
 template<>
 void fromSofa(image::ProjectionMatrixData & d_flow,const sofa::registrationcst::ProjectionMatrixData & d_sofa) {
 
@@ -43,15 +42,21 @@ void toSofa(const image::ProjectionMatrixData & d_flow, sofa::registrationcst::P
     }
     d_sofa = sofa::registrationcst::ProjectionMatrixData(sofaP);
 }
+*/
+
+
+//typedef core::Rigid<3,double> Rigid;
+
+//int regSofaConv = SofaDataFactory::RegisterClass()
+//.add<image::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
+
+//.add_copy<image::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
+//;
 
 
 
-typedef core::Rigid<3,double> Rigid;
+int SofaProjectionMatrixData= core::RegisterObject("SofaProjectionMatrixData")
+.add_data<sofa::registrationcst::ProjectionMatrixData>();
 
-int regSofaConv = SofaDataFactory::RegisterClass()
-.add<image::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
-
-.add_copy<image::ProjectionMatrixData, sofa::registrationcst::ProjectionMatrixData>()
-;
 }
 

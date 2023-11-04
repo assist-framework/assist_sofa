@@ -1,45 +1,11 @@
 <?xml version="1.0" ?>
 <Node>
-    <RequiredPlugin plugin="assist_gl" />
-    <RequiredPlugin plugin="assist_pylib" />
-    <RequiredPlugin plugin="assist_ros2plugin" />
     <RequiredPlugin plugin="assist_sofa" />
-    <DataNode classname="TextFile" name="Data_TextFile1" saveValue="1" filename="methods.py" value="methods.py" id="-1912023520" />
-    <DataNode classname="DataSofaSimulation" name="SofaSimulation" saveValue="1" value="" id="-642505712" />
-    <DataNode classname="bool" name="DataNode93993467846112" saveValue="1" value="0" id="-642504184" />
-    <DataNode classname="double" name="Data_double1" saveValue="1" value="1" id="1818159208" />
-    <DataNode classname="bool" name="InsertionAuto" saveValue="1" value="0" id="-642105576" />
-    <DataNode classname="vector" name="PositionObjective" saveValue="1" template="double, std::allocator&lt;double&gt; " value="1.20421e-06 -4.81277e-05 0.000193998" id="-642100968" />
-    <DataNode classname="QualityOfService" name="Data_QualityOfService16" saveValue="1" topic="/output" depth="1" bestEffort="0" value="" id="1616466752" />
-    <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" reload="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn" id="-642179648">
-        <Connection out="simulation" data_id="-642505712" />
-    </SofaSimulationLoader>
-    <RTScheduler name="RTScheduler94290314855864" printLog="0" ellapsed="25" id="-642176160" />
-    <SofaSimulationAnimate name="SofaSimulationAnimate94144414927440" printLog="1" animate="0" id="-642173136">
-        <Connection inout="scheduler" task_id="-642176160" link_out="signal" />
-        <Connection inout="simulation" data_id="-642505712" />
-    </SofaSimulationAnimate>
-    <FromSofaData name="FromSofaData94606453125872" printLog="1" path="/ObjectiveFunctions/PositionObjective.objectiveValue" type="vector&lt;double, sofa::type::CPUMemoryManager&lt;double&gt; &gt; | vector&lt;double, std::allocator&lt;double&gt; &gt;" id="-642169152">
-        <Connection in="simulation" data_id="-642505712" />
-        <Connection out="data" data_id="-642100968" />
-    </FromSofaData>
-    <ToSofaData name="ToSofaData94283943328768" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool | bool" id="-642163136">
-        <Connection in="data" data_id="-642105576" />
-        <Connection out="simulation" data_id="-642505712" />
-    </ToSofaData>
-    <FromSofaData name="FromSofaData93993476995840" printLog="1" path="/FEM/TrajectoryInterpolationGeometry.auto" type="bool | bool" id="-641272640">
-        <Connection in="simulation" data_id="-642505712" />
-        <Connection out="data" data_id="-642504184" />
-    </FromSofaData>
-    <TextFileToString name="Task_TextFileToString1" printLog="0" id="-1911842896">
-        <Connection in="texfile" data_id="-1912023520" />
-    </TextFileToString>
-    <PyExecuteString name="Task_PyExecuteString1" printLog="0" id="-1911695024">
-        <Connection in="script" task_id="-1911842896" link_out="script" />
-        <Connection signal="signal" task_id="-1911842896" link_out="script" />
-    </PyExecuteString>
-    <Ros2Publisher name="Task_Ros2Publisher1596156129" printLog="0" type="std_msgs/msg/Float64" id="1596118832">
-        <Connection in="data" data_id="1818159208" />
-        <Connection in="qos" data_id="1616466752" />
-    </Ros2Publisher>
+
+    <!--Data-->
+    <DataNode classname="SofaRoot" filename="Sofa.scn" id="94849867967912" name="SofaRoot3" namespace="assist::sofaplugin" saveValue="1" sofa_path="" />
+
+    <!--Tasks-->
+
+    <!--Connections-->
 </Node>

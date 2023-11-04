@@ -1,7 +1,5 @@
 //#include <assist/sofa/data/FromSofaData.h>
-#include <assist/sofa/data/SofaDataFactory.inl>
 #include <assist/core/ObjectFactory.h>
-
 #include <sofa/gpu/cuda/CudaTypes.h>
 
 

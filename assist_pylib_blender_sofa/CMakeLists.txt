@@ -19,7 +19,6 @@ find_package(assist_core REQUIRED)
 find_package(assist_pylib_blender REQUIRED)
 find_package(assist_sofa REQUIRED)
 find_package(Sofa.Framework REQUIRED)
-find_package(Sofa.GUI REQUIRED)
 find_package(SofaCUDA REQUIRED)
 
 cuda_include_directories("${SofaCUDA_SOURCE_DIR}")
@@ -33,7 +32,6 @@ target_link_libraries(${PROJECT_NAME}
     assist_sofa
     Sofa.Framework
     SofaCUDA
-    Sofa.GUI
 )
 
 create_package()

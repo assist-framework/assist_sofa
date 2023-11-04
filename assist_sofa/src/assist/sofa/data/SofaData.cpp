@@ -3,8 +3,9 @@
 #include <sofa/type/Vec.h>
 #include <sofa/defaulttype/RigidTypes.h>
 #include <sofa/type/vector.h>
-#include <sofa/registrationcst/ProjectionTypes.h>
+
 namespace assist::sofaplugin {
+
 typedef sofa::defaulttype::RigidDeriv<3,double> RigidDeriv3d;
 typedef sofa::defaulttype::RigidCoord<3,double> RigidCoord3d;
 
@@ -28,10 +29,6 @@ int SofaRigidDeriv3= core::RegisterObject("SofaRigidDeriv3")
 
 int SofaVectorRigidDeriv3 = core::RegisterObject("SofaVectorRigidDeriv3")
 .add_data<sofa::type::vector<RigidDeriv3d>>();
-
-int SofaProjectionMatrixData= core::RegisterObject("SofaProjectionMatrixData")
-.add_data<sofa::registrationcst::ProjectionMatrixData>();
-
 
 }
 

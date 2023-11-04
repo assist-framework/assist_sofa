@@ -1,67 +1,18 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
-        <CustomGuiContext>
-            <ContextInspector name="Context" />
-            <SelectionInsight name="SelectionInsight" />
-            <SofaGui name="SofaGui" sofaSimulationName="SofaSimulation" />
-            <GLRenderingFrame name="GLRender" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" camera_position="-0.22952 0.108762 0.527074" camera_orientation="-0.11359 -0.481776 -0.0130706 0.868803" />
-            <NodeView name="NodeView" alpha="0.95" task_color="0.145464 0.156863 0.135333 1" data_color="0.209343 0.352941 0.217789 1" viewLocation="-2398.42 -595.809 -619.415 691.191" resizePadding="1" nodeRounding="4.8" borderWidth="0" />
+        <CustomGuiContext window="Assist blueprint">
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView94849867487072" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="40 -79 1096 590" window="Assist blueprint" />
+            <ExternalWindow frequency="25" h="720" name="Assist blueprint" w="1280" x="320" y="179" />
         </CustomGuiContext>
+        <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
         <PopUp drawnItems="" />
         <MainView drawnItems="NodeView, GLRender" width="1795" />
         <RightPane drawnItems="SelectionInsight94082340781152, SelectionInsight" />
         <GuiLocation viewLocation="-4041.72 -493.045 -2253.11 847.003" />
-        <TimerScheduler timeIntegration="1000" printLog="0" />
+        <TimerScheduler printLog="0" timeIntegration="1000" />
     </Context>
-    <DataNode id="-1912023520">
-        <DataNodeGui position="-1924 -212" size="184 38" />
+    <DataNode id="94849867967912">
+        <DataNodeGui context="0" position="253 192" size="192 119" />
     </DataNode>
-    <DataNode id="-642505712">
-        <SofaSimulationViewer params="" />
-        <DataNodeGui position="-3101 44" size="425 277" />
-    </DataNode>
-    <DataNode id="-642504184">
-        <DataNodeGui position="-2162 236" size="246 136" />
-    </DataNode>
-    <DataNode id="1818159208">
-        <DataNodeGui position="-1533 -4" size="170 73" />
-    </DataNode>
-    <DataNode id="-642105576">
-        <DataNodeGui position="-3780 108" size="242 70" />
-    </DataNode>
-    <DataNode id="-642100968">
-        <DataNodeGui position="-2154 -4" size="205 101" />
-    </DataNode>
-    <DataNode id="1616466752">
-        <DataNodeGui position="-1844 124" size="247 101" />
-    </DataNode>
-    <SofaSimulationLoader id="-642179648">
-        <NodeTaskGui position="-3400 -42" />
-    </SofaSimulationLoader>
-    <RTScheduler id="-642176160">
-        <NodeTaskGui position="-2853 -222" />
-    </RTScheduler>
-    <SofaSimulationAnimate id="-642173136">
-        <NodeTaskGui position="-2516 -218" />
-    </SofaSimulationAnimate>
-    <FromSofaData id="-642169152">
-        <NodeTaskGui position="-2464 22" />
-    </FromSofaData>
-    <ToSofaData id="-642163136">
-        <NodeTaskGui position="-3412 86" />
-    </ToSofaData>
-    <FromSofaData id="-641272640">
-        <NodeTaskGui position="-2464 134" />
-    </FromSofaData>
-    <TextFileToString id="-1911842896">
-        <NodeTaskGui position="-1673 -254" />
-    </TextFileToString>
-    <PyExecuteString id="-1911695024">
-        <NodeTaskGui position="-1348 -282" />
-    </PyExecuteString>
-    <Ros2Publisher id="1596118832">
-        <NodeTaskGui position="-1060 114" />
-    </Ros2Publisher>
 </Node>

@@ -3,7 +3,6 @@
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
-#include <assist/sofa/data/SofaSimulation.h>
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/model/TaskNode.h>

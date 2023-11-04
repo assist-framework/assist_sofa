@@ -3,7 +3,6 @@
 #include <assist/sofa/data/SofaSimulation.h>
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/ObjectFactory.h>
-#include <assist/sofa/data/SofaDataFactory.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/type/vector.h>
 #include <sofa/simulation/common/xml/XML.h>
