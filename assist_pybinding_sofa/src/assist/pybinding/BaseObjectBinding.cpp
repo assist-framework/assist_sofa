@@ -1,6 +1,6 @@
 #include <assist/core/Context.h>
 #include <assist/pylib/AssistPython.h>
-#include <assist/sofa/data/SofaSimulation.h>
+#include <assist/sofaplugin/SofaSimulation.h>
 
 //////////////////////////////////////////////////////
 /////Evil hack to access private members            //

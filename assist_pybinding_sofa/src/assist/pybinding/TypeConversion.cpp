@@ -1,6 +1,6 @@
 #include <assist/pylib/AssistPython.h>
 #include <sofa/type/Vec.h>
-#include <assist/sofa/data/SofaSimulation.h>
+#include <assist/sofaplugin/SofaSimulation.h>
 
 namespace assist::python::binding {
 

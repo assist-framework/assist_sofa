@@ -1,0 +1,75 @@
+#include <assist/sofaplugin/SofaSimulation.h>
+#include <assist/core/Context.h>
+#include <assist/sofaplugin/SofaNode.h>
+#include <assist/sofaplugin/SofaObject.h>
+#include <assist/sofaplugin/SofaFactory.h>
+
+namespace assist::sofaplugin {
+
+void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+    core::Context * ctx = core::Context::getRootContext();
+
+    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+        if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
+            if (sofa->getSofaObject() == child) {
+                sofa->d_sofa_object.connect(getDataContainer());
+                return;
+            }
+        }
+    }
+
+    auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNodeFromSofa(child)));
+    SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
+    if (!assist_sofa) return;
+    ctx->addTask(assist_sofa);
+    assist_sofa->d_sofa_object.connect(getDataContainer());
+}
+
+void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
+    if (child->getClassName()=="RequiredPlugin") return;
+
+    core::Context * ctx = core::Context::getRootContext();
+
+    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+        if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+            if (sofa->getSofaObject() == child) {
+                sofa->d_sofa_object.connect(getDataContainer());
+                return;
+            }
+        }
+    }
+
+    auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObjectFromSofa(child)));
+    SofaObject::SPtr assist_sofa = std::dynamic_pointer_cast<SofaObject>(obj);
+    if (!assist_sofa) return;
+    ctx->addTask(assist_sofa);
+    assist_sofa->d_sofa_object.connect(getDataContainer());
+}
+
+void BaseDataSofaContext::onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+    core::Context * ctx = core::Context::getRootContext();
+
+    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+        if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
+            if (sofa->getSofaObject() == child) {
+                sofa->d_sofa_object.disconnect(getDataContainer());
+                return;
+            }
+        }
+    }
+}
+
+void BaseDataSofaContext::onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
+    core::Context * ctx = core::Context::getRootContext();
+
+    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+        if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+            if (sofa->getSofaObject() == object) {
+                sofa->d_sofa_object.disconnect(getDataContainer());
+                return;
+            }
+        }
+    }
+}
+
+}

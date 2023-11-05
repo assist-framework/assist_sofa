@@ -1,6 +1,6 @@
 #include <assist/pylib/AssistPython.h>
 
-#include <assist/sofa/data/SofaSimulation.h>
+#include <assist/sofaplugin/SofaSimulation.h>
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/simulation/TopologyChangeVisitor.h>
 #include <sofa/core/topology/TopologyChange.h>

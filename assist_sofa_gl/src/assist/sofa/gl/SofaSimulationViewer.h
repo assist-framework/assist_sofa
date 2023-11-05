@@ -8,7 +8,7 @@
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/GLContext.h>
 
-#include <assist/sofa/data/SofaSimulation.h>
+#include <assist/sofaplugin/SofaSimulation.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/VisualVisitor.h>
 #include <sofa/core/visual/VisualParams.h>
@@ -182,11 +182,11 @@ public:
 
         if(simu.getDirty() || !m_initVisual)
 		{
-			sofa::simulation::getSimulation()->initTextures(root.get());
+            sofa::simulation::getSimulation()->initTextures(root);
 			m_initVisual = true;
             simu.setDirty(false);
 		}
-		sofa::simulation::getSimulation()->updateVisual(root.get());
+        sofa::simulation::getSimulation()->updateVisual(root);
 
 
 		vparams->update();

@@ -4,32 +4,21 @@
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
 #include <sofa/core/objectmodel/DataCallback.h>
-#include <assist/core/model/Base.h>
-#include <assist/core/model/TaskNode.h>
-#include <assist/core/model/TaskPolicy.h>
-#include <assist/core/model/links/DataLinks.h>
-#include <assist/core/helper/AdvancedTimer.h>
-#include <assist/core/type/Pair.h>
-#include <assist/sofa/data/SofaSimulation.h>
-#include <assist/core/Context.h>
-#include <assist/sofa/SofaObject.h>
-#include <assist/sofa/SofaNode.h>
-#include <assist/core/factory/TaskFactory.h>
-#include <sofa/simulation/MutationListener.h>
 #include <sofa/core/ObjectFactory.h>
-#include <assist/sofa/SofaFactory.h>
-#include <sofa/core/objectmodel/BaseObjectDescription.h>
-#include <assist/core/type/FileName.h>
+
+#include <assist/core/model/Base.h>
+#include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/vector.h>
+
+#include <assist/sofaplugin/SofaSimulation.h>
+#include <assist/sofaplugin/SofaObject.h>
+#include <assist/sofaplugin/SofaNode.h>
+#include <assist/core/type/FileName.h>
 
 namespace assist::sofaplugin {
 
-class SofaRoot : public BaseDataSofaContext, public sofa::simulation::MutationListener {
+class SofaRoot : public BaseDataSofaContext {
 public:
-    inline friend std::istream& operator >> ( std::istream& in, SofaRoot& ) { return in; }
-
-    inline friend std::ostream& operator << ( std::ostream& out, const SofaRoot& ) { return out; }
-
     core::Params<core::Filename> d_filename;
     core::Params<std::vector<std::string> > d_sofa_path;
 
@@ -38,8 +27,7 @@ public:
     , d_sofa_path(initParams(&d_sofa_path,"sofa_path", "Search path for sofa"))
     , m_loaded(NULL) {
         sofa::core::objectmodel::BaseObjectDescription desc;
-        auto node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
-        setRoot(node);
+        m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
 
         d_filename.addCallback([this]() { load(); });
         d_sofa_path.addCallback([this]() {
@@ -56,90 +44,32 @@ public:
     }
 
     virtual ~SofaRoot() {
-        auto vec = m_node->getNodeObjects();
-        for (unsigned i=0;i<vec.size();i++) {
-            m_node->removeObject(vec[i]);
+        auto obj = m_node->object;
+        auto child = m_node->child;
+        for (unsigned i=0;i<obj.size();i++) {
+            onBeginRemoveObject(m_node.get(),obj[i].get());
+        }
+
+        for (unsigned i=0;i<child.size();i++) {
+            onBeginRemoveChild(m_node.get(),child[i].get());
         }
     }
 
     friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
         core::BaseDataNode * node = init.getOwner();
+        v.m_owner = node;
         v.d_filename.setOwner(node);
         v.d_sofa_path.setOwner(node);
 
-        if (core::DataNode<SofaRoot> * dn = dynamic_cast<core::DataNode<SofaRoot>*>(node)) {
-            v.m_node->setName(node->getName());
-            dn->d_name.addCallback([v,node]() {
-                v.m_node->setName(node->getName());
-            });
-        }
     }
 
     friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
-        sofa::simulation::getSimulation()->init(v.getRoot().get());
+        sofa::simulation::getSimulation()->init(v.getRoot());
     }
 
-    void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-        core::Context * ctx = core::Context::getRootContext();
+    sofa::simulation::Node * getRoot() const override { return m_node.get(); }
 
-        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-            if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
-                if (sofa->getSofaObject() == child) return;
-            }
-        }
-
-        auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNode(child)));
-        SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
-        if (!assist_sofa) return;
-        ctx->addTask(assist_sofa);
-    }
-
-    void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
-        if (child->getClassName()=="RequiredPlugin") return;
-
-        core::Context * ctx = core::Context::getRootContext();
-
-        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-            if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
-                if (sofa->getSofaObject() == child) return;
-            }
-        }
-
-        auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObject(child)));
-        SofaObject::SPtr assist_sofa = std::dynamic_pointer_cast<SofaObject>(obj);
-        if (!obj) return;
-        ctx->addTask(assist_sofa);
-    }
-
-    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-        core::Context * ctx = core::Context::getRootContext();
-
-        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-            if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
-                if (sofa->getSofaObject() == child) {
-                    if (sofa->isDynamic()) ctx->delTask(*it);
-                    return;
-                }
-            }
-        }
-    }
-
-    void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
-        core::Context * ctx = core::Context::getRootContext();
-
-        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-            if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
-                if (sofa->getSofaObject() == object) {
-                    if (sofa->isDynamic()) ctx->delTask(*it);
-                    return;
-                }
-            }
-        }
-    }
-
-    sofa::simulation::Node::SPtr getRoot() const override { return m_node; }
-
-    void setRoot(sofa::simulation::Node::SPtr r) {
+    void setRoot(sofa::simulation::Node::SPtr & r) {
         m_node = r;
         m_node->addListener(this);
 
@@ -194,8 +124,10 @@ public:
             ctx->addChild(child_ctx);
             for (unsigned i=0;i<c->childs().size();i++)
                 load_sofa_root(c->childs()[i],child_ctx.get());
+            onEndAddChild(m_node.get(),child_ctx.get());
         } else {
-            sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
+            auto obj = sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
+            onEndAddObject(m_node.get(),obj.get());
         }
     }
 
@@ -255,14 +187,17 @@ public:
 
     inline void loadXML(core::helper::TreeElement::SPtr e) {
         for (unsigned i=0;i<e->childs().size();i++)
-            load_sofa_root(e->childs()[i],getRoot().get());
+            load_sofa_root(e->childs()[i],getRoot());
 
         m_loaded = e;
     }
 
+    core::BaseDataContainer * getDataContainer() const { return m_owner; }
+
 private:
     sofa::simulation::Node::SPtr m_node;
     core::helper::TreeElement::SPtr m_loaded;
+    core::BaseDataNode * m_owner;
 };
 
 }

@@ -2,7 +2,7 @@
 
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/core/model/DataNode.h>
-#include <assist/sofa/data/SofaSimulation.h>
+#include <assist/sofaplugin/SofaSimulation.h>
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>
 #include <GLFW/glfw3.h>

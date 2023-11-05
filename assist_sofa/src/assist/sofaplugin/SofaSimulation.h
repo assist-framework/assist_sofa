@@ -1,0 +1,47 @@
+#pragma once
+
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/simulation/graph/DAGSimulation.h>
+#include <sofa/simulation/common/init.h>
+#include <sofa/simulation/Node.h>
+#include <sofa/simulation/graph/init.h>
+#include <sofa/helper/system/FileRepository.h>
+#include <sofa/helper/system/SetDirectory.h>
+#include <sofa/core/objectmodel/BaseNode.h>
+#include <sofa/simulation/graph/DAGNode.h>
+#include <assist/core/model/InternalData.h>
+#include <sofa/simulation/MutationListener.h>
+
+namespace assist::sofaplugin {
+
+class BaseDataSofaContext : public core::ParametricContainer, public sofa::simulation::MutationListener {
+public:
+
+    BaseDataSofaContext()
+    : m_dirty(false) {}
+
+    bool getDirty() const { return m_dirty; }
+
+    void setDirty(bool dirty) const { m_dirty = dirty; }
+
+    void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override;
+
+    void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) override;
+
+    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override;
+
+    void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) override;
+
+    virtual sofa::simulation::Node * getRoot() const { return NULL; }
+
+    virtual core::BaseDataContainer * getDataContainer() const { return NULL; }
+
+    inline friend std::istream& operator >> ( std::istream& in, BaseDataSofaContext& ) { return in; }
+
+    inline friend std::ostream& operator << ( std::ostream& out, const BaseDataSofaContext& ) { return out; }
+
+protected:
+    mutable bool m_dirty;
+};
+
+}

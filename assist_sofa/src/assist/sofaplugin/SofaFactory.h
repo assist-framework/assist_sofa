@@ -11,75 +11,52 @@
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/factory/ClassEntry.h>
 #include <assist/core/ObjectFactory.h>
-
-#include <assist/sofa/SofaObject.h>
-#include <assist/sofa/SofaNode.h>
-
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/simulation/Node.h>
 
 namespace assist::sofaplugin {
 
+class SofaObject;
+class SofaNode;
+
 class SofaEntry : public core::ClassEntry {
 public:
-
-    SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator)
-    : core::ClassEntry(c,
-                       core::helper::NameDecoder::decodeNamespaceName(creator->type()),
-                       t)
-    , m_sofa_creator(creator) {}
-
-    virtual core::BaseNode::SPtr create() {
-        sofa::core::objectmodel::BaseObjectDescription arg;
-        arg.setAttribute("type",_className);
-        arg.setAttribute("template",_templateName);
-
-        sofa::core::objectmodel::BaseContext * ctx = NULL;//sofa::core::objectmodel::BaseContext::getDefault();
-        sofa::core::objectmodel::BaseObject::SPtr obj = m_sofa_creator->createInstance(ctx,&arg);
-        if (! obj) return NULL;
-        obj->setName(getDefaultName());
-
-        core::BaseNode::SPtr res(new SofaObject(obj));
-//        res->setName(getDefaultName());
-        return res;
-    }
-
+    SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator);
+    virtual core::BaseNode::SPtr create();
 private:
     sofa::core::ObjectFactory::Creator::SPtr m_sofa_creator;
 };
 
 class SofaEntrySofaObject : public core::ClassEntry {
 public:
-    SofaEntrySofaObject(sofa::core::objectmodel::BaseObject::SPtr s)
-    : core::ClassEntry(s->getClassName(),
-                       s->getNameSpaceName(),
-                       s->getTemplateName())
-    , m_sofa(s) {}
-
-    core::BaseNode::SPtr create() override {
-        core::BaseNode::SPtr res(new SofaObject(m_sofa,true));
-//        res->setName(m_sofa->getName());
-        return res;
-    }
-
+    SofaEntrySofaObject(sofa::core::objectmodel::BaseObject::SPtr s);
+    core::BaseNode::SPtr create() override;
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_sofa;
 };
 
+class SofaEntrySofaObjectFromSofa : public core::ClassEntry {
+public:
+    SofaEntrySofaObjectFromSofa(sofa::core::objectmodel::BaseObject * s);
+    core::BaseNode::SPtr create() override;
+private:
+    sofa::core::objectmodel::BaseObject * m_sofa;
+};
+
 class SofaEntrySofaNode : public core::ClassEntry {
 public:
-    SofaEntrySofaNode(sofa::simulation::Node::SPtr s)
-    : core::ClassEntry(s->getClassName(),
-                       s->getNameSpaceName(),
-                       s->getTemplateName())
-    , m_sofa(s) {}
-
-    virtual core::BaseNode::SPtr create() {
-        core::BaseNode::SPtr res(new SofaNode(m_sofa,true));
-//        res->setName(m_sofa->getName());
-        return res;
-    }
-
+    SofaEntrySofaNode(sofa::simulation::Node::SPtr s);
+    virtual core::BaseNode::SPtr create() override;
 private:
     sofa::simulation::Node::SPtr m_sofa;
+};
+
+class SofaEntrySofaNodeFromSofa : public core::ClassEntry {
+public:
+    SofaEntrySofaNodeFromSofa(sofa::simulation::Node * s);
+    virtual core::BaseNode::SPtr create() override;
+private:
+    sofa::simulation::Node * m_sofa;
 };
 
 class SofaFactoryIterator : public core::FactoryIterator {

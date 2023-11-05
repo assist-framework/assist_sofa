@@ -6,12 +6,12 @@
 #include <filesystem>
 #include <sofa/helper/BackTrace.h>
 #include <sofa/simulation/graph/DAGSimulation.h>
-#include <assist/sofa/data/Timer.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/helper/FileRepository.h>
 
-#include <assist/sofa/SofaFactory.h>
+#include <assist/sofaplugin/Timer.h>
+#include <assist/sofaplugin/SofaFactory.h>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x

@@ -1,0 +1,261 @@
+#pragma once
+
+#include <sofa/core/objectmodel/DataCallback.h>
+#include <sofa/core/objectmodel/BaseContext.h>
+#include <sofa/core/objectmodel/Context.h>
+#include <sofa/core/objectmodel/DataCallback.h>
+
+#include <assist/core/helper/AdvancedTimer.h>
+#include <assist/core/Context.h>
+#include <assist/core/factory/TaskFactory.h>
+
+#include <assist/sofaplugin/SofaSimulation.h>
+#include <assist/sofaplugin/SofaObject.h>
+
+namespace assist::sofaplugin {
+
+class SofaNode : public core::TaskNode, public sofa::core::objectmodel::DDGNode {
+public:
+    typedef std::shared_ptr<SofaNode> SPtr;
+
+    class PinSofaNode : public assist::core::BaseDataLinkIn {
+    public:
+
+       PinSofaNode(const BaseLink::InitLink & init,SofaNode * node)
+       : assist::core::BaseDataLinkIn(init)
+       , m_internalData(this)
+       , m_node(node)
+       , m_caster(core::helper::CanCast::create(typeid(BaseDataSofaContext)))
+       , m_link(NULL) {
+           init.m_owner->registerInputLink(this);
+       }
+
+       virtual ~PinSofaNode() {
+           if (m_owner)
+               m_owner->unregisterInputLink(this);
+            disconnect(NULL);
+       }
+
+       size_t getSofaId() const {
+           if (m_link == NULL) {
+               return (size_t) this;
+           }
+
+           std::string path = m_node->getSofaObject()->getPathName();
+           std::size_t id = std::hash<std::string>{}(path);
+           return id;
+       }
+
+       void save_connection(core::helper::TreeElement::SPtr root) {
+           if (m_node->isFromSofa()) return;
+           assist::core::BaseDataLinkIn::save_connection(root);
+       }
+
+       core::BaseDataContainer * getLinked() const {
+           if (m_link == NULL) return NULL;
+           return m_link->getDataContainer();
+       }
+
+       bool canConnect(const std::type_info & l) {
+           return m_caster->canCast(l);
+       }
+
+       void connect(core::BaseDataContainer * l) {
+           if (l==NULL) return;
+           if (m_link) {
+               if (m_link->getDataContainer() == l) return;
+               disconnect(m_link->getDataContainer());
+           }
+
+           BaseDataSofaContext * sofa_pin = NULL;
+           m_caster->doCast(typeid(BaseDataSofaContext),(void**)&sofa_pin,(void*)l->getValueVoid());
+
+           if (sofa_pin) {
+               sofa::simulation::Node * parent = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
+               if (parent != sofa_pin->getRoot())
+                   sofa_pin->getRoot()->addChild(m_node->getSofaObject());
+
+               m_node->releaseReference();
+               m_link=sofa_pin;
+               m_link->getDataContainer()->addListner(this);
+               m_node->setId(getSofaId());
+           }
+       }
+
+        void disconnect(core::BaseDataContainer * ) {
+            if (m_link) {
+               m_link->getDataContainer()->delListner(this);
+               auto root = m_link->getRoot();
+               m_link = NULL;
+
+               m_node->takeReference();
+
+               sofa::simulation::Node * parent = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
+               if (root == parent)
+                    root->removeChild(m_node->getSofaObject());
+               m_node->setId(getSofaId());
+            }
+        }
+
+        bool isConnected() const override { return getLinked()!=NULL; }
+
+        const std::type_info& getTypeInfo() const { return typeid(PinSofaNode);}
+
+        core::InternalDataContainer & internalData() override { return m_internalData; }
+
+    private:
+        core::InternalDataContainer m_internalData;
+        SofaNode * m_node;
+        core::helper::CanCast::UPtr m_caster;
+        BaseDataSofaContext * m_link;
+     };
+
+    class DataSofaNode : public BaseDataSofaContext {
+    public:
+
+        DataSofaNode(SofaNode * root)
+        : m_root(root) {}
+
+        sofa::simulation::Node * getRoot() const override { return m_root->getSofaObject(); }
+
+        core::BaseDataContainer * getDataContainer() const override { return &m_root->d_context; }
+
+    private:
+        SofaNode * m_root;
+    };
+
+public:
+    DataOut<DataSofaNode> d_context;
+    PinSofaNode d_sofa_object;
+
+    SofaNode(sofa::simulation::Node::SPtr root)
+    : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
+    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+    , m_deleting(false)
+    , m_from_sofa(false) {
+        m_sofa_reference = root;
+        m_sofa_pointer = NULL;
+
+        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_reference->name);
+        setId(d_sofa_object.getSofaId());
+        setAssistName();
+
+        syncFromSofa();
+    }
+
+    SofaNode(sofa::simulation::Node * root)
+    : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
+    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+    , m_deleting(false)
+    , m_from_sofa(true) {
+        m_sofa_reference = NULL;
+        m_sofa_pointer = root;
+
+        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_pointer->name);
+        setId(d_sofa_object.getSofaId());
+        setAssistName();
+
+        syncFromSofa();
+    }
+
+    virtual ~SofaNode() {
+        m_deleting = true; // start delete from assist
+
+        auto context = &d_context.beginEdit();
+
+        auto obj = getSofaObject()->object;
+        auto child = getSofaObject()->child;
+
+        for (unsigned i=0;i<obj.size();i++) {
+            context->onBeginRemoveObject(getSofaObject(),obj[i].get());
+        }
+
+        for (unsigned i=0;i<child.size();i++) {
+            context->onBeginRemoveChild(getSofaObject(),child[i].get());
+        }
+
+        d_context.endEdit();
+    }
+
+    /// Notify links that the DGNode has been modified
+    void notifyEndEdit() override {
+        setAssistName();
+        setId(d_sofa_object.getSofaId());
+    }
+
+    //Should never happen
+    void update() override { std::cout << "UPDATE IS CALLED in SofaObject" << std::endl; }
+
+    //This function will be called when sofa delete the component
+    void doDelInput(DDGNode* n) override {
+        sofa::core::objectmodel::DDGNode::doDelInput(n);
+
+        //We need to check that it was not initiated by assist
+        if (m_deleting) return;
+        if (n == &getSofaObject()->name) {
+            core::Context::getRootContext()->delTask(this);
+        }
+    }
+
+    inline void save_object(core::helper::TreeElement::SPtr component) override {
+        if (isFromSofa()) return;
+        core::TaskNode::save_object(component);
+    }
+
+    inline void save_connection(core::helper::TreeElement::SPtr component) override {
+        if (isFromSofa()) return;
+        core::TaskNode::save_connection(component);
+    }
+
+    sofa::simulation::Node * getSofaObject() const {
+        if (m_sofa_pointer) return m_sofa_pointer;
+        return m_sofa_reference.get();
+    }
+
+    bool isFromSofa() { return m_from_sofa; }
+
+private:
+    sofa::simulation::Node::SPtr m_sofa_reference;
+    sofa::simulation::Node * m_sofa_pointer;
+    bool m_deleting,m_from_sofa;
+
+    void releaseReference() {
+        if (m_sofa_pointer) return;
+
+        m_sofa_pointer = m_sofa_reference.get();
+        m_sofa_reference = NULL;
+
+        setAssistName();
+    }
+
+    void takeReference() {
+        if (m_sofa_pointer == NULL) return;
+
+        m_sofa_reference = m_sofa_pointer;
+        m_sofa_pointer = NULL;
+
+        setAssistName();
+    }
+
+    void setAssistName() {
+        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
+        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
+    }
+
+    void syncFromSofa() {
+        auto context = &d_context.beginEdit();
+        getSofaObject()->addListener(context);
+
+        for (unsigned i=0;i<getSofaObject()->object.size();i++) {
+            context->onEndAddObject(getSofaObject(),getSofaObject()->object[i].get());
+        }
+
+        for (unsigned i=0;i<getSofaObject()->child.size();i++) {
+            context->onEndAddChild(getSofaObject(),getSofaObject()->child[i].get());
+        }
+
+        d_context.endEdit();
+    }
+};
+
+}

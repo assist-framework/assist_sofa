@@ -11,9 +11,9 @@
 		<Hexa2TetraTopologicalMapping input="@HexaTop" output="@TetraContainer"/>
 	</Node>
 	
-	<Node name="DeformArmadillo">
+<!--	<Node name="DeformArmadillo">
 		<EulerImplicitSolver/>
-		<CGLinearSolver iterations="600" tolerance="1e-10" />
+		<CGLinearSolver iterations="600" tolerance="1e-10" threshold="1e-05" />
 		
 		<TetrahedronSetTopologyContainer name="Container" src="@../RegularGrid/TetraContainer" />
 		
@@ -23,6 +23,6 @@
 		
 		<BoxROI name="box" box="-5 2.2 -6  5 1.8 6" drawBoxes="true" />
 		<FixedConstraint indices="@box.indices"  />
-	</Node>
+	</Node>-->
 
 </Node>	

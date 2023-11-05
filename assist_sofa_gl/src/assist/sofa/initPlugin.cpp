@@ -2,7 +2,7 @@
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/GLContext.h>
 
-#include <assist/sofa/data/SofaSimulation.h>
+#include <assist/sofaplugin/SofaSimulation.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/VisualVisitor.h>
 #include <sofa/core/visual/VisualParams.h>
@@ -13,7 +13,6 @@
 #include <sofa/core/visual/VisualManager.h>
 #include <assist/gl/camera/BaseCamera.h>
 #include <assist/core/helper/Scheduler.h>
-#include <assist/sofa/task/SofaSimulationDrawer.h>
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/GLContext.h>
 

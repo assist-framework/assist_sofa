@@ -9,7 +9,7 @@
 #include <GL/glew.h>
 #include <GL/gl.h>
 #include <assist/gl/GLContext.h>
-#include <assist/sofa/SofaRoot.h>
+#include <assist/sofaplugin/SofaRoot.h>
 #include <sofa/core/behavior/BaseForceField.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <assist/visual/ImguiWindow.h>
@@ -200,7 +200,7 @@ public:
         for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
             if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
                 PickingVisitor v(m_picked_origin,m_picked_dir);
-                v.execute(root->getValue().getRoot().get());
+                v.execute(root->getValue().getRoot());
 
                 if (v.getPickedState() != NULL) {
                     m_mouse_forcefield->addToSofa(v.getPickedState(),v.getPickedIndex());

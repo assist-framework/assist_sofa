@@ -1,4 +1,4 @@
-#include <assist/sofa/SofaAnimate.h>
+#include <assist/sofaplugin/SofaAnimate.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::sofaplugin {
