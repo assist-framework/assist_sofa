@@ -27,7 +27,7 @@ find_package(assist_imgui_gl REQUIRED)
 find_package(Sofa.DefaultType REQUIRED)
 find_package(Sofa.Helper REQUIRED)
 find_package(Sofa.GL REQUIRED)
-
+find_package(Sofa.GL.Component.Rendering3D REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
@@ -35,6 +35,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.DefaultType
     Sofa.Helper
     Sofa.GL
+    Sofa.GL.Component.Rendering3D
 )
 
 create_package()

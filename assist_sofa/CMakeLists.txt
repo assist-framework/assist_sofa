@@ -47,6 +47,7 @@ find_package(assist_core REQUIRED)
 find_package(Sofa.Component.SolidMechanics.FEM.Elastic REQUIRED)
 find_package(Sofa.Component.Engine.Select REQUIRED)
 find_package(Sofa.Component.Constraint.Projective REQUIRED)
+find_package(Sofa.Component.Mapping.Linear REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENES_FILES})
 set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_PLUGIN_DIR=\"${SOFA_PLUGIN_DIR}\" -DSOFA_SOURCE_DIR=\"${SOFA_SOURCE_DIR}\" ")
@@ -69,6 +70,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.SolidMechanics.FEM.Elastic
     Sofa.Component.Engine.Select
     Sofa.Component.Constraint.Projective
+    Sofa.Component.Mapping.Linear
     assist_core
 )
 
