@@ -1,5 +1,6 @@
 <?xml version="1.0" ?>
 <Node>
+    <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_sofa" />
 
     <!--Data-->

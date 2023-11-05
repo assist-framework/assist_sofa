@@ -9,6 +9,7 @@
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/gl/GLRenderingFrame.h>
 #include <assist/gl/interaction/InteractionFactory.h>
+#include <assist/sofa/gl/SofaObjectDrawer.h>
 
 namespace assist::sofaplugin {
 
@@ -121,14 +122,14 @@ public:
     }
 
     inline void updateFlags(gl::GLRenderingFrame * frame, const char * str, bool * flag) {
-//        if (ImGui::Checkbox(str,flag)) {
-//            for (auto it=frame->getContext()->getVisualModelFromContext().cbegin();it!=frame->getContext()->getVisualModelFromContext().cend();it++) {
-//                if (SofaObjectDrawer * sofa = dynamic_cast<SofaObjectDrawer*>(*it)) {
-//                    sofa->d_visualParams.beginEdit()[str] = *flag;
-//                    sofa->d_visualParams.endEdit();
-//                }
-//            }
-//        }
+        if (ImGui::Checkbox(str,flag)) {
+            for (auto it=frame->getContext()->getVisualModelFromContext().cbegin();it!=frame->getContext()->getVisualModelFromContext().cend();it++) {
+                if (SofaObjectDrawer * sofa = dynamic_cast<SofaObjectDrawer*>(*it)) {
+                    sofa->d_visualParams.beginEdit()[str] = *flag;
+                    sofa->d_visualParams.endEdit();
+                }
+            }
+        }
     }
 
     void drawDisplayFlags(gl::GLRenderingFrame * frame) {

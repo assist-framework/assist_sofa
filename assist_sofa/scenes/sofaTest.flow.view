@@ -2,7 +2,10 @@
 <Node>
     <Context>
         <CustomGuiContext window="Assist blueprint">
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView94849867487072" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="40 -79 1096 590" window="Assist blueprint" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView94849867487072" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="-43.3434 -131.8 1179.34 642.8" window="Assist blueprint" />
+            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="" name="GLRenderingFrame93926016919344" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
+                <Camera fovy="40" orientation="0 0 0 1" position="0 0 0" show="1" />
+            </GLRenderingFrame>
             <ExternalWindow frequency="25" h="720" name="Assist blueprint" w="1280" x="320" y="179" />
         </CustomGuiContext>
         <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
@@ -15,4 +18,48 @@
     <DataNode id="94849867967912">
         <DataNodeGui context="0" position="253 192" size="192 119" />
     </DataNode>
+    <DefaultAnimationLoop id="1159264960057360596">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </DefaultAnimationLoop>
+    <DefaultVisualManagerLoop id="17027596815391197978">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </DefaultVisualManagerLoop>
+    <Node id="6691995621227714701" />
+    <RegularGridTopology id="5410601229525218293">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </RegularGridTopology>
+    <TetrahedronSetTopologyContainer id="12938950682418258359">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </TetrahedronSetTopologyContainer>
+    <TetrahedronSetTopologyModifier id="794703278563067246">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </TetrahedronSetTopologyModifier>
+    <Hexa2TetraTopologicalMapping id="9396574859621585610">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </Hexa2TetraTopologicalMapping>
+    <Node id="18096507480554351718" />
+    <EulerImplicitSolver id="11625905033752525075">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </EulerImplicitSolver>
+    <CGLinearSolver id="12635181340231529989">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </CGLinearSolver>
+    <TetrahedronSetTopologyContainer id="8358864004342186695">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </TetrahedronSetTopologyContainer>
+    <MechanicalObject id="11930840870774125831">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </MechanicalObject>
+    <DiagonalMass id="16871410258637891795">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </DiagonalMass>
+    <TetrahedronFEMForceField id="17016945036685994888">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </TetrahedronFEMForceField>
+    <BoxROI id="11817384767113073572">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </BoxROI>
+    <FixedConstraint id="7049162900171198634">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </FixedConstraint>
 </Node>
