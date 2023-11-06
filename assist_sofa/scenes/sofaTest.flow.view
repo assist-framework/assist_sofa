@@ -1,8 +1,7 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext window="">
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView94849867487072" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="-1620.77 -1.04933 -80.2881 1661.69" window="Blender" />
+        <CustomGuiContext window="Blender">
             <ExternalWindow frequency="25" name="Blender" />
         </CustomGuiContext>
         <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
@@ -17,6 +16,9 @@
     </DataNode>
     <Node id="18096507480554351718">
         <NodeTaskGui context="0" position="-612 18" />
+    </Node>
+    <Node id="16425673411921994800">
+        <NodeTaskGui context="0" position="37 -478" />
     </Node>
     <DefaultAnimationLoop id="1159264960057360596">
         <NodeTaskGui context="0" position="-196 466" />
@@ -38,9 +40,6 @@
         <NodeTaskGui context="0" position="916 247" />
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
     </TetrahedronSetTopologyModifier>
-    <Node id="16425673411921994800">
-        <NodeTaskGui context="0" position="37 -478" />
-    </Node>
     <Hexa2TetraTopologicalMapping id="9396574859621585610">
         <NodeTaskGui context="0" position="899 409" />
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
