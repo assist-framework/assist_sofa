@@ -8,8 +8,14 @@
 #include <assist/sofaplugin/SofaObject.h>
 #include <assist/gl/camera/BaseCamera.h>
 #include <sofa/core/visual/VisualParams.h>
+
+#include <sofa/core/visual/VisualModel.h>
+#include <sofa/component/visual/VisualModelImpl.h>
+
+
 #include <sofa/gl/DrawToolGL.h>
 #include <sofa/core/visual/VisualModel.h>
+
 
 namespace std {
 
@@ -60,6 +66,8 @@ public:
         flags["showNormals"]   = false;
 
         d_visualParams.endEdit();
+
+
     }
 
     bool getFlag(const std::string & str) {
@@ -87,6 +95,13 @@ public:
         }
     }
 
+    void init() override {
+        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
+        if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
+            v->initVisual();
+            v->updateBuffers();
+        }
+    }
 
     void draw( gl::BaseCamera * /*cam*/) override {
         sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
@@ -127,14 +142,14 @@ public:
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
             v->updateVisual();
-//            v->updateInternal();
-//            v->drawShadow(vparams);
-//            v->drawTransparent(vparams);
+
+            v->fwdDraw(vparams);
             v->drawVisual(vparams);
+            v->drawShadow(vparams);
+            v->drawTransparent(vparams);
+            v->bwdDraw(vparams);
 
-        }
-
-        sofa->draw(vparams);
+        } else sofa->draw(vparams);
     }
 
     static sofa::gl::DrawToolGL * getDrawTools() {
