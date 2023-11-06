@@ -124,10 +124,8 @@ public:
             ctx->addChild(child_ctx);
             for (unsigned i=0;i<c->childs().size();i++)
                 load_sofa_root(c->childs()[i],child_ctx.get());
-            onEndAddChild(m_node.get(),child_ctx.get());
         } else {
             auto obj = sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
-            onEndAddObject(m_node.get(),obj.get());
         }
     }
 
@@ -188,6 +186,15 @@ public:
     inline void loadXML(core::helper::TreeElement::SPtr e) {
         for (unsigned i=0;i<e->childs().size();i++)
             load_sofa_root(e->childs()[i],getRoot());
+
+
+        for (unsigned i=0;i<m_node->object.size();i++) {
+            onEndAddObject(m_node.get(),m_node->object[i].get());
+        }
+
+        for (unsigned i=0;i<m_node->child.size();i++) {
+            onEndAddChild(m_node.get(),m_node->child[i].get());
+        }
 
         m_loaded = e;
     }
