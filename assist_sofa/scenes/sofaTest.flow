@@ -1,12 +1,19 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="assist_gl" />
+    <RequiredPlugin plugin="assist_pylib" />
+    <RequiredPlugin plugin="assist_pylib_blender" />
     <RequiredPlugin plugin="assist_sofa" />
 
     <!--Data-->
     <DataNode classname="SofaRoot" filename="Sofa.scn" id="94849867967912" name="SofaRoot3" namespace="assist::sofaplugin" saveValue="1" sofa_path="" />
 
     <!--Tasks-->
+    <BlenderObject id="140428749020672" name="BlenderObject3" namespace="assist::blender" printLog="0" template="sofa::type::vector&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::CPUMemoryManager&lt;sofa::type::Vec&lt;3u, double&gt; &gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt; &gt; &gt; " />
+    <SofaAnimate id="140239061719552" name="SofaAnimate3" namespace="assist::sofaplugin" printLog="0" />
 
     <!--Connections-->
+    <Connection dst_id="12329676785742721022" dst_pin="position" dst_type="out" src_id="140428749020672" src_pin="pos" src_type="in" />
+    <Connection dst_id="17476013892703798107" dst_pin="triangles" dst_type="out" src_id="140428749020672" src_pin="topology" src_type="in" />
+    <Connection dst_id="94849867967912" dst_type="data" src_id="140239061719552" src_pin="root" src_type="out" />
 </Node>

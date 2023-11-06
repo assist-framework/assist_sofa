@@ -18,8 +18,6 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(assist_core REQUIRED)
 find_package(assist_pylib_blender REQUIRED)
 find_package(assist_sofa REQUIRED)
-find_package(Sofa.Framework REQUIRED)
-find_package(SofaCUDA REQUIRED)
 
 cuda_include_directories("${SofaCUDA_SOURCE_DIR}")
 cuda_include_directories("${CMAKE_BINARY_DIR}/include")
@@ -30,8 +28,6 @@ target_link_libraries(${PROJECT_NAME}
     assist_core
     assist_pylib_blender
     assist_sofa
-    Sofa.Framework
-    SofaCUDA
 )
 
 create_package()

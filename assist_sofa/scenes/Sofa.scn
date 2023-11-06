@@ -27,11 +27,11 @@
 		<Node name="VisualLiverIn">
 			<TriangleSetTopologyContainer name="ContainerVisuIn"/>
 			<TriangleSetTopologyModifier name="Modifier" />
-			<Tetra2TriangleTopologicalMapping input="@../Container" output="@ContainerVisuIn" flipNormals="true" noInitialTriangles="true"/>
 			
 			<OglModel src="@ContainerVisuIn" name="visualModel" material="texture Ambient 1 0.25 0.1 0.1 0.1 Diffuse 1 0.1 0.1 0.1 1.0 Specular 1 0.0 0.0 0.0 0.0 Emissive 0 0.15 0.05 0.05 0.0 Shininess 1 50"/>
 			
-			<IdentityMapping input="@.." output="@visualModel" applyRestPosition="true" isMechanical="false" />
+			<Tetra2TriangleTopologicalMapping input="@../Container" output="@ContainerVisuIn" />
+			<IdentityMapping />
 		</Node>	
 	</Node>
 

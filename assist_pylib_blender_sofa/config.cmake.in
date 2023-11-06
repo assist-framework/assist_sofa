@@ -5,4 +5,3 @@
 
 find_package(assist_sofa REQUIRED)
 find_package(assist_pylib_blender REQUIRED)
-find_package(SofaCUDA REQUIRED)
