@@ -6,6 +6,7 @@
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/sofaplugin/SofaSimulation.h>
+#include <assist/core/helper/Scheduler.h>
 
 namespace assist::sofaplugin {
 
@@ -25,10 +26,29 @@ public:
         ;
     }
 
-    virtual void execute(core::TaskEvent *) {
+    ~SofaAnimate() {
+        stop();
+    }
+
+    void execute(core::TaskEvent *) {
+        step();
+    }
+
+    void animate() {
+        if (core::helper::Scheduler::hasSchedulingData(this)) return;
+
+        core::helper::Scheduler::addScheduler(this, "SofaAnimate", std::bind(&SofaAnimate::step,this), 0);
+    }
+
+    void step() {
         sofa::simulation::getSimulation()->animate(d_simulation.getValue().getRoot(),
                                                    d_simulation.getValue().getRoot()->getDt());
     }
+
+    void stop() {
+        core::helper::Scheduler::removeScheduler(this);
+    }
+
 
 };
 
