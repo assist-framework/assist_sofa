@@ -15,7 +15,7 @@ PyMODINIT_FUNC PyInit_libassist_pybinding_sofa(void) {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    PyRun_SimpleString("import libassist_pybinding_sofa as pybinding_sofa");
+    AssistPython::init();
 }
 
 }
