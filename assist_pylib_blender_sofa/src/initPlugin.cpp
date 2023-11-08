@@ -47,7 +47,7 @@ static PyObject * step_menu(PyObject * /*self*/, PyObject * /*args*/,PyObject * 
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-//    AssistPython::init();
+    AssistPython::init();
 
     assist::blender::BlenderBackend::getBlenderBackend()->add_menu("Animate",&animate_menu);
     assist::blender::BlenderBackend::getBlenderBackend()->add_menu("Stop",&stop_menu);
