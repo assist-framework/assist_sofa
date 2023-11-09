@@ -14,26 +14,71 @@ namespace assist::blender {
 class BlenderSofaHandler : public BlenderHandler {
 public:
 
-    BlenderSofaHandler(){
-//        assist::blender::BlenderBackend::getBlenderBackend()->add_menu("Animate",&animate_menu);
-//        assist::blender::BlenderBackend::getBlenderBackend()->add_menu("Stop",&stop_menu);
-//        assist::blender::BlenderBackend::getBlenderBackend()->add_menu("Step",&step_menu);
+    void update_handler(PyObject * bpy) {
+        if (! BlenderBackend::getBlenderBackend()->getIO().keys[ImGuiKey_LeftAlt]) return;
+
+        PyObject * context = PyObject_GetAttrString(bpy, "context");
+        PyObject * screen = PyObject_GetAttrString(context, "screen");
+        PyObject * areas = PyObject_GetAttrString(screen, "areas");
+
+        PyObject * iter = PyObject_GetIter(areas);
+
+        Py_XDECREF(context);
+        Py_XDECREF(screen);
+        Py_XDECREF(areas);
+
+        while (PyObject * area = PyIter_Next(iter)) {
+            if (area == NULL) continue;
+
+            PyObject * pytype = PyObject_GetAttrString(area, "type");
+
+            std::string type;
+            python::AssistPythonType::getPy<std::string>(type,pytype);
+            Py_XDECREF(pytype);
+
+            if (type == std::string("VIEW_3D")) {
+                PyObject * width = PyObject_GetAttrString(area, "width");
+                PyObject * height = PyObject_GetAttrString(area, "height");
+                PyObject * area_x = PyObject_GetAttrString(area, "x");
+                PyObject * area_y = PyObject_GetAttrString(area, "y");
+
+                int AreaSize[2];
+                int AreaPos[2];
+                python::AssistPythonType::getPy<int>(AreaSize[0],width);
+                python::AssistPythonType::getPy<int>(AreaSize[1],height);
+                python::AssistPythonType::getPy<int>(AreaPos[0],area_x);
+                python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
+
+                BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
+                int x = m_blender_io.MousePos[0] - AreaPos[0];
+                int y = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
+                m_blender_io.capture_mouse |= (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
+
+                Py_XDECREF(width);
+                Py_XDECREF(height);
+                Py_XDECREF(area_x);
+                Py_XDECREF(area_y);
+
+//                PyObject * res = PyObject_CallMethod(area, "tag_redraw", NULL);
+//                Py_XDECREF(res);
+
+//                Py_XDECREF(iter);
+//                return;
+            }
+
+            Py_XDECREF(area);
+        }
+
+    //    std::cout << "CONSOLE NOT VISIBLE" << std::endl;
+
+        //No area console visible
+        Py_XDECREF(iter);
     }
 
-    virtual void update_handler(PyObject * /*bpy*/) {}
+    void stop(PyObject * /*bpy*/) {}
 
-    virtual void get_menu_functions(std::vector<BlenderMenuFunction> & menu) {
-        menu.push_back(BlenderMenuFunction("Animate","Animate"));
-        menu.push_back(BlenderMenuFunction("Stop","Stop"));
-        menu.push_back(BlenderMenuFunction("Step","Step"));
-    }
-
-    virtual void stop(PyObject * /*bpy*/) {}
-
-    virtual void init(PyObject * /*bpy*/) override {
-
-        python::AssistPython::RegisterCommand()
-        .add<blender::BlenderBackend>("Animate", "Get an object from the graph",
+    void init(PyObject * /*bpy*/) override {
+        BlenderBackend::add_menu("Animate",
         [] (PyObject * /*self*/, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             core::helper::Scheduler::executeLater([](){
                 for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
@@ -45,8 +90,7 @@ public:
             return python::AssistPython::returnNone();
         });
 
-        python::AssistPython::RegisterCommand()
-        .add<blender::BlenderBackend>("Stop", "Get an object from the graph",
+        BlenderBackend::add_menu("Stop",
         [] (PyObject * /*self*/, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             core::helper::Scheduler::executeLater([](){
                 for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
@@ -58,8 +102,7 @@ public:
             return python::AssistPython::returnNone();
         });
 
-        python::AssistPython::RegisterCommand()
-        .add<blender::BlenderBackend>("Step", "Get an object from the graph",
+        BlenderBackend::add_menu("Step",
         [] (PyObject * /*self*/, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             core::helper::Scheduler::executeLater([](){
                 for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
