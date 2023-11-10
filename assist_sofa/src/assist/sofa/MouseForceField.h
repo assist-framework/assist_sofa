@@ -13,6 +13,7 @@
 #include <sofa/core/MechanicalParams.h>
 #include <assist/core/model/InternalData.h>
 #include <assist/core/type/Vec.h>
+#include <assist/core/type/Mat.h>
 
 namespace assist::sofaplugin {
 
@@ -146,6 +147,8 @@ public:
 
     sofa::simulation::Visitor::Result processMstate(sofa::simulation::Node */*node*/, sofa::core::behavior::BaseMechanicalState * obj) {
         try_picking(obj);
+        std::cout << "MOUN DIST = " << m_min_dist << " " << m_picked_origin << " " << m_picked_dir << std::endl;
+
         return sofa::simulation::Visitor::RESULT_CONTINUE;
     }
 
@@ -158,8 +161,8 @@ public:
     }
 
 private :
-    const sofa::type::Vec3d m_picked_origin;
-    const sofa::type::Vec3d m_picked_dir;
+    const sofa::type::Vec3d & m_picked_origin;
+    const sofa::type::Vec3d & m_picked_dir;
     sofa::core::behavior::BaseMechanicalState * m_state;
     int m_index;
     double m_min_dist;
@@ -174,19 +177,29 @@ public:
 
     typedef std::shared_ptr<MouseSofaInteraction> SPtr;
 
-    void update_picking_org(const Vec3d & camera_pos, int x, int y,int width,int height, double * viewmatrix, double * projmatrix) {
+    void update_picking_org(int x, int y,int width,int height, Mat4x4d & viewmatrix, Mat4x4d & projmatrix) {
         GLint viewport[4];
         viewport[0] = 0;
         viewport[1] = 0;
         viewport[2] = width;
         viewport[3] = height;
 
-        std::cout << camera_pos << std::endl;
+        std::cout << "==============" << std::endl;
+//        std::cout << "POS=" << camera_pos << std::endl;
+        for (unsigned i=0;i<4;i++) {
+            for (unsigned j=0;j<4;j++) {
+                std::cout << viewmatrix[i][j] << " ";
+            }
+            std::cout << std::endl;
+        }
+
+//        std::cout <<
+        auto imat = viewmatrix.inverse();
 
         double obj_x = 0, obj_y = 0, obj_z = 0;
-        gluUnProject(x, height-y, 0, viewmatrix, projmatrix, viewport, &obj_x, &obj_y, &obj_z);
+        gluUnProject(x, height-y, 0, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
 
-        m_picked_origin =  sofa::type::Vec3d(camera_pos.data());
+        m_picked_origin =  sofa::type::Vec3d(imat[3][0],imat[3][1],imat[3][2]);
         m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_picked_origin;
         m_picked_dir.normalize();
     }

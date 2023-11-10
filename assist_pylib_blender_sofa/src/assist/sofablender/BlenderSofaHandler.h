@@ -124,23 +124,13 @@ public:
             PyObject * iter_matrix_line = PyObject_GetIter(line);
             for (unsigned i=0;i<4;i++) {
                 PyObject * line_iter = PyIter_Next(iter_matrix_line);
-                mat[j*4 + i] = PyFloat_AsDouble(line_iter);
+                mat[i*4 + j] = PyFloat_AsDouble(line_iter);
                 Py_XDECREF(line_iter);
             }
             Py_XDECREF(iter_matrix_line);
             Py_XDECREF(line);
         }
         Py_XDECREF(iter_matrix);
-    }
-
-    void getVector(PyObject * pyvec,double * vec) {
-        PyObject * iter_vec_line = PyObject_GetIter(pyvec);
-        for (unsigned i=0;i<4;i++) {
-            PyObject * line_iter = PyIter_Next(iter_vec_line);
-            vec[i] = PyFloat_AsDouble(line_iter);
-            Py_XDECREF(line_iter);
-        }
-        Py_XDECREF(iter_vec_line);
     }
 
     void pickup_mouse(PyObject * area, int x, int y, int width,int height) {
@@ -155,31 +145,26 @@ public:
 //        PyObject * perspective_matrix = PyObject_GetAttrString(region_3d, "perspective_matrix");
         PyObject * view_matrix = PyObject_GetAttrString(region_3d, "view_matrix");
         PyObject * projection_matrix = PyObject_GetAttrString(region_3d, "window_matrix");
-        PyObject * view_location = PyObject_GetAttrString(region_3d, "view_location");
 
         Mat4x4d projection;
         Mat4x4d modelview;
-        Vec3d camera_pos;
 
         getMatrix(view_matrix,modelview.data());
         getMatrix(projection_matrix,projection.data());
-        getVector(view_location,camera_pos.data());
 
         auto root = getRoot();
         if(root) {
 
             sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
-            interaction->update_picking_org(camera_pos,
-                                            x, y,width,height,
-                                            modelview.data(),projection.data());
+            interaction->update_picking_org(x, y,width,height,
+                                            modelview,projection);
 
             interaction->add_picking_to_sofa();
         }
 
 //        Py_XDECREF(perspective_matrix);
-        Py_XDECREF(view_matrix);
         Py_XDECREF(projection_matrix);
-        Py_XDECREF(view_location);
+        Py_XDECREF(view_matrix);
 
         Py_XDECREF(iter);
         Py_XDECREF(iter_first);

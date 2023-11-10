@@ -86,14 +86,12 @@ public:
     }
 
     void update_picking_org(MouseSofaInteraction * interaction, int x, int y) {
-        double * viewmatrix = getContext()->getCamera()->getModelViewMatrix();
-        double * projmatrix = getContext()->getCamera()->getProjectionMatrix();
+        Mat4x4d viewmatrix(getContext()->getCamera()->getModelViewMatrix());
+        Mat4x4d projmatrix(getContext()->getCamera()->getProjectionMatrix());
         GLint * viewport = getContext()->getCamera()->getViewPort();
 
 
-        interaction->update_picking_org(getContext()->getCamera()->getPosition(),
-                                        x, y,viewport[2],viewport[3],
-                                        viewmatrix,projmatrix);
+        interaction->update_picking_org(x, y,viewport[2],viewport[3],viewmatrix,projmatrix);
     }
 
 private:
