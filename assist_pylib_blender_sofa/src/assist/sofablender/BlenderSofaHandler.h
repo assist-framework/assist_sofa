@@ -98,6 +98,8 @@ public:
     void stop(PyObject * /*bpy*/) {}
 
     void init(PyObject * bpy) override {
+        if (bpy == NULL) return;
+
         BlenderBackend::add_menu("Animate",
         [] (PyObject * /*self*/, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             core::helper::Scheduler::executeLater([](){
