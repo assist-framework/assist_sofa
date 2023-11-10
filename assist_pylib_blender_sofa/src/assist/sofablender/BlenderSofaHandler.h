@@ -18,7 +18,22 @@ namespace assist::blender {
 class BlenderSofaHandler : public BlenderHandler {
 public:
 
+    BlenderSofaHandler() : m_prev_click(false) {}
+
     void update_handler(PyObject * bpy) {
+        auto root = getRoot();
+        if(root==NULL) return;
+
+        sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
+
+        BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
+        if (! m_blender_io.keys[ImGuiKey_LeftAlt]) {
+            m_prev_click = false;
+            interaction->removeFromSofa();
+            return;
+        }
+
+
         PyObject * context = PyObject_GetAttrString(bpy, "context");
         PyObject * screen = PyObject_GetAttrString(context, "screen");
         PyObject * areas = PyObject_GetAttrString(screen, "areas");
@@ -28,6 +43,7 @@ public:
         Py_XDECREF(context);
         Py_XDECREF(screen);
         Py_XDECREF(areas);
+
 
         while (PyObject * area = PyIter_Next(iter)) {
             if (area == NULL) continue;
@@ -51,15 +67,26 @@ public:
                 python::AssistPythonType::getPy<int>(AreaPos[0],area_x);
                 python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
 
-                BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
+
                 int x = m_blender_io.MousePos[0] - AreaPos[0];
                 int y = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
                 bool mousOnScreen = (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
 
-                if (mousOnScreen && m_blender_io.keys[ImGuiKey_LeftAlt]) {
+                sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
+
+                if (m_blender_io.keys[ImGuiKey_LeftAlt]) {
                     m_blender_io.capture_mouse |= mousOnScreen;
-                    pickup_mouse(area, x,y,AreaSize[0],AreaSize[1]);
+                    pickup_mouse(interaction, area, x,y,AreaSize[0],AreaSize[1]);
+
+                    if (m_prev_click == false && m_blender_io.MouseDown[0]) {
+                        std::cout << "NEX CLICK" << std::endl;
+                        interaction->add_picking_to_sofa();
+                    } else interaction->removeFromSofa();
+                } else {
+                    interaction->removeFromSofa();
                 }
+
+                m_prev_click = m_blender_io.MouseDown[0];
 
                 Py_XDECREF(width);
                 Py_XDECREF(height);
@@ -133,7 +160,7 @@ public:
         Py_XDECREF(iter_matrix);
     }
 
-    void pickup_mouse(PyObject * area, int x, int y, int width,int height) {
+    void pickup_mouse(sofaplugin::MouseSofaInteraction * interaction, PyObject * area, int x, int y, int width,int height) {
         PyObject * area_spaces = PyObject_GetAttrString(area, "spaces");
 
         PyObject * iter = PyObject_GetIter(area_spaces);
@@ -152,15 +179,8 @@ public:
         getMatrix(view_matrix,modelview.data());
         getMatrix(projection_matrix,projection.data());
 
-        auto root = getRoot();
-        if(root) {
 
-            sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
-            interaction->update_picking_org(x, y,width,height,
-                                            modelview,projection);
-
-            interaction->add_picking_to_sofa();
-        }
+        interaction->update_picking_org(x, y,width,height,modelview,projection);
 
 //        Py_XDECREF(perspective_matrix);
         Py_XDECREF(projection_matrix);
@@ -169,35 +189,6 @@ public:
         Py_XDECREF(iter);
         Py_XDECREF(iter_first);
         Py_XDECREF(area_spaces);
-
-//        double clear_color[4] = {0, 0, 0, 1.00f};
-//        glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
-//        glClear(GL_COLOR_BUFFER_BIT);
-
-//        assist::core::Mat<4,4,float>  m;
-//        glGetFloatv(GL_MODELVIEW_MATRIX, m.data());
-//        std::cout << m << std::endl;
-
-//        for area in bpy.context.screen.areas:
-//                    if area.type == 'VIEW_3D' :
-//                        print(area.spaces[0].region_3d.perspective_matrix)
-//                        #print(area.spaces[0].region_3d.view_matrix)
-//                        #print(area.spaces[0].region_3d.window_matrix)
-//                        sys.stdout.flush()
-
-//        void update_picking_org(int x, int y) {
-//            double * viewmatrix = getContext()->getCamera()->getModelViewMatrix();
-//            double * projmatrix = getContext()->getCamera()->getProjectionMatrix();
-//            GLint * viewport = getContext()->getCamera()->getViewPort();
-
-//            double obj_x = 0, obj_y = 0, obj_z = 0;
-//            gluUnProject(x, viewport[3]-y, 0, viewmatrix, projmatrix, viewport, &obj_x, &obj_y, &obj_z);
-
-//            m_picked_origin = sofa::type::Vec3d(getContext()->getCamera()->getPosition().data());
-//            m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_picked_origin;
-//            m_picked_dir.normalize();
-//        }
-
     }
 
     core::DataNode<sofaplugin::SofaRoot>::SPtr getRoot() {
@@ -208,7 +199,8 @@ public:
         }
         return NULL;
     }
-
+private:
+    bool m_prev_click;
 };
 
 }

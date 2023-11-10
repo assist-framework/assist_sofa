@@ -184,14 +184,14 @@ public:
         viewport[2] = width;
         viewport[3] = height;
 
-        std::cout << "==============" << std::endl;
+//        std::cout << "==============" << std::endl;
 //        std::cout << "POS=" << camera_pos << std::endl;
-        for (unsigned i=0;i<4;i++) {
-            for (unsigned j=0;j<4;j++) {
-                std::cout << viewmatrix[i][j] << " ";
-            }
-            std::cout << std::endl;
-        }
+//        for (unsigned i=0;i<4;i++) {
+//            for (unsigned j=0;j<4;j++) {
+//                std::cout << viewmatrix[i][j] << " ";
+//            }
+//            std::cout << std::endl;
+//        }
 
 //        std::cout <<
         auto imat = viewmatrix.inverse();
