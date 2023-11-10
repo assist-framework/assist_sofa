@@ -174,9 +174,17 @@ public:
 
     typedef std::shared_ptr<MouseSofaInteraction> SPtr;
 
-    void update_picking_org(const Vec3d & camera_pos, int x, int y, double * viewmatrix, double * projmatrix,GLint * viewport) {
+    void update_picking_org(const Vec3d & camera_pos, int x, int y,int width,int height, double * viewmatrix, double * projmatrix) {
+        GLint viewport[4];
+        viewport[0] = 0;
+        viewport[1] = 0;
+        viewport[2] = width;
+        viewport[3] = height;
+
+        std::cout << camera_pos << std::endl;
+
         double obj_x = 0, obj_y = 0, obj_z = 0;
-        gluUnProject(x, viewport[3]-y, 0, viewmatrix, projmatrix, viewport, &obj_x, &obj_y, &obj_z);
+        gluUnProject(x, height-y, 0, viewmatrix, projmatrix, viewport, &obj_x, &obj_y, &obj_z);
 
         m_picked_origin =  sofa::type::Vec3d(camera_pos.data());
         m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_picked_origin;

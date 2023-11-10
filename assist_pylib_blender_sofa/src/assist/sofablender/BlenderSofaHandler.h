@@ -11,28 +11,14 @@
 #include <assist/pylib/BlenderBackend.h>
 #include <assist/blender/BlenderHandler.h>
 #include <assist/sofaplugin/SofaAnimate.h>
-
-
+#include <assist/sofa/MouseForceField.h>
 
 namespace assist::blender {
 
 class BlenderSofaHandler : public BlenderHandler {
 public:
 
-    BlenderSofaHandler()
-    : m_area(NULL)
-    , m_handler_blender(NULL)
-    , m_handler_param(NULL)
-    , m_this_handler(NULL) {}
-
-
     void update_handler(PyObject * bpy) {
-        if (! BlenderBackend::getBlenderBackend()->getIO().keys[ImGuiKey_LeftAlt]) {
-            if (m_area) Py_XDECREF(m_area);
-            m_area = NULL;
-            return;
-        }
-
         PyObject * context = PyObject_GetAttrString(bpy, "context");
         PyObject * screen = PyObject_GetAttrString(context, "screen");
         PyObject * areas = PyObject_GetAttrString(screen, "areas");
@@ -53,12 +39,10 @@ public:
             Py_XDECREF(pytype);
 
             if (type == std::string("VIEW_3D")) {
-                m_area = area;
-
-                PyObject * width = PyObject_GetAttrString(m_area, "width");
-                PyObject * height = PyObject_GetAttrString(m_area, "height");
-                PyObject * area_x = PyObject_GetAttrString(m_area, "x");
-                PyObject * area_y = PyObject_GetAttrString(m_area, "y");
+                PyObject * width = PyObject_GetAttrString(area, "width");
+                PyObject * height = PyObject_GetAttrString(area, "height");
+                PyObject * area_x = PyObject_GetAttrString(area, "x");
+                PyObject * area_y = PyObject_GetAttrString(area, "y");
 
                 int AreaSize[2];
                 int AreaPos[2];
@@ -70,29 +54,24 @@ public:
                 BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
                 int x = m_blender_io.MousePos[0] - AreaPos[0];
                 int y = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
-                m_blender_io.capture_mouse |= (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
+                bool mousOnScreen = (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
+
+                if (mousOnScreen && m_blender_io.keys[ImGuiKey_LeftAlt]) {
+                    m_blender_io.capture_mouse |= mousOnScreen;
+                    pickup_mouse(area, x,y,AreaSize[0],AreaSize[1]);
+                }
 
                 Py_XDECREF(width);
                 Py_XDECREF(height);
                 Py_XDECREF(area_x);
                 Py_XDECREF(area_y);
-
-//                PyObject * res = PyObject_CallMethod(area, "tag_redraw", NULL);
-//                Py_XDECREF(res);
-
-                Py_XDECREF(iter);
-                return;
             }
 
             Py_XDECREF(area);
         }
 
-        std::cout << "NOT VIEW 3D" << std::endl;
-
         //No area console visible
         Py_XDECREF(iter);
-        if (m_area) Py_XDECREF(m_area);
-        m_area = NULL;
     }
 
     void stop(PyObject * /*bpy*/) {}
@@ -135,37 +114,37 @@ public:
             });
             return python::AssistPython::returnNone();
         });
-
-
-        python::AssistPython::RegisterCommand()
-        .add<BlenderSofaHandler>("post_drawgl", "Get an object from the graph",
-        [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-            BlenderSofaHandler * handler = python::AssistPython::reinterpret_self<BlenderSofaHandler>(self);
-            handler->post_drawgl();
-            return python::AssistPython::returnNone();
-        });
-
-        PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
-        PyObject * bpy_types_SpaceView3D = PyObject_GetAttrString(bpy_types, "SpaceView3D");
-
-        m_this_handler = python::AssistPython::makePyPtr(this);
-        PyObject * redraw_func = PyObject_GetAttrString(m_this_handler, "post_drawgl");
-        Py_INCREF(m_this_handler);
-
-        m_handler_param = PyTuple_New(0);
-        Py_INCREF(m_handler_param);
-
-        m_handler_blender = PyObject_CallMethod(bpy_types_SpaceView3D, "draw_handler_add", "OOss", redraw_func, m_handler_param, "WINDOW", "PRE_VIEW");
-        Py_INCREF(m_handler_blender);
-
-        Py_XDECREF(bpy_types);
-        Py_XDECREF(bpy_types_SpaceView3D);
     }
 
-    void post_drawgl() {
-        if (m_area == NULL) return;
+    void getMatrix(PyObject * pymat,double * mat) {
+        PyObject * iter_matrix = PyObject_GetIter(pymat);
+        for (unsigned j=0;j<4;j++) {
+            PyObject * line = PyIter_Next(iter_matrix);
 
-        PyObject * area_spaces = PyObject_GetAttrString(m_area, "spaces");
+            PyObject * iter_matrix_line = PyObject_GetIter(line);
+            for (unsigned i=0;i<4;i++) {
+                PyObject * line_iter = PyIter_Next(iter_matrix_line);
+                mat[j*4 + i] = PyFloat_AsDouble(line_iter);
+                Py_XDECREF(line_iter);
+            }
+            Py_XDECREF(iter_matrix_line);
+            Py_XDECREF(line);
+        }
+        Py_XDECREF(iter_matrix);
+    }
+
+    void getVector(PyObject * pyvec,double * vec) {
+        PyObject * iter_vec_line = PyObject_GetIter(pyvec);
+        for (unsigned i=0;i<4;i++) {
+            PyObject * line_iter = PyIter_Next(iter_vec_line);
+            vec[i] = PyFloat_AsDouble(line_iter);
+            Py_XDECREF(line_iter);
+        }
+        Py_XDECREF(iter_vec_line);
+    }
+
+    void pickup_mouse(PyObject * area, int x, int y, int width,int height) {
+        PyObject * area_spaces = PyObject_GetAttrString(area, "spaces");
 
         PyObject * iter = PyObject_GetIter(area_spaces);
         PyObject * iter_first = PyIter_Next(iter);
@@ -173,30 +152,34 @@ public:
 
 //        PyObject * res = PyObject_GetItem(area_spaces,0);
 
-        PyObject * perspective_matrix = PyObject_GetAttrString(region_3d, "perspective_matrix");
+//        PyObject * perspective_matrix = PyObject_GetAttrString(region_3d, "perspective_matrix");
         PyObject * view_matrix = PyObject_GetAttrString(region_3d, "view_matrix");
-        PyObject * window_matrix = PyObject_GetAttrString(region_3d, "window_matrix");
+        PyObject * projection_matrix = PyObject_GetAttrString(region_3d, "window_matrix");
+        PyObject * view_location = PyObject_GetAttrString(region_3d, "view_location");
 
-        PyObject * iter_matrix = PyObject_GetIter(perspective_matrix);
-        for (unsigned j=0;j<4;j++) {
-            PyObject * line = PyIter_Next(iter_matrix);
+        Mat4x4d projection;
+        Mat4x4d modelview;
+        Vec3d camera_pos;
 
-            PyObject * iter_matrix_line = PyObject_GetIter(line);
-            for (unsigned i=0;i<4;i++) {
-                PyObject * line_iter = PyIter_Next(iter_matrix_line);
-                std::cout << PyFloat_AsDouble(line_iter);
-                Py_XDECREF(line_iter);
-            }
-            Py_XDECREF(iter_matrix_line);
-            std::cout << std::endl;
+        getMatrix(view_matrix,modelview.data());
+        getMatrix(projection_matrix,projection.data());
+        getVector(view_location,camera_pos.data());
 
-            Py_XDECREF(line);
+        auto root = getRoot();
+        if(root) {
+
+            sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
+            interaction->update_picking_org(camera_pos,
+                                            x, y,width,height,
+                                            modelview.data(),projection.data());
+
+            interaction->add_picking_to_sofa();
         }
-        Py_XDECREF(iter_matrix);
 
-        Py_XDECREF(perspective_matrix);
+//        Py_XDECREF(perspective_matrix);
         Py_XDECREF(view_matrix);
-        Py_XDECREF(window_matrix);
+        Py_XDECREF(projection_matrix);
+        Py_XDECREF(view_location);
 
         Py_XDECREF(iter);
         Py_XDECREF(iter_first);
@@ -232,11 +215,14 @@ public:
 
     }
 
-private:
-    PyObject * m_area;
-    PyObject * m_handler_blender;
-    PyObject * m_handler_param;
-    PyObject * m_this_handler;
+    core::DataNode<sofaplugin::SofaRoot>::SPtr getRoot() {
+        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
+            if (core::DataNode<sofaplugin::SofaRoot>::SPtr root = std::dynamic_pointer_cast<core::DataNode<sofaplugin::SofaRoot>>(*it)) {
+                return root;
+            }
+        }
+        return NULL;
+    }
 
 };
 
