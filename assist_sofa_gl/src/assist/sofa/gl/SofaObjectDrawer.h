@@ -101,6 +101,11 @@ public:
             v->initVisual();
             v->updateBuffers();
         }
+        else if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+            //Needed for SurfaceXRayRenderer because it's a VisualModel and not a VisualModelImpl.
+            //Should it be a VisualModelImpl instead?
+            v->initVisual();
+        }
     }
 
     void draw( gl::BaseCamera * /*cam*/) override {
