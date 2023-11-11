@@ -55,31 +55,19 @@ public:
             Py_XDECREF(pytype);
 
             if (type == std::string("VIEW_3D")) {
-                PyObject * width = PyObject_GetAttrString(area, "width");
-                PyObject * height = PyObject_GetAttrString(area, "height");
-                PyObject * area_x = PyObject_GetAttrString(area, "x");
-                PyObject * area_y = PyObject_GetAttrString(area, "y");
+                getOpenglMatrices(area);
 
-                int AreaSize[2];
-                int AreaPos[2];
-                python::AssistPythonType::getPy<int>(AreaSize[0],width);
-                python::AssistPythonType::getPy<int>(AreaSize[1],height);
-                python::AssistPythonType::getPy<int>(AreaPos[0],area_x);
-                python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
-
-
-                int x = m_blender_io.MousePos[0] - AreaPos[0];
-                int y = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
-                bool mousOnScreen = (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
+                int x = m_blender_io.MousePos[0] - m_viewport[0];
+                int y = m_viewport[3] - (m_blender_io.MousePos[1] - m_viewport[1]);
+                bool mousOnScreen = (x>0) && (x<m_viewport[0]+m_viewport[2] )&& (y>0) && (y<m_viewport[3]);
 
                 sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
 
                 if (m_blender_io.keys[ImGuiKey_LeftAlt]) {
                     m_blender_io.capture_mouse |= mousOnScreen;
-                    pickup_mouse(interaction, area, x,y,AreaSize[0],AreaSize[1]);
+                    interaction->update_picking_org(x, y,m_viewport[2],m_viewport[3],m_modelview,m_projection);
 
                     if (m_prev_click == false && m_blender_io.MouseDown[0]) {
-                        std::cout << "NEX CLICK" << std::endl;
                         interaction->add_picking_to_sofa();
                     } else interaction->removeFromSofa();
                 } else {
@@ -87,11 +75,6 @@ public:
                 }
 
                 m_prev_click = m_blender_io.MouseDown[0];
-
-                Py_XDECREF(width);
-                Py_XDECREF(height);
-                Py_XDECREF(area_x);
-                Py_XDECREF(area_y);
             }
 
             Py_XDECREF(area);
@@ -141,6 +124,36 @@ public:
             });
             return python::AssistPython::returnNone();
         });
+
+
+
+
+        /*
+        python::AssistPython::RegisterCommand()
+        .add<BlenderSofaHandler>("redraw_assist", "Get an object from the graph",
+        [] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {
+            BlenderSofaHandler * handler = python::AssistPython::reinterpret_self<BlenderSofaHandler>(self);
+            handler->handler();
+            return python::AssistPython::returnNone();
+        });
+
+        PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
+        PyObject * bpy_types_SpaceConsole = PyObject_GetAttrString(bpy_types, "SpaceView3D");
+
+        PyObject * m_this_handler = python::AssistPython::makePyPtr(this);
+        PyObject * redraw_assist_func = PyObject_GetAttrString(m_this_handler, "redraw_assist");
+//        Py_INCREF(m_this_handler);
+
+        PyObject * m_handler_param = PyTuple_New(0);
+//        Py_INCREF(m_handler_param);
+
+        PyObject * m_handler_blender = PyObject_CallMethod(bpy_types_SpaceConsole, "draw_handler_add", "OOss", redraw_assist_func, m_handler_param, "WINDOW", "POST_VIEW");
+//        Py_INCREF(m_handler_blender);
+
+        Py_XDECREF(bpy_types);
+        Py_XDECREF(bpy_types_SpaceConsole);
+        Py_XDECREF(redraw_assist_func);
+        */
     }
 
     void getMatrix(PyObject * pymat,double * mat) {
@@ -160,7 +173,17 @@ public:
         Py_XDECREF(iter_matrix);
     }
 
-    void pickup_mouse(sofaplugin::MouseSofaInteraction * interaction, PyObject * area, int x, int y, int width,int height) {
+    void getOpenglMatrices(PyObject * area) {
+        PyObject * width = PyObject_GetAttrString(area, "width");
+        PyObject * height = PyObject_GetAttrString(area, "height");
+        PyObject * area_x = PyObject_GetAttrString(area, "x");
+        PyObject * area_y = PyObject_GetAttrString(area, "y");
+
+        python::AssistPythonType::getPy<int>(m_viewport[0],width);
+        python::AssistPythonType::getPy<int>(m_viewport[1],height);
+        python::AssistPythonType::getPy<int>(m_viewport[2],area_x);
+        python::AssistPythonType::getPy<int>(m_viewport[3],area_y);
+
         PyObject * area_spaces = PyObject_GetAttrString(area, "spaces");
 
         PyObject * iter = PyObject_GetIter(area_spaces);
@@ -173,14 +196,8 @@ public:
         PyObject * view_matrix = PyObject_GetAttrString(region_3d, "view_matrix");
         PyObject * projection_matrix = PyObject_GetAttrString(region_3d, "window_matrix");
 
-        Mat4x4d projection;
-        Mat4x4d modelview;
-
-        getMatrix(view_matrix,modelview.data());
-        getMatrix(projection_matrix,projection.data());
-
-
-        interaction->update_picking_org(x, y,width,height,modelview,projection);
+        getMatrix(view_matrix,m_modelview.data());
+        getMatrix(projection_matrix,m_projection.data());
 
 //        Py_XDECREF(perspective_matrix);
         Py_XDECREF(projection_matrix);
@@ -189,6 +206,11 @@ public:
         Py_XDECREF(iter);
         Py_XDECREF(iter_first);
         Py_XDECREF(area_spaces);
+
+        Py_XDECREF(width);
+        Py_XDECREF(height);
+        Py_XDECREF(area_x);
+        Py_XDECREF(area_y);
     }
 
     core::DataNode<sofaplugin::SofaRoot>::SPtr getRoot() {
@@ -199,8 +221,80 @@ public:
         }
         return NULL;
     }
+
+    /*
+    void handler() {
+//        std::cout << "HOHO" << std::endl;
+//        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+//        glDisable(GL_DEPTH_TEST);
+//        glDisable(GL_CULL_FACE);
+
+//        glMatrixMode(GL_TEXTURE);
+//        glLoadIdentity();
+
+        glMatrixMode(GL_PROJECTION);
+        glLoadIdentity();
+        glMultMatrixd(m_projection.data());
+
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+        glMultMatrixd(m_modelview.data());
+
+
+        glBegin(GL_QUADS);                // Begin drawing the color cube with 6 quads
+                                          // Top face (y = 1.0f)
+                                          // Define vertices in counter-clockwise (CCW) order with normal pointing out
+        glColor3f(0.0f, 1.0f, 0.0f);     // Green
+        glVertex3f(1.0f, 1.0f, -1.0f);
+        glVertex3f(-1.0f, 1.0f, -1.0f);
+        glVertex3f(-1.0f, 1.0f, 1.0f);
+        glVertex3f(1.0f, 1.0f, 1.0f);
+
+        // Bottom face (y = -1.0f)
+        glColor3f(1.0f, 0.5f, 0.0f);     // Orange
+        glVertex3f(1.0f, -1.0f, 1.0f);
+        glVertex3f(-1.0f, -1.0f, 1.0f);
+        glVertex3f(-1.0f, -1.0f, -1.0f);
+        glVertex3f(1.0f, -1.0f, -1.0f);
+
+        // Front face  (z = 1.0f)
+        glColor3f(1.0f, 0.0f, 0.0f);     // Red
+        glVertex3f(1.0f, 1.0f, 1.0f);
+        glVertex3f(-1.0f, 1.0f, 1.0f);
+        glVertex3f(-1.0f, -1.0f, 1.0f);
+        glVertex3f(1.0f, -1.0f, 1.0f);
+
+        // Back face (z = -1.0f)
+        glColor3f(1.0f, 1.0f, 0.0f);     // Yellow
+        glVertex3f(1.0f, -1.0f, -1.0f);
+        glVertex3f(-1.0f, -1.0f, -1.0f);
+        glVertex3f(-1.0f, 1.0f, -1.0f);
+        glVertex3f(1.0f, 1.0f, -1.0f);
+
+        // Left face (x = -1.0f)
+        glColor3f(0.0f, 0.0f, 1.0f);     // Blue
+        glVertex3f(-1.0f, 1.0f, 1.0f);
+        glVertex3f(-1.0f, 1.0f, -1.0f);
+        glVertex3f(-1.0f, -1.0f, -1.0f);
+        glVertex3f(-1.0f, -1.0f, 1.0f);
+
+        // Right face (x = 1.0f)
+        glColor3f(1.0f, 0.0f, 1.0f);     // Magenta
+        glVertex3f(1.0f, 1.0f, -1.0f);
+        glVertex3f(1.0f, 1.0f, 1.0f);
+        glVertex3f(1.0f, -1.0f, 1.0f);
+        glVertex3f(1.0f, -1.0f, -1.0f);
+        glEnd();  // End of drawing color-cube
+    }
+    */
+
 private:
     bool m_prev_click;
+
+    Mat4x4d m_projection;
+    Mat4x4d m_modelview;
+    GLint m_viewport[4];
 };
 
 }
