@@ -2,11 +2,11 @@
 <Node>
     <Context>
         <CustomGuiContext window="">
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView140144673955840" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="-1584.7 -530.498 1547.41 1453.77" window="" />
-            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="SofaSpringInteraction" menu="SofaCustomGui" name="GLRenderingFrame93825021417792" renderingSize="Full-size" selectionWidth="200" window="Blender">
+            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="SofaSpringInteraction" menu="GLMenu" name="GLRenderingFrame93825021417792" renderingSize="Minimum-size" selectionWidth="200" window="Blender">
                 <Camera fovy="40" orientation="-0.178043 -0.00492009 -0.000890224 0.98401" position="-0.0978474 3.66074 12.9559" show="1" />
             </GLRenderingFrame>
-            <ExternalWindow frequency="25" h="720" name="Blender" w="1280" x="320" y="179" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView140144673955840" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="-637.172 -459.785 950.706 967.488" window="Blender" />
+            <ExternalWindow frequency="25" h="720" name="Blender" w="1280" x="2240" y="179" />
         </CustomGuiContext>
         <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
         <PopUp drawnItems="" />

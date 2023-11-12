@@ -59,17 +59,18 @@ public:
 
                 int x = m_blender_io.MousePos[0] - m_viewport[0];
                 int y = m_viewport[3] - (m_blender_io.MousePos[1] - m_viewport[1]);
-                bool mousOnScreen = (x>0) && (x<m_viewport[0]+m_viewport[2] )&& (y>0) && (y<m_viewport[3]);
+//                bool mousOnScreen = (x>0) && (x<m_viewport[0]+m_viewport[2] )&& (y>0) && (y<m_viewport[3]);
 
                 sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
 
-                if (m_blender_io.keys[ImGuiKey_LeftAlt]) {
-                    m_blender_io.capture_mouse |= mousOnScreen;
+                if (m_blender_io.keys[ImGuiKey_LeftAlt] && m_blender_io.MouseDown[0]) {
+//                    m_blender_io.capture_mouse = mousOnScreen;
+
                     interaction->update_picking_org(x, y,m_viewport[2],m_viewport[3],m_modelview,m_projection);
 
-                    if (m_prev_click == false && m_blender_io.MouseDown[0]) {
-                        interaction->add_picking_to_sofa();
-                    } else interaction->removeFromSofa();
+                    if (m_prev_click == false) interaction->add_picking_to_sofa();
+
+                    if (interaction->hasPickedState()) m_blender_io.capture_mouse = "CROSSHAIR";
                 } else {
                     interaction->removeFromSofa();
                 }
@@ -179,10 +180,10 @@ public:
         PyObject * area_x = PyObject_GetAttrString(area, "x");
         PyObject * area_y = PyObject_GetAttrString(area, "y");
 
-        python::AssistPythonType::getPy<int>(m_viewport[0],width);
-        python::AssistPythonType::getPy<int>(m_viewport[1],height);
-        python::AssistPythonType::getPy<int>(m_viewport[2],area_x);
-        python::AssistPythonType::getPy<int>(m_viewport[3],area_y);
+        python::AssistPythonType::getPy<int>(m_viewport[0],area_x);
+        python::AssistPythonType::getPy<int>(m_viewport[1],area_y);
+        python::AssistPythonType::getPy<int>(m_viewport[2],width);
+        python::AssistPythonType::getPy<int>(m_viewport[3],height);
 
         PyObject * area_spaces = PyObject_GetAttrString(area, "spaces");
 

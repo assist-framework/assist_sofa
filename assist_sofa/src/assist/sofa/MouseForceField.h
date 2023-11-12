@@ -100,6 +100,10 @@ public:
         m_indice = -1;
     }
 
+    bool hasPickedState() {
+        return m_state!=NULL;
+    }
+
 private:
     int m_indice;
     std::vector<double> m_force;
@@ -147,7 +151,7 @@ public:
 
     sofa::simulation::Visitor::Result processMstate(sofa::simulation::Node */*node*/, sofa::core::behavior::BaseMechanicalState * obj) {
         try_picking(obj);
-        std::cout << "MOUN DIST = " << m_min_dist << " " << m_picked_origin << " " << m_picked_dir << std::endl;
+//        std::cout << "MOUN DIST = " << m_min_dist << " " << m_picked_origin << " " << m_picked_dir << std::endl;
 
         return sofa::simulation::Visitor::RESULT_CONTINUE;
     }
@@ -171,13 +175,15 @@ private :
 class MouseSofaInteraction : public core::InternalDataContainer::InternalDataWithParams {
 public:
 
-    MouseSofaInteraction() {
+    MouseSofaInteraction()
+    : m_picked_origin(sofa::type::Vec3d(0,0,0))
+    , m_picked_dir(sofa::type::Vec3d(0,0,0)) {
         m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>(m_picked_origin,m_picked_dir);
     }
 
     typedef std::shared_ptr<MouseSofaInteraction> SPtr;
 
-    void update_picking_org(int x, int y,int width,int height, Mat4x4d & viewmatrix, Mat4x4d & projmatrix) {
+    void update_picking_org(int mouse_x, int mouse_y,int width,int height,const Mat4x4d & viewmatrix,const Mat4x4d & projmatrix) {
         GLint viewport[4];
         viewport[0] = 0;
         viewport[1] = 0;
@@ -193,15 +199,21 @@ public:
 //            std::cout << std::endl;
 //        }
 
-//        std::cout <<
-        auto imat = viewmatrix.inverse();
+//        std::cout << "VIEW AMT=" << viewmatrix << std::endl;
+        auto imat = viewmatrix.inverted();
+
+//        std::cout << "VIEW = " << viewmatrix << std::endl;
+//        std::cout << "PROJ = " << projmatrix << std::endl;
+//        std::cout << "VP = " << width << " " << height << std::endl;
 
         double obj_x = 0, obj_y = 0, obj_z = 0;
-        gluUnProject(x, height-y, 0, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
+        gluUnProject(mouse_x, height-mouse_y, 0, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
 
         m_picked_origin =  sofa::type::Vec3d(imat[3][0],imat[3][1],imat[3][2]);
         m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_picked_origin;
         m_picked_dir.normalize();
+
+//        std::cout << "ORG = " << m_picked_origin << " dir = " << m_picked_dir << std::endl;
     }
 
     void removeFromSofa() {
@@ -220,6 +232,10 @@ public:
                 }
             }
         }
+    }
+
+    bool hasPickedState() {
+        return m_mouse_forcefield->hasPickedState();
     }
 
 private:
