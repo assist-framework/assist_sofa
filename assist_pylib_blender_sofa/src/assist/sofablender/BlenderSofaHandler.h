@@ -66,6 +66,8 @@ public:
                 if (m_blender_io.keys[ImGuiKey_LeftAlt] && m_blender_io.MouseDown[0]) {
 //                    m_blender_io.capture_mouse = mousOnScreen;
 
+                    if (m_prev_click == false) interaction->findFF();
+
                     interaction->update_picking_org(x, y,m_viewport[2],m_viewport[3],m_modelview,m_projection);
 
                     if (m_prev_click == false) interaction->add_picking_to_sofa();

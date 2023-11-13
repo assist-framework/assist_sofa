@@ -201,6 +201,8 @@ public:
 
     core::BaseDataContainer * getDataContainer() const { return m_owner; }
 
+    sofa::simulation::Node::SPtr getSofaObject() const { return m_node; }
+
 private:
     sofa::simulation::Node::SPtr m_node;
     core::helper::TreeElement::SPtr m_loaded;

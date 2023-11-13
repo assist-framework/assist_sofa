@@ -24,10 +24,8 @@ public:
 
     sofa::core::objectmodel::Data<double> d_stiffness;
 
-    MouseForceField(const sofa::type::Vec3d & o,const sofa::type::Vec3d & d)
+    MouseForceField()
     : d_stiffness(initData(&d_stiffness, 1.0, "stiffness", "stiffness of the sptring"))
-    , m_picked_origin(o)
-    , m_picked_dir(d)
     , m_state(NULL) {
         setName("MouseForceField");
     }
@@ -104,13 +102,14 @@ public:
         return m_state!=NULL;
     }
 
+    sofa::type::Vec3d m_picked_origin;
+    sofa::type::Vec3d m_picked_dir;
+
 private:
     int m_indice;
     std::vector<double> m_force;
 //    std::vector<double> m_dforce;
 
-    const sofa::type::Vec3d & m_picked_origin;
-    const sofa::type::Vec3d & m_picked_dir;
     sofa::core::behavior::BaseMechanicalState * m_state;
 };
 
@@ -165,8 +164,8 @@ public:
     }
 
 private :
-    const sofa::type::Vec3d & m_picked_origin;
-    const sofa::type::Vec3d & m_picked_dir;
+    const sofa::type::Vec3d m_picked_origin;
+    const sofa::type::Vec3d m_picked_dir;
     sofa::core::behavior::BaseMechanicalState * m_state;
     int m_index;
     double m_min_dist;
@@ -176,14 +175,13 @@ class MouseSofaInteraction : public core::InternalDataContainer::InternalDataWit
 public:
 
     MouseSofaInteraction()
-    : m_picked_origin(sofa::type::Vec3d(0,0,0))
-    , m_picked_dir(sofa::type::Vec3d(0,0,0)) {
-        m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>(m_picked_origin,m_picked_dir);
-    }
+    : m_mouse_forcefield(NULL) {}
 
     typedef std::shared_ptr<MouseSofaInteraction> SPtr;
 
     void update_picking_org(int mouse_x, int mouse_y,int width,int height,const Mat4x4d & viewmatrix,const Mat4x4d & projmatrix) {
+        if (m_mouse_forcefield == NULL) return;
+
         GLint viewport[4];
         viewport[0] = 0;
         viewport[1] = 0;
@@ -209,21 +207,27 @@ public:
         double obj_x = 0, obj_y = 0, obj_z = 0;
         gluUnProject(mouse_x, height-mouse_y, 0, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
 
-        m_picked_origin =  sofa::type::Vec3d(imat[3][0],imat[3][1],imat[3][2]);
-        m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_picked_origin;
-        m_picked_dir.normalize();
+        m_mouse_forcefield->m_picked_origin = sofa::type::Vec3d(imat[3][0],imat[3][1],imat[3][2]);
+        m_mouse_forcefield->m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_mouse_forcefield->m_picked_origin;
+        m_mouse_forcefield->m_picked_dir.normalize();
 
 //        std::cout << "ORG = " << m_picked_origin << " dir = " << m_picked_dir << std::endl;
     }
 
     void removeFromSofa() {
+        if (m_mouse_forcefield == NULL) return;
+
         m_mouse_forcefield->removeFromSofa();
+        m_mouse_forcefield = NULL;
     }
 
     void add_picking_to_sofa() {
+        if (m_mouse_forcefield == NULL) return;
+
         for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
             if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
-                PickingVisitor v(m_picked_origin,m_picked_dir);
+                PickingVisitor v(m_mouse_forcefield->m_picked_origin,
+                                 m_mouse_forcefield->m_picked_dir);
                 v.execute(root->getValue().getRoot());
 
                 if (v.getPickedState() != NULL) {
@@ -234,14 +238,29 @@ public:
         }
     }
 
+    void findFF() {
+        if (m_mouse_forcefield) return;
+
+        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+            if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+                if (MouseForceField * mouse = dynamic_cast<MouseForceField*>(sofa->getSofaObject())) {
+                    m_mouse_forcefield = mouse;
+                    return;
+                }
+            }
+        }
+
+        m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>();
+    }
+
     bool hasPickedState() {
+        if (m_mouse_forcefield==NULL) return false;
         return m_mouse_forcefield->hasPickedState();
     }
 
 private:
     MouseForceField::SPtr m_mouse_forcefield;
-    sofa::type::Vec3d m_picked_origin;
-    sofa::type::Vec3d m_picked_dir;
+
 };
 
 
