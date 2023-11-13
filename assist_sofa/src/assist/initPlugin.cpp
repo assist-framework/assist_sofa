@@ -16,7 +16,17 @@
 #define QUOTE(x) Q(x)
 #define Q(x) #x
 
+namespace sofa::helper {
+
+//extern std::atomic<int> activeTimers;
+extern void setCurRecords(type::vector<Record>* ptr);
+
+
+}
+
 namespace assist::sofaplugin {
+
+static sofa::type::vector<sofa::helper::Record> assist_recoords;
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
@@ -50,7 +60,36 @@ static void initPlugin(void) {
     }
 
 
-    sofa::helper::AdvancedTimer::setTimerWrapper(new sofa::helper::AssistTimerWrapper);
+//    sofa::helper::curRecordsThread = NULL;
+//    sofa::helper::setCurRecords(&assist_recoords);
+
+//    core::helper::Scheduler::addScheduler(&assist_recoords, "SofaTimer", [](){
+//       for (unsigned i=0;i<assist_recoords.size();i++) {
+//           if (assist_recoords[i].type == sofa::helper::Record::RSTEP_BEGIN) {
+//                std::string name = sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(assist_recoords[i].id);
+
+//                auto & time = assist_recoords[i].time;
+
+//                assist::core::helper::AdvancedTimer::stepBeginAtTime(name,time);
+//            } else if (assist_recoords[i].type == sofa::helper::Record::RSTEP_END) {
+//               std::string name = sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(assist_recoords[i].id);
+
+//               auto & time = assist_recoords[i].time;
+
+//               assist::core::helper::AdvancedTimer::stepEndAtTime(name,time);
+//           }
+//       }
+
+//       assist_recoords.clear();
+//    });
+//    sofa::helper::AdvancedTimer::setTimerWrapper(new sofa::helper::AssistTimerWrapper);
+//    auto cb = [](void *){
+//        sofa::helper::AdvancedTimer::getRecords()
+//        std::cout << "myCB" << std::endl;
+
+//    };
+
+//    auto old = sofa::helper::AdvancedTimer::setSyncCallBack(cb);
 
 
     if (!core::helper::FileRepository::getScenePath().empty()) {
