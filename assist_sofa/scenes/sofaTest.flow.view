@@ -5,8 +5,8 @@
             <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="SofaSpringInteraction" menu="GLMenu" name="GLRenderingFrame93825021417792" renderingSize="Minimum-size" selectionWidth="200" window="Blender">
                 <Camera fovy="40" orientation="-0.178043 -0.00492009 -0.000890224 0.98401" position="-0.0978474 3.66074 12.9559" show="1" />
             </GLRenderingFrame>
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView140144673955840" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="-637.172 -459.785 950.706 967.488" window="Blender" />
-            <ExternalWindow frequency="25" h="720" name="Blender" w="1280" x="2240" y="179" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView140144673955840" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="-770.795 -539.179 1084.33 1046.88" window="Blender" />
+            <ExternalWindow frequency="25" name="Blender" />
         </CustomGuiContext>
         <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
         <PopUp drawnItems="" />
@@ -16,16 +16,20 @@
         <TimerScheduler printLog="0" timeIntegration="1000" />
     </Context>
     <DataNode id="94849867967912">
-        <DataNodeGui context="0" position="-720 828" size="192 349.782" />
         <MouseSofaInteraction />
+        <DataNodeGui context="0" position="-720 828" size="192 349.782" />
     </DataNode>
+    <Node id="18096507480554351718">
+        <NodeTaskGui context="0" position="-612 18" />
+    </Node>
+    <DefaultAnimationLoop id="1159264960057360596">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+        <NodeTaskGui context="0" position="-196 466" />
+    </DefaultAnimationLoop>
     <DefaultVisualManagerLoop id="17027596815391197978">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-4 610" />
     </DefaultVisualManagerLoop>
-    <Node id="6691995621227714701">
-        <NodeTaskGui context="0" position="341 690" />
-    </Node>
     <RegularGridTopology id="5410601229525218293">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="860 626" />
@@ -34,10 +38,6 @@
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="700 114" />
     </TetrahedronSetTopologyContainer>
-    <DefaultAnimationLoop id="1159264960057360596">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-196 466" />
-    </DefaultAnimationLoop>
     <TetrahedronSetTopologyModifier id="794703278563067246">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="916 247" />
@@ -46,9 +46,6 @@
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="899 409" />
     </Hexa2TetraTopologicalMapping>
-    <Node id="18096507480554351718">
-        <NodeTaskGui context="0" position="-612 18" />
-    </Node>
     <EulerImplicitSolver id="11625905033752525075">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-86.5305 -241.698" />
@@ -81,9 +78,6 @@
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-176 79" />
     </FixedConstraint>
-    <Node id="16425673411921994800">
-        <NodeTaskGui context="0" position="37 -478" />
-    </Node>
     <TriangleSetTopologyContainer id="17476013892703798107">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="444 -830" />
@@ -110,4 +104,10 @@
     <SofaAnimate id="140239061719552">
         <NodeTaskGui context="0" position="-992.526 697.317" />
     </SofaAnimate>
+    <Node id="16425673411921994800">
+        <NodeTaskGui context="0" position="37 -478" />
+    </Node>
+    <Node id="6691995621227714701">
+        <NodeTaskGui context="0" position="341 690" />
+    </Node>
 </Node>
