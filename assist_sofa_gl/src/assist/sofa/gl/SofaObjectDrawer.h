@@ -150,9 +150,10 @@ public:
 
             v->fwdDraw(vparams);
             v->drawVisual(vparams);
-            v->drawShadow(vparams);
-            v->drawTransparent(vparams);
+//            v->drawShadow(vparams);
+//            v->drawTransparent(vparams);
             v->bwdDraw(vparams);
+
 
         } else sofa->draw(vparams);
     }

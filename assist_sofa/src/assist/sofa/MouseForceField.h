@@ -47,13 +47,13 @@ public:
     }
 
     void addDForce(const sofa::core::MechanicalParams* mparams, sofa::core::MultiVecDerivId dfId ) override {
-        if (m_state == NULL) return;
+//        if (m_state == NULL) return;
 
-        m_dforce[m_indice*m_state->getDerivDimension() + 0] = d_stiffness.getValue() * mparams->kFactor();
-        m_dforce[m_indice*m_state->getDerivDimension() + 1] = d_stiffness.getValue() * mparams->kFactor();
-        m_dforce[m_indice*m_state->getDerivDimension() + 2] = d_stiffness.getValue() * mparams->kFactor();
+//        m_dforce[m_indice*m_state->getDerivDimension() + 0] = mparams->kFactor();
+//        m_dforce[m_indice*m_state->getDerivDimension() + 1] = mparams->kFactor();
+//        m_dforce[m_indice*m_state->getDerivDimension() + 2] = mparams->kFactor();
 
-        m_state->addFromBuffer(dfId.getId(m_state),m_dforce.data(),m_dforce.size());
+//        m_state->addFromBuffer(dfId.getId(m_state),m_dforce.data(),m_dforce.size());
     }
 
     SReal getPotentialEnergy( const sofa::core::MechanicalParams* /*mparams*/) const override { return 0.0; }
@@ -80,8 +80,8 @@ public:
         m_force.clear();
         m_force.resize(m_state->getSize() * m_state->getDerivDimension());
 
-        m_dforce.clear();
-        m_dforce.resize(m_state->getSize() * m_state->getDerivDimension());
+//        m_dforce.clear();
+//        m_dforce.resize(m_state->getSize() * m_state->getDerivDimension());
 
         if (this->getContext() == NULL) {
             m_state->getContext()->addObject(this);
@@ -107,7 +107,7 @@ public:
 private:
     int m_indice;
     std::vector<double> m_force;
-    std::vector<double> m_dforce;
+//    std::vector<double> m_dforce;
 
     const sofa::type::Vec3d & m_picked_origin;
     const sofa::type::Vec3d & m_picked_dir;
