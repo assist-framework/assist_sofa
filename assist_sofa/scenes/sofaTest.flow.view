@@ -6,7 +6,8 @@
                 <Camera fovy="40" orientation="-0.178043 -0.00492009 -0.000890224 0.98401" position="1.042 2.31663 16.5091" show="1" />
             </GLRenderingFrame>
             <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView140144673955840" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="-1241.42 -631.935 1554.96 1139.64" window="Blender" />
-            <ExternalWindow frequency="25" h="720" name="Blender" w="1280" x="2240" y="179" />
+            <ShowStats ellapsed="1000" filer="" name="ShowStats94513302869360" window="Blender" />
+            <ExternalWindow frequency="25" h="720" name="Blender" w="1280" x="640" y="179" />
         </CustomGuiContext>
         <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
         <PopUp drawnItems="" />
@@ -110,7 +111,4 @@
     <SofaAnimate id="140239061719552">
         <NodeTaskGui context="0" position="-992.526 697.317" />
     </SofaAnimate>
-    <MouseForceField id="94846089697176">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-    </MouseForceField>
 </Node>
