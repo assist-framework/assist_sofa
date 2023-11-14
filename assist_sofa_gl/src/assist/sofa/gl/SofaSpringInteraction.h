@@ -28,6 +28,7 @@ public:
             auto root = getRoot();
             if(root) {
                 MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
+                interaction->findFF();
                 update_picking_org(interaction, x, y);
                 interaction->add_picking_to_sofa();
             }
@@ -46,14 +47,11 @@ public:
     }
 
     void mouseLeftReleased() override {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
-            auto root = getRoot();
-            if(root) {
-                MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
-                interaction->removeFromSofa();
-            }
-        } else if (getContext()->getCamera()) {
-            getContext()->getCamera()->mouseLeftReleased();
+        auto root = getRoot();
+        if(root) {
+            MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
+            if (interaction->hasPickedState()) interaction->removeFromSofa();
+            else getContext()->getCamera()->mouseLeftReleased();
         }
     }
 

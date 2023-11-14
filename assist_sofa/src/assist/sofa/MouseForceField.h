@@ -44,7 +44,7 @@ public:
         m_state->addFromBuffer(fId.getId(m_state),m_force.data(),m_force.size());
     }
 
-    void addDForce(const sofa::core::MechanicalParams* mparams, sofa::core::MultiVecDerivId dfId ) override {
+    void addDForce(const sofa::core::MechanicalParams* /*mparams*/, sofa::core::MultiVecDerivId /*dfId*/ ) override {
 //        if (m_state == NULL) return;
 
 //        m_dforce[m_indice*m_state->getDerivDimension() + 0] = mparams->kFactor();
@@ -215,6 +215,7 @@ public:
     }
 
     void removeFromSofa() {
+        std::cout << "REMOVE" << std::endl;
         if (m_mouse_forcefield == NULL) return;
 
         m_mouse_forcefield->removeFromSofa();
