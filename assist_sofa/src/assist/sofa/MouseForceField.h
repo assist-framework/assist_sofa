@@ -215,7 +215,6 @@ public:
     }
 
     void removeFromSofa() {
-        std::cout << "REMOVE" << std::endl;
         if (m_mouse_forcefield == NULL) return;
 
         m_mouse_forcefield->removeFromSofa();
