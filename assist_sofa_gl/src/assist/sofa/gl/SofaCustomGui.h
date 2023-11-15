@@ -74,6 +74,8 @@ public:
         ImGui::BeginChild("Animation", ImVec2(0, 85),true);
         bool animating = core::helper::Scheduler::hasSchedulingData(this);
 
+        ImGui::Text("Scheduler FPS = %d",core::helper::Scheduler::getFPS());
+
         if (ImGui::InputDouble("Freq",&m_freq)) {
             if (animating) {
                 core::helper::Scheduler::getSchedulingData(this)->m_desiredEllapsedTime = m_freq;

@@ -25,7 +25,7 @@ public:
     sofa::core::objectmodel::Data<double> d_stiffness;
 
     MouseForceField()
-    : d_stiffness(initData(&d_stiffness, 1.0, "stiffness", "stiffness of the sptring"))
+    : d_stiffness(initData(&d_stiffness, 100.0, "stiffness", "stiffness of the sptring"))
     , m_state(NULL) {
         setName("MouseForceField");
     }
