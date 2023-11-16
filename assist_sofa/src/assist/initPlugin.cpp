@@ -35,17 +35,18 @@ static void insert_in_recods(std::vector<assist::core::helper::AdvancedTimer::Re
     int i = records.size();
     records.resize(i+1);
 
-    while (i>=1) {
-        long value_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::time_point_cast<std::chrono::milliseconds>(records[i].start).time_since_epoch()).count();
-        if (value_ms<ell) break;
+//    while (i>=1) {
+//        long value_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::time_point_cast<std::chrono::milliseconds>(records[i].start).time_since_epoch()).count();
+//        if (value_ms<ell) break;
+//        if (value_ms==ell && type == assist::core::helper::AdvancedTimer::RecordType::BEGIN) break;
 
-        records[i].label = records[i-1].label;
-        records[i].type = records[i-1].type;
-        records[i].start = records[i-1].start;
-        records[i].data = records[i-1].data;
+//        records[i].label = records[i-1].label;
+//        records[i].type = records[i-1].type;
+//        records[i].start = records[i-1].start;
+//        records[i].data = records[i-1].data;
 
-        i--;
-    }
+//        i--;
+//    }
 
     auto it = s_sofa_timer_name.find(name);
     if (it == s_sofa_timer_name.cend()) {
