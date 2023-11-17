@@ -263,7 +263,7 @@ public:
 
         virtual void clearLinkFromTasks(assist::core::BaseLink* ) {}
 
-        virtual bool accept_event(assist::core::TaskEvent * ,const core::Base * ) { return true; }
+        virtual bool accept_event(const core::Base * ) { return true; }
 
         static inline SPtr create() { return std::shared_ptr<AssisSofaTaskInput>(new AssisSofaTaskInput()); }
     };
