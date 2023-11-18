@@ -10,6 +10,7 @@
 #include <assist/gl/GLRenderingFrame.h>
 #include <assist/gl/interaction/InteractionFactory.h>
 #include <assist/sofa/gl/SofaObjectDrawer.h>
+#include <assist/sofaplugin/SofaAnimate.h>
 
 namespace assist::sofaplugin {
 
@@ -17,9 +18,7 @@ class SofaCustomGui : public gl::LeftPaneGLMenu {
 public:
 
     SofaCustomGui()
-    : m_root(std::weak_ptr<core::DataNode<SofaRoot> >())
-    , m_height(400)
-    , m_freq(0)
+    : m_height(400)
     {
         showVisualModels = true;
         showBehaviorModels = false;
@@ -40,58 +39,20 @@ public:
         core::helper::Scheduler::removeScheduler(this);
     }
 
-    void find_root() {
-        m_root = std::weak_ptr<core::DataNode<SofaRoot> >();
-        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
-            if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
-                m_root = root;
-                return;
-            }
-        }
-    }
+
 
     void draw_menu(gl::GLRenderingFrame * frame) override {
-//        ImGui::BeginTabBar("SofaTabBar",ImGuiTabBarFlags_Reorderable);
-
-//        bool open_sofa = true;
-
-//        if (ImGui::BeginTabItem("Simulation", &open_sofa)) {
-//            drawSofaGUI();
-//            ImGui::EndTabItem();
-//        }
-
-//        bool display_flag = true;
-//        if (ImGui::BeginTabItem("Display Flags", &display_flag)) {
-//            drawDisplayFlags(frame);
-//            ImGui::EndTabItem();
-//        }
-
-//        ImGui::EndTabBar();
-
-        find_root();
-
-
         ImGui::BeginChild("Animation", ImVec2(0, 85),true);
-        bool animating = core::helper::Scheduler::hasSchedulingData(this);
 
         ImGui::Text("Scheduler FPS = %d",core::helper::Scheduler::getFPS());
 
-        if (ImGui::InputDouble("Freq",&m_freq)) {
-            if (animating) {
-                core::helper::Scheduler::getSchedulingData(this)->m_desiredEllapsedTime = m_freq;
-            }
+        if (ImGui::Button("Animate")) {
+            animate();
         }
-
-        if (animating) {
-            if (ImGui::Button("Stop")) {
-                core::helper::Scheduler::removeScheduler(this);
-            }
-        } else {
-            if (ImGui::Button("Animate")) {
-                core::helper::Scheduler::addScheduler(this, "Animate", std::bind(&SofaCustomGui::step,this),m_freq);
-            }
+        ImGui::SameLine();
+        if (ImGui::Button("Stop")) {
+            stop();
         }
-
         ImGui::SameLine();
         if (ImGui::Button("Step")) {
             step();
@@ -150,21 +111,15 @@ public:
     }
 
     void drawSofaGUI() {
-        auto r = m_root.lock();
-        if( ! r) {
-            ImGui::Text("Cannot find sofaRoot");
-            return;
-        }
-
-        sofa::simulation::Node::SPtr root = r->getValue().getRoot();
-        if (root == NULL) return;
-
         double width = ImGui::GetContentRegionAvail().x;
         double height = ImGui::GetContentRegionAvail().y;
 
         ImGui::BeginChildFrame(reinterpret_cast<unsigned long>(this),ImVec2(width,height - 10),false);
-        if (sofa::core::objectmodel::BaseNode * node = dynamic_cast<sofa::core::objectmodel::BaseNode *>(root.get()))
-            addTreeObjects(node,width,false);
+        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
+            if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
+                addTreeObjects(root->getValue().getSofaObject().get(),width,false);
+            }
+        }
         ImGui::EndChildFrame();
 
         std::list<sofa::core::objectmodel::BaseObject *> deleteObject;
@@ -183,14 +138,28 @@ public:
         }
     }
 
-    void step() {
-        auto r = m_root.lock();
-        if( ! r) return;
-        sofa::simulation::Node::SPtr root = r->getValue().getRoot();
-        if (root == NULL) return;
+    void animate() {
+        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
+                a->animate();
+            }
+        }
+    }
 
-        sofa::simulation::getSimulation()->animate(root.get(),
-                                                   root->getDt());
+    void stop() {
+        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
+                a->stop();
+            }
+        }
+    }
+
+    void step() {
+        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
+                a->step();
+            }
+        }
     }
 
     void addTreeObjects(sofa::core::objectmodel::BaseNode * node, float width, bool addTreeNode = true)
@@ -253,7 +222,6 @@ public:
 
 private:
     std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
-    std::weak_ptr<core::DataNode<SofaRoot> > m_root;
     float m_height,m_bottom_height;
 
     bool showVisualModels;
@@ -269,8 +237,6 @@ private:
     bool showAdvancedRendering;
     bool showWireFrame;
     bool showNormals;
-
-    double m_freq;
 };
 
 }
