@@ -32,7 +32,7 @@ public:
         });
     }
 
-    bool hasData(BaseDataContainer * d) override { return d==this; }
+    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
     void add_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
@@ -106,7 +106,7 @@ public:
     , m_internalData(this)
     , m_nmodifs(0) {}
 
-    bool hasData(BaseDataContainer * d) override { return d==this; }
+    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
     void add_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
@@ -193,7 +193,7 @@ public:
         notify_event(core::TaskEvent_Modification::create(this));
     }
 
-    bool hasData(BaseDataContainer * d) override { return d==this; }
+    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
     void add_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
@@ -263,7 +263,7 @@ public:
 
         virtual void clearLinkFromTasks(assist::core::BaseLink* ) {}
 
-        virtual bool accept_event(core::TaskEvent * /*ev*/) { return true; }
+        virtual bool accept_event(core::TaskEvent * /*ev*/,const core::Base * /*t*/) { return true; }
 
         static inline SPtr create() { return std::shared_ptr<AssisSofaTaskInput>(new AssisSofaTaskInput()); }
     };
@@ -433,7 +433,7 @@ public:
         return getLinked()!=NULL;//m_data->parentData.isSet();
     }
 
-    bool hasData(core::BaseDataContainer * d) override { return d==getLinked(); }
+    bool hasData(const core::BaseDataContainer * d) override { return d==getLinked(); }
 
     bool canConnect(const std::type_info & l) {
         if (m_assist_data.canCast(l)) return true;
