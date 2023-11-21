@@ -30,7 +30,7 @@ public:
         stop();
     }
 
-    void execute(core::TaskEvent *) {
+    virtual void execute(core::TaskEvent *) {
         step();
     }
 
