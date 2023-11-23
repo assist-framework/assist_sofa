@@ -60,6 +60,16 @@ void fromSofa(Rigid & d_flow, const sofa::type::vector<RigidCoord3d> & d_sofa) {
 //    std::cout << d_flow.getOrientation() << std::endl;
 }
 
+template<>
+void toSofa(const Quatd & d_flow, sofa::type::Quatd & d_sofa) {
+    d_sofa.set(d_flow[0],d_flow[1],d_flow[2],d_flow[3]);
+}
+
+template<>
+void fromSofa(Quatd & d_flow, const sofa::type::Quatd & d_sofa) {
+    d_flow.set(d_sofa[0],d_sofa[1],d_sofa[2],d_sofa[3]);
+}
+
 
 template<>
 void toSofa(const Rigid & d_flow, sofa::type::vector<RigidCoord3d> & d_sofa) {
@@ -374,6 +384,7 @@ int regSofaConv = RegisterSofaTypeConversion()
 .add<Vec4i,sofa::core::topology::BaseMeshTopology::Tetra>()
 .add<std::vector<Vec3d>, sofa::type::vector<sofa::type::Vec3d>>()
 .add<Rigid, RigidCoord3d>()
+.add<Quatd, sofa::type::Quatd>()
 .add<std::vector<Rigid>, sofa::type::vector<RigidCoord3d>>()
 .add<std::vector<double>, sofa::type::vector<double>>()
 .add<std::vector<Index>, sofa::type::vector<Index>>()

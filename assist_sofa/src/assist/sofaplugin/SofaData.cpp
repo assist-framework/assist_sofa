@@ -21,6 +21,9 @@ int SofaVectorVec3 = core::RegisterObject("SofaVectorVec3")
 int SofaRigidCoord3= core::RegisterObject("SofaRigidCoord3")
 .add_data<RigidCoord3d>();
 
+int SofaQuatd= core::RegisterObject("SofaQuatd")
+.add_data<sofa::type::Quatd>();
+
 int SofaVectorRigidCoord3 = core::RegisterObject("SofaVectorRigidCoord3")
 .add_data<sofa::type::vector<RigidCoord3d>>();
 
