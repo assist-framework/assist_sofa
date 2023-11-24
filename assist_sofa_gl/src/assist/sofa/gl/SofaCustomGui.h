@@ -96,15 +96,21 @@ public:
     }
 
     void drawDisplayFlags(gl::GLRenderingFrame * frame) {
+        updateFlags(frame,"showAll",&showAll);
+        updateFlags(frame,"showVisual",&showVisual);
         updateFlags(frame,"showVisualModels",&showVisualModels);
+        updateFlags(frame,"showBehavior",&showBehavior);
         updateFlags(frame,"showBehaviorModels",&showBehaviorModels);
-        updateFlags(frame,"showInteractionForceFields",&showInteractionForceFields);
         updateFlags(frame,"showForceFields",&showForceFields);
+        updateFlags(frame,"showInteractionForceFields",&showInteractionForceFields);
+        updateFlags(frame,"showCollision",&showCollision);
         updateFlags(frame,"showCollisionModels",&showCollisionModels);
         updateFlags(frame,"showBoundingCollisionModels",&showBoundingCollisionModels);
+        updateFlags(frame,"showDetectionOutputs",&showDetectionOutputs);
         updateFlags(frame,"showMapping",&showMapping);
         updateFlags(frame,"showMappings",&showMappings);
         updateFlags(frame,"showMechanicalMappings",&showMechanicalMappings);
+        updateFlags(frame,"showOptions",&showOptions);
         updateFlags(frame,"showAdvancedRendering",&showAdvancedRendering);
         updateFlags(frame,"showWireFrame",&showWireFrame);
         updateFlags(frame,"showNormals",&showNormals);
@@ -224,16 +230,21 @@ private:
     std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
     float m_height,m_bottom_height;
 
+    bool showAll;
+    bool showVisual;
     bool showVisualModels;
+    bool showBehavior;
     bool showBehaviorModels;
-    bool showInteractionForceFields;
     bool showForceFields;
-
+    bool showInteractionForceFields;
+    bool showCollision;
     bool showCollisionModels;
     bool showBoundingCollisionModels;
+    bool showDetectionOutputs;
     bool showMapping;
     bool showMappings;
     bool showMechanicalMappings;
+    bool showOptions;
     bool showAdvancedRendering;
     bool showWireFrame;
     bool showNormals;

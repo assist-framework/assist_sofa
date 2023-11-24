@@ -51,12 +51,20 @@ public:
     : d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params")) {
         std::map<std::string,bool> & flags = d_visualParams.beginEdit();
 
+        flags["showAll"] = true;
+        flags["showVisual"] = true;
         flags["showVisualModels"] = true;
+
+        flags["showBehavior"] = false;
         flags["showBehaviorModels"] = false;
         flags["showForceFields"] = false;
         flags["showInteractionForceFields"] = false;
+
+        flags["showCollision"] = false;
         flags["showCollisionModels"] = false;
         flags["showBoundingCollisionModels"] = false;
+        flags["showDetectionOutputs"] = false;
+
         flags["showMapping"]   = false;
         flags["showMappings"]   = false;
         flags["showMechanicalMappings"] = false;
@@ -66,8 +74,6 @@ public:
         flags["showNormals"]   = false;
 
         d_visualParams.endEdit();
-
-
     }
 
     bool getFlag(const std::string & str) {
@@ -128,16 +134,26 @@ public:
 
 //                sofa::simulation::getSimulation()->updateVisual(root.get());
 
-        vparams->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
-        vparams->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
-        vparams->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
-        vparams->displayFlags().setShowForceFields(getFlag("showForceFields"));
 
+        vparams->displayFlags().setShowAll(getFlag("showAll"));
+        vparams->displayFlags().setShowVisual(getFlag("showVisual"));
+        vparams->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
+
+        vparams->displayFlags().setShowBehavior(getFlag("showBehavior"));
+        vparams->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
+        vparams->displayFlags().setShowForceFields(getFlag("showForceFields"));
+        vparams->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+
+        vparams->displayFlags().setShowCollision(getFlag("showCollision"));
         vparams->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
         vparams->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
+        vparams->displayFlags().setShowDetectionOutputs(getFlag("showDetectionOutputs"));
+
         vparams->displayFlags().setShowMapping(getFlag("showMapping"));
         vparams->displayFlags().setShowMappings(getFlag("showMappings"));
         vparams->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
+        vparams->displayFlags().setShowOptions(getFlag("showOptions"));
+
         vparams->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
         vparams->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
         vparams->displayFlags().setShowNormals(getFlag("showNormals"));
