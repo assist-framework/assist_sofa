@@ -40,6 +40,33 @@ public:
 
     inline friend std::ostream& operator << ( std::ostream& out, const BaseDataSofaContext& ) { return out; }
 
+//    void sleepChanged(sofa::simulation::Node *node) override
+//    { std::cout << "sleepChanged" << std::endl; }
+
+//    void onBeginAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override
+//    { std::cout << "onBeginAddChild" << std::endl; }
+
+//    void onBeginAddObject(sofa::simulation::Node *parent, sofa::core::objectmodel::BaseObject *object) override
+//    { std::cout << "onBeginAddObject" << std::endl; }
+
+//    void onBeginAddSlave(sofa::core::objectmodel::BaseObject *master, sofa::core::objectmodel::BaseObject *slave) override
+//    { std::cout << "onBeginAddSlave" << std::endl; }
+
+//    void onBeginRemoveSlave(sofa::core::objectmodel::BaseObject *master, sofa::core::objectmodel::BaseObject *slave) override
+//    { std::cout << "onBeginRemoveSlave" << std::endl; }
+
+//    void onEndRemoveChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override
+//    { std::cout << "onEndRemoveChild" << std::endl; }
+
+//    void onEndRemoveObject(sofa::simulation::Node *parent, sofa::core::objectmodel::BaseObject *object) override
+//    { std::cout << "onEndRemoveObject" << std::endl; }
+
+//    void onEndAddSlave(sofa::core::objectmodel::BaseObject *master,sofa::core::objectmodel::BaseObject *slave) override
+//    { std::cout << "onEndAddSlave" << std::endl; }
+
+//    void onEndRemoveSlave(sofa::core::objectmodel::BaseObject *master,sofa::core::objectmodel::BaseObject *slave) override
+//    { std::cout << "onEndRemoveSlave" << std::endl; }
+
 protected:
     mutable bool m_dirty;
 };

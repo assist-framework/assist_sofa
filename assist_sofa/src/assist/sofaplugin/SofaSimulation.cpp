@@ -7,6 +7,7 @@
 namespace assist::sofaplugin {
 
 void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+//    std::cout << "onEndAddChild" << std::endl;
     core::Context * ctx = core::Context::getRootContext();
 
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
@@ -26,6 +27,8 @@ void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa
 }
 
 void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
+//    std::cout << "onEndAddObject" << std::endl;
+
     if (child->getClassName()=="RequiredPlugin") return;
 
     core::Context * ctx = core::Context::getRootContext();
@@ -47,6 +50,8 @@ void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, so
 }
 
 void BaseDataSofaContext::onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+//    std::cout << "onBeginRemoveChild" << std::endl;
+
     core::Context * ctx = core::Context::getRootContext();
 
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
@@ -60,6 +65,8 @@ void BaseDataSofaContext::onBeginRemoveChild(sofa::simulation::Node */*parent*/,
 }
 
 void BaseDataSofaContext::onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
+//    std::cout << "onBeginRemoveObject" << std::endl;
+
     core::Context * ctx = core::Context::getRootContext();
 
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {

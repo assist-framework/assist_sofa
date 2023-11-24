@@ -197,6 +197,8 @@ public:
         }
 
         m_loaded = e;
+
+        m_node->addListener(this);
     }
 
     core::BaseDataContainer * getDataContainer() const { return m_owner; }
