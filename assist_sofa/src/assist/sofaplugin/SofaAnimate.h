@@ -41,8 +41,8 @@ public:
     }
 
     void step() {
-        sofa::simulation::getSimulation()->animate(d_simulation.getValue().getRoot(),
-                                                   d_simulation.getValue().getRoot()->getDt());
+        sofa::simulation::node::animate(d_simulation.getValue().getRoot(),
+                                        d_simulation.getValue().getRoot()->getDt());
     }
 
     void stop() {

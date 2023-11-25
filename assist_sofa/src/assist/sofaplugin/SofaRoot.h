@@ -64,7 +64,7 @@ public:
     }
 
     friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
-        sofa::simulation::getSimulation()->init(v.getRoot());
+        sofa::simulation::node::initRoot(v.getRoot());
     }
 
     sofa::simulation::Node * getRoot() const override { return m_node.get(); }
@@ -85,8 +85,6 @@ public:
     void load() {
         if (d_filename.getValue().empty()) return;
 
-        sofa::simulation::Simulation * simu = sofa::simulation::getSimulation();
-
         std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
         if (scene.empty()) {
             std::cout << "Cannot load scene " << d_filename.getValue() << scene << std::endl;
@@ -94,7 +92,7 @@ public:
         }
 
         sofa::helper::system::DataRepository.addLastPath(scene);
-        sofa::simulation::Node::SPtr root = simu->load(scene);
+        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
 
         if (root == NULL)
         {
