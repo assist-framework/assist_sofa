@@ -4,7 +4,7 @@
 
 namespace assist::sofaplugin {
 
-int SofaAnimateClass = core::RegisterObject("SofaAnimate")
+int SofaAnimateClass = SofaFactory::RegisterClass()
 .add_task<SofaAnimate>();
 
 }

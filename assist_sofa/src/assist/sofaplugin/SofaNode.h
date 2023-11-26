@@ -71,9 +71,13 @@ public:
            m_caster->doCast(typeid(BaseDataSofaContext),(void**)&sofa_pin,(void*)l->getValueVoid());
 
            if (sofa_pin) {
-               sofa::simulation::Node * parent = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
-               if (parent != sofa_pin->getRoot())
+               sofa::core::objectmodel::BaseContext * sofa_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(m_node->getSofaObject()->getFirstParent());
+               sofa::core::objectmodel::BaseContext * pin_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(sofa_pin->getRoot());
+
+               if (sofa_ctx != pin_ctx) {
+                   m_node->getSofaObject()->getFirstParent()->removeChild(m_node->getSofaObject());
                    sofa_pin->getRoot()->addChild(m_node->getSofaObject());
+               }
 
                m_node->releaseReference();
                m_link=sofa_pin;
@@ -141,7 +145,7 @@ public:
             m_sofa_pointer = root;
         }
 
-        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_reference->name);
+        sofa::core::objectmodel::DDGNode::addInput(&root->name);
         setId(d_sofa_object.getSofaId());
         setAssistName();
 
@@ -243,8 +247,9 @@ private:
     }
 
     void setAssistName() {
-        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
-        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
+//        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
+//        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
+        d_name.setValue(getSofaObject()->getName());
     }
 
     void syncFromSofa() {

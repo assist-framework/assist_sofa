@@ -71,8 +71,12 @@ public:
             m_caster->doCast(typeid(BaseDataSofaContext),(void**)&sofa_pin,(void*)l->getValueVoid());
 
             if (sofa_pin) {
-                if (m_object->getSofaObject()->getContext() != sofa_pin->getRoot())
+                sofa::core::objectmodel::BaseContext * sofa_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(m_object->getSofaObject()->getContext());
+                sofa::core::objectmodel::BaseContext * pin_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(sofa_pin->getRoot());
+                if (sofa_ctx != pin_ctx) {
+                    sofa_ctx->removeObject(m_object->getSofaObject());
                     sofa_pin->getRoot()->addObject(m_object->getSofaObject());
+                }
 
                 m_object->releaseReference();
                 m_link=sofa_pin;
@@ -127,7 +131,7 @@ public:
             m_sofa_pointer = obj;
         }
 
-        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_reference->name);
+        sofa::core::objectmodel::DDGNode::addInput(&obj->name);
         setId(d_sofa_object.getSofaId());
         setAssistName();
     }
@@ -269,7 +273,7 @@ public:
         if (setSofaParam(name,value)) return;
         if (setSofaLink(name,value)) return;
 
-        serr << "Error data = " << name << " does not exist nor in sofa nor in assist" << sendl;
+//        serr << "Error data = '" << name << "' does not exist nor in sofa nor in assist" << sendl;
     }
 
     bool setSofaParam(const std::string & name, const std::string & value) {
@@ -425,8 +429,9 @@ private://must be defined befor dataout
     }
 
     void setAssistName() {
-        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
-        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
+//        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
+//        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
+        d_name.setValue(getSofaObject()->getName());
     }
 };
 

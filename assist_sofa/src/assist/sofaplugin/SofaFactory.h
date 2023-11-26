@@ -38,10 +38,10 @@ private:
 
 class SofaEntrySofaObjectFromSofa : public core::ClassEntry {
 public:
-    SofaEntrySofaObjectFromSofa(sofa::core::objectmodel::BaseObject * s);
+    SofaEntrySofaObjectFromSofa(sofa::core::objectmodel::BaseObject::SPtr s);
     core::BaseNode::SPtr create() override;
 private:
-    sofa::core::objectmodel::BaseObject * m_sofa;
+    sofa::core::objectmodel::BaseObject::SPtr m_sofa;
 };
 
 class SofaEntrySofaNode : public core::ClassEntry {
@@ -54,10 +54,10 @@ private:
 
 class SofaEntrySofaNodeFromSofa : public core::ClassEntry {
 public:
-    SofaEntrySofaNodeFromSofa(sofa::simulation::Node * s);
+    SofaEntrySofaNodeFromSofa(sofa::simulation::Node::SPtr s);
     virtual core::BaseNode::SPtr create() override;
 private:
-    sofa::simulation::Node * m_sofa;
+    sofa::simulation::Node::SPtr m_sofa;
 };
 
 class SofaFactoryIterator : public core::FactoryIterator {
@@ -106,6 +106,11 @@ public:
         sofa::core::ObjectFactory::getInstance()->getAllEntries(sofa_entries);
 
         m_entries.clear();
+
+        for (unsigned i=0;i<m_assist_entries.size();i++) {
+            m_entries.push_back(m_assist_entries[i]);
+        }
+
         for (unsigned i=0;i<sofa_entries.size();i++) {
             sofa::core::ObjectFactory::ClassEntry::SPtr e = sofa_entries[i];
 
@@ -119,7 +124,7 @@ public:
 
     static SofaFactory * getInstance();
 
-    std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject*,bool ref);
+    std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject::SPtr, bool ref);
 
     class RegisterClass {
     public:
@@ -135,6 +140,20 @@ public:
         RegisterClass add_sofa() {
             getInstance()->m_sofaobject_factory[&typeid(SOFA_T)] = &RegisterClass::create_sofa_factory<SOFA_T,ASSIST_T>;
             return RegisterClass();
+        }
+
+        template<class ASSIST_T>
+        RegisterClass add_task() {
+            core::ClassEntry::SPtr entry(new core::TaskClassEntry<ASSIST_T>());
+            getInstance()->m_assist_entries.push_back(entry);
+            return *this;
+        }
+
+        template<class ASSIST_T>
+        RegisterClass add_data() {
+            core::ClassEntry::SPtr entry(new core::DataClassEntry<ASSIST_T >());
+            getInstance()->m_assist_entries.push_back(entry);
+            return *this;
         }
 
         operator int() { return 0; }
