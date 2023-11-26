@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <functional>
 
 #include <sofa/core/ObjectFactory.h>
 
@@ -81,6 +82,7 @@ class SofaFactory : public core::ObjectFactory {
     friend class ObjectFactory;
 public:
 
+    typedef std::function<std::shared_ptr<SofaObject>(sofa::core::objectmodel::BaseObject*,bool) > CreateFunc;
     typedef std::map<std::string, std::map<std::string, core::ClassEntry::SPtr> > EntryMap;
 
     void register_entry(core::ClassEntry::SPtr ) override {
@@ -117,10 +119,36 @@ public:
 
     static SofaFactory * getInstance();
 
+    std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject*,bool ref);
+
+    class RegisterClass {
+    public:
+
+        template<class SOFA_T,class ASSIST_T>
+        static std::shared_ptr<SofaObject> create_sofa_factory(sofa::core::objectmodel::BaseObject* sofa,bool ref) {
+            SOFA_T* sofa_t = dynamic_cast<SOFA_T*>(sofa);
+            if (sofa_t==NULL) return NULL;
+            return std::shared_ptr<ASSIST_T>(new ASSIST_T(sofa_t,ref));
+        }
+
+        template<class SOFA_T,class ASSIST_T>
+        RegisterClass add_sofa() {
+            getInstance()->m_sofaobject_factory[&typeid(SOFA_T)] = &RegisterClass::create_sofa_factory<SOFA_T,ASSIST_T>;
+            return RegisterClass();
+        }
+
+        operator int() { return 0; }
+    };
+
+
 private:
     SofaFactory() {}
 
     mutable std::vector<core::ClassEntry::SPtr> m_entries;
+
+    //factory to create specific SofaObjects (assist) from a Sofa (Base) Object
+    std::map<const std::type_info *,CreateFunc> m_sofaobject_factory;
+    std::vector<core::ClassEntry::SPtr> m_assist_entries;
 };
 
 }

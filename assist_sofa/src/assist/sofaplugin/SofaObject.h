@@ -115,31 +115,35 @@ public:
 public:
     PinSofaObject d_sofa_object;
 
-    //Creation from assist
-    SofaObject(sofa::core::objectmodel::BaseObject::SPtr obj)
+    SofaObject(sofa::core::objectmodel::BaseObject * obj, bool reference)
     : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_deleting(false)
     , m_from_sofa(false) {
-        m_sofa_reference = obj;
-        m_sofa_pointer = NULL;
+        if (reference) {
+            m_sofa_reference = obj;
+            m_sofa_pointer = NULL;
+        } else {
+            m_sofa_reference = NULL;
+            m_sofa_pointer = obj;
+        }
 
         sofa::core::objectmodel::DDGNode::addInput(&m_sofa_reference->name);
         setId(d_sofa_object.getSofaId());
         setAssistName();
     }
 
-    //Creation from sofa
-    SofaObject(sofa::core::objectmodel::BaseObject* obj)
-    : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
-    , m_deleting(false)
-    , m_from_sofa(true) {
-        m_sofa_reference = NULL;
-        m_sofa_pointer = obj;
+//    //Creation from sofa
+//    SofaObject(sofa::core::objectmodel::BaseObject* obj)
+//    : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+//    , m_deleting(false)
+//    , m_from_sofa(true) {
+//        m_sofa_reference = NULL;
+//        m_sofa_pointer = obj;
 
-        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_pointer->name);
-        setId(d_sofa_object.getSofaId());
-        setAssistName();
-    }
+//        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_pointer->name);
+//        setId(d_sofa_object.getSofaId());
+//        setAssistName();
+//    }
 
     virtual ~SofaObject() {
         m_deleting = true; // start delete from assist

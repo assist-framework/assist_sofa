@@ -128,13 +128,18 @@ public:
     DataOut<DataSofaNode> d_context;
     PinSofaNode d_sofa_object;
 
-    SofaNode(sofa::simulation::Node::SPtr root)
+    SofaNode(sofa::simulation::Node * root,bool reference)
     : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
     , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_deleting(false)
     , m_from_sofa(false) {
-        m_sofa_reference = root;
-        m_sofa_pointer = NULL;
+        if (reference) {
+            m_sofa_reference = root;
+            m_sofa_pointer = NULL;
+        } else {
+            m_sofa_reference = NULL;
+            m_sofa_pointer = root;
+        }
 
         sofa::core::objectmodel::DDGNode::addInput(&m_sofa_reference->name);
         setId(d_sofa_object.getSofaId());
@@ -143,20 +148,20 @@ public:
         syncFromSofa();
     }
 
-    SofaNode(sofa::simulation::Node * root)
-    : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
-    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
-    , m_deleting(false)
-    , m_from_sofa(true) {
-        m_sofa_reference = NULL;
-        m_sofa_pointer = root;
+//    SofaNode(sofa::simulation::Node * root)
+//    : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
+//    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+//    , m_deleting(false)
+//    , m_from_sofa(true) {
+//        m_sofa_reference = NULL;
+//        m_sofa_pointer = root;
 
-        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_pointer->name);
-        setId(d_sofa_object.getSofaId());
-        setAssistName();
+//        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_pointer->name);
+//        setId(d_sofa_object.getSofaId());
+//        setAssistName();
 
-        syncFromSofa();
-    }
+//        syncFromSofa();
+//    }
 
     virtual ~SofaNode() {
         m_deleting = true; // start delete from assist
