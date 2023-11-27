@@ -39,6 +39,31 @@ public:
         sofa::core::objectmodel::BaseData * m_sofa_data;
     };
 
+    class SofaLinkElement : public visual::MenuSelectionElement {
+    public:
+
+        SofaLinkElement(sofa::core::objectmodel::BaseLink * t)
+        : m_sofa_link(t) {}
+
+        void draw(float ,float ) override {
+            char * inputChar;
+            int inputSize = std::max(500,(int) (m_sofa_link->getValueString().size())*2);
+            inputChar = new char[inputSize];
+            strcpy(inputChar,m_sofa_link->getValueString().c_str());
+            if(ImGui::InputText(" ",inputChar,inputSize))
+            {
+                m_sofa_link->read(std::string(inputChar));
+            }
+        }
+
+        void * getVoid() override {
+            return m_sofa_link;
+        }
+
+    private:
+        sofa::core::objectmodel::BaseLink * m_sofa_link;
+    };
+
     bool canCast(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
     bool isSelected(sofa::core::objectmodel::BaseData * data, visual::MenuSelectionDrawer * drawer) {
@@ -47,8 +72,14 @@ public:
                std::dynamic_pointer_cast<SofaDataElement>(drawer->getSelectedElement());
     }
 
+    bool isSelected(sofa::core::objectmodel::BaseLink * link, visual::MenuSelectionDrawer * drawer) {
+        return drawer->getSelectedElement() != NULL &&
+               drawer->getSelectedElement()->getVoid() == link &&
+               std::dynamic_pointer_cast<SofaLinkElement>(drawer->getSelectedElement());
+    }
+
     void draw_tree(core::BaseNode::SPtr node, visual::MenuSelectionDrawer * drawer) override {
-        if (ImGui::TreeNode("Sofa")) {
+        if (ImGui::TreeNode("Sofa:Data")) {
             SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
             for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
@@ -64,11 +95,28 @@ public:
             }
             ImGui::TreePop();
         }
+
+        if (ImGui::TreeNode("Sofa:Links")) {
+            SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
+
+            for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
+                auto link = *it;
+
+                bool selected = isSelected(link,drawer);
+
+                if (ImGui::Selectable(link->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
+                    drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaLinkElement(link)));
+                }
+
+                if (selected) drawer->getSelectedElement()->keep();
+            }
+            ImGui::TreePop();
+        }
     }
 
     void draw_tab(core::BaseNode::SPtr node, visual::MenuSelectionDrawer * drawer) override {
         if (ImGui::BeginTabItem("Sofa")) {
-            if (ImGui::TreeNode("Sofa")) {
+            if (ImGui::TreeNode("Data")) {
                 SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
                 for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
@@ -78,6 +126,23 @@ public:
 
                     if (ImGui::Selectable(data->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
                         drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaDataElement(data)));
+                    }
+
+                    if (selected) drawer->getSelectedElement()->keep();
+                }
+                ImGui::TreePop();
+            }
+
+            if (ImGui::TreeNode("Links")) {
+                SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
+
+                for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
+                    auto link = *it;
+
+                    bool selected = isSelected(link,drawer);
+
+                    if (ImGui::Selectable(link->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
+                        drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaLinkElement(link)));
                     }
 
                     if (selected) drawer->getSelectedElement()->keep();

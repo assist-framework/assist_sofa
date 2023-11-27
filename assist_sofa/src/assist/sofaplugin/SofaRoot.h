@@ -21,10 +21,12 @@ class SofaRoot : public BaseDataSofaContext {
 public:
     core::Params<core::Filename> d_filename;
     core::Params<std::vector<std::string> > d_sofa_path;
+    core::Params<double > d_dt;
 
     SofaRoot()
     : d_filename(initParams(&d_filename,"filename", "Filename path to sofa"))
     , d_sofa_path(initParams(&d_sofa_path,"sofa_path", "Search path for sofa"))
+    , d_dt(initParams(&d_dt,(double) 0.01, "dt","Search path for sofa"))
     , m_loaded(NULL) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
@@ -40,6 +42,10 @@ public:
 
                 sofa::helper::system::DataRepository.addLastPath(path);
             }
+        });
+
+        d_dt.addCallback([this](){
+            getSofaObject()->setDt(d_dt.getValue());
         });
     }
 
@@ -60,7 +66,7 @@ public:
         v.m_owner = node;
         v.d_filename.setOwner(node);
         v.d_sofa_path.setOwner(node);
-
+        v.d_dt.setOwner(node);
     }
 
     friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
