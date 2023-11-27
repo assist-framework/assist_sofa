@@ -81,15 +81,15 @@ public:
 //        m_dforce.clear();
 //        m_dforce.resize(m_state->getSize() * m_state->getDerivDimension());
 
-        sofa::core::objectmodel::BaseContext * ff_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(this->getContext());
-        sofa::core::objectmodel::BaseContext * state_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(m_state->getContext());
+        sofa::simulation::Node * ff_ctx = dynamic_cast<sofa::simulation::Node *>(this->getContext());
+        sofa::simulation::Node * state_ctx = dynamic_cast<sofa::simulation::Node *>(m_state->getContext());
 
 
         if (ff_ctx == NULL) {
-            m_state->getContext()->addObject(this);
+            state_ctx->addObject(this);
         } else if (ff_ctx != state_ctx) {
             ff_ctx->removeObject(this);
-            m_state->getContext()->addObject(this);
+            state_ctx->addObject(this);
         }
     }
 

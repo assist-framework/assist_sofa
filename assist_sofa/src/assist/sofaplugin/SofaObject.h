@@ -71,11 +71,11 @@ public:
             m_caster->doCast(typeid(BaseDataSofaContext),(void**)&sofa_pin,(void*)l->getValueVoid());
 
             if (sofa_pin) {
-                sofa::core::objectmodel::BaseContext * sofa_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(m_object->getSofaObject()->getContext());
-                sofa::core::objectmodel::BaseContext * pin_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(sofa_pin->getRoot());
+                sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(m_object->getSofaObject()->getContext());
+                sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(sofa_pin->getRoot());
                 if (sofa_ctx != pin_ctx) {
-                    sofa_ctx->removeObject(m_object->getSofaObject());
-                    sofa_pin->getRoot()->addObject(m_object->getSofaObject());
+//                    if (sofa_ctx) sofa_ctx->removeObject(m_object->getSofaObject());
+                    pin_ctx->addObject(m_object->getSofaObject());
                 }
 
                 m_object->releaseReference();
@@ -122,7 +122,7 @@ public:
     SofaObject(sofa::core::objectmodel::BaseObject * obj, bool reference)
     : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_deleting(false)
-    , m_from_sofa(false) {
+    , m_from_sofa(! reference) {
         if (reference) {
             m_sofa_reference = obj;
             m_sofa_pointer = NULL;

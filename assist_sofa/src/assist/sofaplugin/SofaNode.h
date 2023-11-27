@@ -71,12 +71,12 @@ public:
            m_caster->doCast(typeid(BaseDataSofaContext),(void**)&sofa_pin,(void*)l->getValueVoid());
 
            if (sofa_pin) {
-               sofa::core::objectmodel::BaseContext * sofa_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(m_node->getSofaObject()->getFirstParent());
-               sofa::core::objectmodel::BaseContext * pin_ctx = dynamic_cast<sofa::core::objectmodel::BaseContext*>(sofa_pin->getRoot());
+               sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
+               sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(sofa_pin->getRoot());
 
                if (sofa_ctx != pin_ctx) {
-                   m_node->getSofaObject()->getFirstParent()->removeChild(m_node->getSofaObject());
-                   sofa_pin->getRoot()->addChild(m_node->getSofaObject());
+//                   if (sofa_ctx) sofa_ctx->removeChild(m_node->getSofaObject());
+                   pin_ctx->addChild(m_node->getSofaObject());
                }
 
                m_node->releaseReference();
