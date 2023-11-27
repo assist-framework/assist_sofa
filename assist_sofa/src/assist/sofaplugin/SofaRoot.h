@@ -47,6 +47,8 @@ public:
         d_dt.addCallback([this](){
             getSofaObject()->setDt(d_dt.getValue());
         });
+
+
     }
 
     virtual ~SofaRoot() {
@@ -62,11 +64,15 @@ public:
     }
 
     friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
-        core::BaseDataNode * node = init.getOwner();
+        core::DataNode<SofaRoot> * node = dynamic_cast<core::DataNode<SofaRoot>*>(init.getOwner());
         v.m_owner = node;
         v.d_filename.setOwner(node);
         v.d_sofa_path.setOwner(node);
         v.d_dt.setOwner(node);
+
+        node->d_name.addCallback([v,node](){
+            v.getSofaObject()->setName(node->getName());
+        });
     }
 
     friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
