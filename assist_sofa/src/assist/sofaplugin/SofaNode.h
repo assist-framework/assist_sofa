@@ -136,7 +136,7 @@ public:
     : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
     , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_deleting(false)
-    , m_from_sofa(false) {
+    , m_from_sofa(! reference) {
         if (reference) {
             m_sofa_reference = root;
             m_sofa_pointer = NULL;
