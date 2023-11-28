@@ -5,38 +5,84 @@
 #include <assist/sofaplugin/SofaObject.h>
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>
-#include <GLFW/glfw3.h>
 #include <assist/visual/utils/MenuNodeFactory.h>
-
+#include <assist/visual/widget/WidgetFactory.h>
 
 namespace assist::sofaplugin {
 
 class SofaComponentMenu : public visual::MenuDrawer {
 public:
+    /// This is a generic class from which inherits all classes that own data (params, datanode,...)
+    /// This is essentially to get a common parent type in order to create component from the factory
+    class SofaDataContainer : public assist::core::BaseDataContainer {
+    public:
+
+        SofaDataContainer(sofa::core::objectmodel::BaseData * d)
+        : m_data(d)
+        , m_internalData(this) {}
+
+        const std::string & getName() const override  { return m_data->getName(); }
+
+        std::string getValueString() const override { return m_data->getValueString(); }
+
+        void setValueString(const char * str) override { m_data->read(str); }
+
+        const void * getValueVoid() override { return m_data->getValueVoidPtr(); }
+
+        void * beginEditVoid() override { return m_data->beginEditVoidPtr(); }
+
+        long getNumberOfModification() const override { return 0; }
+
+        void endEdit() override { m_data->endEditVoidPtr(); }
+
+        const std::type_info& getTypeInfo() const override { return *(m_data->getValueTypeInfo()->type_info()); }
+
+        core::InternalDataContainer & internalData() override { return m_internalData; }
+
+        sofa::core::objectmodel::BaseData * getSofaData() { return m_data; }
+
+    private:
+        sofa::core::objectmodel::BaseData * m_data;
+        core::InternalDataContainer m_internalData;
+    };
+
 
     class SofaDataElement : public visual::MenuSelectionElement {
     public:
 
-        SofaDataElement(sofa::core::objectmodel::BaseData * t)
-        : m_sofa_data(t) {}
+        SofaDataElement(sofa::core::objectmodel::BaseData * t) {
+            m_data_container = std::shared_ptr<SofaDataContainer>(new SofaDataContainer(t));
+//            m_widget = assist::visual::WidgetFactory::create(m_data);
+        }
 
-        void draw(float ,float ) override {
-            char * inputChar;
-            int inputSize = std::max(500,(int) (m_sofa_data->getValueString().size())*2);
-            inputChar = new char[inputSize];
-            strcpy(inputChar,m_sofa_data->getValueString().c_str());
-            if(ImGui::InputText(" ",inputChar,inputSize))
-            {
-                m_sofa_data->read(std::string(inputChar));
+        void draw(float w,float h) override {
+//            char * inputChar;
+//            int inputSize = std::max(500,(int) (m_sofa_data->getValueString().size())*2);
+//            inputChar = new char[inputSize];
+//            strcpy(inputChar,m_sofa_data->getValueString().c_str());
+//            if(ImGui::InputText(" ",inputChar,inputSize))
+//            {
+//                m_sofa_data->read(std::string(inputChar));
+//            }
+
+
+            auto data = m_data_container->internalData().get<visual::WidgetData>();
+            if (data) data->draw(w,h);
+            else {
+                auto new_data = visual::WidgetFactory::getFactory()->create(m_data_container);
+                if (new_data) {
+                    m_data_container->internalData().set<visual::WidgetData>(new_data);
+                    new_data->draw(w,h);
+                }
             }
         }
 
         void * getVoid() override {
-            return m_sofa_data;
+            return m_data_container->getSofaData();
         }
 
     private:
-        sofa::core::objectmodel::BaseData * m_sofa_data;
+        std::shared_ptr<SofaDataContainer> m_data_container;
     };
 
     class SofaLinkElement : public visual::MenuSelectionElement {

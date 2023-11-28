@@ -5,26 +5,29 @@
 #include <assist/sofaplugin/SofaSimulation.h>
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>
-#include <GLFW/glfw3.h>
-
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::sofaplugin {
 
-class SofaVisualParamsWidget : public assist::visual::TWidgetData<std::map<std::string,bool>> {
+class SofaVisualParamsWidget : public assist::visual::WidgetData {
 public:
 
-    typedef TWidgetData<std::map<std::string,bool>> Inherit;
-    typedef typename Inherit::DATA DATA;
+    SofaVisualParamsWidget(core::BaseDataContainer::WPtr d)
+    : assist::visual::WidgetData(d) {}
 
-    SofaVisualParamsWidget(typename DATA::WPtr p)
-    : Inherit(p) {}
+    void draw(float , float ) override {
+        const std::map<std::string,bool> * data = getValue<std::map<std::string,bool>>();
+        if (!data) return;
 
-    void internal_draw(DATA * data, float , float ) override {
         ImGui::PushID(this);
-        for(auto it=data->beginEdit().begin(); it != data->beginEdit().end(); ++it ) {
+        for(auto it=data->begin(); it != data->end(); ++it ) {
             bool b = it->second;
-            ImGui::Checkbox(it->first.c_str(), &b);
-            it->second = b;
+            if (ImGui::Checkbox(it->first.c_str(), &b)) {
+                if (auto d = beginEdit<std::map<std::string,bool>>()) {
+                    (*d)[it->first] = b;
+                    endEdit();
+                }
+            }
         }
         ImGui::PopID();
     }
@@ -32,19 +35,17 @@ public:
 
 
 
-template<class T>
-class SofaSimulationWidget : public assist::visual::TWidgetData<T> {
+
+class SofaSimulationWidget : public assist::visual::WidgetData {
 public:
 
-    typedef typename assist::visual::TWidgetData<T> Inherit;
-    typedef typename Inherit::DATA DATA;
+    SofaSimulationWidget(core::BaseDataContainer::WPtr d)
+        : assist::visual::WidgetData(d) {}
 
-    SofaSimulationWidget(typename DATA::WPtr p)
-    : Inherit(p) {}
-
-    void internal_draw(DATA * data, float width, float height) override
-    {
+    void draw(float width, float height) override {
+        const SofaRoot * data = getValue<SofaRoot>();
         if(data == NULL) return;
+
 //		if(height>=0) //Il it is the node widget and not the left pane
 //		{
 //			ImGui::PushItemWidth(width);
@@ -53,7 +54,7 @@ public:
 //			return;
 //		}
 
-        sofa::simulation::Node::SPtr root =  data->getValue().getRoot();
+        sofa::simulation::Node::SPtr root =  data->getRoot();
 		if (root == NULL) return;
 
 		ImGui::BeginChildFrame(reinterpret_cast<unsigned long>(this),ImVec2(width,height - 10),false);
