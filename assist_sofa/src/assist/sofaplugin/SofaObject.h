@@ -82,6 +82,10 @@ public:
                 m_link=sofa_pin;
                 m_link->getDataContainer()->addListner(this);
                 m_object->setId(getSofaId());
+
+                m_object->m_shared_loaded = sofa_pin->getLoadedData(m_object->getSofaObject());
+
+                if (m_owner) m_owner->notify_connection(this);
             }
         }
 
@@ -95,6 +99,10 @@ public:
                 if (root == m_object->getSofaObject()->getContext())
                     root->removeObject(m_object->getSofaObject());
                 m_object->setId(getSofaId());
+
+                m_object->m_shared_loaded = NULL;
+
+                if (m_owner) m_owner->notify_disconnection(this);
             }
         }
 
@@ -107,6 +115,10 @@ public:
         sofa::simulation::Node * getSofaContext() const {
             if (m_link) return m_link->getRoot();
             return NULL;
+        }
+
+        BaseDataSofaContext * getAssistContext() const {
+            return m_link;
         }
 
     private:
@@ -122,7 +134,8 @@ public:
     SofaObject(sofa::core::objectmodel::BaseObject * obj, bool reference)
     : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_deleting(false)
-    , m_from_sofa(! reference) {
+    , m_from_sofa(! reference)
+    , m_shared_loaded(NULL) {
         if (reference) {
             m_sofa_reference = obj;
             m_sofa_pointer = NULL;
@@ -134,6 +147,25 @@ public:
         sofa::core::objectmodel::DDGNode::addInput(&obj->name);
         setId(d_sofa_object.getSofaId());
         setAssistName();
+
+        installTask("context_connection", std::bind(&SofaObject::context_connection,this,std::placeholders::_1))
+//        .addRequirements(core::TaskRequirement_Connected::create({&d_sofa_object}))
+//        .addInputs(core::TaskInput_OnModification::create({&d_sofa_object}))
+//        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnModification::create({&d_sofa_object}))
+//        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnDisconnection::create({&d_sofa_object}))
+        .addInputs(core::TaskInput_OnConnection::create({&d_sofa_object}))
+        ;
+    }
+
+    void context_connection(core::TaskEvent * ) {
+        if (d_sofa_object.getAssistContext() == NULL) {
+            m_shared_loaded = NULL;
+        } else {
+            m_shared_loaded = d_sofa_object.getAssistContext()->getLoadedData(getSofaObject());
+            if (m_shared_loaded) m_shared_loaded->setAttribute("name",this->getName());
+        }
     }
 
 //    //Creation from sofa
@@ -410,6 +442,8 @@ private://must be defined befor dataout
     std::set<SofaDataLinkIn::SPtr> m_assist_linkin;
     bool m_deleting,m_from_sofa;
 
+    core::helper::TreeElement::SPtr m_shared_loaded;
+
     void releaseReference() {
         if (m_sofa_pointer) return;
 
@@ -432,6 +466,10 @@ private://must be defined befor dataout
 //        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
 //        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
         d_name.setValue(getSofaObject()->getName());
+
+        if (m_shared_loaded) {
+            m_shared_loaded->setAttribute("name",this->getName());
+        }
     }
 };
 

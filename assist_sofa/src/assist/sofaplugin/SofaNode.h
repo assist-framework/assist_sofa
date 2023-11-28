@@ -71,18 +71,23 @@ public:
            m_caster->doCast(typeid(BaseDataSofaContext),(void**)&sofa_pin,(void*)l->getValueVoid());
 
            if (sofa_pin) {
-               sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
-               sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(sofa_pin->getRoot());
+                sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
+                sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(sofa_pin->getRoot());
 
-               if (sofa_ctx != pin_ctx) {
+                if (sofa_ctx != pin_ctx) {
 //                   if (sofa_ctx) sofa_ctx->removeChild(m_node->getSofaObject());
-                   pin_ctx->addChild(m_node->getSofaObject());
-               }
+                    pin_ctx->addChild(m_node->getSofaObject());
+                }
 
-               m_node->releaseReference();
-               m_link=sofa_pin;
-               m_link->getDataContainer()->addListner(this);
-               m_node->setId(getSofaId());
+                m_node->releaseReference();
+                m_link=sofa_pin;
+                m_link->getDataContainer()->addListner(this);
+                m_node->setId(getSofaId());
+
+                m_node->d_context.beginEdit().setLoaded(sofa_pin->getLoadedData(m_node->getSofaObject()));
+                m_node->d_context.endEdit();
+
+                if (m_owner) m_owner->notify_connection(this);
            }
        }
 
@@ -98,6 +103,11 @@ public:
                if (root == parent)
                     root->removeChild(m_node->getSofaObject());
                m_node->setId(getSofaId());
+
+               m_node->d_context.beginEdit().setLoaded(NULL);
+               m_node->d_context.endEdit();
+
+               if (m_owner) m_owner->notify_disconnection(this);
             }
         }
 
@@ -106,6 +116,10 @@ public:
         const std::type_info& getTypeInfo() const { return typeid(PinSofaNode);}
 
         core::InternalDataContainer & internalData() override { return m_internalData; }
+
+        BaseDataSofaContext * getAssistContext() const {
+            return m_link;
+        }
 
     private:
         core::InternalDataContainer m_internalData;
@@ -118,14 +132,54 @@ public:
     public:
 
         DataSofaNode(SofaNode * root)
-        : m_root(root) {}
+        : m_root(root)
+        , m_shared_loaded(NULL) {}
 
         sofa::simulation::Node * getRoot() const override { return m_root->getSofaObject(); }
 
         core::BaseDataContainer * getDataContainer() const override { return &m_root->d_context; }
 
+        core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) override {
+            if (m_shared_loaded == NULL) return NULL;
+
+            for (unsigned i=0;i<m_shared_loaded->childs().size();i++) {
+                if (!m_shared_loaded->childs()[i]->Attribute("name")) continue;
+
+                if (m_shared_loaded->childs()[i]->Value() == obj->getClassName() &&
+                    m_shared_loaded->childs()[i]->Attribute("name") == obj->getName()) {
+                    return m_shared_loaded->childs()[i];
+                }
+            }
+
+            return NULL;
+        }
+
+        core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode * node) override {
+            if (m_shared_loaded == NULL) return NULL;
+
+            for (unsigned i=0;i<m_shared_loaded->childs().size();i++) {
+                if (!m_shared_loaded->childs()[i]->Attribute("name")) continue;
+
+                if (m_shared_loaded->childs()[i]->Value() == "Node" &&
+                    m_shared_loaded->childs()[i]->Attribute("name") == node->getName()) {
+                    return m_shared_loaded->childs()[i];
+                }
+            }
+            return NULL;
+        }
+
+        void setLoaded(core::helper::TreeElement::SPtr l) {
+            m_shared_loaded = l;
+        }
+
+        void setLoadedName(const std::string & name) const {
+            if (m_shared_loaded)
+                m_shared_loaded->setAttribute("name",name.c_str());
+        }
+
     private:
         SofaNode * m_root;
+        core::helper::TreeElement::SPtr m_shared_loaded;
     };
 
 public:
@@ -150,6 +204,24 @@ public:
         setAssistName();
 
         syncFromSofa();
+
+        installTask("context_connection", std::bind(&SofaNode::context_connection,this,std::placeholders::_1))
+//        .addRequirements(core::TaskRequirement_Connected::create({&d_sofa_object}))
+        .addInputs(core::TaskInput_OnModification::create({&d_sofa_object}))
+//        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnDisconnection::create({&d_sofa_object}))
+        .addInputs(core::TaskInput_OnConnection::create({&d_sofa_object}))
+        ;
+    }
+
+    void context_connection(core::TaskEvent * ) {
+        if (d_sofa_object.getAssistContext() == NULL) {
+            d_context.beginEdit().setLoaded(NULL);
+            d_context.endEdit();
+        } else {
+            d_context.beginEdit().setLoaded(d_sofa_object.getAssistContext()->getLoadedData(getSofaObject()));
+            d_context.endEdit();
+        }
     }
 
 //    SofaNode(sofa::simulation::Node * root)
@@ -228,6 +300,7 @@ private:
     sofa::simulation::Node * m_sofa_pointer;
     bool m_deleting,m_from_sofa;
 
+
     void releaseReference() {
         if (m_sofa_pointer) return;
 
@@ -250,6 +323,8 @@ private:
 //        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
 //        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
         d_name.setValue(getSofaObject()->getName());
+
+        d_context.getValue().setLoadedName(this->getName());
     }
 
     void syncFromSofa() {

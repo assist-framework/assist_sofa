@@ -67,6 +67,10 @@ public:
 //    void onEndRemoveSlave(sofa::core::objectmodel::BaseObject *master,sofa::core::objectmodel::BaseObject *slave) override
 //    { std::cout << "onEndRemoveSlave" << std::endl; }
 
+    virtual core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject *) = 0;
+
+    virtual core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode *) = 0;
+
 protected:
     mutable bool m_dirty;
 };

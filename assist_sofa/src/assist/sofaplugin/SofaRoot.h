@@ -136,6 +136,9 @@ public:
                 load_sofa_root(c->childs()[i],child_ctx.get());
         } else {
             auto obj = sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
+            if (obj == NULL) {
+                std::cerr << "Cannot create sofa Object " << c->Value() << std::endl;
+            }
         }
     }
 
@@ -194,9 +197,11 @@ public:
     }
 
     inline void loadXML(core::helper::TreeElement::SPtr e) {
-        for (unsigned i=0;i<e->childs().size();i++)
-            load_sofa_root(e->childs()[i],getRoot());
+        m_loaded = e;
 
+        for (unsigned i=0;i<e->childs().size();i++) {
+            load_sofa_root(e->childs()[i],getRoot());
+        }
 
         for (unsigned i=0;i<m_node->object.size();i++) {
             onEndAddObject(m_node.get(),m_node->object[i].get());
@@ -206,14 +211,38 @@ public:
             onEndAddChild(m_node.get(),m_node->child[i].get());
         }
 
-        m_loaded = e;
-
         m_node->addListener(this);
     }
 
     core::BaseDataContainer * getDataContainer() const { return m_owner; }
 
     sofa::simulation::Node::SPtr getSofaObject() const { return m_node; }
+
+    core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) override {
+        for (unsigned i=0;i<m_loaded->childs().size();i++) {
+            if (!m_loaded->childs()[i]->Attribute("name")) continue;
+
+            if (m_loaded->childs()[i]->Value() == obj->getClassName() &&
+                m_loaded->childs()[i]->Attribute("name") == obj->getName()) {
+                return m_loaded->childs()[i];
+            }
+        }
+
+        return NULL;
+    }
+
+    core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode * node) override {
+        for (unsigned i=0;i<m_loaded->childs().size();i++) {
+            if (!m_loaded->childs()[i]->Attribute("name")) continue;
+
+            if (m_loaded->childs()[i]->Value() == "Node" &&
+                m_loaded->childs()[i]->Attribute("name") == node->getName()) {
+                return m_loaded->childs()[i];
+            }
+        }
+        return NULL;
+    }
+
 
 private:
     sofa::simulation::Node::SPtr m_node;
