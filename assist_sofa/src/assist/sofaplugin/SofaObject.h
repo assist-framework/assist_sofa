@@ -164,7 +164,9 @@ public:
             m_shared_loaded = NULL;
         } else {
             m_shared_loaded = d_sofa_object.getAssistContext()->getLoadedData(getSofaObject());
-            if (m_shared_loaded) m_shared_loaded->setAttribute("name",this->getName());
+            if (m_shared_loaded) {
+                m_shared_loaded->setAttribute("name",this->getName());
+            }
         }
     }
 

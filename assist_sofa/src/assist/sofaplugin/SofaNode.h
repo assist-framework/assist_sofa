@@ -143,10 +143,10 @@ public:
             if (m_shared_loaded == NULL) return NULL;
 
             for (unsigned i=0;i<m_shared_loaded->childs().size();i++) {
-                if (!m_shared_loaded->childs()[i]->Attribute("name")) continue;
+                if (m_shared_loaded->childs()[i]->Value() == obj->getClassName()) {
+                    if (m_shared_loaded->childs()[i]->Attribute("name") &&
+                        m_shared_loaded->childs()[i]->Attribute("name") != obj->getName()) continue;
 
-                if (m_shared_loaded->childs()[i]->Value() == obj->getClassName() &&
-                    m_shared_loaded->childs()[i]->Attribute("name") == obj->getName()) {
                     return m_shared_loaded->childs()[i];
                 }
             }
@@ -158,10 +158,10 @@ public:
             if (m_shared_loaded == NULL) return NULL;
 
             for (unsigned i=0;i<m_shared_loaded->childs().size();i++) {
-                if (!m_shared_loaded->childs()[i]->Attribute("name")) continue;
+                if (m_shared_loaded->childs()[i]->Value() == "Node") {
+                    if (m_shared_loaded->childs()[i]->Attribute("name") &&
+                        m_shared_loaded->childs()[i]->Attribute("name") != node->getName()) continue;
 
-                if (m_shared_loaded->childs()[i]->Value() == "Node" &&
-                    m_shared_loaded->childs()[i]->Attribute("name") == node->getName()) {
                     return m_shared_loaded->childs()[i];
                 }
             }
@@ -173,8 +173,9 @@ public:
         }
 
         void setLoadedName(const std::string & name) const {
-            if (m_shared_loaded)
+            if (m_shared_loaded) {
                 m_shared_loaded->setAttribute("name",name.c_str());
+            }
         }
 
     private:

@@ -219,11 +219,13 @@ public:
     sofa::simulation::Node::SPtr getSofaObject() const { return m_node; }
 
     core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) override {
-        for (unsigned i=0;i<m_loaded->childs().size();i++) {
-            if (!m_loaded->childs()[i]->Attribute("name")) continue;
+        if (m_loaded == NULL) return NULL;
 
-            if (m_loaded->childs()[i]->Value() == obj->getClassName() &&
-                m_loaded->childs()[i]->Attribute("name") == obj->getName()) {
+        for (unsigned i=0;i<m_loaded->childs().size();i++) {
+            if (m_loaded->childs()[i]->Value() == obj->getClassName()) {
+                if (m_loaded->childs()[i]->Attribute("name") &&
+                    m_loaded->childs()[i]->Attribute("name") != obj->getName()) continue;
+
                 return m_loaded->childs()[i];
             }
         }
@@ -232,11 +234,13 @@ public:
     }
 
     core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode * node) override {
-        for (unsigned i=0;i<m_loaded->childs().size();i++) {
-            if (!m_loaded->childs()[i]->Attribute("name")) continue;
+        if (m_loaded == NULL) return NULL;
 
-            if (m_loaded->childs()[i]->Value() == "Node" &&
-                m_loaded->childs()[i]->Attribute("name") == node->getName()) {
+        for (unsigned i=0;i<m_loaded->childs().size();i++) {
+            if (m_loaded->childs()[i]->Value() == "Node") {
+                if (m_loaded->childs()[i]->Attribute("name") &&
+                    m_loaded->childs()[i]->Attribute("name") != node->getName()) continue;
+
                 return m_loaded->childs()[i];
             }
         }
