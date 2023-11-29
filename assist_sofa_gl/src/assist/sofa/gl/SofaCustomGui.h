@@ -20,16 +20,22 @@ public:
     SofaCustomGui()
     : m_height(400)
     {
+        showAll = true;
+        showVisual = true;
         showVisualModels = true;
+        showBehavior = false;
         showBehaviorModels = false;
-        showInteractionForceFields = false;
         showForceFields = false;
+        showInteractionForceFields = false;
 
+        showCollision = false;
         showCollisionModels = false;
         showBoundingCollisionModels = false;
+        showDetectionOutputs = false;
         showMapping = false;
         showMappings = false;
         showMechanicalMappings = false;
+        showOptions = false;
         showAdvancedRendering = false;
         showWireFrame = false;
         showNormals = false;
@@ -85,6 +91,7 @@ public:
     }
 
     inline void updateFlags(gl::GLRenderingFrame * frame, const char * str, bool * flag) {
+        ImGui::PushID(flag);
         if (ImGui::Checkbox(str,flag)) {
             for (auto it=frame->getContext()->getVisualModelFromContext().cbegin();it!=frame->getContext()->getVisualModelFromContext().cend();it++) {
                 if (SofaObjectDrawer * sofa = dynamic_cast<SofaObjectDrawer*>(*it)) {
@@ -93,6 +100,7 @@ public:
                 }
             }
         }
+        ImGui::PopID();
     }
 
     void drawDisplayFlags(gl::GLRenderingFrame * frame) {

@@ -114,11 +114,11 @@ public:
         }
     }
 
-    void draw( gl::BaseCamera * /*cam*/) override {
-        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
+    void preDraw( gl::BaseCamera * /*cam*/) override {
+//        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
-        vparams->drawTool() = getDrawTools();
-        vparams->setSupported(sofa::core::visual::API_OpenGL);
+        m_vparams.drawTool() = getDrawTools();
+        m_vparams.setSupported(sofa::core::visual::API_OpenGL);
 
 //        glClearDepth(1.0);
 //        if(!glIsEnabled(GL_LIGHTING))
@@ -135,43 +135,62 @@ public:
 //                sofa::simulation::getSimulation()->updateVisual(root.get());
 
 
-        vparams->displayFlags().setShowAll(getFlag("showAll"));
-        vparams->displayFlags().setShowVisual(getFlag("showVisual"));
-        vparams->displayFlags().setShowVisualModels(getFlag("showVisualModels"));
+        m_vparams.displayFlags().setShowAll(getFlag("showAll"));
+        m_vparams.displayFlags().setShowVisual(getFlag("showVisual"));
+        m_vparams.displayFlags().setShowVisualModels(getFlag("showVisualModels"));
 
-        vparams->displayFlags().setShowBehavior(getFlag("showBehavior"));
-        vparams->displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
-        vparams->displayFlags().setShowForceFields(getFlag("showForceFields"));
-        vparams->displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+        m_vparams.displayFlags().setShowBehavior(getFlag("showBehavior"));
+        m_vparams.displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
+        m_vparams.displayFlags().setShowForceFields(getFlag("showForceFields"));
+        m_vparams.displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
 
-        vparams->displayFlags().setShowCollision(getFlag("showCollision"));
-        vparams->displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
-        vparams->displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
-        vparams->displayFlags().setShowDetectionOutputs(getFlag("showDetectionOutputs"));
+        m_vparams.displayFlags().setShowCollision(getFlag("showCollision"));
+        m_vparams.displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
+        m_vparams.displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
+        m_vparams.displayFlags().setShowDetectionOutputs(getFlag("showDetectionOutputs"));
 
-        vparams->displayFlags().setShowMapping(getFlag("showMapping"));
-        vparams->displayFlags().setShowMappings(getFlag("showMappings"));
-        vparams->displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
-        vparams->displayFlags().setShowOptions(getFlag("showOptions"));
+        m_vparams.displayFlags().setShowMapping(getFlag("showMapping"));
+        m_vparams.displayFlags().setShowMappings(getFlag("showMappings"));
+        m_vparams.displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
+        m_vparams.displayFlags().setShowOptions(getFlag("showOptions"));
 
-        vparams->displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
-        vparams->displayFlags().setShowWireFrame(getFlag("showWireFrame"));
-        vparams->displayFlags().setShowNormals(getFlag("showNormals"));
+        m_vparams.displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
+        m_vparams.displayFlags().setShowWireFrame(getFlag("showWireFrame"));
+        m_vparams.displayFlags().setShowNormals(getFlag("showNormals"));
 
-        vparams->update();
+        m_vparams.update();
 
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
             v->updateVisual();
 
-            v->fwdDraw(vparams);
-            v->drawVisual(vparams);
-//            v->drawShadow(vparams);
-//            v->drawTransparent(vparams);
-            v->bwdDraw(vparams);
+            v->fwdDraw(&m_vparams);
+        }
+    }
 
+    void draw( gl::BaseCamera * /*cam*/) override {
+        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
 
-        } else sofa->draw(vparams);
+        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+            v->drawVisual(&m_vparams);
+            v->drawShadow(&m_vparams);
+        }else sofa->draw(&m_vparams);
+    }
+
+    void drawTransparent( gl::BaseCamera * /*cam*/) override {
+        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
+
+        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+            v->drawTransparent(&m_vparams);
+        } else sofa->draw(&m_vparams);
+    }
+
+    void posDraw( gl::BaseCamera * /*cam*/) override {
+        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
+
+        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+            v->bwdDraw(&m_vparams);
+        }
     }
 
     static sofa::gl::DrawToolGL * getDrawTools() {
@@ -180,6 +199,8 @@ public:
     }
 
 private:
+
+    sofa::core::visual::VisualParams m_vparams;
 };
 
 }
