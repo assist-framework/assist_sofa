@@ -18,7 +18,8 @@ int SofaVectorDouble = SofaFactory::RegisterClass()
 .add_data<sofa::type::Quatd>()
 .add_data<sofa::type::vector<RigidCoord3d>>()
 .add_data<RigidDeriv3d>()
-.add_data<sofa::type::vector<RigidDeriv3d>>();
+.add_data<sofa::type::vector<RigidDeriv3d>>()
+.add_data<sofa::type::vector<unsigned>>();
 
 }
 
