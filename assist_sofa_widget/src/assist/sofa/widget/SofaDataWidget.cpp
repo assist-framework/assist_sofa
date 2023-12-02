@@ -6,6 +6,9 @@ namespace assist::sofaplugin {
 
 int imageWidgets = visual::WidgetFactory::RegisterClass()
 .add_widget<std::map<std::string,bool>, SofaVisualParamsWidget >()
-.add_widget<sofaplugin::SofaRoot, SofaSimulationWidget >();
+.add_widget<sofaplugin::SofaRoot, SofaSimulationWidget >()
+.add_widget<sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord> , SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord>, sofa::defaulttype::Vec3dTypes::Coord, double >  >()
+.add_widget<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> , SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord>, sofa::defaulttype::Rigid3dTypes::Coord, double >  >()
+;
 
 }
