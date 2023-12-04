@@ -453,7 +453,7 @@ public:
             m_assist_data.connect(l);
             m_data->setParent(&m_assist_data);
         } else {
-            std::cout << "I should call typeconv" << std::endl;
+            std::cerr << "ERROR : I direct cast an assist type to a sofa type !!! This may be breaking, use typeconv instead or directly a sofa type " << std::endl;
             m_assist_data.connect(l);
             m_data->setParent(&m_assist_data);
         }
