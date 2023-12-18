@@ -27,7 +27,7 @@ public:
         if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
             auto root = getRoot();
             if(root) {
-                MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
+                MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>().lock();
                 interaction->findFF();
                 update_picking_org(interaction, x, y);
                 interaction->add_picking_to_sofa();
@@ -49,7 +49,7 @@ public:
     void mouseLeftReleased() override {
         auto root = getRoot();
         if(root) {
-            MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
+            MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>().lock();
             if (interaction->hasPickedState()) interaction->removeFromSofa();
             else getContext()->getCamera()->mouseLeftReleased();
         }
@@ -67,7 +67,7 @@ public:
         if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
             auto root = getRoot();
             if(root) {
-                MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
+                MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>().lock();
                 update_picking_org(interaction, x,y);
             }
         } else if (getContext()->getCamera()) {
@@ -83,11 +83,10 @@ public:
         }
     }
 
-    void update_picking_org(MouseSofaInteraction * interaction, int x, int y) {
+    void update_picking_org(MouseSofaInteraction::SPtr interaction, int x, int y) {
         Mat4x4d viewmatrix(getContext()->getCamera()->getModelViewMatrix());
         Mat4x4d projmatrix(getContext()->getCamera()->getProjectionMatrix());
         GLint * viewport = getContext()->getCamera()->getViewPort();
-
 
         interaction->update_picking_org(x, y,viewport[2],viewport[3],viewmatrix,projmatrix);
     }

@@ -158,12 +158,12 @@ public:
         .addInputs(core::TaskInput_OnConnection::create({&d_sofa_object}))
         ;
 
-        for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
-            auto data = *it;
-            core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
-            SofaParam::SPtr param(new SofaParam(initParam,data));
-            m_sofa_params.insert(param);
-        }
+//        for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
+//            auto data = *it;
+//            core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
+//            SofaParam::SPtr param(new SofaParam(initParam,data));
+//            m_sofa_params.insert(param);
+//        }
     }
 
     void context_connection(core::TaskEvent * ) {

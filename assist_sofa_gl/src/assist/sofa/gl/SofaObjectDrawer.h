@@ -45,6 +45,8 @@ namespace assist::sofaplugin {
 class SofaObjectDrawer : public gl::VisualModel<SofaObject > {
 public:
 
+    typedef std::shared_ptr<SofaObjectDrawer> SPtr;
+
     core::Params<std::map<std::string,bool> > d_visualParams;
 
     SofaObjectDrawer()

@@ -94,7 +94,7 @@ public:
         ImGui::PushID(flag);
         if (ImGui::Checkbox(str,flag)) {
             for (auto it=frame->getContext()->getVisualModelFromContext().cbegin();it!=frame->getContext()->getVisualModelFromContext().cend();it++) {
-                if (SofaObjectDrawer * sofa = dynamic_cast<SofaObjectDrawer*>(*it)) {
+                if (SofaObjectDrawer::SPtr sofa = std::dynamic_pointer_cast<SofaObjectDrawer>(*it)) {
                     sofa->d_visualParams.beginEdit()[str] = *flag;
                     sofa->d_visualParams.endEdit();
                 }

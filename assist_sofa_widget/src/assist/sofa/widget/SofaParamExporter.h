@@ -47,99 +47,74 @@ public:
     };
 
 
-    class SofaDataElement : public visual::MenuSelectionElement {
+    class SofaDataElement : public visual::BaseWidgetData {
     public:
 
-        SofaDataElement(sofa::core::objectmodel::BaseData * t) {
+        SofaDataElement(sofa::core::objectmodel::BaseData * t)
+        : m_data(t) {
             m_data_container = std::shared_ptr<SofaDataContainer>(new SofaDataContainer(t));
-//            m_widget = assist::visual::WidgetFactory::create(m_data);
+            m_widget = visual::WidgetFactory::getFactory()->create(m_data_container);
         }
 
-        void draw(float w,float h) override {
-//            char * inputChar;
-//            int inputSize = std::max(500,(int) (m_sofa_data->getValueString().size())*2);
-//            inputChar = new char[inputSize];
-//            strcpy(inputChar,m_sofa_data->getValueString().c_str());
-//            if(ImGui::InputText(" ",inputChar,inputSize))
-//            {
-//                m_sofa_data->read(std::string(inputChar));
-//            }
+        bool isValid() override { return m_widget!=NULL; }
 
+        std::string getPathName() const { return m_data->getOwner()->getName() + "::" + m_data->getName(); }
 
-            auto data = m_data_container->internalData().get<visual::WidgetData>();
-            if (data) data->draw(w,h);
-            else {
-                auto new_data = visual::WidgetFactory::getFactory()->create(m_data_container);
-                if (new_data) {
-                    m_data_container->internalData().set<visual::WidgetData>(new_data);
-                    new_data->draw(w,h);
-                }
-            }
-        }
-
-        void * getVoid() override {
-            return m_data_container->getSofaData();
-        }
+        void draw(float w,float h) override { m_widget->draw(w,h); }
 
     private:
         std::shared_ptr<SofaDataContainer> m_data_container;
+        sofa::core::objectmodel::BaseData * m_data;
+        visual::BaseWidgetData::SPtr m_widget;
     };
 
-    class SofaLinkElement : public visual::MenuSelectionElement {
+    class SofaLinkElement : public visual::BaseWidgetData {
     public:
 
         SofaLinkElement(sofa::core::objectmodel::BaseLink * t)
         : m_sofa_link(t) {}
 
+        bool isValid() override { return m_sofa_link!=NULL; }
+
+        std::string getPathName() const { return m_sofa_link->getOwner()->getName() + "::" + m_sofa_link->getName(); }
+
         void draw(float ,float ) override {
             char * inputChar;
             int inputSize = std::max(500,(int) (m_sofa_link->getValueString().size())*2);
             inputChar = new char[inputSize];
-            strcpy(inputChar,m_sofa_link->getValueString().c_str());
-            if(ImGui::InputText(" ",inputChar,inputSize))
+
+            if (m_sofa_link->getSize()==0) strcpy(inputChar,"Not connected");
+            else strcpy(inputChar,m_sofa_link->getLinkedPath().c_str());
+
+            if(ImGui::InputText(" ",inputChar,inputSize,ImGuiInputTextFlags_EnterReturnsTrue))
             {
                 m_sofa_link->read(std::string(inputChar));
             }
-        }
-
-        void * getVoid() override {
-            return m_sofa_link;
         }
 
     private:
         sofa::core::objectmodel::BaseLink * m_sofa_link;
     };
 
-    bool canCast(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
+    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
-    bool isSelected(sofa::core::objectmodel::BaseData * data, visual::MenuSelectionDrawer * drawer) {
-        return drawer->getSelectedElement() != NULL &&
-               drawer->getSelectedElement()->getVoid() == data &&
-               std::dynamic_pointer_cast<SofaDataElement>(drawer->getSelectedElement());
-    }
+    const char * getName() override { return "SofaComponentMenu"; }
 
-    bool isSelected(sofa::core::objectmodel::BaseLink * link, visual::MenuSelectionDrawer * drawer) {
-        return drawer->getSelectedElement() != NULL &&
-               drawer->getSelectedElement()->getVoid() == link &&
-               std::dynamic_pointer_cast<SofaLinkElement>(drawer->getSelectedElement());
-    }
-
-    void draw_tree(core::BaseNode::SPtr node, visual::MenuSelectionDrawer * drawer) override {
+    visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::TreeNode("Sofa:Data")) {
             SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
             for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
                 auto data = *it;
 
-                bool selected = isSelected(data,drawer);
-
-                if (ImGui::Selectable(data->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-                    drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaDataElement(data)));
+                if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                    ImGui::TreePop();
+                    return visual::BaseWidgetData::SPtr(new SofaDataElement(data));
                 }
-
-                if (selected) drawer->getSelectedElement()->keep();
             }
             ImGui::TreePop();
+
+            return NULL;
         }
 
         if (ImGui::TreeNode("Sofa:Links")) {
@@ -148,67 +123,30 @@ public:
             for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
                 auto link = *it;
 
-                bool selected = isSelected(link,drawer);
-
-                if (ImGui::Selectable(link->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-                    drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaLinkElement(link)));
+                if (ImGui::Selectable(link->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                    ImGui::TreePop();
+                    return visual::BaseWidgetData::SPtr(new SofaLinkElement(link));
                 }
-
-                if (selected) drawer->getSelectedElement()->keep();
             }
             ImGui::TreePop();
         }
-    }
 
-    void draw_tab(core::BaseNode::SPtr node, visual::MenuSelectionDrawer * drawer) override {
-        if (ImGui::BeginTabItem("Sofa")) {
-            if (ImGui::TreeNode("Data")) {
-                SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
-
-                for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
-                    auto data = *it;
-
-                    bool selected = isSelected(data,drawer);
-
-                    if (ImGui::Selectable(data->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-                        drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaDataElement(data)));
-                    }
-
-                    if (selected) drawer->getSelectedElement()->keep();
-                }
-                ImGui::TreePop();
-            }
-
-            if (ImGui::TreeNode("Links")) {
-                SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
-
-                for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
-                    auto link = *it;
-
-                    bool selected = isSelected(link,drawer);
-
-                    if (ImGui::Selectable(link->getName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-                        drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaLinkElement(link)));
-                    }
-
-                    if (selected) drawer->getSelectedElement()->keep();
-                }
-                ImGui::TreePop();
-            }
-
-            ImGui::EndTabItem();
-        }
+        return NULL;
     }
 };
 
 class SofaParamExporterMenu : public visual::MenuDrawer {
 public:
 
-    class SofaParamExporterElement : public visual::MenuSelectionElement {
+    class SofaParamExporterElement : public visual::BaseWidgetData {
     public:
 
         SofaParamExporterElement(SofaObject::WPtr t)
         : m_sofa(t) {}
+
+        bool isValid() override { return m_sofa.lock()!=NULL; }
+
+        std::string getPathName() const { return m_sofa.lock()->getName() + "::SofaParamExporterMenu"; }
 
         void draw(float ,float ) override {
             auto dn = m_sofa.lock();
@@ -276,48 +214,22 @@ public:
                 ImGui::PopID();
             }
         }
-
-        void * getVoid() override {
-            auto dn = m_sofa.lock();
-            if (! dn) return NULL;
-            return dn.get();
-        }
-
     private:
         SofaObject::WPtr m_sofa;
     };
 
-    bool canCast(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
+    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
-    bool isSelected(SofaObject * data, visual::MenuSelectionDrawer * drawer) {
-        return drawer->getSelectedElement() != NULL &&
-               drawer->getSelectedElement()->getVoid() == data &&
-               std::dynamic_pointer_cast<SofaParamExporterElement>(drawer->getSelectedElement());
-    }
+    const char * getName() override { return "SofaParamExporterMenu"; }
 
-    void draw_tree(core::BaseNode::SPtr node, visual::MenuSelectionDrawer * drawer) override {
+    visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
-        bool selected = isSelected(sofa.get(),drawer);
-
-        if (ImGui::Selectable("ParamExporter", selected, ImGuiSelectableFlags_AllowDoubleClick)) {
-            drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaParamExporterElement(sofa)));
+        if (ImGui::Selectable("ParamExporter", false, ImGuiSelectableFlags_AllowDoubleClick)) {
+            return visual::BaseWidgetData::SPtr(new SofaParamExporterElement(sofa));
         }
 
-        if (selected) drawer->getSelectedElement()->keep();
-    }
-
-    void draw_tab(core::BaseNode::SPtr node, visual::MenuSelectionDrawer * drawer) override {
-        if (ImGui::BeginTabItem("ParamExporter")) {
-            SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
-
-            bool selected = isSelected(sofa.get(),drawer);
-
-            if (selected) drawer->getSelectedElement()->keep();
-            else drawer->setMenuSelectedElement(visual::MenuSelectionElement::SPtr(new SofaParamExporterElement(sofa)));
-
-            ImGui::EndTabItem();
-        }
+        return NULL;
     }
 };
 

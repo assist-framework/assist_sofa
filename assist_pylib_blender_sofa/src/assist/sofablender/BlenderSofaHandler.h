@@ -24,7 +24,7 @@ public:
         auto root = getRoot();
         if(root==NULL) return;
 
-        sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
+        sofaplugin::MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>().lock();
 
         BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
         if (! m_blender_io.keys[ImGuiKey_LeftAlt]) {
@@ -61,7 +61,7 @@ public:
                 int y = m_viewport[3] - (m_blender_io.MousePos[1] - m_viewport[1]);
 //                bool mousOnScreen = (x>0) && (x<m_viewport[0]+m_viewport[2] )&& (y>0) && (y<m_viewport[3]);
 
-                sofaplugin::MouseSofaInteraction * interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>();
+                sofaplugin::MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<sofaplugin::MouseSofaInteraction>().lock();
 
                 if (m_blender_io.keys[ImGuiKey_LeftAlt] && m_blender_io.MouseDown[0]) {
 //                    m_blender_io.capture_mouse = mousOnScreen;
