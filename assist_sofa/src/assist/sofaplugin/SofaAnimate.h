@@ -41,6 +41,8 @@ public:
     }
 
     void step() {
+        if (! d_simulation.isConnected()) return;
+
         sofa::simulation::node::animate(d_simulation.getValue().getRoot(),
                                         d_simulation.getValue().getRoot()->getDt());
     }
