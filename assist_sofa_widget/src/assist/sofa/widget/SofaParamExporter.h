@@ -14,12 +14,23 @@ class SofaComponentMenu : public visual::MenuDrawer {
 public:
     /// This is a generic class from which inherits all classes that own data (params, datanode,...)
     /// This is essentially to get a common parent type in order to create component from the factory
-    class SofaDataContainer : public assist::core::BaseDataContainer {
+    class SofaDataContainer : public assist::core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
     public:
 
         SofaDataContainer(sofa::core::objectmodel::BaseData * d)
-        : m_data(d)
-        , m_internalData(this) {}
+        : m_modifs(0)
+        , m_data(d)
+        , m_internalData(this) {
+            m_data->addOutput(this);
+        }
+
+        virtual ~SofaDataContainer() {
+            m_data->delOutput(this);
+        }
+
+        void update() override { m_modifs++; }
+
+        void notifyEndEdit() override { m_modifs++; }
 
         const std::string & getName() const override  { return m_data->getName(); }
 
@@ -31,7 +42,7 @@ public:
 
         void * beginEditVoid() override { return m_data->beginEditVoidPtr(); }
 
-        long getNumberOfModification() const override { return 0; }
+        long getNumberOfModification() const override { return m_modifs; }
 
         void endEdit() override { m_data->endEditVoidPtr(); }
 
@@ -42,6 +53,7 @@ public:
         sofa::core::objectmodel::BaseData * getSofaData() { return m_data; }
 
     private:
+        long m_modifs;
         sofa::core::objectmodel::BaseData * m_data;
         core::InternalDataContainer m_internalData;
     };
@@ -60,7 +72,7 @@ public:
 
         std::string getPathName() const { return m_data->getOwner()->getName() + "::" + m_data->getName(); }
 
-        void draw(float w,float h) override { m_widget->draw(w,h); }
+        void draw(float w,float h) override { m_widget->draw_widget(w,h); }
 
     private:
         std::shared_ptr<SofaDataContainer> m_data_container;
