@@ -211,7 +211,7 @@ public:
         if (m_deleting) return;
         if (n == &getSofaObject()->name) {
             //If it was deleted in sofa we delete it in assist
-            core::Context::getRootContext()->delTask(this);
+            core::Context::getRootContext()->delObject(this);
         }
     }
 

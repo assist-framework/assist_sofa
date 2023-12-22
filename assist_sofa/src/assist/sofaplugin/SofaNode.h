@@ -275,7 +275,7 @@ public:
         //We need to check that it was not initiated by assist
         if (m_deleting) return;
         if (n == &getSofaObject()->name) {
-            core::Context::getRootContext()->delTask(this);
+            core::Context::getRootContext()->delObject(this);
         }
     }
 
