@@ -86,7 +86,7 @@ public:
     void endEdit() override {
 //        m_data->endEditVoidPtr();
         m_nmodifs++;
-        notify_event(core::TaskEvent_Modification::create(this));
+        signal_modification.notify_event(this);
     }
 
 private:
@@ -149,7 +149,7 @@ public:
     void endEdit() override {
 //        m_data->endEditVoidPtr();
         m_nmodifs++;
-        notify_event(core::TaskEvent_Modification::create(this));
+        signal_modification.notify_event(this);
     }
 
 private:
@@ -190,7 +190,7 @@ public:
 //        std::cout << "DATA MOD" << std::endl;
         sofa::core::objectmodel::DDGNode::notifyEndEdit();
         m_nmodifs++;
-        notify_event(core::TaskEvent_Modification::create(this));
+        signal_modification.notify_event(this);
     }
 
     bool hasData(const BaseDataContainer * d) override { return d==this; }
