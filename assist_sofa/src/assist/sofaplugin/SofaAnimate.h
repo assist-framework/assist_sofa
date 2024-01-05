@@ -21,7 +21,7 @@ public:
     , d_simulation(initLink(&d_simulation, "root","Simulation data"))
     {
         installTask("execute", std::bind(&SofaAnimate::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation,&d_signal}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
         .addInputs(core::TaskInput_OnModification::create({&d_signal}))
         ;
     }
