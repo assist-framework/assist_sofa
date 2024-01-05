@@ -13,8 +13,8 @@ namespace assist::sofaplugin {
 class SofaAnimate : public core::TaskNode {
 public:
 
-    core::Signal d_signal;
-    core::DataLinkOut<BaseDataSofaContext> d_simulation;
+    SignalIn d_signal;
+    DataLinkOut<BaseDataSofaContext> d_simulation;
 
     SofaAnimate()
     : d_signal(initLink(&d_signal, "signal","Simulation data"))
