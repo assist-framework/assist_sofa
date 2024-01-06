@@ -32,7 +32,7 @@ public:
         });
     }
 
-    bool hasData(const BaseDataContainer * d) override { return d==this; }
+//    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
     void add_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
@@ -106,7 +106,7 @@ public:
     , m_internalData(this)
     , m_nmodifs(0) {}
 
-    bool hasData(const BaseDataContainer * d) override { return d==this; }
+//    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
     void add_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
@@ -193,7 +193,7 @@ public:
         signal_modification.notify_event(this);
     }
 
-    bool hasData(const BaseDataContainer * d) override { return d==this; }
+//    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
     void add_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
@@ -433,7 +433,7 @@ public:
         return getLinked()!=NULL;//m_data->parentData.isSet();
     }
 
-    bool hasData(const core::BaseDataContainer * d) override { return d==getLinked(); }
+//    bool hasData(const core::BaseDataContainer * d) override { return d==getLinked(); }
 
     bool canConnect(const std::type_info & l) {
         if (m_assist_data.canCast(l)) return true;
