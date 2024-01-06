@@ -262,7 +262,7 @@ public:
             serr << "Cannot create data with name " << name << sendl;
             return NULL;
         }
-        core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
+        core::BaseDataOut::InitLink initLink(data->getName(), data->getHelp(), this);
         SofaDataOut::SPtr dataout(new SofaDataOut(initLink,data));
         m_assist_dataout.insert(dataout);
         return dataout;
@@ -277,7 +277,7 @@ public:
             serr << "Cannot create data with name " << name << sendl;
             return NULL;
         }
-        core::BaseDataLinkContainer::InitLink initLink(data->getName(), data->getHelp(), this);
+        core::BaseDataOut::InitLink initLink(data->getName(), data->getHelp(), this);
         SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(this,initLink,data));
         m_assist_linkin.insert(datain);
         return datain;
@@ -420,7 +420,7 @@ public:
         return new_link;
     }
 
-    core::BaseDataLinkContainer::WPtr getOutputData(const std::string & name) override {
+    core::BaseDataOut::WPtr getOutputData(const std::string & name) override {
         auto dataout = TaskNode::getObjectFromName(name,m_data_output);
         if (dataout.lock()) return dataout;
 

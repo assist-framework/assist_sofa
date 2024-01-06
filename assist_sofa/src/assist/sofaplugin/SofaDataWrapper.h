@@ -34,11 +34,11 @@ public:
 
     bool hasData(const BaseDataContainer * d) override { return d==this; }
 
-    void add_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
+    void add_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
     }
 
-    void del_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
+    void del_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::del_task_on_event(info,i,t);
     }
 
@@ -108,11 +108,11 @@ public:
 
     bool hasData(const BaseDataContainer * d) override { return d==this; }
 
-    void add_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
+    void add_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
     }
 
-    void del_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
+    void del_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::del_task_on_event(info,i,t);
     }
 
@@ -158,7 +158,7 @@ private:
     unsigned m_nmodifs;
 };
 
-class SofaDataOut : public core::BaseDataLinkContainer, public virtual core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
+class SofaDataOut : public core::BaseDataOut, public virtual core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaDataOut> SPtr;
@@ -167,7 +167,7 @@ public:
 
     SofaDataOut(const core::BaseLink::InitLink & init,sofa::core::objectmodel::BaseData * d)
     : BaseLink(init)
-    , core::BaseDataLinkContainer()
+    , core::BaseDataOut()
     , m_data(d)
     , m_internalData(this)
     , m_nmodifs(0) {
@@ -195,11 +195,11 @@ public:
 
     bool hasData(const BaseDataContainer * d) override { return d==this; }
 
-    void add_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
+    void add_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
     }
 
-    void del_task_on_event(const std::type_info * info, core::TaskNode * i,core::LocalTask* t) override {
+    void del_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::del_task_on_event(info,i,t);
     }
 
