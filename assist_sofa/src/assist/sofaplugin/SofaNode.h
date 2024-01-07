@@ -18,7 +18,7 @@ class SofaNode : public core::TaskNode, public sofa::core::objectmodel::DDGNode 
 public:
     typedef std::shared_ptr<SofaNode> SPtr;
 
-    class PinSofaNode : public assist::core::BaseDataLinkIn {
+    class PinSofaNode : public assist::core::BaseDataLinkIn, public core::DataTaskInstaller {
     public:
 
        PinSofaNode(const BaseLink::InitLink & init,SofaNode * node)
@@ -34,6 +34,14 @@ public:
            if (m_owner)
                m_owner->unregisterInputLink(this);
             disconnect(NULL);
+       }
+
+       void add_task_on_event(const std::type_info * info, Base * i,core::LocalTask* t) override {
+           if (getLinked()) getLinked()->add_task_on_event(info,i,t);
+       }
+
+       void del_task_on_event(const std::type_info * info, Base * i,core::LocalTask* t) override {
+           if (getLinked()) getLinked()->del_task_on_event(info,i,t);
        }
 
        size_t getSofaId() const {

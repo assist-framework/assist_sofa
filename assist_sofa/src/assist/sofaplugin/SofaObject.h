@@ -15,7 +15,7 @@ public:
     typedef std::shared_ptr<SofaObject> SPtr;
     typedef std::weak_ptr<SofaObject> WPtr;
 
-    class PinSofaObject : public assist::core::BaseDataLinkIn {
+    class PinSofaObject : public assist::core::BaseDataLinkIn, public core::DataTaskInstaller {
     public:
 
         PinSofaObject(const BaseLink::InitLink & init,SofaObject * obj)
@@ -33,6 +33,14 @@ public:
                 m_owner->unregisterInputLink(this);
 
             disconnect(NULL);
+        }
+
+        void add_task_on_event(const std::type_info * info, Base * i,core::LocalTask* t) override {
+            if (getLinked()) getLinked()->add_task_on_event(info,i,t);
+        }
+
+        void del_task_on_event(const std::type_info * info, Base * i,core::LocalTask* t) override {
+            if (getLinked()) getLinked()->del_task_on_event(info,i,t);
         }
 
         size_t getSofaId() const {
