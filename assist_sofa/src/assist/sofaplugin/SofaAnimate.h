@@ -22,7 +22,7 @@ public:
     {
         installTask("execute", std::bind(&SofaAnimate::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
-        .addInputs(core::TaskInput_OnModification::create({&d_signal}))
+        .addInputs(core::TaskInput_OnAnyEvent::create({&d_signal}))
         ;
     }
 
