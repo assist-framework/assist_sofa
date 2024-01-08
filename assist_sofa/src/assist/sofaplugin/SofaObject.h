@@ -32,7 +32,7 @@ public:
             if (m_owner)
                 m_owner->unregisterInputLink(this);
 
-            disconnect(NULL);
+            doDisconnect(NULL);
         }
 
         size_t getSofaId() const {
@@ -60,11 +60,11 @@ public:
             return m_caster->canCast(l);
         }
 
-        void connect(core::BaseDataContainer * l) {
+        void doConnect(core::BaseDataContainer * l) override {
             if (l==NULL) return;
             if (m_link) {
                 if (m_link->getDataContainer() == l) return;
-                disconnect(m_link->getDataContainer());
+                doDisconnect(m_link->getDataContainer());
             }
 
             BaseDataSofaContext * sofa_pin = NULL;
@@ -89,7 +89,7 @@ public:
             }
         }
 
-        void disconnect(core::BaseDataContainer * ) {
+        void doDisconnect(core::BaseDataContainer * ) override {
             if (m_link) {
                 auto root = m_link->getRoot();
                 m_link->getDataContainer()->delListner(this);

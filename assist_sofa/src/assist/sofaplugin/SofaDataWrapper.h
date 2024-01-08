@@ -424,7 +424,7 @@ public:
         return NULL;
     }
 
-    void disconnect(core::BaseDataContainer * ) {
+    void doDisconnect(core::BaseDataContainer * ) override {
         m_data->parentData.unSet();
         m_assist_data.disconnect();
     }
@@ -442,7 +442,7 @@ public:
         return core::TypeConvFactory::hasInputOutput(l,*m_data->getValueTypeInfo()->type_info());
     }
 
-    void connect(core::BaseDataContainer * l) {
+    void doConnect(core::BaseDataContainer * l) override {
         if (l==NULL) return;
 //        if (! canConnect(l->getTypeInfo())) return;
 
