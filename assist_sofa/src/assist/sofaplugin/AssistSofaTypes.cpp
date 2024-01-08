@@ -378,6 +378,38 @@ void toSofa(const Eigen::VectorXd  &vector,  sofa::type::vector<double>& msg)
     }
 }
 
+template<>
+void fromSofa(std::vector<std::vector<double>> &vector, const sofa::type::vector<sofa::type::vector<double>>& msg)
+{
+    vector.clear();
+    vector.resize(msg.size());
+    for(unsigned i =0; i<vector.size(); ++i)
+    {
+        vector[i].resize(msg[i].size());
+        for (unsigned j=0; j<msg[i].size(); j++)
+        {
+            vector[i][j] = msg[i][j];
+        }
+    }
+}
+
+
+template<>
+void toSofa(const std::vector<std::vector<double>>  &vector,  sofa::type::vector<sofa::type::vector<double>>& msg)
+{
+    msg.clear();
+    msg.resize(vector.size());
+    for(unsigned i =0; i<vector.size(); ++i)
+    {
+        msg[i].resize(vector[i].size());
+        for (unsigned j=0; j<vector[i].size(); j++)
+        {
+            msg[i][j] = vector[i][j];
+        }
+    }
+}
+
+
 int regSofaConv = RegisterSofaTypeConversion()
 .add<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
 .add<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
@@ -387,6 +419,7 @@ int regSofaConv = RegisterSofaTypeConversion()
 .add<Quatd, sofa::type::Quatd>()
 .add<std::vector<Rigid>, sofa::type::vector<RigidCoord3d>>()
 .add<std::vector<double>, sofa::type::vector<double>>()
+.add<std::vector<std::vector<double>>, sofa::type::vector<sofa::type::vector<double>>>()
 .add<std::vector<Index>, sofa::type::vector<Index>>()
 .add<std::vector<unsigned>, sofa::type::vector<Index>>()
 .add<Vec3d, sofa::type::Vec3d>()
