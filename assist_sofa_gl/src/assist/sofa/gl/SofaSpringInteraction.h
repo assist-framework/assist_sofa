@@ -12,7 +12,7 @@
 #include <assist/sofaplugin/SofaRoot.h>
 #include <sofa/core/behavior/BaseForceField.h>
 #include <sofa/core/visual/VisualParams.h>
-#include <assist/visual/ImguiWindow.h>
+#include <assist/visual/window/ImguiWindow.h>
 #include <assist/visual/imgui.h>
 #include <sofa/core/MechanicalParams.h>
 #include <assist/core/model/InternalData.h>

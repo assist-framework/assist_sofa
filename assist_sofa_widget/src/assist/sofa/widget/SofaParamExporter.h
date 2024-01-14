@@ -5,7 +5,7 @@
 #include <assist/sofaplugin/SofaObject.h>
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>
-#include <assist/visual/utils/MenuNodeFactory.h>
+#include <assist/visual/MenuNodeFactory.h>
 #include <assist/visual/widget/WidgetFactory.h>
 
 namespace assist::sofaplugin {
