@@ -3,6 +3,7 @@
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
+#include <assist/core/model/links/Params.h>
 
 #include <assist/core/Context.h>
 #include <assist/sofaplugin/SofaSimulation.h>
@@ -220,22 +221,6 @@ public:
         return m_sofa_reference.get();
     }
 
-    SofaParam::SPtr addParams(const std::string & name) {
-        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
-            if ((*it)->getName()==name) return *it;
-        }
-
-        sofa::core::objectmodel::BaseData * data = getSofaData(name);
-        if (data == NULL) {
-            serr << "Cannot create data with name " << name << sendl;
-            return NULL;
-        }
-        core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
-        SofaParam::SPtr param(new SofaParam(initParam,data));
-        m_sofa_params.insert(param);
-        return param;
-    }
-
     SofaLink::SPtr addLink(const std::string & name) {
         for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
             if ((*it)->getName()==name) return *it;
@@ -262,9 +247,10 @@ public:
             serr << "Cannot create data with name " << name << sendl;
             return NULL;
         }
-        core::BaseDataOut::InitLink initLink(data->getName(), data->getHelp(), this);
+        core::BaseParameter::BaseInitParams initLink(data->getName(), data->getHelp(), this);
         SofaDataOut::SPtr dataout(new SofaDataOut(initLink,data));
         m_assist_dataout.insert(dataout);
+
         return dataout;
     }
 
@@ -277,7 +263,7 @@ public:
             serr << "Cannot create data with name " << name << sendl;
             return NULL;
         }
-        core::BaseDataOut::InitLink initLink(data->getName(), data->getHelp(), this);
+        core::BaseLink::InitLink initLink(data->getName(), data->getHelp(), this);
         SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(this,initLink,data));
         m_assist_linkin.insert(datain);
         return datain;
@@ -324,14 +310,6 @@ public:
 
         data->read(value);
         return true;
-
-        SofaParam::SPtr param = addParams(name);
-        if (param) {
-            param->setValueString(value.c_str());
-//            data->read(value);
-            return true;
-        }
-        return false;
     }
 
     bool setSofaLink(const std::string & name, const std::string & value) {
@@ -343,13 +321,6 @@ public:
         if (link) {
             link->setValueString(value.c_str());
             return true;
-        }
-        return false;
-    }
-
-    bool containsParams(const std::string & str) const {
-        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
-            if ((*it)->getName() == str) return true;
         }
         return false;
     }
@@ -373,15 +344,6 @@ public:
             if ((*it)->getName() == str) return true;
         }
         return false;
-    }
-
-    void delParams(const std::string & name) {
-        for (auto it=m_sofa_params.cbegin();it!=m_sofa_params.cend();it++) {
-            if ((*it)->getName() == name) {
-                m_sofa_params.erase(it);
-                return;
-            }
-        }
     }
 
     void delLink(const std::string & name) {
@@ -412,22 +374,6 @@ public:
         }
     }
 
-    core::BaseDataLinkIn::WPtr getInputLink(const std::string & name) override {
-        auto link = TaskNode::getObjectFromName(name,m_links_input);
-        if (link.lock()) return link;
-
-        auto new_link = addLinkin(name);
-        return new_link;
-    }
-
-    core::BaseDataOut::WPtr getOutputData(const std::string & name) override {
-        auto dataout = TaskNode::getObjectFromName(name,m_data_output);
-        if (dataout.lock()) return dataout;
-
-        auto new_dataout = addDataout(name);
-        return new_dataout;
-    }
-
     bool isFromSofa() { return m_from_sofa; }
 
     inline void load_object(core::helper::TreeElement::SPtr e) override {
@@ -445,7 +391,6 @@ private://must be defined befor dataout
     sofa::core::objectmodel::BaseObject::SPtr m_sofa_reference;
     sofa::core::objectmodel::BaseObject* m_sofa_pointer;
 
-    std::set<SofaParam::SPtr> m_sofa_params;
     std::set<SofaLink::SPtr> m_sofa_link;
     std::set<SofaDataOut::SPtr> m_assist_dataout;
     std::set<SofaDataLinkIn::SPtr> m_assist_linkin;

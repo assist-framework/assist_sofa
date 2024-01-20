@@ -111,34 +111,37 @@ public:
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
     visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        if (ImGui::TreeNode("Sofa:Data")) {
-            SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
+        if (ImGui::BeginMenu("Sofa")) {
+            if (ImGui::BeginMenu("Data")) {
+                SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
-            for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
-                auto data = *it;
+                for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
+                    auto data = *it;
 
-                if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-                    ImGui::TreePop();
-                    return visual::BaseWidgetData::SPtr(new SofaDataElement(data));
+                    if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                        ImGui::EndMenu();
+                        ImGui::EndMenu();
+                        return visual::BaseWidgetData::SPtr(new SofaDataElement(data));
+                    }
                 }
+                ImGui::EndMenu();
             }
-            ImGui::TreePop();
 
-            return NULL;
-        }
+            if (ImGui::BeginMenu("Links")) {
+                SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
-        if (ImGui::TreeNode("Sofa:Links")) {
-            SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
+                for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
+                    auto link = *it;
 
-            for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
-                auto link = *it;
-
-                if (ImGui::Selectable(link->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-                    ImGui::TreePop();
-                    return visual::BaseWidgetData::SPtr(new SofaLinkElement(link));
+                    if (ImGui::Selectable(link->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                        ImGui::EndMenu();
+                        ImGui::EndMenu();
+                        return visual::BaseWidgetData::SPtr(new SofaLinkElement(link));
+                    }
                 }
+                ImGui::EndMenu();
             }
-            ImGui::TreePop();
+            ImGui::EndMenu();
         }
 
         return NULL;
@@ -148,29 +151,22 @@ public:
 class SofaParamExporterMenu : public visual::MenuDrawer {
 public:
 
-    class SofaParamExporterElement : public visual::BaseWidgetData {
-    public:
+    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
-        SofaParamExporterElement(SofaObject::WPtr t)
-        : m_sofa(t) {}
+    visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
-        bool isValid() override { return m_sofa.lock()!=NULL; }
+        if (ImGui::BeginMenu("SofaParamExporter")) {
+//            return visual::BaseWidgetData::SPtr(new SofaParamExporterElement(sofa));
+            ImGui::PushID((long) node.get());
 
-        std::string getPathName() const { return m_sofa.lock()->getName() + "::SofaParamExporterMenu"; }
-
-        void draw(float ,float ) override {
-            auto dn = m_sofa.lock();
-            if (! dn) return;
-
-            sofaplugin::SofaObject * object = dn.get();
-
-            for (auto it=object->getSofaObject()->getDataFields().cbegin();it!=object->getSofaObject()->getDataFields().cend();it++) {
+            for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
                 sofa::core::objectmodel::BaseData * sofa_data = *it;
                 std::string dataName = sofa_data->getName();
                 if (dataName=="name") continue;
 //                bool param = object->containsParams(dataName);
-                bool dataout = object->containsDataout(dataName);
-                bool linkin = object->containsLinkin(dataName);
+                bool dataout = sofa->containsDataout(dataName);
+                bool linkin = sofa->containsLinkin(dataName);
 
                 ImGui::PushID(this);
 //                std::stringstream os_param;
@@ -187,13 +183,13 @@ public:
 //                }
 //                ImGui::SameLine();
                 if (ImGui::Checkbox(os_datain.str().c_str(),&linkin)) {
-                    if (linkin) object->addLinkin(dataName);
-                    else object->delLinkin(dataName);
+                    if (linkin) sofa->addLinkin(dataName);
+                    else sofa->delLinkin(dataName);
                 }
                 ImGui::SameLine();
                 if (ImGui::Checkbox(os_dataout.str().c_str(),&dataout)) {
-                    if (dataout) object->addDataout(dataName);
-                    else object->delDataout(dataName);
+                    if (dataout) sofa->addDataout(dataName);
+                    else sofa->delDataout(dataName);
                 }
 
                 ImGui::SameLine();
@@ -203,11 +199,11 @@ public:
 
 
 
-            for (auto it=object->getSofaObject()->getLinks().cbegin();it!=object->getSofaObject()->getLinks().cend();it++) {
+            for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
                 sofa::core::objectmodel::BaseLink * sofa_link = *it;
                 std::string dataName = sofa_link->getName();
 
-                bool param = object->containsLink(dataName);
+                bool param = sofa->containsLink(dataName);
 
                 ImGui::PushID(this);
                 std::stringstream os_param;
@@ -215,26 +211,17 @@ public:
                 os_param << "##link" << sofa_link->getName();
 
                 if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
-                    if (param) object->addLink(dataName);
-                    else object->delLink(dataName);
+                    if (param) sofa->addLink(dataName);
+                    else sofa->delLink(dataName);
                 }
 
                 ImGui::SameLine();
                 ImGui::Text("%s",sofa_link->getName().c_str());
                 ImGui::PopID();
             }
-        }
-    private:
-        SofaObject::WPtr m_sofa;
-    };
 
-    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
-
-    visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
-
-        if (ImGui::Selectable("ParamExporter", false, ImGuiSelectableFlags_AllowDoubleClick)) {
-            return visual::BaseWidgetData::SPtr(new SofaParamExporterElement(sofa));
+            ImGui::PopID();
+            ImGui::EndMenu();
         }
 
         return NULL;
