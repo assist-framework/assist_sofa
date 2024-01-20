@@ -110,8 +110,6 @@ public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
-    const char * getName() override { return "SofaComponentMenu"; }
-
     visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         if (ImGui::TreeNode("Sofa:Data")) {
             SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
@@ -231,8 +229,6 @@ public:
     };
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
-
-    const char * getName() override { return "SofaParamExporterMenu"; }
 
     visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
         SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
