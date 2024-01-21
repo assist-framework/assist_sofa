@@ -10,7 +10,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaComponentMenu : public visual::MenuDrawer {
+class SofaParamExporterMenu : public visual::MenuDrawer {
 public:
     /// This is a generic class from which inherits all classes that own data (params, datanode,...)
     /// This is essentially to get a common parent type in order to create component from the factory
@@ -111,121 +111,87 @@ public:
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
     visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        visual::BaseWidgetData::SPtr res = NULL;
+
+        SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
+
         if (ImGui::BeginMenu("Sofa")) {
             if (ImGui::BeginMenu("Data")) {
-                SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
-
                 for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
-                    auto data = *it;
+                    sofa::core::objectmodel::BaseData * sofa_data = *it;
+                    std::string dataName = sofa_data->getName();
+//                    if (dataName=="name") continue;
+    //                bool param = object->containsParams(dataName);
+                    bool dataout = sofa->containsDataout(dataName);
+                    bool linkin = sofa->containsLinkin(dataName);
 
-                    if (ImGui::Selectable(data->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-                        ImGui::EndMenu();
-                        ImGui::EndMenu();
-                        return visual::BaseWidgetData::SPtr(new SofaDataElement(data));
+//                    ImGui::PushID(this);
+    //                std::stringstream os_param;
+                    std::stringstream os_dataout;
+                    std::stringstream os_datain;
+
+    //                os_param << "##param" << sofa_data->getName();
+                    os_dataout << "##dataout" << sofa_data->getName();
+                    os_datain << "##datain" << sofa_data->getName();
+
+    //                if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
+    //                    if (param) object->addParams(dataName);
+    //                    else object->delParams(dataName);
+    //                }
+    //                ImGui::SameLine();
+                    if (ImGui::Checkbox(os_datain.str().c_str(),&linkin)) {
+                        if (linkin) sofa->addLinkin(dataName);
+                        else sofa->delLinkin(dataName);
                     }
+                    ImGui::SameLine();
+                    if (ImGui::Checkbox(os_dataout.str().c_str(),&dataout)) {
+                        if (dataout) sofa->addDataout(dataName);
+                        else sofa->delDataout(dataName);
+                    }
+
+                    ImGui::SameLine();
+                    if (ImGui::Selectable(dataName.c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                        res = visual::BaseWidgetData::SPtr(new SofaDataElement(sofa_data));
+                    }
+//                    ImGui::PopID();
                 }
                 ImGui::EndMenu();
             }
 
             if (ImGui::BeginMenu("Links")) {
-                SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
-
                 for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
                     auto link = *it;
 
-                    if (ImGui::Selectable(link->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-                        ImGui::EndMenu();
-                        ImGui::EndMenu();
-                        return visual::BaseWidgetData::SPtr(new SofaLinkElement(link));
+                    sofa::core::objectmodel::BaseLink * sofa_link = *it;
+                    std::string dataName = sofa_link->getName();
+
+                    bool param = sofa->containsLink(dataName);
+
+                    ImGui::PushID(this);
+                    std::stringstream os_param;
+
+                    os_param << "##link" << sofa_link->getName();
+
+                    if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
+                        if (param) sofa->addLink(dataName);
+                        else sofa->delLink(dataName);
                     }
+
+                    ImGui::SameLine();
+                    if (ImGui::Selectable(link->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+                        res = visual::BaseWidgetData::SPtr(new SofaLinkElement(link));
+                    }
+                    ImGui::PopID();
                 }
                 ImGui::EndMenu();
             }
+
             ImGui::EndMenu();
         }
 
-        return NULL;
+        return res;
     }
-};
 
-class SofaParamExporterMenu : public visual::MenuDrawer {
-public:
-
-    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
-
-    visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-        SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
-
-        if (ImGui::BeginMenu("SofaParamExporter")) {
-//            return visual::BaseWidgetData::SPtr(new SofaParamExporterElement(sofa));
-            ImGui::PushID((long) node.get());
-
-            for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
-                sofa::core::objectmodel::BaseData * sofa_data = *it;
-                std::string dataName = sofa_data->getName();
-                if (dataName=="name") continue;
-//                bool param = object->containsParams(dataName);
-                bool dataout = sofa->containsDataout(dataName);
-                bool linkin = sofa->containsLinkin(dataName);
-
-                ImGui::PushID(this);
-//                std::stringstream os_param;
-                std::stringstream os_dataout;
-                std::stringstream os_datain;
-
-//                os_param << "##param" << sofa_data->getName();
-                os_dataout << "##dataout" << sofa_data->getName();
-                os_datain << "##datain" << sofa_data->getName();
-
-//                if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
-//                    if (param) object->addParams(dataName);
-//                    else object->delParams(dataName);
-//                }
-//                ImGui::SameLine();
-                if (ImGui::Checkbox(os_datain.str().c_str(),&linkin)) {
-                    if (linkin) sofa->addLinkin(dataName);
-                    else sofa->delLinkin(dataName);
-                }
-                ImGui::SameLine();
-                if (ImGui::Checkbox(os_dataout.str().c_str(),&dataout)) {
-                    if (dataout) sofa->addDataout(dataName);
-                    else sofa->delDataout(dataName);
-                }
-
-                ImGui::SameLine();
-                ImGui::Text("%s",sofa_data->getName().c_str());
-                ImGui::PopID();
-            }
-
-
-
-            for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
-                sofa::core::objectmodel::BaseLink * sofa_link = *it;
-                std::string dataName = sofa_link->getName();
-
-                bool param = sofa->containsLink(dataName);
-
-                ImGui::PushID(this);
-                std::stringstream os_param;
-
-                os_param << "##link" << sofa_link->getName();
-
-                if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
-                    if (param) sofa->addLink(dataName);
-                    else sofa->delLink(dataName);
-                }
-
-                ImGui::SameLine();
-                ImGui::Text("%s",sofa_link->getName().c_str());
-                ImGui::PopID();
-            }
-
-            ImGui::PopID();
-            ImGui::EndMenu();
-        }
-
-        return NULL;
-    }
 };
 
 }
