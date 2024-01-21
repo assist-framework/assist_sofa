@@ -303,6 +303,19 @@ public:
 //        serr << "Error data = '" << name << "' does not exist nor in sofa nor in assist" << sendl;
     }
 
+
+    core::BaseDataLinkIn::WPtr getInputLink(const std::string & name) override {
+        auto assist_link = TaskNode::getInputLink(name);
+        if (assist_link.lock()) return assist_link;
+        return addLinkin(name);
+    }
+
+    core::BaseParameter::WPtr getParam(const std::string & name) override {
+        auto assist_link = TaskNode::getParam(name);
+        if (assist_link.lock()) return assist_link;
+        return addDataout(name);
+    }
+
     bool setSofaParam(const std::string & name, const std::string & value) {
         //If it's not a known parameter seach in sofa
         auto * data = getSofaData(name);
