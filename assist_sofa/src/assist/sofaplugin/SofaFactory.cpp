@@ -14,7 +14,7 @@ SofaFactory * SofaFactory::getInstance() {
     return &s_sofa_factory;
 }
 
-static void ReleaseLinkDestroy(SofaObject* l) {}
+static void ReleaseLinkDestroy(SofaObject* ) {}
 
 std::shared_ptr<SofaObject> SofaFactory::createSofaObject(sofa::core::objectmodel::BaseObject::SPtr obj,bool ref) {
 
