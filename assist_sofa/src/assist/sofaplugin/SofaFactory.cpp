@@ -14,6 +14,8 @@ SofaFactory * SofaFactory::getInstance() {
     return &s_sofa_factory;
 }
 
+static void ReleaseLinkDestroy(SofaObject* l) {}
+
 std::shared_ptr<SofaObject> SofaFactory::createSofaObject(sofa::core::objectmodel::BaseObject::SPtr obj,bool ref) {
 
 //    std::cout << "TYPE = " << assist::core::helper::NameDecoder::decodeFullClassName(typeid(*obj)) << std::endl;
@@ -21,6 +23,10 @@ std::shared_ptr<SofaObject> SofaFactory::createSofaObject(sofa::core::objectmode
 //    for (auto it=m_sofaobject_factory.cbegin();it!=m_sofaobject_factory.cend();it++) {
 //        std::cout << assist::core::helper::NameDecoder::decodeFullClassName(*it->first) << std::endl;
 //    }
+
+    if (auto assist = dynamic_cast<sofaplugin::SofaObject*>(obj.get())) {
+        return SofaObject::SPtr(assist,ReleaseLinkDestroy);
+    }
 
     auto it = m_sofaobject_factory.find(&typeid(*obj));
     if (it != m_sofaobject_factory.cend()) return it->second(obj.get(),ref);
