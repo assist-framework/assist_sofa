@@ -200,6 +200,8 @@ public:
             this->setDirtyOutputs();
             this->notifyEndEdit(); // notify sofa that the assist data has been modified
         }).addInputs(m_task_input);
+
+
     }
 
     virtual ~AssistSofaDataWrapper() {
@@ -370,11 +372,15 @@ public:
             m_data->setParent(sofa->getData());
         } else if (m_assist_data.canCast(l->getTypeInfo())) {
             m_assist_data.connect(l);
-            m_data->setParent(&m_assist_data);
+//            m_data->setParent(&m_assist_data);
+            m_data->parentData.setTarget(&m_assist_data);
+            m_data->addInput(&m_assist_data);
         } else {
             std::cerr << "ERROR : I direct cast an assist type to a sofa type !!! This may be breaking, use typeconv instead or directly a sofa type " << std::endl;
             m_assist_data.connect(l);
-            m_data->setParent(&m_assist_data);
+//            m_data->setParent(&m_assist_data);
+            m_data->parentData.setTarget(&m_assist_data);
+            m_data->addInput(&m_assist_data);
         }
     }
 
