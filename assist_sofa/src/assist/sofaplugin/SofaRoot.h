@@ -183,17 +183,17 @@ public:
         }
     }
 
-    inline void saveXML(core::helper::TreeElement::SPtr e) const {
-        if (m_loaded == NULL) return;
+    inline void saveXML(core::helper::TreeElement::SPtr /*e*/) const {
+//        if (m_loaded == NULL) return;
 
-        //For the moment we simply copy/past what was loaded (no save of sofa internal XML)
-        for (auto it=m_loaded->attributes().cbegin();it!=m_loaded->attributes().cend();it++) {
-            e->setAttribute(it->first,it->second);
-        }
+//        //For the moment we simply copy/past what was loaded (no save of sofa internal XML)
+//        for (auto it=m_loaded->attributes().cbegin();it!=m_loaded->attributes().cend();it++) {
+//            e->setAttribute(it->first,it->second);
+//        }
 
-        for (unsigned i=0;i<m_loaded->childs().size();i++) {
-            e->insertEndChild(m_loaded->childs()[i]);
-        }
+//        for (unsigned i=0;i<m_loaded->childs().size();i++) {
+//            e->insertEndChild(m_loaded->childs()[i]);
+//        }
     }
 
     inline void loadXML(core::helper::TreeElement::SPtr e) {
