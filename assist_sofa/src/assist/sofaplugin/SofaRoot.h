@@ -19,39 +19,21 @@ namespace assist::sofaplugin {
 
 class SofaRoot : public BaseDataSofaContext {
 public:
-    core::Params<core::Filename> d_filename;
-    core::Params<std::vector<std::string> > d_sofa_path;
-    core::Params<double > d_dt;
+    core::Params<core::Filename> * d_filename;
+    core::Params<std::vector<std::string> > * d_sofa_path;
+    core::Params<double > * d_dt;
 
     SofaRoot()
-    : d_filename(initParams(&d_filename,"filename", "Filename path to sofa"))
-    , d_sofa_path(initParams(&d_sofa_path,"sofa_path", "Search path for sofa"))
-    , d_dt(initParams(&d_dt,(double) 0.01, "dt","Search path for sofa"))
-    , m_loaded(NULL) {
-        sofa::core::objectmodel::BaseObjectDescription desc;
-        m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
-
-        d_filename.addCallback([this]() { load(); });
-        d_sofa_path.addCallback([this]() {
-            for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
-                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue()[i]);
-                if (path.empty()) {
-                    std::cout << "Cannot load scene " << d_sofa_path.getValue()[i] << std::endl;
-                    continue;
-                }
-
-                sofa::helper::system::DataRepository.addLastPath(path);
-            }
-        });
-
-        d_dt.addCallback([this](){
-            getSofaObject()->setDt(d_dt.getValue());
-        });
-
-
-    }
+    : d_filename(NULL)
+    , d_sofa_path(NULL)
+    , d_dt(NULL)
+    , m_loaded(NULL) {}
 
     virtual ~SofaRoot() {
+        delete d_filename;
+        delete d_sofa_path;
+        delete d_dt;
+
         auto obj = m_node->object;
         auto child = m_node->child;
         for (unsigned i=0;i<obj.size();i++) {
@@ -67,16 +49,41 @@ public:
         return std::hash<std::string>{}(m_node->getName());
     }
 
-    friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
-        core::DataNode<SofaRoot> * node = dynamic_cast<core::DataNode<SofaRoot>*>(init.getOwner());
-        v.m_owner = node;
-        v.d_filename.setOwner(node);
-        v.d_sofa_path.setOwner(node);
-        v.d_dt.setOwner(node);
+    void initOwner(core::DataNode<SofaRoot> * owner) {
+        m_owner = owner;
 
-        node->d_name.addCallback([v,node](){
-            v.getSofaObject()->setName(node->getName());
+        sofa::core::objectmodel::BaseObjectDescription desc;
+        m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
+
+        d_filename->addCallback([this]() { load(); });
+        d_sofa_path->addCallback([this]() {
+            for (unsigned i=0;i<d_sofa_path->getValue().size();i++) {
+                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path->getValue()[i]);
+                if (path.empty()) {
+                    std::cout << "Cannot load scene " << d_sofa_path->getValue()[i] << std::endl;
+                    continue;
+                }
+
+                sofa::helper::system::DataRepository.addLastPath(path);
+            }
         });
+
+        d_dt->addCallback([this](){
+            getSofaObject()->setDt(d_dt->getValue());
+        });
+
+        owner->d_name.addCallback([this](){
+            getSofaObject()->setName(m_node->getName());
+        });
+    }
+
+    friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
+        init.initParam(v.d_filename,"filename", "Filename path to sofa");
+        init.initParam(v.d_sofa_path,"sofa_path", "Search path for sofa");
+        init.initParam(v.d_dt,(double) 0.01, "dt","Search path for sofa");
+
+        core::DataNode<SofaRoot> * node = dynamic_cast<core::DataNode<SofaRoot>*>(init.getOwner());
+        v.initOwner(node);
     }
 
     friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
@@ -99,11 +106,11 @@ public:
     }
 
     void load() {
-        if (d_filename.getValue().empty()) return;
+        if (d_filename->getValue().empty()) return;
 
-        std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
+        std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename->getValue());
         if (scene.empty()) {
-            std::cout << "Cannot load scene " << d_filename.getValue() << scene << std::endl;
+            std::cout << "Cannot load scene " << d_filename->getValue() << scene << std::endl;
             return;
         }
 

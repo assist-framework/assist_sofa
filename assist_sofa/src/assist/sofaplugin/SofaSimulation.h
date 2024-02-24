@@ -15,7 +15,7 @@
 
 namespace assist::sofaplugin {
 
-class BaseDataSofaContext : public core::ParametricContainer, public sofa::simulation::MutationListener {
+class BaseDataSofaContext : public sofa::simulation::MutationListener {
 public:
 
     BaseDataSofaContext()
