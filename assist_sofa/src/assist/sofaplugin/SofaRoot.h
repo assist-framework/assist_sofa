@@ -63,6 +63,10 @@ public:
         }
     }
 
+    size_t getSofaId() const override {
+        return std::hash<std::string>{}(m_node->getName());
+    }
+
     friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
         core::DataNode<SofaRoot> * node = dynamic_cast<core::DataNode<SofaRoot>*>(init.getOwner());
         v.m_owner = node;

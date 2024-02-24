@@ -41,8 +41,7 @@ public:
                 return (size_t) this;
             }
 
-            std::string path = m_object->getSofaObject()->getPathName();
-            std::size_t id = std::hash<std::string>{}(path);
+            std::size_t id = std::hash<std::string>{}(m_object->getName()) + m_link->getSofaId();
             return id;
         }
 

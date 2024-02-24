@@ -36,15 +36,15 @@ public:
             doDisconnect(NULL);
        }
 
-       size_t getSofaId() const {
-           if (m_link == NULL) {
-               return (size_t) this;
-           }
+//       size_t getSofaId() const {
+//           if (m_link == NULL) {
+//               return (size_t) this;
+//           }
 
-           std::string path = m_node->getSofaObject()->getPathName();
-           std::size_t id = std::hash<std::string>{}(path);
-           return id;
-       }
+//           std::string path = m_node->getSofaObject()->getPathName();
+//           std::size_t id = std::hash<std::string>{}(path);
+//           return id;
+//       }
 
        void save_connection(core::helper::TreeElement::SPtr root) {
            if (m_node->isFromSofa()) return;
@@ -82,7 +82,7 @@ public:
                 m_node->releaseReference();
                 m_link=sofa_pin;
                 m_link->getDataContainer()->addListner(this);
-                m_node->setId(getSofaId());
+                m_node->setId(m_node->getSofaId());
 
                 m_node->d_context.beginEdit().setLoaded(sofa_pin->getLoadedData(m_node->getSofaObject()));
                 m_node->d_context.endEdit();
@@ -102,7 +102,7 @@ public:
                sofa::simulation::Node * parent = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
                if (root == parent)
                     root->removeChild(m_node->getSofaObject());
-               m_node->setId(getSofaId());
+               m_node->setId(m_node->getSofaId());
 
                m_node->d_context.beginEdit().setLoaded(NULL);
                m_node->d_context.endEdit();
@@ -138,6 +138,10 @@ public:
         sofa::simulation::Node * getRoot() const override { return m_root->getSofaObject(); }
 
         core::BaseDataContainer * getDataContainer() const override { return &m_root->d_context; }
+
+        size_t getSofaId() const override {
+            return m_root->getSofaId();
+        }
 
         core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) override {
             if (m_shared_loaded == NULL) return NULL;
@@ -201,7 +205,7 @@ public:
         }
 
         sofa::core::objectmodel::DDGNode::addInput(&root->name);
-        setId(d_sofa_object.getSofaId());
+        setId(getSofaId());
         setAssistName();
 
         syncFromSofa();
@@ -213,6 +217,15 @@ public:
         .addInputs(core::TaskInput_OnDisconnection::create({&d_sofa_object}))
         .addInputs(core::TaskInput_OnConnection::create({&d_sofa_object}))
         ;
+    }
+
+    inline size_t getSofaId() const {
+        std::size_t id = std::hash<std::string>{}(getSofaObject()->getName());
+
+        if (d_sofa_object.getAssistContext()!=NULL)
+            id += d_sofa_object.getAssistContext()->getSofaId();
+
+        return id;
     }
 
     void context_connection(core::TaskEvent * ) {
@@ -262,7 +275,7 @@ public:
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
         setAssistName();
-        setId(d_sofa_object.getSofaId());
+        setId(getSofaId());
     }
 
     //Should never happen

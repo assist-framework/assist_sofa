@@ -25,6 +25,8 @@ public:
 
     void setDirty(bool dirty) const { m_dirty = dirty; }
 
+    virtual size_t getSofaId() const = 0;
+
     void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override;
 
     void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) override;
