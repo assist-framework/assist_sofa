@@ -96,15 +96,17 @@ static void initPlugin(void) {
 //    sofa::helper::curRecordsThread = NULL;
 
     core::helper::Scheduler::addScheduler(&s_sofa_recoords, "SofaTimer", [](){
-        auto records = assist::core::helper::AdvancedTimer::getRecords();
-        if (! records->activated) {
+        if (! assist::core::helper::AdvancedTimer::isActivated()) {
             s_sofa_recoords.clear();
             sofa::helper::setCurRecords(NULL);
             return;
         } else sofa::helper::setCurRecords(&s_sofa_recoords);
 
-        std::vector<assist::core::helper::AdvancedTimer::Record> & records_data = records->records[records->idwork];
-        assist::core::helper::AdvancedTimer::Time_t & start = records->start_period[records->idwork];
+        std::thread::id sofa_id;
+        auto & records = assist::core::helper::AdvancedTimer::getRecords(sofa_id);
+
+        std::vector<assist::core::helper::AdvancedTimer::Record> & records_data = records.records[records.idwork];
+        assist::core::helper::AdvancedTimer::Time_t & start = records.start_period[records.idwork];
 
         for (unsigned i=0;i<s_sofa_recoords.size();i++) {
             std::string name = sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(s_sofa_recoords[i].id);
