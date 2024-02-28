@@ -49,9 +49,7 @@ public:
         core::helper::Scheduler::removeScheduler(this);
     }
 
-
-
-    void draw_menu(gl::GLRenderingFrame * frame) override {
+    void draw_menu(visual::MainWindow * mw, gl::GLRenderingFrame * frame) override {
         ImGui::BeginChild("Animation", ImVec2(0, 85),true);
 
         ImGui::Text("Scheduler FPS = %d",core::helper::Scheduler::getFPS());
@@ -86,7 +84,7 @@ public:
         visual::Splitter("##Selection_Splitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
         m_bottom_height=ImGui::GetContentRegionAvail().y - m_height;
         ImGui::BeginChild("Simulation", ImVec2(0, m_height),false);
-            drawSofaGUI();
+            drawSofaGUI(mw);
         ImGui::EndChild();
 
         ImGui::BeginChild("Display Flags", ImVec2(0, m_bottom_height),false);
@@ -128,7 +126,7 @@ public:
         updateFlags(frame,"showNormals",&showNormals);
     }
 
-    void drawSofaGUI() {
+    void drawSofaGUI(visual::MainWindow * mw) {
         double width = ImGui::GetContentRegionAvail().x;
         double height = ImGui::GetContentRegionAvail().y;
 
@@ -144,32 +142,15 @@ public:
             ImGui::OpenPopup("AddWidgetSofa");
         }
 
-
         m_open_popup = false;
 
         SofaObject::SPtr sofa = m_clicked.lock();
         if (sofa!=NULL && m_menu_displayed && ImGui::BeginPopup("AddWidgetSofa")) {
-            auto w = visual::MenuNodeFactory::draw_as_tree(sofa);
-            if (w!=NULL) m_popup_widget.push_back(w);
+            auto w = visual::ActionMenuFactory::draw_as_tree(sofa);
+            if (w) mw->addPopupWidget(w);
+
             ImGui::EndPopup();
         } else m_menu_displayed = false;
-
-        showPopup();
-
-//        std::list<sofa::core::objectmodel::BaseObject *> deleteObject;
-
-//        for (auto it = m_viewer.begin(); it != m_viewer.end(); ++it)
-//        {
-//            if(!drawSofaObject(*it)) deleteObject.push_back(it->first);
-//        }
-//        for (auto it = deleteObject.begin(); it != deleteObject.end(); ++it)
-//        {
-//            std::unordered_map<sofa::core::objectmodel::BaseObject *, bool >::iterator f_it;
-//            if((f_it = m_viewer.find((*it)))!=m_viewer.end())
-//            {
-//                m_viewer.erase(f_it);
-//            }
-//        }
     }
 
     void animate() {
@@ -275,27 +256,6 @@ public:
         return true;
     }
 
-    void showPopup() {
-        std::vector<unsigned> toErase;
-
-        for (unsigned it=0;it<m_popup_widget.size();it++) {
-            if (! m_popup_widget[it]->isValid()) {
-                toErase.push_back(it);
-                continue;
-            }
-
-            bool open = true;
-            if (ImGui::Begin(m_popup_widget[it]->getPathName().c_str(), &open)) {
-                m_popup_widget[it]->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
-            }
-            ImGui::End();
-
-            if (!open) toErase.push_back(it);
-        }
-
-        for (int i=toErase.size()-1;i>=0;i--) m_popup_widget.erase(m_popup_widget.begin()+toErase[i]);
-    }
-
 private:
 //    std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
     std::weak_ptr<SofaObject> m_clicked;
@@ -321,8 +281,6 @@ private:
     bool showAdvancedRendering;
     bool showWireFrame;
     bool showNormals;
-
-    std::vector<visual::BaseWidgetData::SPtr> m_popup_widget;
 };
 
 }

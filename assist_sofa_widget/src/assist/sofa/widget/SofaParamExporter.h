@@ -10,7 +10,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaParamExporterMenu : public visual::MenuDrawer {
+class SofaParamExporterMenu : public visual::ActionMenuNodeDrawer {
 public:
     /// This is a generic class from which inherits all classes that own data (params, datanode,...)
     /// This is essentially to get a common parent type in order to create component from the factory
@@ -57,7 +57,6 @@ public:
         sofa::core::objectmodel::BaseData * m_data;
         core::InternalDataContainer m_internalData;
     };
-
 
     class SofaDataElement : public visual::BaseWidgetData {
     public:

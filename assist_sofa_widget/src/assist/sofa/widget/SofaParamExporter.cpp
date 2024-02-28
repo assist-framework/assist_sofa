@@ -4,7 +4,7 @@
 
 namespace assist::sofaplugin {
 
-int sofa_menu = visual::MenuNodeFactory::MenuNodeCreator()
-.add_menu<SofaParamExporterMenu>();
+int sofa_menu = visual::ActionMenuFactory::ActionMenuCreator()
+.add_menu_node<SofaParamExporterMenu>();
 
 }
