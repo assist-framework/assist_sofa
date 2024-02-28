@@ -98,7 +98,7 @@ public:
             if (m_sofa_link->getSize()==0) strcpy(inputChar,"Not connected");
             else strcpy(inputChar,m_sofa_link->getLinkedPath().c_str());
 
-            if(ImGui::InputText(" ",inputChar,inputSize,ImGuiInputTextFlags_EnterReturnsTrue))
+            if(ImGui::InputText("##SofaInputText",inputChar,inputSize,ImGuiInputTextFlags_EnterReturnsTrue))
             {
                 m_sofa_link->read(std::string(inputChar));
             }
