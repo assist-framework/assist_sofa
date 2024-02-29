@@ -30,10 +30,10 @@ public:
         }
 
         virtual ~PinSofaObject() {
+            doDisconnect(NULL);
+
             if (m_owner)
                 m_owner->unregisterInputLink(this);
-
-            doDisconnect(NULL);
         }
 
         size_t getSofaId() const {
@@ -71,6 +71,8 @@ public:
             m_caster->doCast(typeid(BaseDataSofaContext),(void**)&sofa_pin,(void*)l->getValueVoid());
 
             if (sofa_pin) {
+                l->addListner(this);
+
                 sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(m_object->getSofaObject()->getContext());
                 sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(sofa_pin->getRoot());
                 if (sofa_ctx != pin_ctx) {
@@ -177,6 +179,11 @@ public:
         }
     }
 
+
+    virtual ~SofaObject() {
+        m_deleting = true; // start delete from assist
+    }
+
 //    //Creation from sofa
 //    SofaObject(sofa::core::objectmodel::BaseObject* obj)
 //    : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
@@ -190,9 +197,6 @@ public:
 //        setAssistName();
 //    }
 
-    virtual ~SofaObject() {
-        m_deleting = true; // start delete from assist
-    }
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {

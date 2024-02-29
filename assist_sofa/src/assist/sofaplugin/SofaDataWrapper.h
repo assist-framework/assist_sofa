@@ -168,7 +168,7 @@ private:
     unsigned m_nmodifs;
 };
 
-class AssistSofaDataWrapper : public sofa::core::objectmodel::BaseData, public assist::core::DataDeleteListener {
+class AssistSofaDataWrapper : public sofa::core::objectmodel::BaseData, public assist::core::DeleteListener {
 public:
 
     class AssisSofaTaskInput : public assist::core::TaskInputs {
@@ -208,7 +208,7 @@ public:
         disconnect();
     }
 
-    void notify_data_deleted(assist::core::BaseDataContainer * ) override {
+    void notify_deleted(assist::core::BaseConnectable * ) override {
         disconnect();
     }
 
