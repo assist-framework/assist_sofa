@@ -4,7 +4,7 @@
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/pybinding/SofaModule.h>
 
-namespace assist::python {
+namespace assist::pylib {
 
 PyMODINIT_FUNC PyInit_libassist_pybinding_sofa(void) {
     static PyObject* m_assistObject = NULL;
@@ -15,7 +15,7 @@ PyMODINIT_FUNC PyInit_libassist_pybinding_sofa(void) {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    AssistPython::init();
+    AssistPythonModule::initModule();
 }
 
 }

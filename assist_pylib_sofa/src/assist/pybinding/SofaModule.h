@@ -2,7 +2,7 @@
 
 #include <assist/pylib/AssistPython.h>
 
-namespace assist::python {
+namespace assist::pylib {
 
 class SofaModule {
 public:

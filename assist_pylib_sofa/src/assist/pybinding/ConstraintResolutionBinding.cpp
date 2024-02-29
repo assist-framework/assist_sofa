@@ -15,7 +15,7 @@
 //#undef private
 //
 //
-//namespace assist::python::binding {
+//namespace assist::pylib::binding {
 //
 //int bind_constraintResolution = AssistPython::RegisterCommand()
 //.add<sofa::component::constraint::lagrangian::solver::GenericConstraintSolver>("getW", "Reinit an object",

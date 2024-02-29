@@ -15,7 +15,7 @@
 //#undef private
 
 
-namespace assist::python::binding {
+namespace assist::pylib::binding {
 
 int bind_baseObject = AssistPython::RegisterCommand()
 .add<sofa::core::objectmodel::BaseObject>("reinit", "Reinit an object",

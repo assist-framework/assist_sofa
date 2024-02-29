@@ -1,6 +1,6 @@
 #include <assist/pybinding/SofaModule.h>
 
-namespace assist::python {
+namespace assist::pylib {
 
 
 //PyObject * SofaModule::new_vec_d(PyObject */*self*/, PyObject * /*args*/) {

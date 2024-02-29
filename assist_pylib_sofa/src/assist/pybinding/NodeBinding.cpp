@@ -7,7 +7,7 @@
 #include <sofa/core/BaseState.h>
 #include <sofa/core/ExecParams.h>
 
-namespace assist::python::binding {
+namespace assist::pylib::binding {
 
 int bind_node = AssistPython::RegisterCommand()
 .add<sofa::simulation::Node>("getObject", "Get an object from the graph",

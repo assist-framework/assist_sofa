@@ -2,7 +2,7 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/sofaplugin/SofaSimulation.h>
 
-namespace assist::python::binding {
+namespace assist::pylib::binding {
 
 
 int bind_data = AssistPython::RegisterCommand()

@@ -2,7 +2,7 @@
 #include <sofa/type/Vec.h>
 #include <assist/sofaplugin/SofaSimulation.h>
 
-namespace assist::python::binding {
+namespace assist::pylib::binding {
 
 struct RegisterSofaVecAdvanced {
 
