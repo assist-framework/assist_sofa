@@ -5,7 +5,7 @@
 #include <assist/sofaplugin/SofaObject.h>
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>
-#include <assist/visual/MenuNodeFactory.h>
+#include <assist/visual/ActionMenuNodeFactory.h>
 #include <assist/visual/widget/WidgetFactory.h>
 
 namespace assist::sofaplugin {
@@ -51,6 +51,8 @@ public:
         core::InternalDataContainer & internalData() override { return m_internalData; }
 
         sofa::core::objectmodel::BaseData * getSofaData() { return m_data; }
+
+        const std::string & getHelp() const override { return m_data->getHelp(); }
 
     private:
         long m_modifs;

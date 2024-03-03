@@ -11,6 +11,7 @@
 #include <assist/gl/interaction/InteractionFactory.h>
 #include <assist/sofa/gl/SofaObjectDrawer.h>
 #include <assist/sofaplugin/SofaAnimate.h>
+#include <assist/visual/ActionMenuNodeFactory.h>
 
 namespace assist::sofaplugin {
 
