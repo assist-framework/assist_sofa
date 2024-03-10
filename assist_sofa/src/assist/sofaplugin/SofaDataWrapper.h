@@ -14,7 +14,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaLink : public core::BaseParameter, public virtual core::BaseDataContainer {
+class SofaLink : public core::BaseParameter {
 public:
 
     typedef std::shared_ptr<SofaLink> SPtr;
@@ -47,7 +47,7 @@ public:
         m_link->read(str);
     }
 
-    const void * getValueVoid() override {
+    const void * getValueVoid() const override {
         return (const void*) m_link;
     }
 
@@ -77,7 +77,7 @@ private:
     unsigned m_nmodifs;
 };
 
-class SofaDataOut : public core::BaseParameter, public virtual core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
+class SofaDataOut : public core::BaseParameter, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaDataOut> SPtr;
@@ -134,7 +134,7 @@ public:
         m_data->read(str);
     }
 
-    const void * getValueVoid() override {
+    const void * getValueVoid() const override {
         return (void*) m_data->getValueVoidPtr();
     }
 

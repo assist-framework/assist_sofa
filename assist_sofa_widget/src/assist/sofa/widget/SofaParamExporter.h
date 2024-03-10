@@ -38,7 +38,7 @@ public:
 
         void setValueString(const char * str) override { m_data->read(str); }
 
-        const void * getValueVoid() override { return m_data->getValueVoidPtr(); }
+        const void * getValueVoid() const override { return m_data->getValueVoidPtr(); }
 
         void * beginEditVoid() override { return m_data->beginEditVoidPtr(); }
 

@@ -27,21 +27,24 @@ public:
     : d_filename(NULL)
     , d_sofa_path(NULL)
     , d_dt(NULL)
-    , m_loaded(NULL) {}
+    , m_loaded(NULL)
+    , m_owner(NULL) {}
 
     virtual ~SofaRoot() {
         delete d_filename;
         delete d_sofa_path;
         delete d_dt;
 
-        auto obj = m_node->object;
-        auto child = m_node->child;
-        for (unsigned i=0;i<obj.size();i++) {
-            onBeginRemoveObject(m_node.get(),obj[i].get());
-        }
+        if (m_owner != NULL) {
+            auto obj = m_node->object;
+            auto child = m_node->child;
+            for (unsigned i=0;i<obj.size();i++) {
+                onBeginRemoveObject(m_node.get(),obj[i].get());
+            }
 
-        for (unsigned i=0;i<child.size();i++) {
-            onBeginRemoveChild(m_node.get(),child[i].get());
+            for (unsigned i=0;i<child.size();i++) {
+                onBeginRemoveChild(m_node.get(),child[i].get());
+            }
         }
     }
 
