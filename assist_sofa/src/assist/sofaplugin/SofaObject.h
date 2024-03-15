@@ -83,7 +83,7 @@ public:
                 m_object->releaseReference();
                 m_link=sofa_pin;
                 m_link->getDataContainer()->addListner(this);
-                m_object->setId(getSofaId());
+                m_object->updateId();
 
                 m_object->m_shared_loaded = sofa_pin->getLoadedData(m_object->getSofaObject());
 
@@ -100,7 +100,8 @@ public:
                 m_object->takeReference();
                 if (root == m_object->getSofaObject()->getContext())
                     root->removeObject(m_object->getSofaObject());
-                m_object->setId(getSofaId());
+
+                m_object->updateId();
 
                 m_object->m_shared_loaded = NULL;
 
@@ -146,9 +147,9 @@ public:
             m_sofa_pointer = obj;
         }
 
-        sofa::core::objectmodel::DDGNode::addInput(&obj->name);
-        setId(d_sofa_object.getSofaId());
+//        core::Context::getRootContext()->setId(this,d_sofa_object.getSofaId());
         setAssistName();
+        sofa::core::objectmodel::DDGNode::addInput(&obj->name);
 
         installTask("context_connection", std::bind(&SofaObject::context_connection,this,std::placeholders::_1))
 //        .addRequirements(core::TaskRequirement_Connected::create({&d_sofa_object}))
@@ -197,11 +198,23 @@ public:
 //        setAssistName();
 //    }
 
+    inline size_t getSofaId() const {
+        std::size_t id = std::hash<std::string>{}(getSofaObject()->getName());
+
+        if (d_sofa_object.getAssistContext()!=NULL)
+            id += d_sofa_object.getAssistContext()->getSofaId();
+
+        return id;
+    }
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
         setAssistName();
-        setId(d_sofa_object.getSofaId());
+        updateId();
+    }
+
+    void updateId() {
+        core::Context::getRootContext()->setId(this,d_sofa_object.getSofaId());
     }
 
     //Should never happen

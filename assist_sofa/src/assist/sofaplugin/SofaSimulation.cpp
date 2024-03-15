@@ -22,7 +22,7 @@ void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa
     auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNodeFromSofa(child)));
     SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
     if (!assist_sofa) return;
-    ctx->addTask(assist_sofa);
+    ctx->addNode(assist_sofa->getSofaId(), assist_sofa);
     assist_sofa->d_sofa_object.connect(getDataContainer());
 }
 
@@ -45,7 +45,7 @@ void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, so
     auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObjectFromSofa(child)));
     SofaObject::SPtr assist_sofa = std::dynamic_pointer_cast<SofaObject>(obj);
     if (!assist_sofa) return;
-    ctx->addTask(assist_sofa);
+    ctx->addNode(assist_sofa->getSofaId(),assist_sofa);
     assist_sofa->d_sofa_object.connect(getDataContainer());
 }
 

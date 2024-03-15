@@ -82,7 +82,7 @@ public:
                 m_node->releaseReference();
                 m_link=sofa_pin;
                 m_link->getDataContainer()->addListner(this);
-                m_node->setId(m_node->getSofaId());
+                m_node->updateId();
 
                 m_node->d_context.beginEdit().setLoaded(sofa_pin->getLoadedData(m_node->getSofaObject()));
                 m_node->d_context.endEdit();
@@ -102,7 +102,8 @@ public:
                sofa::simulation::Node * parent = dynamic_cast<sofa::simulation::Node *>(m_node->getSofaObject()->getFirstParent());
                if (root == parent)
                     root->removeChild(m_node->getSofaObject());
-               m_node->setId(m_node->getSofaId());
+
+               m_node->updateId();
 
                m_node->d_context.beginEdit().setLoaded(NULL);
                m_node->d_context.endEdit();
@@ -205,7 +206,7 @@ public:
         }
 
         sofa::core::objectmodel::DDGNode::addInput(&root->name);
-        setId(getSofaId());
+//        core::Context::getRootContext()->setId(this,getSofaId());
         setAssistName();
 
         syncFromSofa();
@@ -275,8 +276,50 @@ public:
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
         setAssistName();
-        setId(getSofaId());
+        updateId();
     }
+
+    SofaNode::SPtr getAssistNode(sofa::simulation::Node *child) {
+        auto * ctx = assist::core::Context::getRootContext();
+        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+            if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
+                if (sofa->getSofaObject() == child) {
+                    return sofa;
+                }
+            }
+        }
+        return NULL;
+    }
+
+    SofaObject::SPtr getAssistNode(sofa::core::objectmodel::BaseObject * child) {
+        core::Context * ctx = core::Context::getRootContext();
+        for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+            if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+                if (sofa->getSofaObject() == child) {
+                    return sofa;
+                }
+            }
+        }
+        return NULL;
+    }
+
+    void updateId() {
+        core::Context::getRootContext()->setId(this,getSofaId());
+
+        auto obj = getSofaObject()->object;
+        auto child = getSofaObject()->child;
+
+        for (unsigned i=0;i<obj.size();i++) {
+            auto s = getAssistNode(obj[i].get());
+            if (s!=NULL) s->updateId();
+        }
+
+        for (unsigned i=0;i<child.size();i++) {
+            auto s = getAssistNode(child[i].get());
+            if (s!=NULL) s->updateId();
+        }
+    }
+
 
     //Should never happen
     void update() override { std::cout << "UPDATE IS CALLED in SofaObject" << std::endl; }
