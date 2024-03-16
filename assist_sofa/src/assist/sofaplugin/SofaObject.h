@@ -135,7 +135,8 @@ public:
     PinSofaObject d_sofa_object;
 
     SofaObject(sofa::core::objectmodel::BaseObject * obj, bool reference)
-    : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
+    : TaskNode()
+    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_deleting(false)
     , m_from_sofa(! reference)
     , m_shared_loaded(NULL) {
@@ -178,6 +179,7 @@ public:
                 m_shared_loaded->setAttribute("name",this->getName());
             }
         }
+        updateId();
     }
 
 
@@ -214,7 +216,8 @@ public:
     }
 
     void updateId() {
-        core::Context::getRootContext()->setId(this,d_sofa_object.getSofaId());
+        if (core::Context::getRootContext()->getNode(this).lock()!=NULL)
+            core::Context::getRootContext()->setId(this,d_sofa_object.getSofaId());
     }
 
     //Should never happen
