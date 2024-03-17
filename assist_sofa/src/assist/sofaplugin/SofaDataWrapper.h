@@ -27,11 +27,11 @@ public:
 
 //    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
-    void add_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
+    void add_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
     }
 
-    void del_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
+    void del_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::del_task_on_event(info,i,t);
     }
 
@@ -114,11 +114,11 @@ public:
 
 //    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
-    void add_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
+    void add_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
     }
 
-    void del_task_on_event(const std::type_info * info, core::Base * i,core::LocalTask* t) override {
+    void del_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::del_task_on_event(info,i,t);
     }
 
@@ -272,7 +272,7 @@ public:
         if (m_assist_data != NULL) disconnect();
 
         m_assist_data = l;
-        m_assist_data->add_task_on_event(&typeid(assist::core::TaskEvent_Modification),
+        m_assist_data->add_task_on_event(typeid(assist::core::TaskEvent_Modification),
                                          m_node,
                                          m_task_callback.get());
 
@@ -282,7 +282,7 @@ public:
     inline void disconnect() {
         if (m_assist_data == NULL) return;
 
-        m_assist_data->del_task_on_event(&typeid(assist::core::TaskEvent_Modification),
+        m_assist_data->del_task_on_event(typeid(assist::core::TaskEvent_Modification),
                                          m_node,
                                          m_task_callback.get());
 
