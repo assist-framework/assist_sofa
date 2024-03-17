@@ -82,7 +82,7 @@ class SofaFactory : public core::ObjectFactory {
     friend class ObjectFactory;
 public:
 
-    typedef std::function<std::shared_ptr<SofaObject>(sofa::core::objectmodel::BaseObject*,bool) > CreateFunc;
+    typedef std::function<std::shared_ptr<SofaObject>(sofa::core::objectmodel::BaseObject*) > CreateFunc;
     typedef std::map<std::string, std::map<std::string, core::ClassEntry::SPtr> > EntryMap;
 
     void register_entry(core::ClassEntry::SPtr ) override {
@@ -124,16 +124,16 @@ public:
 
     static SofaFactory * getInstance();
 
-    std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject::SPtr, bool ref);
+    std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject::SPtr);
 
     class RegisterClass {
     public:
 
         template<class SOFA_T,class ASSIST_T>
-        static std::shared_ptr<SofaObject> create_sofa_factory(sofa::core::objectmodel::BaseObject* sofa,bool ref) {
+        static std::shared_ptr<SofaObject> create_sofa_factory(sofa::core::objectmodel::BaseObject* sofa) {
             SOFA_T* sofa_t = dynamic_cast<SOFA_T*>(sofa);
             if (sofa_t==NULL) return NULL;
-            return std::shared_ptr<ASSIST_T>(new ASSIST_T(sofa_t,ref));
+            return std::shared_ptr<ASSIST_T>(new ASSIST_T(sofa_t));
         }
 
         template<class SOFA_T,class ASSIST_T>

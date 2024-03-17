@@ -192,53 +192,73 @@ public:
     DataOut<DataSofaNode> d_context;
     PinSofaNode d_sofa_object;
 
-    SofaNode(sofa::simulation::Node * root,bool reference)
+    SofaNode(sofa::simulation::Node * root)
     : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
     , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
-    , m_deleting(false)
-    , m_from_sofa(! reference) {
-        if (reference) {
+    , m_deleting(false){
+//        bool reference = root->getFirstParent() == NULL;
+        bool take_reference = root->getContext() == sofa::core::objectmodel::Context::getDefault();
+
+        m_from_sofa = false;
+
+        if (take_reference) {
             m_sofa_reference = root;
-            m_sofa_pointer = NULL;
+            m_sofa_pointer = NULL;            
         } else {
             m_sofa_reference = NULL;
             m_sofa_pointer = root;
         }
 
-        sofa::core::objectmodel::DDGNode::addInput(&root->name);
+//        std::cout << root->getName() << " is from sofa : " << isFromSofa() << std::endl;
+//        std::cout << root->getContext() << " " << root->getContext()->getName() << " default=" << sofa::core::objectmodel::Context::getDefault() << std::endl;
+
+        sofa::core::objectmodel::DDGNode::addInput(&getSofaObject()->name);
 //        core::Context::getRootContext()->setId(this,getSofaId());
         setAssistName();
 
+//        std::cout << this->getName() << " is from sofa : " << isFromSofa() << std::endl;
+
         syncFromSofa();
 
-        installTask("context_connection", std::bind(&SofaNode::context_connection,this,std::placeholders::_1))
-//        .addRequirements(core::TaskRequirement_Connected::create({&d_sofa_object}))
-        .addInputs(core::TaskInput_OnModification::create({&d_sofa_object}))
-//        .addInputs(core::TaskInput_OnTaskValidation::create())
-        .addInputs(core::TaskInput_OnDisconnection::create({&d_sofa_object}))
-        .addInputs(core::TaskInput_OnConnection::create({&d_sofa_object}))
-        ;
+//        installTask("context_connection", std::bind(&SofaNode::context_connection,this,std::placeholders::_1))
+////        .addRequirements(core::TaskRequirement_Connected::create({&d_sofa_object}))
+//        .addInputs(core::TaskInput_OnModification::create({&d_sofa_object}))
+////        .addInputs(core::TaskInput_OnTaskValidation::create())
+//        .addInputs(core::TaskInput_OnDisconnection::create({&d_sofa_object}))
+//        .addInputs(core::TaskInput_OnConnection::create({&d_sofa_object}))
+//        ;
     }
+
+    void setFromSofa() {
+        m_from_sofa = true; // no svae
+        updateId();
+    }
+
 
     inline size_t getSofaId() const {
-        std::size_t id = std::hash<std::string>{}(getSofaObject()->getName());
+        if (m_from_sofa) {
+            std::size_t id = std::hash<std::string>{}(getSofaObject()->getName());
 
-        if (d_sofa_object.getAssistContext()!=NULL)
-            id += d_sofa_object.getAssistContext()->getSofaId();
+            if (d_sofa_object.getAssistContext()!=NULL) {
+                id += d_sofa_object.getAssistContext()->getSofaId();
+            }
 
-        return id;
-    }
-
-    void context_connection(core::TaskEvent * ) {
-        updateId();
-        if (d_sofa_object.getAssistContext() == NULL) {
-            d_context.beginEdit().setLoaded(NULL);
-            d_context.endEdit();
-        } else {
-            d_context.beginEdit().setLoaded(d_sofa_object.getAssistContext()->getLoadedData(getSofaObject()));
-            d_context.endEdit();
+            if (core::Context::getRootContext()->isFreeId(id)) return id;
         }
+
+        return core::Context::getRootContext()->getId(this);
     }
+
+//    void context_connection(core::TaskEvent * ) {
+//        updateId();
+//        if (d_sofa_object.getAssistContext() == NULL) {
+//            d_context.beginEdit().setLoaded(NULL);
+//            d_context.endEdit();
+//        } else {
+//            d_context.beginEdit().setLoaded(d_sofa_object.getAssistContext()->getLoadedData(getSofaObject()));
+//            d_context.endEdit();
+//        }
+//    }
 
 //    SofaNode(sofa::simulation::Node * root)
 //    : d_context(initData(&d_context,DataSofaNode(this), "context","root of sofa"))
@@ -280,46 +300,48 @@ public:
         updateId();
     }
 
-    // SofaNode::SPtr getAssistNode(sofa::simulation::Node *child) {
-    //     auto * ctx = assist::core::Context::getRootContext();
-    //     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-    //         if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
-    //             if (sofa->getSofaObject() == child) {
-    //                 return sofa;
-    //             }
-    //         }
-    //     }
-    //     return NULL;
-    // }
+     SofaNode::SPtr getAssistNode(sofa::simulation::Node *child) {
+         auto * ctx = assist::core::Context::getRootContext();
+         for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+             if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
+                 if (sofa->getSofaObject() == child) {
+                     return sofa;
+                 }
+             }
+         }
+         return NULL;
+     }
 
-    // SofaObject::SPtr getAssistNode(sofa::core::objectmodel::BaseObject * child) {
-    //     core::Context * ctx = core::Context::getRootContext();
-    //     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-    //         if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
-    //             if (sofa->getSofaObject() == child) {
-    //                 return sofa;
-    //             }
-    //         }
-    //     }
-    //     return NULL;
-    // }
+     SofaObject::SPtr getAssistNode(sofa::core::objectmodel::BaseObject * child) {
+         core::Context * ctx = core::Context::getRootContext();
+         for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+             if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+                 if (sofa->getSofaObject() == child) {
+                     return sofa;
+                 }
+             }
+         }
+         return NULL;
+     }
 
     void updateId() {
-        if (core::Context::getRootContext()->getNode(this).lock()!=NULL)
+        if (m_from_sofa) {
             core::Context::getRootContext()->setId(this,getSofaId());
+//            d_context.endEdit();
+        }
 
-        // auto obj = getSofaObject()->object;
-        // auto child = getSofaObject()->child;
+         auto obj = getSofaObject()->object;
+         auto child = getSofaObject()->child;
 
-        // for (unsigned i=0;i<obj.size();i++) {
-        //     auto s = getAssistNode(obj[i].get());
-        //     if (s!=NULL) s->updateId();
-        // }
+         for (unsigned i=0;i<obj.size();i++) {
+             auto s = getAssistNode(obj[i].get());
+             if (s!=NULL) s->updateId();
+         }
 
-        // for (unsigned i=0;i<child.size();i++) {
-        //     auto s = getAssistNode(child[i].get());
-        //     if (s!=NULL) s->updateId();
-        // }
+         for (unsigned i=0;i<child.size();i++) {
+             auto s = getAssistNode(child[i].get());
+             if (s!=NULL) s->updateId();
+         }
     }
 
 

@@ -21,9 +21,13 @@ void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa
 
     auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNodeFromSofa(child)));
     SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
-    if (!assist_sofa) return;
-    ctx->addNode(assist_sofa->getSofaId(), assist_sofa);
+    if (!assist_sofa)  {
+        std::cerr << "Error " << child->getClassName() << " cannot be created in assist " << std::endl;
+        return;
+    }
+    ctx->addNode(assist_sofa);
     assist_sofa->d_sofa_object.connect(getDataContainer());
+    assist_sofa->setFromSofa();
 }
 
 void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
@@ -44,9 +48,13 @@ void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, so
 
     auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObjectFromSofa(child)));
     SofaObject::SPtr assist_sofa = std::dynamic_pointer_cast<SofaObject>(obj);
-    if (!assist_sofa) return;
-    ctx->addNode(assist_sofa->getSofaId(),assist_sofa);
+    if (!assist_sofa) {
+        std::cerr << "Error " << child->getClassName() << " cannot be created in assist " << std::endl;
+        return;
+    }
+    ctx->addNode(assist_sofa);
     assist_sofa->d_sofa_object.connect(getDataContainer());
+    assist_sofa->setFromSofa();
 }
 
 void BaseDataSofaContext::onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
