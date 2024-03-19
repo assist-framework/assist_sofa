@@ -21,7 +21,7 @@ template<>
 void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::vector<sofa::type::Vec3> & d_sofa) {
     d_sofa.clear();
     for (unsigned i=0;i<d_flow.size();i++)
-        d_sofa.push_back(sofa::type::Vector3(d_flow[i].data()));
+        d_sofa.push_back(sofa::type::Vec3(d_flow[i].data()));
 }
 
 typedef core::Rigid<3,double> Rigid;
@@ -153,7 +153,7 @@ void fromSofa(Vec3d & d_flow,const sofa::type::Vec3 & d_sofa) {
 template<>
 void toSofa(const Vec3d & d_flow,sofa::type::Vec3 & d_sofa) {
     d_sofa.clear();
-    d_sofa = sofa::type::Vector3(d_flow.data());
+    d_sofa = sofa::type::Vec3(d_flow.data());
 }
 
 
@@ -166,7 +166,7 @@ void fromSofa(std::vector<Vec3d> & d_flow,const sofa::type::Vec3 & d_sofa) {
 template<>
 void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::Vec3 & d_sofa) {
     d_sofa.clear();
-    d_sofa = sofa::type::Vector3(d_flow[0].data());
+    d_sofa = sofa::type::Vec3(d_flow[0].data());
 }
 
 
@@ -353,7 +353,7 @@ void fromSofa(Vec6d & d_flow,const sofa::type::Vec6 & d_sofa) {
 template<>
 void toSofa(const Vec6d & d_flow,sofa::type::Vec6 & d_sofa) {
     d_sofa.clear();
-    d_sofa = sofa::type::Vector6(d_flow.data());
+    d_sofa = sofa::type::Vec6(d_flow.data());
 }
 
 

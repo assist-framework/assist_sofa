@@ -137,7 +137,7 @@ int bind_node = AssistPython::RegisterCommand()
         return AssistPython::returnError("the function does not take any argument");
 
     sofa::simulation::Node * node = AssistPython::reinterpret_self<sofa::simulation::Node>(self);
-//    const sofa::type::Vector3 & gravirty = node->getGravity();
+//    const sofa::type::Vec3 & gravirty = node->getGravity();
     return AssistPython::makePyPtr(&node->getGravity());
 })
 
