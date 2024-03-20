@@ -126,7 +126,9 @@ static void initPlugin(void) {
 //    sofa::helper::BackTrace::autodump();
 
     if (sofa::simulation::getSimulation() == NULL) {
-        sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
+        static std::shared_ptr<sofa::simulation::graph::DAGSimulation> the_simu = std::make_shared<sofa::simulation::graph::DAGSimulation>();
+//        sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
+        //this was disable because of sofa change. I hope i won't crash
     }
 
 
