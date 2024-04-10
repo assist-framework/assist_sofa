@@ -364,10 +364,10 @@ public:
         core::TaskNode::save_object(component);
     }
 
-    inline void save_connection(core::helper::TreeElement::SPtr component) override {
-        if (isFromSofa()) return;
-        core::TaskNode::save_connection(component);
-    }
+//    inline void save_connection(core::helper::TreeElement::SPtr component) override {
+//        if (isFromSofa()) return;
+//        core::TaskNode::save_connection(component);
+//    }
 
     sofa::simulation::Node * getSofaObject() const {
         if (m_sofa_pointer) return m_sofa_pointer;

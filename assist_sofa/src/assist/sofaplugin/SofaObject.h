@@ -421,16 +421,10 @@ public:
 
     bool isFromSofa() { return m_from_sofa; }
 
-    inline void load_object(core::helper::TreeElement::SPtr e) override {
-        core::TaskNode::load_object(e);
-    }
-
     inline void save_object(core::helper::TreeElement::SPtr component) override {
         if (isFromSofa()) return;
         core::TaskNode::save_object(component);
     }
-
-//    static SofaObject::SPtr createSofaObject(core::helper::TreeElement::SPtr node);
 
 private://must be defined befor dataout
     sofa::core::objectmodel::BaseObject::SPtr m_sofa_reference;
