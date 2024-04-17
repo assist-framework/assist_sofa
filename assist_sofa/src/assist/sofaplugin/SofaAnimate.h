@@ -7,13 +7,14 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/sofaplugin/SofaSimulation.h>
 #include <assist/core/helper/Scheduler.h>
+#include <assist/core/components/RTScheduler.h>
 
 namespace assist::sofaplugin {
 
 class SofaAnimate : public core::TaskNode {
 public:
 
-    SignalIn d_signal;
+    SignalIn<core::RTEvent> d_signal;
     DataLinkOut<BaseDataSofaContext> d_simulation;
 
     SofaAnimate()
