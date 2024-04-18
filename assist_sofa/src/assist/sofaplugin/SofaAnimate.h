@@ -14,7 +14,7 @@ namespace assist::sofaplugin {
 class SofaAnimate : public core::TaskNode {
 public:
 
-    SignalIn<core::RTEvent> d_signal;
+    SignalIn<core::TaskEvent_Any> d_signal;
     DataLinkOut<BaseDataSofaContext> d_simulation;
 
     SofaAnimate()
