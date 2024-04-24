@@ -16,11 +16,15 @@ public:
 
     SignalIn<core::TaskEvent_Any> d_signal;
     DataLinkOut<BaseDataSofaContext> d_simulation;
+    DataOut<unsigned int> d_nbSteps;
 
     SofaAnimate()
     : d_signal(initLink(&d_signal, "signal","Simulation data"))
     , d_simulation(initLink(&d_simulation, "root","Simulation data"))
+    , d_nbSteps(initData(&d_nbSteps, "steps","Number of performed simulation steps"))
     {
+        d_nbSteps.addFlag(core::BaseParameter::NO_SAVE);
+
         installTask("execute", std::bind(&SofaAnimate::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
         .addInputs(core::TaskInput_OnAnyEvent::create({&d_signal}))
@@ -29,6 +33,10 @@ public:
 
     ~SofaAnimate() {
         stop();
+    }
+
+    void init() {
+        d_nbSteps.setValue(0);
     }
 
     virtual void execute(core::TaskEvent *) {
@@ -46,12 +54,14 @@ public:
 
         sofa::simulation::node::animate(d_simulation.getValue().getRoot(),
                                         d_simulation.getValue().getRoot()->getDt());
+
+        unsigned int nbSteps = d_nbSteps.getValue();
+        d_nbSteps.setValue(nbSteps + 1);
     }
 
     void stop() {
         core::helper::Scheduler::removeScheduler(this);
     }
-
 
 };
 
