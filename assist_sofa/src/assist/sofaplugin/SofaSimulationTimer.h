@@ -5,10 +5,15 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/Vec.h>
+#include <assist/core/model/TaskEvent.h>
 
 
 
 namespace assist::sofaplugin {
+
+class ExtractEvent : public core::TaskEvent {};
+class ExportEvent : public core::TaskEvent {};
+
 
 class SofaSimulationTimer : public core::TaskNode {
 public:
@@ -18,10 +23,15 @@ public:
     core::DataLinkIn<unsigned int> d_timeStep;
     core::Params<Vec2u> p_stepRange;
 
+    SignalOut<ExtractEvent> ev_extractData;
+    SignalOut<ExportEvent> ev_exportData;
+
 
     SofaSimulationTimer()
     : d_timeStep(initLink(&d_timeStep, "timeStep","Time step of the simulation"))
     , p_stepRange(initParams(&p_stepRange, "stepRange","Simulation step range data"))
+    , ev_extractData(initSignal(&ev_extractData, "extractData","Signal to recover data from the simulation"))
+    , ev_exportData(initSignal(&ev_exportData, "exportData","Signal to export data after its recovery"))
     {
         installTask("changeTimerActivity", std::bind(&SofaSimulationTimer::changeTimerActivity,this))
         .addRequirements(core::TaskRequirement_Connected::create({&d_timeStep}))
@@ -43,10 +53,10 @@ public:
     }
 
     void checkOrder() {
-        std::cout << "inside checkOrder" << std::endl;
+//        std::cout << "inside checkOrder" << std::endl;
         Vec2u stepRange = p_stepRange.getValue();
 
-        std::cout << "stepRange : " << stepRange << std::endl;
+//        std::cout << "stepRange : " << stepRange << std::endl;
 
         if (stepRange.size() == 0) {
             m_validRange = false;
@@ -75,13 +85,13 @@ public:
 
 
     void changeTimerActivity() {
-        std::cout << "inside changeTimerActivity" << std::endl;
+//        std::cout << "inside changeTimerActivity" << std::endl;
         if (!m_validRange) return;
 
         unsigned int timeStep = d_timeStep.getValue();
 
-        std::cout << "m_min : " << m_min << "    m_max : " << m_max << std::endl;
-        std::cout << "m_activationState : " << m_activationState << "     timeStep : " << timeStep << std::endl;
+//        std::cout << "m_min : " << m_min << "    m_max : " << m_max << std::endl;
+//        std::cout << "m_activationState : " << m_activationState << "     timeStep : " << timeStep << std::endl;
 
         if ((timeStep >= m_min) && (timeStep <= m_max)) {
             if (m_activationState == 0) {
@@ -103,9 +113,16 @@ public:
                 const assist::core::helper::AdvancedTimer::TimerRecord & records = it->second;
                 records.desactivate();
                 m_activationState = 0;
+                ev_exportData.notify_event();
             }
         }
+
+        if (m_activationState) {
+            ev_extractData.notify_event();
+        }
     }
+
+
 
 
 private:
