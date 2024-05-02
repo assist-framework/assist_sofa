@@ -6,6 +6,7 @@
 #include <assist/core/type/vector.h>
 #include <Eigen/Core>
 #include <assist/core/factory/TypeConvFactory.h>
+#include <assist/core/type/FileName.h>
 
 
 namespace assist::sofaplugin {
@@ -410,6 +411,17 @@ void toSofa(const std::vector<std::vector<double>>  &vector,  sofa::type::vector
 }
 
 
+template<>
+void fromSofa(core::Filename & d_flow, const std::string & d_sofa) {
+    d_flow.setPath(d_sofa);
+}
+
+template<>
+void toSofa(const core::Filename & d_flow, std::string & d_sofa) {
+    d_sofa = d_flow.getPath();
+}
+
+
 int regSofaConv = RegisterSofaTypeConversion()
 .add<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
 .add<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
@@ -435,5 +447,6 @@ int regSofaConv = RegisterSofaTypeConversion()
 .add<std::vector<Vec2i>, sofa::type::vector<sofa::type::Vec2i>>()
 .add<std::vector<Vec3i>, sofa::type::vector<sofa::type::Vec3i>>()
 .add<Eigen::VectorXd, sofa::type::vector<double>>()
+.add<core::Filename, std::string>()
 ;
 }

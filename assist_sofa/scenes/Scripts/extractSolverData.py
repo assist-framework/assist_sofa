@@ -15,7 +15,7 @@ def extractSolverData(cst,it):
 
 
 
-def exportSolverData():
+def exportSolverData(filename):
     global vec_cst, vec_it
 
     print("vec_cst : ", len(vec_cst), "    vec_it : ", len(vec_it),"\n")
@@ -30,7 +30,7 @@ def exportSolverData():
 
 
     f = open('SolverData.txt','a')
-    simuData=['Number of Constraints : ']
+    simuData=['Launched scene : ', str(filename), '\n', 'Number of Constraints : ']
     f.writelines(simuData)
     f.write('\n')
 
