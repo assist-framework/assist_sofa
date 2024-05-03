@@ -4,7 +4,7 @@ import os
 
 #exec(open('../../../../../../../gitlab.inria.fr/specular/sofa-scene/colliding-organs/xml/Exported_Stats.py').read())
 
-path = '../../../../../../../gitlab.inria.fr/specular/sofa-scene/colliding-organs/xml/Exported_Stats_'
+path = '../Data/Exported_Stats_'
 options=['MOR','asyncPrecond','asyncPrecond_IsoDOFs','asyncPrecond_IsoDOFs_MOR']
 #labels_list=[labels_MOR, labels_asyncPrecond, labels_asyncPrecond_IsoDOFs, labels_asyncPrecond_IsoDOFs_MOR]
 #data_list=[data_MOR, data_asyncPrecond, data_asyncPrecond_IsoDOFs, data_asyncPrecond_IsoDOFs_MOR]
@@ -13,11 +13,12 @@ for i in range(len(options)):
     path_file = path + options[i] + '.py'
     check_file = os.path.isfile(path_file)
 
-    print('checking file ', path_file,'\n')
+    print('checking file ', path_file)
 
     if (check_file):
         exec(open(path_file).read())
-        print('The file with option ', options[i], ' has been found !')
+        print('The file with option ', options[i], ' has been found !','\n')
+    print('\n')
 
 labels_list = []
 data_list = []
