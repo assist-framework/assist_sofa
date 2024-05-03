@@ -22,49 +22,58 @@ for i in range(len(options)):
 
 labels_list = []
 data_list = []
+steps_list = []
 activeOptions = []
 
 try: labels_MOR
 except NameError:
     labels_MOR = None
     data_MOR = None
+    steps_MOR = None
 else:
     labels_list.append(labels_MOR)
     data_list.append(data_MOR)
+    steps_list.append(steps_MOR)
     activeOptions.append(0)
 
 try: labels_asyncPrecond
 except NameError:
     labels_asyncPrecond = None
     data_asyncPrecond = None
+    steps_asyncPrecond = None
 else:
     labels_list.append(labels_asyncPrecond)
     data_list.append(data_asyncPrecond)
+    steps_list.append(steps_asyncPrecond)
     activeOptions.append(1)
 
 try: labels_asyncPrecond_IsoDOFs
 except NameError:
     labels_asyncPrecond_IsoDOFs = None
     data_asyncPrecond_IsoDOFs = None
+    steps_asyncPrecond_IsoDOFs = None
 else:
     labels_list.append(labels_asyncPrecond_IsoDOFs)
     data_list.append(data_asyncPrecond_IsoDOFs)
+    steps_list.append(steps_asyncPrecond_IsoDOFs)
     activeOptions.append(2)
 
 try: labels_asyncPrecond_IsoDOFs_MOR
 except NameError:
     labels_asyncPrecond_IsoDOFs_MOR = None
     data_asyncPrecond_IsoDOFs_MOR = None
+    steps_asyncPrecond_IsoDOFs_MOR = None
 else:
     labels_list.append(labels_asyncPrecond_IsoDOFs_MOR)
     data_list.append(data_asyncPrecond_IsoDOFs_MOR)
+    steps_list.append(steps_asyncPrecond_IsoDOFs_MOR)
     activeOptions.append(3)
 
 
 
-def plotData(labels,data):
+def plotData(labels,data,steps):
     for i in range(len(labels)):
-        x = [k for k in range(len(data[i]))]
+        x = steps[i]
         plt.plot(x, data[i], c=np.random.rand(3,), label=labels[i])
 
     plt.legend()
@@ -75,7 +84,7 @@ def dataPerLabel(label0):
     for i in range(len(labels_list)):
         for j in range(len(labels_list[i])):
             if (label0 == labels_list[i][j]):
-                x = [k for k in range(len(data_list[i][j]))]
+                x = steps_list[i][j]
                 plt.plot(x, data_list[i][j], c=np.random.rand(3,), label=options[activeOptions[i]])
 
 
