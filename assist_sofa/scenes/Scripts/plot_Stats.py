@@ -95,7 +95,7 @@ def dataPerLabel(label0):
 
                 for idx in range(len(x)):
                     f.write('(')
-                    f.write(str(idx))
+                    f.write(str(x[idx]))
                     f.write(',')
                     f.write(str(data_list[i][j][idx]))
                     f.write(')')
