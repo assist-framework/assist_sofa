@@ -218,7 +218,6 @@ public:
 
             if (core::Context::getRootContext()->isFreeId(id)) return id;
         }
-
         return core::Context::getRootContext()->getId(this);
     }
 
@@ -421,9 +420,45 @@ public:
 
     bool isFromSofa() { return m_from_sofa; }
 
-    inline void save_object(core::helper::TreeElement::SPtr component) override {
-        if (isFromSofa()) return;
+    inline void save_object(core::helper::TreeElement::SPtr component) override {        
+        if (isFromSofa()) {
+            //Work around to save only connection from and to sofa components
+            save_sofa_connection(component);
+            return;
+        }
         core::TaskNode::save_object(component);
+    }
+
+    void save_sofa_connection(core::helper::TreeElement::SPtr node) {        
+        assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
+
+        //Do input links
+        for (auto itd=getInputLinks().cbegin();itd!=getInputLinks().cend();itd++) {
+            auto d = (*itd);
+            d->save_connection(component);
+        }
+
+        //Do output links
+        for (auto itd=getOutputLinks().cbegin();itd!=getOutputLinks().cend();itd++) {
+            auto d = (*itd);
+            d->save_connection(component);
+        }
+
+        //Do output links
+        for (auto itd=getInOutputLinks().cbegin();itd!=getInOutputLinks().cend();itd++) {
+            auto d = (*itd);
+            d->save_connection(component);
+        }
+
+        for (unsigned i=0;i<component->childs().size();i++) {
+            assist::core::helper::TreeElement::SPtr e = component->childs()[i];
+            if (e->Value() == "Connection") {
+                // Add connection without parent
+                node->insertEndChild(e);
+            }
+        }
+
+
     }
 
 private://must be defined befor dataout
