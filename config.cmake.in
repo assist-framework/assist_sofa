@@ -5,4 +5,4 @@
 
 
 find_package(assist_core REQUIRED)
-find_package(SofaFramework REQUIRED)
+find_package(Sofa.Framework REQUIRED)
