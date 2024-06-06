@@ -422,6 +422,62 @@ void toSofa(const core::Filename & d_flow, std::string & d_sofa) {
 }
 
 
+template<>
+void fromSofa(Vec6d & d_flow, const sofa::type::vector<double> & d_sofa) {
+    d_flow.clear();
+    if (d_sofa.size() == 6){
+        for (unsigned i=0;i<6;i++){
+            d_flow[i] = d_sofa[i];
+        }
+    }
+}
+
+template<>
+void toSofa(const Vec6d & d_flow, sofa::type::vector<double> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0; i<6; i++){
+        d_sofa.push_back(d_flow[i]);
+    }
+}
+
+
+template<>
+void fromSofa(std::vector<double> & d_flow, const sofa::type::Vec6d & d_sofa) {
+    d_flow.clear();
+    for (unsigned i=0;i<6;i++){
+        d_flow.push_back(d_sofa[i]);
+    }
+}
+
+template<>
+void toSofa(const std::vector<double> & d_flow, sofa::type::Vec6d & d_sofa) {
+    d_sofa.clear();
+    if (d_flow.size() == 6){
+        for (unsigned i=0; i<6; i++){
+            d_sofa[i] = d_flow[i];
+        }
+    }
+}
+
+
+
+template<>
+void fromSofa(std::vector<float> & d_flow, const sofa::type::vector<double> & d_sofa) {
+    d_flow.clear();
+    for (unsigned i=0;i<d_sofa.size();i++)
+        d_flow.push_back((float)d_sofa[i]);
+}
+
+template<>
+void toSofa(const std::vector<float> & d_flow, sofa::type::vector<double> & d_sofa) {
+    d_sofa.clear();
+    for (unsigned i=0;i<d_flow.size();i++)
+        d_sofa.push_back((double)d_flow[i]);
+}
+
+
+
+
 int regSofaConv = RegisterSofaTypeConversion()
 .add<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
 .add<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
@@ -448,5 +504,8 @@ int regSofaConv = RegisterSofaTypeConversion()
 .add<std::vector<Vec3i>, sofa::type::vector<sofa::type::Vec3i>>()
 .add<Eigen::VectorXd, sofa::type::vector<double>>()
 .add<core::Filename, std::string>()
+.add<Vec6d, sofa::type::vector<double>>()
+.add<std::vector<double>, sofa::type::Vec6d>()
+.add<std::vector<float>, sofa::type::vector<double>>()
 ;
 }

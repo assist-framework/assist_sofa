@@ -46,7 +46,8 @@ public:
 //           return id;
 //       }
 
-       void save_connection(core::helper::TreeElement::SPtr root) {
+       void save_connection(core::helper::TreeElement::SPtr root) override {
+            std::cout << "SOFANODE_SAVE_CONNECTION"  << std::endl;
            if (m_node->isFromSofa()) return;
            assist::core::BaseDataLinkIn::save_connection(root);
        }
@@ -359,6 +360,23 @@ public:
         }
     }
 
+    inline void load_object(core::helper::TreeElement::SPtr node, std::vector<assist::core::ConnectionLoading::SPtr> & loading_connections) override{
+        std::cout << "SOFANODE _ LOAD OBJECT" << std::endl;
+        for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
+            if (it->first == "classname") continue;
+            else if (it->first == "template") continue;
+            else if (it->first == "id") continue;
+            else setAttribute(it->first,it->second);
+        }
+
+        for (unsigned i=0;i<node->childs().size();i++) {
+            assist::core::helper::TreeElement::SPtr e = node->childs()[i];
+
+            if (e->Value() == "Connection") {
+                loading_connections.push_back(assist::core::ConnectionLoading::create(getId(), e));
+            }
+        }
+    }
     inline void save_object(core::helper::TreeElement::SPtr component) override {
         if (isFromSofa()) return;
         core::TaskNode::save_object(component);
