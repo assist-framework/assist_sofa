@@ -24,22 +24,22 @@ extern void setCurRecords(type::vector<Record>* ptr);
 
 namespace assist::sofaplugin {
 
-static sofa::type::vector<sofa::helper::Record> s_sofa_recoords;
+static sofa::type::vector<sofa::helper::Record> s_sofa_records;
 static std::set<std::string> s_sofa_timer_name;
 static std::thread::id sofa_id = std::thread::id();
 
-static void insert_in_recods(std::vector<assist::core::helper::AdvancedTimer::Record> & records,const assist::core::helper::AdvancedTimer::Time_t & start,
+static void insert_in_records(std::vector<assist::core::helper::AdvancedTimer::Record> & records,const assist::core::helper::AdvancedTimer::Time_t & start,
                              assist::core::helper::AdvancedTimer::RecordType type, const std::string & name, long time_sofa,unsigned level,double d) {
 
-    long start_value_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::time_point_cast<std::chrono::milliseconds>(start).time_since_epoch()).count();
-    long ell = time_sofa - start_value_ms;
+    long start_value_us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::time_point_cast<std::chrono::microseconds>(start).time_since_epoch()).count();
+    long ell = time_sofa - start_value_us;
 
     int i = records.size();
     records.resize(i+1);
 
     while (i>=1) {
-        long value_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::time_point_cast<std::chrono::milliseconds>(records[i].start_time).time_since_epoch()).count();
-        if (value_ms<ell) break;
+        long value_us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::time_point_cast<std::chrono::microseconds>(records[i].start_time).time_since_epoch()).count();
+        if (value_us<ell) break;
         records[i] = records[i-1];
         i--;
     }
@@ -55,11 +55,11 @@ static void insert_in_recods(std::vector<assist::core::helper::AdvancedTimer::Re
     records[i].level = level;
     records[i].valid = (type == assist::core::helper::AdvancedTimer::TIMER) ? false : true;
     records[i].data = d;
-    records[i].start_time = start + std::chrono::milliseconds(ell);
+    records[i].start_time = start + std::chrono::microseconds(ell);
     records[i].end_time = records[i].start_time;
 }
 
-static void close_begin_in_recods(std::vector<assist::core::helper::AdvancedTimer::Record> & records,const assist::core::helper::AdvancedTimer::Time_t & start,
+static void close_begin_in_records(std::vector<assist::core::helper::AdvancedTimer::Record> & records,const assist::core::helper::AdvancedTimer::Time_t & start,
                                   const std::string & name, long time_sofa) {
 
     int i = records.size()-1;
@@ -68,10 +68,10 @@ static void close_begin_in_recods(std::vector<assist::core::helper::AdvancedTime
             records[i].type == assist::core::helper::AdvancedTimer::TIMER &&
             records[i].valid == false) {
 
-            long start_value_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::time_point_cast<std::chrono::milliseconds>(start).time_since_epoch()).count();
-            long ell = time_sofa - start_value_ms;
+            long start_value_us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::time_point_cast<std::chrono::microseconds>(start).time_since_epoch()).count();
+            long ell = time_sofa - start_value_us;
 
-            records[i].end_time = start + std::chrono::milliseconds(ell);
+            records[i].end_time = start + std::chrono::microseconds(ell);
             records[i].valid = true;
             return;
         }
@@ -79,21 +79,21 @@ static void close_begin_in_recods(std::vector<assist::core::helper::AdvancedTime
     }
 }
 
-static void insert_in_recods(std::vector<assist::core::helper::AdvancedTimer::Record> & records_data,const assist::core::helper::AdvancedTimer::Time_t & start) {
+static void insert_in_records(std::vector<assist::core::helper::AdvancedTimer::Record> & records_data,const assist::core::helper::AdvancedTimer::Time_t & start) {
     unsigned level = 0;
-    for (unsigned i=0;i<s_sofa_recoords.size();i++) {
-        std::string name = sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(s_sofa_recoords[i].id);
+    for (unsigned i=0;i<s_sofa_records.size();i++) {
+        std::string name = sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(s_sofa_records[i].id);
 
-        if (s_sofa_recoords[i].type == sofa::helper::Record::RSTEP_BEGIN) {
-            insert_in_recods(records_data,start,assist::core::helper::AdvancedTimer::TIMER,
-                             name,s_sofa_recoords[i].time * 0.001,level,0.0);
+        if (s_sofa_records[i].type == sofa::helper::Record::RSTEP_BEGIN) {
+            insert_in_records(records_data,start,assist::core::helper::AdvancedTimer::TIMER,
+                             name,s_sofa_records[i].time,level,0.0);
             level++;
-        } else if (s_sofa_recoords[i].type == sofa::helper::Record::RSTEP_END) {
-            close_begin_in_recods(records_data,start,name,s_sofa_recoords[i].time * 0.001);
+        } else if (s_sofa_records[i].type == sofa::helper::Record::RSTEP_END) {
+            close_begin_in_records(records_data,start,name,s_sofa_records[i].time);
             level--;
-        } else if (s_sofa_recoords[i].type == sofa::helper::Record::RVAL_SET) {
-            insert_in_recods(records_data,start,assist::core::helper::AdvancedTimer::VALSET,
-                             name,s_sofa_recoords[i].time * 0.001,level,s_sofa_recoords[i].val);
+        } else if (s_sofa_records[i].type == sofa::helper::Record::RVAL_SET) {
+            insert_in_records(records_data,start,assist::core::helper::AdvancedTimer::VALSET,
+                             name,s_sofa_records[i].time,level,s_sofa_records[i].val);
         }
     }
 }
@@ -137,22 +137,22 @@ static void initPlugin(void) {
     assist::core::helper::AdvancedTimer::TimerRecord & records = assist::core::helper::AdvancedTimer::getRecords(sofa_id);
     records.setName("Sofa");
 
-    core::helper::Scheduler::addScheduler(&s_sofa_recoords, "SofaTimer", [](){
+    core::helper::Scheduler::addScheduler(&s_sofa_records, "SofaTimer", [](){
         if (! assist::core::helper::AdvancedTimer::isActivatedTimer()) return;
 
         assist::core::helper::AdvancedTimer::TimerRecord & records = assist::core::helper::AdvancedTimer::getRecords(sofa_id);
         if (! records.isActivated()) {
-            s_sofa_recoords.clear();
+            s_sofa_records.clear();
             sofa::helper::setCurRecords(NULL);
             return;
-        } else sofa::helper::setCurRecords(&s_sofa_recoords);
+        } else sofa::helper::setCurRecords(&s_sofa_records);
 
         std::vector<assist::core::helper::AdvancedTimer::Record> & records_data = records.getRecords(records.getIdWork());
         const assist::core::helper::AdvancedTimer::Time_t & start = records.getStartPeriod(records.getIdWork());
 
-        insert_in_recods(records_data,start);
+        insert_in_records(records_data,start);
 
-        s_sofa_recoords.clear();
+        s_sofa_records.clear();
     });
 
 
