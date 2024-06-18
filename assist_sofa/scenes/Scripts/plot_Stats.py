@@ -5,7 +5,7 @@ import os
 #exec(open('../../../../../../../gitlab.inria.fr/specular/sofa-scene/colliding-organs/xml/Exported_Stats.py').read())
 
 path = '../Data/Exported_Stats_'
-options=['MOR','asyncPrecond','asyncPrecond_IsoDOFs','asyncPrecond_IsoDOFs_MOR']
+options=['MOR','asyncPrecond','asyncPrecond_IsoDOFs','asyncPrecond_IsoDOFs_MOR','asyncPrecond_MOR']
 #labels_list=[labels_MOR, labels_asyncPrecond, labels_asyncPrecond_IsoDOFs, labels_asyncPrecond_IsoDOFs_MOR]
 #data_list=[data_MOR, data_asyncPrecond, data_asyncPrecond_IsoDOFs, data_asyncPrecond_IsoDOFs_MOR]
 
@@ -68,6 +68,17 @@ else:
     data_list.append(data_asyncPrecond_IsoDOFs_MOR)
     steps_list.append(steps_asyncPrecond_IsoDOFs_MOR)
     activeOptions.append(3)
+
+try: labels_asyncPrecond_MOR
+except NameError:
+    labels_asyncPrecond_MOR = None
+    data_asyncPrecond_MOR = None
+    steps_asyncPrecond_MOR = None
+else:
+    labels_list.append(labels_asyncPrecond_MOR)
+    data_list.append(data_asyncPrecond_MOR)
+    steps_list.append(steps_asyncPrecond_MOR)
+    activeOptions.append(4)
 
 
 
