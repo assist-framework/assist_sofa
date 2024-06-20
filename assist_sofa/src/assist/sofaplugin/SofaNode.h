@@ -47,7 +47,6 @@ public:
 //       }
 
        void save_connection(core::helper::TreeElement::SPtr root) override {
-            std::cout << "SOFANODE_SAVE_CONNECTION"  << std::endl;
            if (m_node->isFromSofa()) return;
            assist::core::BaseDataLinkIn::save_connection(root);
        }
