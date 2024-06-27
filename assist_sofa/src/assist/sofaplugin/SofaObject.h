@@ -168,12 +168,12 @@ public:
 //        .addInputs(core::TaskInput_OnConnection::create({&d_sofa_object}))
 //        ;
 
-//        for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
-//            auto data = *it;
-//            core::BaseParameter::BaseInitParams initParam(data->getName(), data->getHelp(), this);
-//            SofaParam::SPtr param(new SofaParam(initParam,data));
-//            m_sofa_params.insert(param);
-//        }
+        for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
+            auto data = *it;
+            if (data->getName() == "name") continue;
+            if (data->getName() == "printLog") continue;
+            addParams(data);
+        }
     }
 
 //    void context_connection(core::TaskEvent * ) {
@@ -252,53 +252,58 @@ public:
         return m_sofa_reference.get();
     }
 
-    SofaLink::SPtr addLink(const std::string & name) {
-        for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
-            if ((*it)->getName()==name) return *it;
-        }
+//    SofaLink::SPtr addLink(const std::string & name) {
+//        for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
+//            if ((*it)->getName()==name) return *it;
+//        }
 
-        sofa::core::objectmodel::BaseLink * link = getSofaLink(name);
-        if (link == NULL) {
-            serr << "Cannot create link with name " << name << sendl;
-            return NULL;
-        }
-        core::BaseParameter::BaseInitParams initParam(link->getName(), link->getHelp(), this);
-        SofaLink::SPtr param(new SofaLink(initParam,link));
-        m_sofa_link.insert(param);
+//        sofa::core::objectmodel::BaseLink * link = getSofaLink(name);
+//        if (link == NULL) {
+//            serr << "Cannot create link with name " << name << sendl;
+//            return NULL;
+//        }
+//        core::BaseParameter::BaseInitParams initParam(link->getName(), link->getHelp(), this);
+//        SofaLink::SPtr param(new SofaLink(initParam,link));
+//        m_sofa_link.insert(param);
 
-        return param;
+//        return param;
+//    }
+
+    void addParams(sofa::core::objectmodel::BaseData * data) {
+        SofaDataOut::SPtr dataout(new SofaDataOut(this,data));
+        m_assist_params.insert(dataout);
     }
 
-    SofaDataOut::SPtr addDataout(const std::string & name) {
-        for (auto it=m_assist_dataout.cbegin();it!=m_assist_dataout.cend();it++) {
-            if ((*it)->getName()==name) return *it;
-        }
-        sofa::core::objectmodel::BaseData * data = getSofaData(name);
-        if (data == NULL) {
-            serr << "Cannot create data with name " << name << sendl;
-            return NULL;
-        }
-        core::BaseParameter::BaseInitParams initLink(data->getName(), data->getHelp(), this);
-        SofaDataOut::SPtr dataout(new SofaDataOut(initLink,data));
-        m_assist_dataout.insert(dataout);
+//    SofaDataOut::SPtr addDataout(const std::string & name) {
+//        for (auto it=m_assist_dataout.cbegin();it!=m_assist_dataout.cend();it++) {
+//            if ((*it)->getName()==name) return *it;
+//        }
+//        sofa::core::objectmodel::BaseData * data = getSofaData(name);
+//        if (data == NULL) {
+//            serr << "Cannot create data with name " << name << sendl;
+//            return NULL;
+//        }
+//        core::BaseParameter::BaseInitParams initLink(data->getName(), data->getHelp(), this);
+//        SofaDataOut::SPtr dataout(new SofaDataOut(initLink,data));
+//        m_assist_dataout.insert(dataout);
 
-        return dataout;
-    }
+//        return dataout;
+//    }
 
-    SofaDataLinkIn::SPtr addLinkin(const std::string & name) {
-        for (auto it=m_assist_linkin.cbegin();it!=m_assist_linkin.cend();it++) {
-            if ((*it)->getName()==name) return *it;
-        }
-        sofa::core::objectmodel::BaseData * data = getSofaData(name);
-        if (data == NULL) {
-            serr << "Cannot create data with name " << name << sendl;
-            return NULL;
-        }
-        core::BaseLink::InitLink initLink(data->getName(), data->getHelp(), this);
-        SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(this,initLink,data));
-        m_assist_linkin.insert(datain);
-        return datain;
-    }
+//    SofaDataLinkIn::SPtr addLinkin(const std::string & name) {
+//        for (auto it=m_assist_linkin.cbegin();it!=m_assist_linkin.cend();it++) {
+//            if ((*it)->getName()==name) return *it;
+//        }
+//        sofa::core::objectmodel::BaseData * data = getSofaData(name);
+//        if (data == NULL) {
+//            serr << "Cannot create data with name " << name << sendl;
+//            return NULL;
+//        }
+//        core::BaseLink::InitLink initLink(data->getName(), data->getHelp(), this);
+//        SofaDataLinkIn::SPtr datain(new SofaDataLinkIn(this,initLink,data));
+//        m_assist_linkin.insert(datain);
+//        return datain;
+//    }
 
     sofa::core::objectmodel::BaseData * getSofaData(const std::string & name) {
         for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
@@ -329,23 +334,23 @@ public:
         }
 
         if (setSofaParam(name,value)) return;
-        if (setSofaLink(name,value)) return;
+//        if (setSofaLink(name,value)) return;
 
 //        serr << "Error data = '" << name << "' does not exist nor in sofa nor in assist" << sendl;
     }
 
 
-    core::BaseDataLinkIn::WPtr getInputLink(const std::string & name) override {
-        auto assist_link = TaskNode::getInputLink(name);
-        if (assist_link.lock()) return assist_link;
-        return addLinkin(name);
-    }
+//    core::BaseDataLinkIn::WPtr getInputLink(const std::string & name) override {
+//        auto assist_link = TaskNode::getInputLink(name);
+//        if (assist_link.lock()) return assist_link;
+//        return addLinkin(name);
+//    }
 
-    core::BaseParameter::WPtr getParam(const std::string & name) override {
-        auto assist_link = TaskNode::getParam(name);
-        if (assist_link.lock()) return assist_link;
-        return addDataout(name);
-    }
+//    core::BaseParameter::WPtr getParam(const std::string & name) override {
+//        auto assist_link = TaskNode::getParam(name);
+//        if (assist_link.lock()) return assist_link;
+//        return addDataout(name);
+//    }
 
     bool setSofaParam(const std::string & name, const std::string & value) {
         //If it's not a known parameter seach in sofa
@@ -356,67 +361,67 @@ public:
         return true;
     }
 
-    bool setSofaLink(const std::string & name, const std::string & value) {
-        //If it's not a known parameter seach in sofa
-        auto * data = getSofaData(name);
-        if (data == NULL) return false;
+//    bool setSofaLink(const std::string & name, const std::string & value) {
+//        //If it's not a known parameter seach in sofa
+//        auto * data = getSofaData(name);
+//        if (data == NULL) return false;
 
-        SofaLink::SPtr link = addLink(name);
-        if (link) {
-            link->setValueString(value.c_str());
-            return true;
-        }
-        return false;
-    }
+//        SofaLink::SPtr link = addLink(name);
+//        if (link) {
+//            link->setValueString(value.c_str());
+//            return true;
+//        }
+//        return false;
+//    }
 
-    bool containsLink(const std::string & str) const {
-        for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
-            if ((*it)->getName() == str) return true;
-        }
-        return false;
-    }
+//    bool containsLink(const std::string & str) const {
+//        for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
+//            if ((*it)->getName() == str) return true;
+//        }
+//        return false;
+//    }
 
-    bool containsDataout(const std::string & str) const {
-        for (auto it=m_assist_dataout.cbegin();it!=m_assist_dataout.cend();it++) {
-            if ((*it)->getName() == str) return true;
-        }
-        return false;
-    }
+//    bool containsDataout(const std::string & str) const {
+//        for (auto it=m_assist_dataout.cbegin();it!=m_assist_dataout.cend();it++) {
+//            if ((*it)->getName() == str) return true;
+//        }
+//        return false;
+//    }
 
-    bool containsLinkin(const std::string & str) const {
-        for (auto it=m_assist_linkin.cbegin();it!=m_assist_linkin.cend();it++) {
-            if ((*it)->getName() == str) return true;
-        }
-        return false;
-    }
+//    bool containsLinkin(const std::string & str) const {
+//        for (auto it=m_assist_linkin.cbegin();it!=m_assist_linkin.cend();it++) {
+//            if ((*it)->getName() == str) return true;
+//        }
+//        return false;
+//    }
 
-    void delLink(const std::string & name) {
-        for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
-            if ((*it)->getName() == name) {
-                m_sofa_link.erase(it);
-                return;
-            }
-        }
-    }
+//    void delLink(const std::string & name) {
+//        for (auto it=m_sofa_link.cbegin();it!=m_sofa_link.cend();it++) {
+//            if ((*it)->getName() == name) {
+//                m_sofa_link.erase(it);
+//                return;
+//            }
+//        }
+//    }
 
-    void delDataout(const std::string & name) {
-        for (auto it=m_assist_dataout.cbegin();it!=m_assist_dataout.cend();it++) {
-            if ((*it)->getName() == name) {
-                m_assist_dataout.erase(it);
-                return;
-            }
-        }
-    }
+//    void delDataout(const std::string & name) {
+//        for (auto it=m_assist_dataout.cbegin();it!=m_assist_dataout.cend();it++) {
+//            if ((*it)->getName() == name) {
+//                m_assist_dataout.erase(it);
+//                return;
+//            }
+//        }
+//    }
 
 
-    void delLinkin(const std::string & name) {
-        for (auto it=m_assist_linkin.cbegin();it!=m_assist_linkin.cend();it++) {
-            if ((*it)->getName() == name){
-                m_assist_linkin.erase(it);
-                return;
-            }
-        }
-    }
+//    void delLinkin(const std::string & name) {
+//        for (auto it=m_assist_linkin.cbegin();it!=m_assist_linkin.cend();it++) {
+//            if ((*it)->getName() == name){
+//                m_assist_linkin.erase(it);
+//                return;
+//            }
+//        }
+//    }
 
     bool isFromSofa() { return m_from_sofa; }
 
@@ -465,9 +470,10 @@ private://must be defined befor dataout
     sofa::core::objectmodel::BaseObject::SPtr m_sofa_reference;
     sofa::core::objectmodel::BaseObject* m_sofa_pointer;
 
-    std::set<SofaLink::SPtr> m_sofa_link;
-    std::set<SofaDataOut::SPtr> m_assist_dataout;
-    std::set<SofaDataLinkIn::SPtr> m_assist_linkin;
+//    std::set<SofaLink::SPtr> m_sofa_link;
+    std::set<SofaDataOut::SPtr> m_assist_params;
+
+//    std::set<SofaDataLinkIn::SPtr> m_assist_linkin;
     bool m_deleting,m_from_sofa;
 
     core::helper::TreeElement::SPtr m_shared_loaded;
