@@ -100,6 +100,7 @@ public:
     }
 
     BaseDataContainer * getLinked() const override {
+        std::cout << "GET LINKED" << std::endl;
         if (! m_data->parentData.isSet()) return NULL;
 
         // A SofaDataOut is added as output of the parent data
@@ -108,7 +109,10 @@ public:
 
         //target is the pointer of the parent data
         sofa::core::objectmodel::BaseData * target = m_data->parentData.getTarget();
+        std::cout << "PARENT SET out:" << target->getOutputs().size() << std::endl;
         for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
+            std::cout << typeid(*it).name() << std::endl;
+
             if (SofaDataOut * c = dynamic_cast<SofaDataOut *>(*it)) {
                 return c;
             }
@@ -117,13 +121,20 @@ public:
         return NULL;
     }
 
-    bool isConnected() const override { return false; }
+    bool isConnected() const override {
+        std::cout << "IC CO = " << m_data->parentData.isSet() << std::endl;
+        return m_data->parentData.isSet();
+    }
 
     void doConnect(BaseDataContainer * l) override {
         if (l==NULL) return;
 
+        std::cout << "SET PARENT " << l->getName() << " " << l->getTypeInfo().name() << std::endl;
+
+
         if (SofaDataOut * sofa = dynamic_cast<SofaDataOut*>(l)) {
 //            m_assist_data.disconnect();
+            std::cout << "CASRT OK " << std::endl;
             m_data->setParent(sofa->getData());
         }
     }
