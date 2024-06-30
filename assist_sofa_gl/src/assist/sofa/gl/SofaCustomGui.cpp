@@ -1,9 +1,8 @@
 #include <assist/sofa/gl/SofaCustomGui.h>
-#include <assist/gl/GLRenderingMenuFactory.h>
+#include <assist/gl/GLMenu.h>
 
 namespace assist::sofaplugin {
 
-int SofaCustomGuiClass = gl::GLRenderingMenuFactory::RegisterClass()
-.add<SofaCustomGui>();
+int SofaCustomGuiClass = gl::GLMenu::addMenu<SofaCustomGui>();
 
 }

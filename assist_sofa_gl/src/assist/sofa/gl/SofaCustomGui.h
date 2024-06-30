@@ -5,7 +5,7 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/Context.h>
 #include <assist/gl/GLContext.h>
-#include <assist/gl/GLRenderingMenuFactory.h>
+#include <assist/gl/GLMenu.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/gl/GLRenderingFrame.h>
 #include <assist/gl/interaction/InteractionFactory.h>
@@ -15,7 +15,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaCustomGui : public gl::LeftPaneGLMenu {
+class SofaCustomGui : public gl::BaseMenuGL {
 public:
 
     SofaCustomGui()
