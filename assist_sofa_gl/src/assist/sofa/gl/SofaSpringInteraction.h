@@ -20,73 +20,59 @@
 
 namespace assist::sofaplugin {
 
-class SofaSpringInteraction : public gl::BaseInteraction {
+class SofaSpringInteraction : public gl::BaseInteraction, public core::ParametricContainer {
 public:
 
+    std::string getClassName() const { return "SofaSpring"; }
+
+    const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const { return getParams(); }
+
     void mouseLeftPressed(int x, int y) override {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
-            auto root = getRoot();
-            if(root) {
-                MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
-                interaction->findFF();
-                update_picking_org(interaction, x, y);
-                interaction->add_picking_to_sofa();
-            }
-        } else if (getContext()->getCamera()) {
-            getContext()->getCamera()->mouseLeftPressed(x,y);
+        auto root = getRoot();
+        if(root) {
+            MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
+            interaction->findFF();
+            update_picking_org(interaction, x, y);
+            interaction->add_picking_to_sofa();
         }
     }
 
-    void mouseRightPressed(int x, int y) override {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+    void mouseRightPressed(int /*x*/, int /*y*/) override {
 //        m_mouse_forcefield->removeFromSofa();
-
-        } else if (getContext()->getCamera()) {
-            getContext()->getCamera()->mouseRightPressed(x,y);
-        }
     }
 
     void mouseLeftReleased() override {
         auto root = getRoot();
         if(root) {
             MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
-            if (interaction->hasPickedState()) interaction->removeFromSofa();
-            else getContext()->getCamera()->mouseLeftReleased();
+            if (interaction->hasPickedState())
+                interaction->removeFromSofa();
+
         }
     }
 
     void mouseRightReleased() override {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
-
-        } else if (getContext()->getCamera()) {
-            getContext()->getCamera()->mouseRightReleased();
-        }
     }
 
     void mouseMoveEvent(int x, int y) override {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
-            auto root = getRoot();
-            if(root) {
-                MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
-                update_picking_org(interaction, x,y);
-            }
-        } else if (getContext()->getCamera()) {
-            getContext()->getCamera()->mouseMoveEvent(x,y);
+        auto root = getRoot();
+        if(root) {
+            MouseSofaInteraction::SPtr interaction = getRoot()->internalData().get_or_create<MouseSofaInteraction>();
+            update_picking_org(interaction, x,y);
         }
     }
 
-    virtual void wheelEvent(double delta,bool ctrlPressed) {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
-
-        } else if (getContext()->getCamera()) {
-            getContext()->getCamera()->wheelEvent(delta,ctrlPressed);
-        }
-    }
+    void wheelEvent(double ,bool ) override {}
 
     void update_picking_org(MouseSofaInteraction::SPtr interaction, int x, int y) {
-        Mat4x4d viewmatrix(getContext()->getCamera()->getModelViewMatrix());
-        Mat4x4d projmatrix(getContext()->getCamera()->getProjectionMatrix());
-        GLint * viewport = getContext()->getCamera()->getViewPort();
+        Mat4x4d viewmatrix;
+        Mat4x4d projmatrix;
+        GLint viewport[4];
+
+
+        glGetDoublev(GL_PROJECTION_MATRIX, projmatrix.data());
+        glGetDoublev(GL_MODELVIEW_MATRIX, viewmatrix.data());
+        glGetIntegerv( GL_VIEWPORT, viewport );
 
         interaction->update_picking_org(x, y,viewport[2],viewport[3],viewmatrix,projmatrix);
     }
