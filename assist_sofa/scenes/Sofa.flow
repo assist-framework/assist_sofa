@@ -2,13 +2,8 @@
 <Node>
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_sofa" />
-
-    <!--Data-->
-    <DataNode classname="SofaRoot" filename="Sofa.scn" id="94849867967912" name="SofaRoot3" namespace="assist::sofaplugin" saveValue="1" sofa_path="" />
-
-    <!--Tasks-->
-    <SofaAnimate id="140239061719552" name="SofaAnimate3" namespace="assist::sofaplugin" printLog="0" />
-
-    <!--Connections-->
-    <Connection dst_id="94849867967912" dst_type="data" src_id="140239061719552" src_pin="root" src_type="out" />
+    <DataNode classname="SofaRoot" filename="Sofa.scn" id="94849867967912" name="SofaRoot3" namespace="assist::sofaplugin" />
+    <SofaAnimate id="140239061719552" name="SofaAnimate3" namespace="assist::sofaplugin">
+        <Connection dst_id="94849867967912" dst_type="data" src_id="140239061719552" src_pin="root" src_type="out" />
+    </SofaAnimate>
 </Node>

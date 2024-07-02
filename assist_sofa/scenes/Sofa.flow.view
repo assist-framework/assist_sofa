@@ -1,111 +1,217 @@
 <?xml version="1.0" ?>
 <Node>
+    <CustomGui>
+        <NodeView borderWidth="1.5" data_color="0.4 0.08 0.08 0.9" group_color="0.18 0.4 0.08 0.9" id="102182845409360" name="NodeView102182845409360" nodeRounding="12" resizePadding="4" selectionWidth="3" task_color="0.15 0.15 0.15 0.9" viewLocation="896.248 891.169 2026.91 1537.84" />
+        <GLRenderingFrame id="93825015126928" name="GLRenderingFrame93825015126928" />
+    </CustomGui>
+    <GlfwBackend>
+        <ExternalWindow frequency="25" h="1021" id="93824992371560 102182845409360 93825015126928" name="Assist blueprint" w="1920" x="1920" y="29" />
+    </GlfwBackend>
     <Context>
-        <CustomGuiContext window="">
-            <ShowStats ellapsed="1000" filer="" name="ShowStats94513302869360" window="Blender" />
-            <GLRenderingFrame backgroundColor="1 1 1" camera="AbsoluteCamera" interaction="SofaSpringInteraction" menu="SofaCustomGui" name="GLRenderingFrame93825021417792" renderingSize="Full-size" selectionWidth="200" window="Blender">
-                <Camera fovy="40" orientation="-0.178043 -0.00492009 -0.000890224 0.98401" position="1.05212 1.93794 15.4969" show="1" />
-            </GLRenderingFrame>
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView140144673955840" nodeRounding="12" resizePadding="4" selectionWidth="200" task_color="0.156863 0.156863 0.156863 1" viewLocation="-1563.31 -940.389 1674.48 1110.82" window="Blender" />
-            <ExternalWindow frequency="25" h="720" name="Blender" w="1280" x="269" y="114" />
-        </CustomGuiContext>
-        <LeftPane drawnItems="Context, SofaGui94021576940912, SofaGui, Context" width="277" />
-        <PopUp drawnItems="" />
-        <MainView drawnItems="NodeView, GLRender" width="1795" />
-        <RightPane drawnItems="SelectionInsight94082340781152, SelectionInsight" />
-        <GuiLocation viewLocation="-4041.72 -493.045 -2253.11 847.003" />
-        <TimerScheduler printLog="0" timeIntegration="1000" />
+        <Node class="SofaRoot" id="94849867967912">
+            <ParamExportIn />
+            <DataNodeGui position="-1306 252" size="63 32" tag="" />
+            <ParamExportOut />
+        </Node>
+        <Node class="SofaAnimate" id="140239061719552">
+            <NodeTaskGui position="-1709 520" size="177 141" tag="" />
+            <Params name="steps">
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="Hexa2TetraTopologicalMapping" id="1411068772658321472">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="-356 -456" size="203 64" tag="" />
+        </Node>
+        <Node class="BoxROI" id="1735485077036326538">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="1209 1432" size="219 176" tag="" />
+            <Params name="position">
+                <ParamExportIn />
+            </Params>
+            <Params name="edges">
+                <ParamExportIn />
+            </Params>
+            <Params name="triangles">
+                <ParamExportIn />
+            </Params>
+            <Params name="tetrahedra">
+                <ParamExportIn />
+            </Params>
+            <Params name="indices">
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="RegularGridTopology" id="1790977918527393613">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="-420 232" size="184 64" tag="" />
+            <Params name="position">
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="IdentityMapping" id="1985092181079568713">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="990 3224" size="128 64" tag="" />
+        </Node>
+        <Node class="FixedProjectiveConstraint" id="3122150494862994659">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="1564 1192" size="182 92" tag="" />
+            <Params name="indices">
+                <ParamExportIn />
+            </Params>
+        </Node>
+        <Node class="DiagonalMass" id="3813738792615862923">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="572 1832" size="128 64" tag="" />
+        </Node>
+        <Node class="TetrahedronFEMForceField" id="4323007174103847343">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="508 2008" size="168 64" tag="" />
+        </Node>
+        <Node class="TriangleSetTopologyModifier" id="7925892055174068361">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="1166 3112" size="189 64" tag="" />
+        </Node>
+        <Node class="Tetra2TriangleTopologicalMapping" id="8931950964794684164">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="958 3016" size="231 64" tag="" />
+        </Node>
+        <Node class="TetrahedronSetTopologyModifier" id="10918604059032348643">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="-116 -200" size="210 64" tag="" />
+        </Node>
+        <Node class="Node" id="11418101747101535756">
+            <NodeTaskGui position="-141 1480" size="177 64" tag="" />
+            <Params name="context">
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="CGLinearSolver" id="12698917566225850389">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="435 1656" size="128 64" tag="" />
+        </Node>
+        <Node class="OglModel" id="13130499332575466929">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="1486 2480" size="163 148" tag="" />
+            <Params name="position">
+                <ParamExportIn />
+            </Params>
+            <Params name="edges">
+                <ParamExportIn />
+            </Params>
+            <Params name="triangles">
+                <ParamExportIn />
+            </Params>
+        </Node>
+        <Node class="TetrahedronSetTopologyContainer" id="13583413163776342975">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="-61 176" size="289 288" tag="" />
+            <Params name="filename">
+                <ParamExportOut />
+            </Params>
+            <Params name="position">
+                <ParamExportIn />
+                <ParamExportOut />
+            </Params>
+            <Params name="checkTopology">
+                <ParamExportOut />
+            </Params>
+            <Params name="nbPoints">
+                <ParamExportOut />
+            </Params>
+            <Params name="edges">
+                <ParamExportOut />
+            </Params>
+            <Params name="checkConnexity">
+                <ParamExportOut />
+            </Params>
+            <Params name="triangles">
+                <ParamExportOut />
+            </Params>
+            <Params name="createTriangleArray">
+                <ParamExportOut />
+            </Params>
+            <Params name="tetrahedra">
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="DefaultAnimationLoop" id="13601566428910047443">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="-1060 264" size="147 64" tag="" />
+        </Node>
+        <Node class="MechanicalObject" id="13891825996069047495">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="787 1624" size="219 64" tag="" />
+            <Params name="rest_position">
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="Node" id="14384066550228639361">
+            <NodeTaskGui position="540 3128" size="177 64" tag="" />
+            <Params name="context">
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="TetrahedronSetTopologyContainer" id="15767307114329424262">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="508 884" size="303 316" tag="" />
+            <Params name="filename">
+                <ParamExportIn />
+            </Params>
+            <Params name="position">
+                <ParamExportIn />
+            </Params>
+            <Params name="checkTopology">
+                <ParamExportIn />
+            </Params>
+            <Params name="nbPoints">
+                <ParamExportIn />
+            </Params>
+            <Params name="edges">
+                <ParamExportIn />
+                <ParamExportOut />
+            </Params>
+            <Params name="checkConnexity">
+                <ParamExportIn />
+            </Params>
+            <Params name="triangles">
+                <ParamExportIn />
+                <ParamExportOut />
+            </Params>
+            <Params name="createTriangleArray">
+                <ParamExportIn />
+            </Params>
+            <Params name="tetrahedra">
+                <ParamExportIn />
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="EulerImplicitSolver" id="16873150398292139676">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="499 1304" size="140 64" tag="" />
+        </Node>
+        <Node class="Node" id="17376778554086919643">
+            <NodeTaskGui position="-685 -312" size="177 64" tag="" />
+            <Params name="context">
+                <ParamExportOut />
+            </Params>
+        </Node>
+        <Node class="DefaultVisualManagerLoop" id="17908158406528368870">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="-1012 120" size="175 64" tag="" />
+        </Node>
+        <Node class="TriangleSetTopologyContainer" id="18085168136011005623">
+            <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
+            <NodeTaskGui position="850 2744" size="196 120" tag="" />
+            <Params name="position">
+                <ParamExportOut />
+            </Params>
+            <Params name="edges">
+                <ParamExportOut />
+            </Params>
+            <Params name="triangles">
+                <ParamExportOut />
+            </Params>
+        </Node>
     </Context>
-    <DataNode id="94849867967912">
-        <DataNodeGui context="0" position="-720 828" size="192 349.782" />
-        <MouseSofaInteraction />
-    </DataNode>
-    <DefaultVisualManagerLoop id="17027596815391197978">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-4 610" />
-    </DefaultVisualManagerLoop>
-    <Node id="6691995621227714701">
-        <NodeTaskGui context="0" position="341 690" />
-    </Node>
-    <RegularGridTopology id="5410601229525218293">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="860 626" />
-    </RegularGridTopology>
-    <TetrahedronSetTopologyContainer id="12938950682418258359">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="700 114" />
-    </TetrahedronSetTopologyContainer>
-    <DefaultAnimationLoop id="1159264960057360596">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-196 466" />
-    </DefaultAnimationLoop>
-    <TetrahedronSetTopologyModifier id="794703278563067246">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="916 247" />
-    </TetrahedronSetTopologyModifier>
-    <Hexa2TetraTopologicalMapping id="9396574859621585610">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="899 409" />
-    </Hexa2TetraTopologicalMapping>
-    <Node id="18096507480554351718">
-        <NodeTaskGui context="0" position="-612 18" />
-    </Node>
-    <EulerImplicitSolver id="11625905033752525075">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-86.5305 -241.698" />
-    </EulerImplicitSolver>
-    <CGLinearSolver id="12635181340231529989">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-452 -347" />
-    </CGLinearSolver>
-    <TetrahedronSetTopologyContainer id="8358864004342186695">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-352 193" />
-    </TetrahedronSetTopologyContainer>
-    <MechanicalObject id="11930840870774125831">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-132 -126" />
-    </MechanicalObject>
-    <DiagonalMass id="16871410258637891795">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-246 -303" />
-    </DiagonalMass>
-    <TetrahedronFEMForceField id="17016945036685994888">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-15.9641 141" />
-    </TetrahedronFEMForceField>
-    <BoxROI id="11817384767113073572">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-130.535 -35.7364" />
-    </BoxROI>
-    <FixedConstraint id="7049162900171198634">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="-176 79" />
-    </FixedConstraint>
-    <Node id="16425673411921994800">
-        <NodeTaskGui context="0" position="37 -478" />
-    </Node>
-    <TriangleSetTopologyContainer id="17476013892703798107">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="444 -830" />
-    </TriangleSetTopologyContainer>
-    <TriangleSetTopologyModifier id="1520028574446333971">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="460 -430" />
-    </TriangleSetTopologyModifier>
-    <OglModel id="12329676785742721022">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="492 -702" />
-    </OglModel>
-    <Tetra2TriangleTopologicalMapping id="1973630403710218144">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="428 -542" />
-    </Tetra2TriangleTopologicalMapping>
-    <IdentityMapping id="15175351198575128619">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-        <NodeTaskGui context="0" position="572 -222" />
-    </IdentityMapping>
-    <SofaAnimate id="140239061719552">
-        <NodeTaskGui context="0" position="-992.526 697.317" />
-    </SofaAnimate>
 </Node>

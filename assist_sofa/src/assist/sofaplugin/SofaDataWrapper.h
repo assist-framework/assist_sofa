@@ -109,8 +109,6 @@ public:
         //target is the pointer of the parent data
         sofa::core::objectmodel::BaseData * target = m_data->parentData.getTarget();
         for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
-            std::cout << typeid(*it).name() << std::endl;
-
             if (SofaDataOut * c = dynamic_cast<SofaDataOut *>(*it)) {
                 return c;
             }
