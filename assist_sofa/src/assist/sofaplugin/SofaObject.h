@@ -12,6 +12,10 @@
 namespace assist::sofaplugin {
 
 class SofaObject : public core::TaskNode, public sofa::core::objectmodel::DDGNode {
+private:
+    sofa::core::objectmodel::BaseObject::SPtr m_sofa_reference;
+    sofa::core::objectmodel::BaseObject* m_sofa_pointer;
+
 public:
     typedef std::shared_ptr<SofaObject> SPtr;
     typedef std::weak_ptr<SofaObject> WPtr;
@@ -131,7 +135,6 @@ public:
         BaseDataSofaContext * m_link;
     };
 
-public:
     PinSofaObject d_sofa_object;
 
     SofaObject(sofa::core::objectmodel::BaseObject * obj)
@@ -155,8 +158,8 @@ public:
 //        std::cout << obj->getContext() << " " << obj->getContext()->getName() << " default=" << sofa::core::objectmodel::Context::getDefault() << std::endl;
 //        core::helper::BackTrace::dump();
 
-        setAssistName();
-        sofa::core::objectmodel::DDGNode::addInput(&getSofaObject()->name);
+        setAssistName(obj);
+        sofa::core::objectmodel::DDGNode::addInput(&obj->name);
 
 //        installTask("context_connection", std::bind(&SofaObject::context_connection,this,std::placeholders::_1))
 ////        .addRequirements(core::TaskRequirement_Connected::create({&d_sofa_object}))
@@ -223,7 +226,7 @@ public:
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
-        setAssistName();
+        setAssistName(getSofaObject());
         updateId();
     }
 
@@ -467,9 +470,6 @@ public:
     }
 
 private://must be defined befor dataout
-    sofa::core::objectmodel::BaseObject::SPtr m_sofa_reference;
-    sofa::core::objectmodel::BaseObject* m_sofa_pointer;
-
 //    std::set<SofaLink::SPtr> m_sofa_link;
     std::set<SofaDataOut::SPtr> m_assist_params;
 
@@ -484,7 +484,7 @@ private://must be defined befor dataout
         m_sofa_pointer = m_sofa_reference.get();
         m_sofa_reference = NULL;
 
-        setAssistName();
+        setAssistName(getSofaObject());
     }
 
     void takeReference() {
@@ -493,13 +493,13 @@ private://must be defined befor dataout
         m_sofa_reference = m_sofa_pointer;
         m_sofa_pointer = NULL;
 
-        setAssistName();
+        setAssistName(getSofaObject());
     }
 
-    void setAssistName() {
+    void setAssistName(sofa::core::objectmodel::BaseObject * sofa) {
 //        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
 //        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
-        d_name.setValue(getSofaObject()->getName());
+        d_name.setValue(sofa->getName());
 
         if (m_shared_loaded) {
             m_shared_loaded->setAttribute("name",this->getName());
