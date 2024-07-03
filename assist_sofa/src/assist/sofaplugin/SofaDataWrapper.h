@@ -169,7 +169,6 @@ public:
     BaseDataContainer * getLinked() const override {
         if (! m_data->parentData.isSet()) return NULL;
 
-
         if (m_link_assist) {
             return m_link_assist->getAssistData();
         }
