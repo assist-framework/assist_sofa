@@ -34,7 +34,7 @@ public:
         }
 
         virtual ~PinSofaObject() {
-            doDisconnect(NULL);
+            delDataInput(NULL);
 
             if (m_owner)
                 m_owner->unregisterInputLink(this);
@@ -60,15 +60,15 @@ public:
         }
 
 
-        bool canConnect(const std::type_info & l) {
-            return m_caster->canCast(l);
-        }
+        bool canAddInput(BaseConnectable * l) { return m_caster->canCast(l->getTypeInfo()); }
 
-        void doConnect(core::BaseDataContainer * l) override {
+        bool canAddOutput(BaseConnectable * ) { return false; }
+
+        void addDataInput(core::BaseDataContainer * l) override {
             if (l==NULL) return;
             if (m_link) {
                 if (m_link->getDataContainer() == l) return;
-                doDisconnect(m_link->getDataContainer());
+                delDataInput(m_link->getDataContainer());
             }
 
             BaseDataSofaContext * sofa_pin = NULL;
@@ -95,7 +95,9 @@ public:
             }
         }
 
-        void doDisconnect(core::BaseDataContainer * ) override {
+        void addDataOutput(core::BaseDataContainer * ) override {}
+
+        void delDataInput(core::BaseDataContainer * ) override {
             if (m_link) {
                 auto root = m_link->getRoot();
                 m_link->getDataContainer()->delListner(this);
@@ -113,7 +115,24 @@ public:
             }
         }
 
+        void getInput(std::vector<BaseConnectable *> & c) const override {
+            if (getLinked()) c.push_back(getLinked());
+        }
+
+        void getOutput(std::vector<BaseConnectable *> & ) const override {}
+
+        bool hasInput() const override { return getLinked() != NULL; }
+
+        bool hasOutput() const override { return false; }
+
+        void delDataOutput(core::BaseDataContainer * ) override {}
+
         bool isConnected() const override { return getLinked()!=NULL; }
+
+        void notify_deleted(BaseConnectable * l) override {
+            delInput(l);
+            delOutput(l);
+        }
 
         const std::type_info& getTypeInfo() const { return typeid(PinSofaObject);}
 

@@ -132,7 +132,9 @@ public:
 
         core::BaseDataContainer * getAssistData() { return m_assist_data; }
 
-        void notify_deleted(BaseConnectable *) override { m_owner->doDisconnect(); }
+        void notify_deleted(BaseConnectable *) override {
+            m_owner->delDataInput();
+        }
     private:
         SofaDataOut * m_owner;
         core::BaseDataContainer * m_assist_data;
@@ -154,8 +156,12 @@ public:
         m_data->addOutput(this);
     }
 
-    bool canConnect(const std::type_info & l) override {
-        return m_caster->canCast(l);
+    bool canAddInput(BaseConnectable * l) override {
+        return m_caster->canCast(l->getTypeInfo());
+    }
+
+    bool canAddOutput(BaseConnectable * l) override {
+        return m_caster->canCast(l->getTypeInfo());
     }
 
     void update_from_assist() {
@@ -192,22 +198,24 @@ public:
         return m_data->parentData.isSet() || m_link_assist!=NULL;
     }
 
-    void doConnect(BaseDataContainer * l) override {
+    void addDataOutput(BaseDataContainer * ) override {}
+
+    void addDataInput(BaseDataContainer * l) override {
         if (l==NULL) return;
 
-        doDisconnect();
+        delDataInput();
 
         if (SofaDataOut * sofa = dynamic_cast<SofaDataOut*>(l)) {
 //            doDisconnect(m_link_assist);
             m_data->setParent(sofa->getData());
-        } else if (canConnect(l->getTypeInfo())) {
+        } else if (canAddInput(l)) {
             m_link_assist = AssistSofaDataWrapper::SPtr(new AssistSofaDataWrapper(this,l,m_data->getValueTypeInfo(),"assist wrapper"));
             l->add_task_on_event(typeid(core::TaskEvent_Modification),this,&m_task_update);
             m_data->setParent(m_link_assist.get());
         }
     }
 
-    void doDisconnect(BaseDataContainer * = NULL) override {
+    void delDataInput(BaseDataContainer * = NULL) override {
         m_data->parentData.unSet();
         if (m_link_assist) {
             m_link_assist->getAssistData()->del_task_on_event(typeid(core::TaskEvent_Modification),this,&m_task_update);
@@ -215,12 +223,32 @@ public:
         }
     }
 
+    void delDataOutput(BaseDataContainer * = NULL) override {}
+
+    void getInput(std::vector<BaseConnectable *> & c) const override {
+        if (getLinked()) c.push_back(getLinked());
+    }
+
+    void getOutput(std::vector<BaseConnectable *> & ) const override {}
+
+    bool hasInput() const override { return getLinked(); }
+
+    bool hasOutput() const override { return false; }
+
+    void notify_deleted(BaseConnectable * l) override {
+        BaseConnectableLink::delInput(l);
+        BaseConnectableLink::delOutput(l);
+    }
+
+    bool isValid() const override { return true; }
+
     const std::string & getHelp() const override {
         return m_data->getHelp();
     }
 
     virtual ~SofaDataOut() {
-        disconnect(NULL);
+        delDataInput();
+        delDataOutput();
         sofa::core::objectmodel::DDGNode::delOutput(m_data);
     }
 

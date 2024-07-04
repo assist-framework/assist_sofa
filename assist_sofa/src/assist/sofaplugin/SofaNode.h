@@ -33,7 +33,7 @@ public:
        virtual ~PinSofaNode() {
            if (m_owner)
                m_owner->unregisterInputLink(this);
-            doDisconnect(NULL);
+            delDataInput(NULL);
        }
 
 //       size_t getSofaId() const {
@@ -56,15 +56,15 @@ public:
            return m_link->getDataContainer();
        }
 
-       bool canConnect(const std::type_info & l) {
-           return m_caster->canCast(l);
-       }
+       bool canAddInput(BaseConnectable * l) override { return m_caster->canCast(l->getTypeInfo()); }
 
-       void doConnect(core::BaseDataContainer * l) override {
+       bool canAddOutput(BaseConnectable * ) override { return false; }
+
+       void addDataInput(core::BaseDataContainer * l) override {
            if (l==NULL) return;
            if (m_link) {
                if (m_link->getDataContainer() == l) return;
-               doDisconnect(m_link->getDataContainer());
+               delDataInput(m_link->getDataContainer());
            }
 
            BaseDataSofaContext * sofa_pin = NULL;
@@ -91,7 +91,9 @@ public:
            }
        }
 
-        void doDisconnect(core::BaseDataContainer * ) override {
+       void addDataOutput(core::BaseDataContainer * ) override {}
+
+        void delDataInput(core::BaseDataContainer * ) override {
             if (m_link) {
                m_link->getDataContainer()->delListner(this);
                auto root = m_link->getRoot();
@@ -111,6 +113,18 @@ public:
                if (m_owner) m_owner->notify_disconnection(this);
             }
         }
+
+        void delDataOutput(core::BaseDataContainer * ) override {}
+
+        void getInput(std::vector<BaseConnectable *> & c) const override {
+            if (getLinked()) c.push_back(getLinked());
+        }
+
+        void getOutput(std::vector<BaseConnectable *> & ) const {}
+
+        bool hasInput() const override { return getLinked(); }
+
+        bool hasOutput() const override { return false; }
 
         bool isConnected() const override { return getLinked()!=NULL; }
 

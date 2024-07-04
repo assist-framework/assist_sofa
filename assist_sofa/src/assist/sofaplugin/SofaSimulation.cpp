@@ -13,7 +13,7 @@ void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
         if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
             if (sofa->getSofaObject() == child) {
-                sofa->d_sofa_object.connect(getDataContainer());
+                sofa->d_sofa_object.addDataInput(getDataContainer());
                 return;
             }
         }
@@ -26,7 +26,7 @@ void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa
         return;
     }
     ctx->addNode(assist_sofa);
-    assist_sofa->d_sofa_object.connect(getDataContainer());
+    assist_sofa->d_sofa_object.addDataInput(getDataContainer());
     assist_sofa->setFromSofa();
 }
 
@@ -40,7 +40,7 @@ void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, so
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
         if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
             if (sofa->getSofaObject() == child) {
-                sofa->d_sofa_object.connect(getDataContainer());
+                sofa->d_sofa_object.addDataInput(getDataContainer());
                 return;
             }
         }
@@ -53,7 +53,7 @@ void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, so
         return;
     }
     ctx->addNode(assist_sofa);
-    assist_sofa->d_sofa_object.connect(getDataContainer());
+    assist_sofa->d_sofa_object.addDataInput(getDataContainer());
     assist_sofa->setFromSofa();
 }
 
@@ -65,7 +65,7 @@ void BaseDataSofaContext::onBeginRemoveChild(sofa::simulation::Node */*parent*/,
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
         if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
             if (sofa->getSofaObject() == child) {
-                sofa->d_sofa_object.disconnect(getDataContainer());
+                sofa->d_sofa_object.delDataInput(getDataContainer());
                 return;
             }
         }
@@ -80,7 +80,7 @@ void BaseDataSofaContext::onBeginRemoveObject(sofa::simulation::Node */*parent*/
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
         if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
             if (sofa->getSofaObject() == object) {
-                sofa->d_sofa_object.disconnect(getDataContainer());
+                sofa->d_sofa_object.delDataInput(getDataContainer());
                 return;
             }
         }
