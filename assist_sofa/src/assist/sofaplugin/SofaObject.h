@@ -91,7 +91,7 @@ public:
 
                 m_object->m_shared_loaded = sofa_pin->getLoadedData(m_object->getSofaObject());
 
-                if (m_owner) m_owner->notify_connection(this);
+                if (m_owner) m_owner->notify_connection(this,m_link->getDataContainer());
             }
         }
 
@@ -101,6 +101,7 @@ public:
             if (m_link) {
                 auto root = m_link->getRoot();
                 m_link->getDataContainer()->delListner(this);
+                if (m_owner) m_owner->notify_disconnection(this,m_link->getDataContainer());
                 m_link = NULL;
 
                 m_object->takeReference();
@@ -110,16 +111,20 @@ public:
                 m_object->updateId();
 
                 m_object->m_shared_loaded = NULL;
-
-                if (m_owner) m_owner->notify_disconnection(this);
             }
         }
 
-        void getInput(std::vector<BaseConnectable *> & c) const override {
+        void getInputs(std::vector<BaseConnectable *> & c) const override {
             if (getLinked()) c.push_back(getLinked());
         }
 
-        void getOutput(std::vector<BaseConnectable *> & ) const override {}
+        void getOutputs(std::vector<BaseConnectable *> & ) const override {}
+
+        void getDataInputs(std::vector<core::BaseDataContainer *> & c) const override {
+            if (getLinked()) c.push_back(getLinked());
+        }
+
+        void getDataOutputs(std::vector<core::BaseDataContainer *> & ) const override {}
 
         bool hasInput() const override { return getLinked() != NULL; }
 
@@ -127,7 +132,7 @@ public:
 
         void delDataOutput(core::BaseDataContainer * ) override {}
 
-        bool isConnected() const override { return getLinked()!=NULL; }
+        bool isConnected() const { return getLinked()!=NULL; }
 
         void notify_deleted(BaseConnectable * l) override {
             delInput(l);

@@ -87,7 +87,7 @@ public:
                 m_node->d_context.beginEdit().setLoaded(sofa_pin->getLoadedData(m_node->getSofaObject()));
                 m_node->d_context.endEdit();
 
-                if (m_owner) m_owner->notify_connection(this);
+                if (m_owner) m_owner->notify_connection(this,m_link->getDataContainer());
            }
        }
 
@@ -110,23 +110,29 @@ public:
                m_node->d_context.beginEdit().setLoaded(NULL);
                m_node->d_context.endEdit();
 
-               if (m_owner) m_owner->notify_disconnection(this);
+               if (m_owner) m_owner->notify_disconnection(this,m_link->getDataContainer());
             }
         }
 
         void delDataOutput(core::BaseDataContainer * ) override {}
 
-        void getInput(std::vector<BaseConnectable *> & c) const override {
+        void getInputs(std::vector<BaseConnectable *> & c) const override {
             if (getLinked()) c.push_back(getLinked());
         }
 
-        void getOutput(std::vector<BaseConnectable *> & ) const {}
+        void getOutputs(std::vector<BaseConnectable *> & ) const {}
+
+        void getDataInputs(std::vector<core::BaseDataContainer *> & c) const override {
+            if (getLinked()) c.push_back(getLinked());
+        }
+
+        void getDataOutputs(std::vector<core::BaseDataContainer *> & ) const override {}
 
         bool hasInput() const override { return getLinked(); }
 
         bool hasOutput() const override { return false; }
 
-        bool isConnected() const override { return getLinked()!=NULL; }
+        bool isConnected() const { return getLinked()!=NULL; }
 
         const std::type_info& getTypeInfo() const { return typeid(PinSofaNode);}
 
