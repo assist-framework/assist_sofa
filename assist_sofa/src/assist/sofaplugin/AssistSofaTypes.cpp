@@ -516,6 +516,8 @@ SofaAssistCompat * SofaAssistCompat::getSofaAssistCompat() {
 
 
 int compat = SofaAssistCompat::Register()
-.add<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>();
+.add<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
+
+;
 
 }

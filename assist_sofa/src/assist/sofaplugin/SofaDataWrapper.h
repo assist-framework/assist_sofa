@@ -30,12 +30,12 @@ public:
     //Therefore, when the pin is connected to an assist_data we create this wrapper that returns values from assist
     //Then we can simply put this wrapper as parent of the connected data
     //In this case sofa will take care of the update of the data (from void*)
-    class AssistSofaDataInWrapper : public sofa::core::objectmodel::BaseData, public assist::core::DeleteListener {
+    class AssistSofaDataWrapper : public sofa::core::objectmodel::BaseData, public assist::core::DeleteListener {
     public:
 
-        typedef std::shared_ptr<AssistSofaDataInWrapper> SPtr;
+        typedef std::shared_ptr<AssistSofaDataWrapper> SPtr;
 
-        AssistSofaDataInWrapper(SofaDataOut * owner,core::BaseDataContainer * d,const sofa::defaulttype::AbstractTypeInfo* type,const std::string& helpMsg, DataFlags flags = FLAG_DEFAULT)
+        AssistSofaDataWrapper(SofaDataOut * owner,core::BaseDataContainer * d,const sofa::defaulttype::AbstractTypeInfo* type,const std::string& helpMsg, DataFlags flags = FLAG_DEFAULT)
         : sofa::core::objectmodel::BaseData(helpMsg,flags)
         , m_owner(owner)
         , m_assist_data(d)
@@ -56,7 +56,14 @@ public:
 
         virtual const sofa::defaulttype::AbstractTypeInfo* getValueTypeInfo() const { return m_typeinfo; }
 
-        virtual bool doCopyValueFrom(const BaseData* /*parent*/) { return false; }
+        virtual bool doCopyValueFrom(const BaseData* /*parent*/) {
+            return false;
+        }
+
+        virtual void updateValue(const BaseData* parent) {
+            //Warning I think this goes through the string copy
+            copyValueFrom(parent);
+        }
 
         virtual bool doSetValueFromLink(const BaseData* /*parent*/) { return false; }
 
@@ -78,7 +85,6 @@ public:
         core::BaseDataContainer * m_assist_data;
         const sofa::defaulttype::AbstractTypeInfo* m_typeinfo;
     };
-
 
     SofaDataOut(core::TaskNode * c,sofa::core::objectmodel::BaseData * d)
     : core::BaseParameter(core::BaseParameter::BaseInitParams(d->getName(),d->getHelp(),c))
@@ -111,7 +117,7 @@ public:
         signal_modification.notify_event(this);
     }
 
-    BaseDataContainer * getLinked() const {
+    BaseDataContainer * getInLinked() const {
         if (! m_data->parentData.isSet()) return NULL;
 
         if (m_link_in_assist) {
@@ -137,7 +143,11 @@ public:
         return m_data->parentData.isSet() || m_link_in_assist!=NULL;
     }
 
-    void addDataOutput(BaseDataContainer * ) override {}
+    void addDataOutput(BaseDataContainer * l) override {
+        if (!canAddOutput(l)) return;
+        m_link_out_assist[l] = AssistSofaDataWrapper::SPtr(new AssistSofaDataWrapper(this,l,m_data->getValueTypeInfo(),"assist wrapper"));
+        m_link_out_assist[l]->updateValue(m_data);
+    }
 
     void addDataInput(BaseDataContainer * l) override {
         if (l==NULL) return;
@@ -148,7 +158,7 @@ public:
 //            doDisconnect(m_link_assist);
             m_data->setParent(sofa->getData());
         } else if (canAddInput(l)) {
-            m_link_in_assist = AssistSofaDataInWrapper::SPtr(new AssistSofaDataInWrapper(this,l,m_data->getValueTypeInfo(),"assist wrapper"));
+            m_link_in_assist = AssistSofaDataWrapper::SPtr(new AssistSofaDataWrapper(this,l,m_data->getValueTypeInfo(),"assist wrapper"));
             l->add_task_on_event(typeid(core::TaskEvent_Modification),this,&m_task_update);
             m_data->setParent(m_link_in_assist.get());
         }
@@ -162,27 +172,37 @@ public:
         }
     }
 
-    void delDataOutput(BaseDataContainer * = NULL) override {}
+    void delDataOutput(BaseDataContainer * l = NULL) override {
+        m_link_out_assist.erase(l);
+    }
 
     void getInputs(std::vector<BaseConnectable *> & c) const override {
-        if (getLinked()) c.push_back(getLinked());
+        if (getInLinked()) c.push_back(getInLinked());
     }
 
-    void getOutputs(std::vector<BaseConnectable *> & ) const override {}
+    void getOutputs(std::vector<BaseConnectable *> & c) const override {
+        for (auto it=m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
+            c.push_back(it->first);
+        }
+    }
 
     void getDataInputs(std::vector<core::BaseDataContainer *> & c) const override {
-        if (getLinked()) c.push_back(getLinked());
+        if (getInLinked()) c.push_back(getInLinked());
     }
 
-    void getDataOutputs(std::vector<core::BaseDataContainer *> & ) const override {}
+    void getDataOutputs(std::vector<core::BaseDataContainer *> & c) const override {
+        for (auto it=m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
+            c.push_back(it->first);
+        }
+    }
 
-    bool hasInput() const override { return getLinked(); }
+    bool hasInput() const override { return getInLinked(); }
 
-    bool hasOutput() const override { return false; }
+    bool hasOutput() const override { return ! m_link_out_assist.empty(); }
 
     void notify_deleted(BaseConnectable * l) override {
         BaseConnectableLink::delInput(l);
-        BaseConnectableLink::delOutput(l);
+//        BaseConnectableLink::delOutput(l);
     }
 
     bool isValid() const override { return true; }
@@ -192,9 +212,9 @@ public:
     }
 
     virtual ~SofaDataOut() {
+        m_data->delOutput(this);
         delDataInput();
         delDataOutput();
-        sofa::core::objectmodel::DDGNode::delOutput(m_data);
     }
 
     /// Notify links that the DGNode has been modified
@@ -202,6 +222,11 @@ public:
         m_data->setDirtyValue();
         m_nmodifs++;
         signal_modification.notify_event(this);
+
+
+        for (auto it=m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
+            it->second->updateValue(m_data);
+        }
     }
 
 //    bool hasData(const BaseDataContainer * d) override { return d==this; }
@@ -258,7 +283,8 @@ private:
     unsigned m_nmodifs;
     core::helper::CanCast::UPtr m_caster;
     core::LocalTask m_task_update;
-    AssistSofaDataInWrapper::SPtr m_link_in_assist;
+    AssistSofaDataWrapper::SPtr m_link_in_assist;
+    std::map<BaseDataContainer*,AssistSofaDataWrapper::SPtr> m_link_out_assist;
 };
 
 }
