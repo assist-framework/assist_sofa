@@ -187,7 +187,7 @@ public:
         } else sofa->draw(&m_vparams);
     }
 
-    void posDraw(BaseVisualModel::DisplayFlag * /*cam*/) override {
+    void postDraw(BaseVisualModel::DisplayFlag * /*cam*/) override {
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
 
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
