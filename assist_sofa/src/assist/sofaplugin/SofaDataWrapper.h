@@ -142,14 +142,14 @@ public:
         // We search in the input of the connected data if we find an assist type
         // If we find it, it is the core::BaseDataContainer on which we have to draw a connection
 
-        if (m_sofa_data->parentData.isSet()) {
-            //target is the pointer of the parent data
-            sofa::core::objectmodel::BaseData * target = m_sofa_data->parentData.getTarget();
-            for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
-                if (SofaDataOut * c = dynamic_cast<SofaDataOut *>(*it)) {
-                    return c;
-                }
-            }
+        if (! m_sofa_data->parentData.isSet()) return NULL;
+        //target is the pointer of the parent data
+        sofa::core::objectmodel::BaseData * target = m_sofa_data->parentData.getTarget();
+        if (target == NULL) return NULL;
+
+        for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
+            if (SofaDataOut * c = dynamic_cast<SofaDataOut *>(*it))
+                return c;
         }
 
         return NULL;
@@ -184,7 +184,8 @@ public:
     }
 
     void getInputs(std::vector<BaseConnectable *> & c) const override {
-        if (getInLinked()) c.push_back(getInLinked());
+        BaseConnectable * linked = getInLinked();
+        if (linked) c.push_back(linked);
     }
 
     void getOutputs(std::vector<BaseConnectable *> & c) const override {
