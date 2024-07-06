@@ -8,6 +8,7 @@ function(export_sofa_target)
     install(TARGETS ${ARGV0} EXPORT ${ARGV0})
     export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake")
 
+    set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
     set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
     set_target_properties(${ARGV0} PROPERTIES DEBUG_POSTFIX "")
 endfunction()
@@ -106,6 +107,7 @@ macro(add_sofa_plugin)
     link_sofa_plugin(${MAIN_PROJECT_NAME})
 
     foreach(SOFA_TARGET ${SUB_PROJECT_NAME})
+
         export_sofa_target(${SOFA_TARGET})
     endforeach()
 endmacro(add_sofa_plugin)

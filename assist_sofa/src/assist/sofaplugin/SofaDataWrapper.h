@@ -165,7 +165,10 @@ public:
         if (SofaDataOut * sofa = dynamic_cast<SofaDataOut*>(l)) {
             delDataInput();
             m_sofa_data->setParent(sofa->getData());
-        } else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
+        } else if (l->getTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
+//            delDataInput();
+//            m_link_in_assist = AssistSofaInputTypeConvWrapper::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
+        }else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
             delDataInput();
             m_link_in_assist = AssistSofaInputTypeConvWrapper::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
         }
