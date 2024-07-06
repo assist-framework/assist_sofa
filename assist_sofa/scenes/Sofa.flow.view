@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <Node>
     <CustomGui>
-        <NodeView borderWidth="1.5" data_color="0.4 0.08 0.08 0.9" group_color="0.18 0.4 0.08 0.9" id="102182845409360" name="NodeView102182845409360" nodeRounding="12" resizePadding="4" selectionWidth="3" task_color="0.15 0.15 0.15 0.9" viewLocation="849.358 2085.18 2206.16 2861.18" />
+        <NodeView borderWidth="1.5" data_color="0.4 0.08 0.08 0.9" group_color="0.18 0.4 0.08 0.9" id="102182845409360" name="NodeView102182845409360" nodeRounding="12" resizePadding="4" selectionWidth="3" task_color="0.15 0.15 0.15 0.9" viewLocation="730.744 2017.34 2324.77 2929.02" />
         <GLRenderingFrame id="93825015126928" name="GLRenderingFrame93825015126928" />
     </CustomGui>
     <GlfwBackend>
@@ -11,6 +11,10 @@
         <Node class="SofaRoot" id="94849867967912">
             <ParamExportIn />
             <DataNodeGui position="-1306 252" size="63 32" tag="" />
+            <ParamExportOut />
+        </Node>
+        <Node class="bool" id="95238882724000">
+            <DataNodeGui position="1044.66 2394.23" size="148.5 96.8071" tag="" />
             <ParamExportOut />
         </Node>
         <Node class="vector" id="95299414475456">
@@ -95,7 +99,10 @@
         </Node>
         <Node class="OglModel" id="13130499332575466929">
             <SofaObjectDrawer VisualFlags="showAll showVisual showVisualModels " show="1" />
-            <NodeTaskGui position="1486 2480" size="163 148" tag="" />
+            <NodeTaskGui position="1486 2480" size="163 176" tag="" />
+            <Params name="listening">
+                <ParamExportIn />
+            </Params>
             <Params name="position">
                 <ParamExportIn />
             </Params>

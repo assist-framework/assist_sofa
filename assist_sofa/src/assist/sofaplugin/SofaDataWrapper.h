@@ -21,58 +21,80 @@ public:
 
     typedef std::shared_ptr<SofaDataOut> SPtr;
 
-    class AssistSofaInputTypeConvWrapper : public assist::core::DeleteListener {
+    class BaseAssistSofaInput : public assist::core::DeleteListener {
     public:
+        typedef std::shared_ptr<BaseAssistSofaInput> SPtr;
 
-        typedef std::shared_ptr<AssistSofaInputTypeConvWrapper> SPtr;
-
-        AssistSofaInputTypeConvWrapper(SofaDataOut * owner,core::BaseDataContainer * d)
+        BaseAssistSofaInput(SofaDataOut * owner,core::BaseDataContainer * d)
         : m_owner(owner)
         , m_input(d) {
             m_input->addListner(this);
             m_input->add_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
-
-            m_entry = core::TypeConvFactory::getEntry(m_input->getTypeInfo(),
-                                                      m_owner->getTypeInfo());
         }
 
-        virtual ~AssistSofaInputTypeConvWrapper() {
+        virtual ~BaseAssistSofaInput() {
             m_input->delListner(this);
             m_input->del_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
         }
-
-        core::BaseDataContainer * getAssistData() { return m_input; }
 
         void notify_deleted(BaseConnectable *) override {
             m_owner->delDataInput();
         }
 
-        void update() {
-            m_entry->conv(m_input->getTypeInfo(),m_input->getValueVoid(),
-                          m_owner->getTypeInfo(),m_owner->beginEditVoid());
-            m_owner->endEdit();
-        }
+        core::BaseDataContainer * getAssistData() { return m_input; }
 
-    private:
+        virtual void update() = 0;
+
+    protected:
         SofaDataOut * m_owner;
         core::BaseDataContainer * m_input;
         core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     };
 
-    class AssistSofaOutputTypeConvWrapper : public assist::core::DeleteListener {
+    class AssistSofaInputTypeConvWrapper : public BaseAssistSofaInput {
     public:
 
-        typedef std::shared_ptr<AssistSofaOutputTypeConvWrapper> SPtr;
+        typedef std::shared_ptr<AssistSofaInputTypeConvWrapper> SPtr;
 
-        AssistSofaOutputTypeConvWrapper(SofaDataOut * owner,core::BaseDataContainer * d)
+        AssistSofaInputTypeConvWrapper(SofaDataOut * owner,core::BaseDataContainer * d)
+        : BaseAssistSofaInput(owner,d) {
+            m_entry = core::TypeConvFactory::getEntry(m_input->getTypeInfo(),
+                                                      m_owner->getTypeInfo());
+        }
+        void update() override {
+            m_entry->conv(m_input->getTypeInfo(),m_input->getValueVoid(),
+                          m_owner->getTypeInfo(),m_owner->beginEditVoid());
+            m_owner->endEdit();
+        }
+    private:
+        core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
+    };
+
+    class AssistSofaInputCopyWrapper : public BaseAssistSofaInput {
+    public:
+
+        typedef std::shared_ptr<AssistSofaInputCopyWrapper> SPtr;
+
+        AssistSofaInputCopyWrapper(SofaDataOut * owner,core::BaseDataContainer * d)
+        : BaseAssistSofaInput(owner,d) {}
+
+        void update() {
+            m_input->copyVoidValueToData(m_owner);
+        }
+    };
+
+    class BaseAssistSofaOutput : public assist::core::DeleteListener {
+    public:
+
+        typedef std::shared_ptr<BaseAssistSofaOutput> SPtr;
+
+        BaseAssistSofaOutput(SofaDataOut * owner,core::BaseDataContainer * d)
         : m_owner(owner)
         , m_output(d) {
             m_output->addListner(this);
-            m_entry = core::TypeConvFactory::getEntry(m_owner->getTypeInfo(),
-                                                      m_output->getTypeInfo());
         }
 
-        virtual ~AssistSofaOutputTypeConvWrapper() {
+        virtual ~BaseAssistSofaOutput() {
             m_output->delListner(this);
         }
 
@@ -82,16 +104,41 @@ public:
             m_owner->delDataInput();
         }
 
-        void update() {
+        virtual void update() = 0;
+
+    protected:
+        SofaDataOut * m_owner;
+        core::BaseDataContainer * m_output;
+    };
+
+    class AssistSofaOutputTypeConvWrapper : public BaseAssistSofaOutput {
+    public:
+
+        AssistSofaOutputTypeConvWrapper(SofaDataOut * owner,core::BaseDataContainer * d)
+        : BaseAssistSofaOutput(owner,d) {
+            m_entry = core::TypeConvFactory::getEntry(m_owner->getTypeInfo(),
+                                                      m_output->getTypeInfo());
+        }
+
+        void update() override {
             m_entry->conv(m_owner->getTypeInfo(),m_owner->getValueVoid(),
                           m_output->getTypeInfo(),m_output->beginEditVoid());
             m_output->endEdit();
         }
 
     private:
-        SofaDataOut * m_owner;
-        core::BaseDataContainer * m_output;
         core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
+    };
+
+    class AssistSofaOutputCopyWrapper : public BaseAssistSofaOutput {
+    public:
+
+        AssistSofaOutputCopyWrapper(SofaDataOut * owner,core::BaseDataContainer * d)
+        : BaseAssistSofaOutput(owner,d) {}
+
+        void update() override {
+            m_output->copyVoidValueFromData(m_owner);
+        }
     };
 
     SofaDataOut(core::TaskNode * c,sofa::core::objectmodel::BaseData * d)
@@ -100,7 +147,7 @@ public:
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
-    , m_task_update(c,"update_sofa",[this](core::TaskEvent*) { update_from_assist(); })
+    , m_task_update(c,"update_sofa_data",[this](core::TaskEvent*) { update_from_assist(); })
     , m_link_in_assist(NULL)
     {
         m_sofa_data->addOutput(this);
@@ -115,14 +162,17 @@ public:
     //if its exactly the same type we will create a wrapper in sofa to link the data
     //else we will use typeconv
     bool canAddInput(BaseConnectable * l) override {
+        if (l==NULL) return false;
         return l->getTypeInfo() == getTypeInfo() ||
                core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());;
     }
 
     //
     bool canAddOutput(BaseConnectable * l) override {
+        if (l==NULL) return false;
         if (dynamic_cast<SofaDataOut *>(l)) return false; //in this case thats the input (l) that will accept the connection
-        return core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());;
+        return l->getTypeInfo() == getTypeInfo() ||
+               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
     }
 
     void update_from_assist() {
@@ -157,8 +207,14 @@ public:
 
     void addDataOutput(BaseDataContainer * l) override {
         if (!canAddOutput(l)) return;
-        m_link_out_assist[l] = AssistSofaOutputTypeConvWrapper::SPtr(new AssistSofaOutputTypeConvWrapper(this,l));
-        m_link_out_assist[l]->update();
+
+        if (l->getTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
+            m_link_out_assist[l] = BaseAssistSofaOutput::SPtr(new AssistSofaOutputCopyWrapper(this,l));
+            m_link_out_assist[l]->update();
+        } else {
+            m_link_out_assist[l] = BaseAssistSofaOutput::SPtr(new AssistSofaOutputTypeConvWrapper(this,l));
+            m_link_out_assist[l]->update();
+        }
     }
 
     void addDataInput(BaseDataContainer * l) override {
@@ -166,11 +222,13 @@ public:
             delDataInput();
             m_sofa_data->setParent(sofa->getData());
         } else if (l->getTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
-//            delDataInput();
-//            m_link_in_assist = AssistSofaInputTypeConvWrapper::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
-        }else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
             delDataInput();
-            m_link_in_assist = AssistSofaInputTypeConvWrapper::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
+            m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyWrapper(this,l));
+            m_link_in_assist->update();
+        } else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
+            delDataInput();
+            m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
+            m_link_in_assist->update();
         }
     }
 
@@ -268,6 +326,14 @@ public:
         return m_nmodifs;
     }
 
+    void copyVoidValueFromData(BaseDataContainer * data) override {
+//        data->copyVoidValueToData(this);
+    }
+
+    void copyVoidValueToData(BaseDataContainer * data) const override {
+//        data->copyVoidValueFromData(this);
+    }
+
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
     const std::type_info& getTypeInfo() const {
@@ -288,8 +354,8 @@ private:
     unsigned m_nmodifs;
     core::LocalTask m_task_update;
 
-    AssistSofaInputTypeConvWrapper::SPtr m_link_in_assist;
-    std::map<BaseDataContainer*,AssistSofaOutputTypeConvWrapper::SPtr> m_link_out_assist;
+    BaseAssistSofaInput::SPtr m_link_in_assist;
+    std::map<BaseDataContainer*,BaseAssistSofaOutput::SPtr> m_link_out_assist;
 };
 
 }
