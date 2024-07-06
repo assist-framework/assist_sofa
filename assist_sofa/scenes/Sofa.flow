@@ -3,6 +3,7 @@
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_sofa" />
     <DataNode classname="SofaRoot" filename="Sofa.scn" id="94849867967912" name="SofaRoot3" namespace="assist::sofaplugin" />
+    <DataNode classname="vector" id="95299414475456" name="vector3" namespace="std" template="assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; " value="" />
     <SofaAnimate id="140239061719552" name="SofaAnimate3" namespace="assist::sofaplugin">
         <Connection dst_id="94849867967912" dst_type="data" src_id="140239061719552" src_pin="root" src_type="out" />
     </SofaAnimate>

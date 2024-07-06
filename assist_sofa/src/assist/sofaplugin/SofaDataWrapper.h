@@ -21,155 +21,159 @@ public:
 
     typedef std::shared_ptr<SofaDataOut> SPtr;
 
-
-    //This is a small wrapper when a data is connected to sofa
-    //The problem is that a sofa_data vaue is updated when the parent of the data is updated
-    //There is a mechanism in the sofa engine that in sofa that performs the copy when the data is dirty
-    //In our case we wan to perform the copy chen an asist data is modified
-    //However, since we don't know the real type, we cannot used directly the copy
-    //Therefore, when the pin is connected to an assist_data we create this wrapper that returns values from assist
-    //Then we can simply put this wrapper as parent of the connected data
-    //In this case sofa will take care of the update of the data (from void*)
-    class AssistSofaDataWrapper : public sofa::core::objectmodel::BaseData, public assist::core::DeleteListener {
+    class AssistSofaInputTypeConvWrapper : public assist::core::DeleteListener {
     public:
 
-        typedef std::shared_ptr<AssistSofaDataWrapper> SPtr;
+        typedef std::shared_ptr<AssistSofaInputTypeConvWrapper> SPtr;
 
-        AssistSofaDataWrapper(SofaDataOut * owner,core::BaseDataContainer * d,const sofa::defaulttype::AbstractTypeInfo* type,const std::string& helpMsg, DataFlags flags = FLAG_DEFAULT)
-        : sofa::core::objectmodel::BaseData(helpMsg,flags)
-        , m_owner(owner)
-        , m_assist_data(d)
-        , m_typeinfo(type) {
-            d->addListner(this);
+        AssistSofaInputTypeConvWrapper(SofaDataOut * owner,core::BaseDataContainer * d)
+        : m_owner(owner)
+        , m_input(d) {
+            m_input->addListner(this);
+            m_input->add_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
+
+            m_entry = core::TypeConvFactory::getEntry(m_input->getTypeInfo(),
+                                                      m_owner->getTypeInfo());
         }
 
-        //these function should never be called
-        virtual bool read(const std::string& /*value*/) { return false; }
-
-        void printValue(std::ostream& os) const { os << getValueString(); }
-
-        virtual std::string getValueString() const { return m_assist_data->getValueString(); }
-
-        virtual std::string getDefaultValueString() const { return m_assist_data->getValueString(); }
-
-        virtual std::string getValueTypeString() const { return m_assist_data->getTypeInfo().name(); }
-
-        virtual const sofa::defaulttype::AbstractTypeInfo* getValueTypeInfo() const { return m_typeinfo; }
-
-        virtual bool doCopyValueFrom(const BaseData* /*parent*/) {
-            return false;
+        virtual ~AssistSofaInputTypeConvWrapper() {
+            m_input->delListner(this);
+            m_input->del_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
         }
 
-        virtual void updateValue(const BaseData* parent) {
-            //Warning I think this goes through the string copy
-            copyValueFrom(parent);
-        }
-
-        virtual bool doSetValueFromLink(const BaseData* /*parent*/) { return false; }
-
-        virtual bool doIsExactSameDataType(const BaseData* parent) { return *parent->getValueTypeInfo()->type_info() == *m_typeinfo->type_info(); }
-
-        virtual const void* doGetValueVoidPtr() const { return m_assist_data->getValueVoid(); }
-
-        virtual void* doBeginEditVoidPtr() { return m_assist_data->beginEditVoid(); }
-
-        virtual void doEndEditVoidPtr() { return m_assist_data->endEdit(); }
-
-        core::BaseDataContainer * getAssistData() { return m_assist_data; }
+        core::BaseDataContainer * getAssistData() { return m_input; }
 
         void notify_deleted(BaseConnectable *) override {
             m_owner->delDataInput();
         }
+
+        void update() {
+            m_entry->conv(m_input->getTypeInfo(),m_input->getValueVoid(),
+                          m_owner->getTypeInfo(),m_owner->beginEditVoid());
+            m_owner->endEdit();
+        }
+
     private:
         SofaDataOut * m_owner;
-        core::BaseDataContainer * m_assist_data;
-        const sofa::defaulttype::AbstractTypeInfo* m_typeinfo;
+        core::BaseDataContainer * m_input;
+        core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
+    };
+
+    class AssistSofaOutputTypeConvWrapper : public assist::core::DeleteListener {
+    public:
+
+        typedef std::shared_ptr<AssistSofaOutputTypeConvWrapper> SPtr;
+
+        AssistSofaOutputTypeConvWrapper(SofaDataOut * owner,core::BaseDataContainer * d)
+        : m_owner(owner)
+        , m_output(d) {
+            m_output->addListner(this);
+            m_entry = core::TypeConvFactory::getEntry(m_owner->getTypeInfo(),
+                                                      m_output->getTypeInfo());
+        }
+
+        virtual ~AssistSofaOutputTypeConvWrapper() {
+            m_output->delListner(this);
+        }
+
+        core::BaseDataContainer * getAssistData() { return m_output; }
+
+        void notify_deleted(BaseConnectable *) override {
+            m_owner->delDataInput();
+        }
+
+        void update() {
+            m_entry->conv(m_owner->getTypeInfo(),m_owner->getValueVoid(),
+                          m_output->getTypeInfo(),m_output->beginEditVoid());
+            m_output->endEdit();
+        }
+
+    private:
+        SofaDataOut * m_owner;
+        core::BaseDataContainer * m_output;
+        core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     };
 
     SofaDataOut(core::TaskNode * c,sofa::core::objectmodel::BaseData * d)
     : core::BaseParameter(core::BaseParameter::BaseInitParams(d->getName(),d->getHelp(),c))
     , core::BaseDataLink(core::BaseLink::InitLink(d->getName(),d->getHelp(),c))
-    , m_data(d)
+    , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
-    , m_caster(core::helper::CanCast::create(*d->getValueTypeInfo()->type_info()))
     , m_task_update(c,"update_sofa",[this](core::TaskEvent*) { update_from_assist(); })
     , m_link_in_assist(NULL)
     {
-        sofa::core::objectmodel::DDGNode::addInput(m_data);
-        m_data->addOutput(this);
+        m_sofa_data->addOutput(this);
     }
 
+    virtual ~SofaDataOut() {
+        m_sofa_data->delOutput(this);
+        delDataInput();
+        delDataOutput();
+    }
+
+    //if its exactly the same type we will create a wrapper in sofa to link the data
+    //else we will use typeconv
     bool canAddInput(BaseConnectable * l) override {
-        return m_caster->canCast(l->getTypeInfo()) ||
-                SofaAssistCompat::isCompat(l->getTypeInfo(),getTypeInfo()) ;
+        return l->getTypeInfo() == getTypeInfo() ||
+               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());;
     }
 
+    //
     bool canAddOutput(BaseConnectable * l) override {
-        return m_caster->canCast(l->getTypeInfo());
+        if (dynamic_cast<SofaDataOut *>(l)) return false; //in this case thats the input (l) that will accept the connection
+        return core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());;
     }
 
     void update_from_assist() {
-        if (m_link_in_assist == NULL) return;
-
-        m_data->setDirtyValue();
-        m_nmodifs++;
-        signal_modification.notify_event(this);
+        if (m_link_in_assist)
+            m_link_in_assist->update();
     }
 
     BaseDataContainer * getInLinked() const {
-        if (! m_data->parentData.isSet()) return NULL;
-
+        //If the shared pointer is not NULL that means that we are connected to an assist data
+        //in practice the sofa data has a parent vut it's just a AssistSofaDataWrapper
+        //that redirect calls to assist
         if (m_link_in_assist) {
             return m_link_in_assist->getAssistData();
         }
 
         // A SofaDataOut is added as output of the parent data
         // We search in the input of the connected data if we find an assist type
-        // If we ind it, it is the core::BaseDataContainer on which we have to draw a connection
+        // If we find it, it is the core::BaseDataContainer on which we have to draw a connection
 
-        //target is the pointer of the parent data
-        sofa::core::objectmodel::BaseData * target = m_data->parentData.getTarget();
-        for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
-            if (SofaDataOut * c = dynamic_cast<SofaDataOut *>(*it)) {
-                return c;
+        if (m_sofa_data->parentData.isSet()) {
+            //target is the pointer of the parent data
+            sofa::core::objectmodel::BaseData * target = m_sofa_data->parentData.getTarget();
+            for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
+                if (SofaDataOut * c = dynamic_cast<SofaDataOut *>(*it)) {
+                    return c;
+                }
             }
         }
 
         return NULL;
     }
 
-    bool isConnected() const {
-        return m_data->parentData.isSet() || m_link_in_assist!=NULL;
-    }
-
     void addDataOutput(BaseDataContainer * l) override {
         if (!canAddOutput(l)) return;
-        m_link_out_assist[l] = AssistSofaDataWrapper::SPtr(new AssistSofaDataWrapper(this,l,m_data->getValueTypeInfo(),"assist wrapper"));
-        m_link_out_assist[l]->updateValue(m_data);
+        m_link_out_assist[l] = AssistSofaOutputTypeConvWrapper::SPtr(new AssistSofaOutputTypeConvWrapper(this,l));
+        m_link_out_assist[l]->update();
     }
 
     void addDataInput(BaseDataContainer * l) override {
-        if (l==NULL) return;
-
-        delDataInput();
-
         if (SofaDataOut * sofa = dynamic_cast<SofaDataOut*>(l)) {
-//            doDisconnect(m_link_assist);
-            m_data->setParent(sofa->getData());
-        } else if (canAddInput(l)) {
-            m_link_in_assist = AssistSofaDataWrapper::SPtr(new AssistSofaDataWrapper(this,l,m_data->getValueTypeInfo(),"assist wrapper"));
-            l->add_task_on_event(typeid(core::TaskEvent_Modification),this,&m_task_update);
-            m_data->setParent(m_link_in_assist.get());
+            delDataInput();
+            m_sofa_data->setParent(sofa->getData());
+        } else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
+            delDataInput();
+            m_link_in_assist = AssistSofaInputTypeConvWrapper::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
         }
     }
 
     void delDataInput(BaseDataContainer * = NULL) override {
-        m_data->parentData.unSet();
-        if (m_link_in_assist) {
-            m_link_in_assist->getAssistData()->del_task_on_event(typeid(core::TaskEvent_Modification),this,&m_task_update);
-            m_link_in_assist = NULL;
-        }
+        m_sofa_data->parentData.unSet();
+        if (m_link_in_assist) m_link_in_assist = NULL;
     }
 
     void delDataOutput(BaseDataContainer * l = NULL) override {
@@ -201,35 +205,32 @@ public:
     bool hasOutput() const override { return ! m_link_out_assist.empty(); }
 
     void notify_deleted(BaseConnectable * l) override {
-        BaseConnectableLink::delInput(l);
-//        BaseConnectableLink::delOutput(l);
+        BaseDataContainer * data = dynamic_cast<BaseDataContainer * >(l);
+        if (data == NULL) return;
+
+        if (data == getInLinked()) delDataInput(data);
+        else {
+            auto it = m_link_out_assist.find(data);
+            if (it!=m_link_out_assist.cend()) delDataOutput(data);
+        }
     }
 
     bool isValid() const override { return true; }
 
     const std::string & getHelp() const override {
-        return m_data->getHelp();
-    }
-
-    virtual ~SofaDataOut() {
-        m_data->delOutput(this);
-        delDataInput();
-        delDataOutput();
+        return m_sofa_data->getHelp();
     }
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
-        m_data->setDirtyValue();
+        m_sofa_data->setDirtyValue();
         m_nmodifs++;
         signal_modification.notify_event(this);
 
-
         for (auto it=m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
-            it->second->updateValue(m_data);
+            it->second->update();
         }
     }
-
-//    bool hasData(const BaseDataContainer * d) override { return d==this; }
 
     void add_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
@@ -240,23 +241,23 @@ public:
     }
 
     const std::string & getName() const override {
-        return m_data->getName();
+        return m_sofa_data->getName();
     }
 
     std::string getValueString() const override {
-        return m_data->getValueString();
+        return m_sofa_data->getValueString();
     }
 
     void setValueString(const char * str) override {
-        m_data->read(str);
+        m_sofa_data->read(str);
     }
 
     const void * getValueVoid() const override {
-        return (void*) m_data->getValueVoidPtr();
+        return (void*) m_sofa_data->getValueVoidPtr();
     }
 
     void * beginEditVoid() override {
-        return (void*) m_data->getValueVoidPtr();
+        return (void*) m_sofa_data->getValueVoidPtr();
     }
 
     long getNumberOfModification() const override {
@@ -266,25 +267,25 @@ public:
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
     const std::type_info& getTypeInfo() const {
-        return *m_data->getValueTypeInfo()->type_info();
+        return *m_sofa_data->getValueTypeInfo()->type_info();
     }
 
-    void endEdit() override { m_data->endEditVoidPtr(); }
+    void endEdit() override { m_sofa_data->endEditVoidPtr(); }
 
     void update() override {
-        std::cout << "UPDATE IS CALLED in SofaDataLinkIn" << std::endl;
+        std::cerr << "UPDATE IS CALLED in SofaDataLinkIn " << std::endl;
     }
 
-    sofa::core::objectmodel::BaseData * getData() { return m_data; }
+    sofa::core::objectmodel::BaseData * getData() { return m_sofa_data; }
 
 private:
-    sofa::core::objectmodel::BaseData * m_data;
+    sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     unsigned m_nmodifs;
-    core::helper::CanCast::UPtr m_caster;
     core::LocalTask m_task_update;
-    AssistSofaDataWrapper::SPtr m_link_in_assist;
-    std::map<BaseDataContainer*,AssistSofaDataWrapper::SPtr> m_link_out_assist;
+
+    AssistSofaInputTypeConvWrapper::SPtr m_link_in_assist;
+    std::map<BaseDataContainer*,AssistSofaOutputTypeConvWrapper::SPtr> m_link_out_assist;
 };
 
 }
