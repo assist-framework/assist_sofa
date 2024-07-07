@@ -151,6 +151,7 @@ public:
     , m_link_in_assist(NULL)
     {
         m_sofa_data->addOutput(this);
+        addFlag(NO_SAVE);
     }
 
     virtual ~SofaDataOut() {
@@ -327,11 +328,21 @@ public:
     }
 
     void copyVoidValueFromData(BaseDataContainer * data) override {
-//        data->copyVoidValueToData(this);
+        if (dynamic_cast<SofaDataOut*>(data)) {
+            std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
+            return; //this should be handeled by sofa
+        }
+
+        data->copyVoidValueToData(this);
     }
 
     void copyVoidValueToData(BaseDataContainer * data) const override {
-//        data->copyVoidValueFromData(this);
+        if (dynamic_cast<SofaDataOut*>(data)) {
+            std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
+            return; //this should be handeled by sofa
+        }
+
+        data->copyVoidValueFromData((BaseDataContainer *) this);
     }
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
@@ -347,6 +358,35 @@ public:
     }
 
     sofa::core::objectmodel::BaseData * getData() { return m_sofa_data; }
+
+    void save_connection(core::helper::TreeElement::SPtr root) {
+//        for(auto it = m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
+//            BaseAssistSofaOutput::SPtr link = it->second;
+
+//            core::helper::TreeElement::SPtr connection = core::helper::TreeElement::create("Connection");
+
+//            connection->setAttribute("src_id", getOwner()->getId());
+//            connection->setAttribute("src_pin", getName());
+//            connection->setAttribute("src_type", getType());
+
+//            if (BaseParameter * dlc = dynamic_cast<BaseParameter*>(sig)) {
+//                if (auto owner = dynamic_cast<BaseNode*>(dlc->getOwner())) {
+//                    connection->setAttribute("dst_id",owner->getId());
+//                    connection->setAttribute("dst_pin",sig->getName());
+//                    connection->setAttribute("dst_type","out");
+//                }
+//            } else if (BaseDataLinkInOut * dlio = dynamic_cast<BaseDataLinkInOut*>(sig)) {
+//                connection->setAttribute("dst_id",dlio->getOwner()->getId());
+//                connection->setAttribute("dst_pin",sig->getName());
+//                connection->setAttribute("dst_type","inout");
+//            } else if (BaseDataNode * dc = dynamic_cast<BaseDataNode*>(sig)) {
+//                connection->setAttribute("dst_id",dc->getId());
+//                connection->setAttribute("dst_type","data");
+//            }
+
+//            root->insertEndChild(connection);
+//        }
+    }
 
 private:
     sofa::core::objectmodel::BaseData * m_sofa_data;

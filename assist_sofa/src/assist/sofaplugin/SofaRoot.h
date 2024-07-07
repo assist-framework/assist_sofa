@@ -197,7 +197,7 @@ public:
         }
     }
 
-    inline void saveXML(core::helper::TreeElement::SPtr /*e*/) const {
+    inline void saveXML(core::helper::TreeElement::SPtr e) const {
 //        if (m_loaded == NULL) return;
 
 //        //For the moment we simply copy/past what was loaded (no save of sofa internal XML)
@@ -208,6 +208,13 @@ public:
 //        for (unsigned i=0;i<m_loaded->childs().size();i++) {
 //            e->insertEndChild(m_loaded->childs()[i]);
 //        }
+
+        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+            auto node = it->second;
+            if (auto sofa = std::dynamic_pointer_cast<SofaObject>(node)) {
+                sofa->save_sofa_connection(e);
+            }
+        }
     }
 
     inline void loadXML(core::helper::TreeElement::SPtr e) {

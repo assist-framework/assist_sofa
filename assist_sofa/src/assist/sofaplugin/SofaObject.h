@@ -178,42 +178,19 @@ public:
 //            m_from_sofa = true;
         }
 
-//        std::cout << obj->getClassName() << " is from sofa : " << isFromSofa() << std::endl;
-//        std::cout << obj->getContext() << " " << obj->getContext()->getName() << " default=" << sofa::core::objectmodel::Context::getDefault() << std::endl;
-//        core::helper::BackTrace::dump();
-
         setAssistName(obj);
         sofa::core::objectmodel::DDGNode::addInput(&obj->name);
 
-//        installTask("context_connection", std::bind(&SofaObject::context_connection,this,std::placeholders::_1))
-////        .addRequirements(core::TaskRequirement_Connected::create({&d_sofa_object}))
-////        .addInputs(core::TaskInput_OnModification::create({&d_sofa_object}))
-////        .addInputs(core::TaskInput_OnTaskValidation::create())
-//        .addInputs(core::TaskInput_OnModification::create({&d_sofa_object}))
-////        .addInputs(core::TaskInput_OnTaskValidation::create())
-//        .addInputs(core::TaskInput_OnDisconnection::create({&d_sofa_object}))
-//        .addInputs(core::TaskInput_OnConnection::create({&d_sofa_object}))
-//        ;
+        unregisterParam(&d_name);
+        unregisterParam(&d_printLog);
 
         for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
             auto data = *it;
-            if (data->getName() == "name") continue;
-            if (data->getName() == "printLog") continue;
+//            if (data->getName() == "name") continue;
+//            if (data->getName() == "printLog") continue;
             addParams(data);
         }
     }
-
-//    void context_connection(core::TaskEvent * ) {
-//        if (d_sofa_object.getAssistContext() == NULL) {
-//            m_shared_loaded = NULL;
-//        } else {
-//            m_shared_loaded = d_sofa_object.getAssistContext()->getLoadedData(getSofaObject());
-//            if (m_shared_loaded) {
-//                m_shared_loaded->setAttribute("name",this->getName());
-//            }
-//        }
-//        updateId();
-//    }
 
     void setFromSofa() {
         m_from_sofa = true; // no svae
@@ -223,19 +200,6 @@ public:
     virtual ~SofaObject() {
         m_deleting = true; // start delete from assist
     }
-
-//    //Creation from sofa
-//    SofaObject(sofa::core::objectmodel::BaseObject* obj)
-//    : d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
-//    , m_deleting(false)
-//    , m_from_sofa(true) {
-//        m_sofa_reference = NULL;
-//        m_sofa_pointer = obj;
-
-//        sofa::core::objectmodel::DDGNode::addInput(&m_sofa_pointer->name);
-//        setId(d_sofa_object.getSofaId());
-//        setAssistName();
-//    }
 
     inline size_t getSofaId() const {
         if (m_from_sofa){
@@ -453,16 +417,23 @@ public:
     bool isFromSofa() { return m_from_sofa; }
 
     inline void save_object(core::helper::TreeElement::SPtr component) override {        
-        if (isFromSofa()) {
-            //Work around to save only connection from and to sofa components
-            save_sofa_connection(component);
-            return;
-        }
+        if (isFromSofa()) return;
         core::TaskNode::save_object(component);
     }
 
     void save_sofa_connection(core::helper::TreeElement::SPtr node) {        
         assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
+
+        if (getGroupId()!=0) {
+            component->setAttribute("group",getGroupId());
+        }
+
+        //Do output links
+        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
+            auto d = (*itd);
+            d->save(component);
+            d->save_connection(component);
+        }
 
         //Do input links
         for (auto itd=getInputLinks().cbegin();itd!=getInputLinks().cend();itd++) {
@@ -482,15 +453,28 @@ public:
             d->save_connection(component);
         }
 
-        for (unsigned i=0;i<component->childs().size();i++) {
-            assist::core::helper::TreeElement::SPtr e = component->childs()[i];
-            if (e->Value() == "Connection") {
-                // Add connection without parent
-                node->insertEndChild(e);
-            }
+        //Do output links
+        for (auto itd=getDataListInput().cbegin();itd!=getDataListInput().cend();itd++) {
+            auto d = (*itd);
+            d->save_connection(component);
         }
 
+        //Do output links
+        for (auto itd=getInputSignals().cbegin();itd!=getInputSignals().cend();itd++) {
+            auto d = (*itd);
+            d->save_connection(component);
+        }
 
+        //Do output links
+        for (auto itd=getOutputSignals().cbegin();itd!=getOutputSignals().cend();itd++) {
+            auto d = (*itd);
+            d->save_connection(component);
+        }
+
+        if (component->childs().size() || component->attributes().size()) {
+            component->setAttribute("id",getId());
+            node->insertEndChild(component);
+        }
     }
 
 private://must be defined befor dataout

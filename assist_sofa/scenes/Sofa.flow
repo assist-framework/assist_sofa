@@ -5,6 +5,10 @@
     <DataNode classname="SofaRoot" filename="Sofa.scn" id="94849867967912" name="SofaRoot3" namespace="assist::sofaplugin" />
     <DataNode classname="bool" id="95238882724000" name="bool4" value="0" />
     <DataNode classname="vector" id="95299414475456" name="vector3" namespace="std" template="assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; " value="" />
+    <FreeMotionAnimationLoop id="109174917710000" namespace="sofa::component::animationloop" />
+    <SofaAnimate id="109174917986992" name="SofaAnimate6" namespace="assist::sofaplugin">
+        <Connection dst_id="109174917710000" dst_pin="connection" dst_type="signalout" src_id="109174917986992" src_pin="signal" src_type="signal" />
+    </SofaAnimate>
     <SofaAnimate id="140239061719552" name="SofaAnimate3" namespace="assist::sofaplugin">
         <Connection dst_id="94849867967912" dst_type="data" src_id="140239061719552" src_pin="root" src_type="out" />
     </SofaAnimate>
