@@ -6,17 +6,34 @@
 
 namespace assist::sofaplugin {
 
+std::shared_ptr<SofaObject> BaseDataSofaContext::getAssistNode(sofa::core::objectmodel::BaseObject * o) {
+    core::Context * ctx = core::Context::getRootContext();
+    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+        if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+            if (sofa->getSofaObject() == o) return sofa;
+        }
+    }
+    return NULL;
+}
+
+std::shared_ptr<SofaNode> BaseDataSofaContext::getAssistNode(sofa::simulation::Node * o) {
+    core::Context * ctx = core::Context::getRootContext();
+    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
+        if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
+            if (sofa->getSofaObject() == o) return sofa;
+        }
+    }
+    return NULL;
+}
+
+
 void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
 //    std::cout << "onEndAddChild" << std::endl;
     core::Context * ctx = core::Context::getRootContext();
 
-    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-        if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
-            if (sofa->getSofaObject() == child) {
-                sofa->d_sofa_object.addDataInput(getDataContainer());
-                return;
-            }
-        }
+    if (auto sofa = getAssistNode(child)) {
+        sofa->d_sofa_object.addDataInput(getDataContainer());
+        return;
     }
 
     auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNodeFromSofa(child)));
@@ -37,13 +54,9 @@ void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, so
 
     core::Context * ctx = core::Context::getRootContext();
 
-    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-        if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
-            if (sofa->getSofaObject() == child) {
-                sofa->d_sofa_object.addDataInput(getDataContainer());
-                return;
-            }
-        }
+    if (auto sofa = getAssistNode(child)) {
+        sofa->d_sofa_object.addDataInput(getDataContainer());
+        return;
     }
 
     auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObjectFromSofa(child)));

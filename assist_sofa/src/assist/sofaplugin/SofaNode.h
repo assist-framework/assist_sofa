@@ -379,23 +379,15 @@ public:
         }
     }
 
-    inline void load_object(core::helper::TreeElement::SPtr node, std::vector<assist::core::ConnectionLoading::SPtr> & loading_connections) override{
-        std::cout << "SOFANODE _ LOAD OBJECT" << std::endl;
+    inline void load_object(core::helper::TreeElement::SPtr node) override{
         for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
             if (it->first == "classname") continue;
             else if (it->first == "template") continue;
             else if (it->first == "id") continue;
             else setAttribute(it->first,it->second);
         }
-
-        for (unsigned i=0;i<node->childs().size();i++) {
-            assist::core::helper::TreeElement::SPtr e = node->childs()[i];
-
-            if (e->Value() == "Connection") {
-                loading_connections.push_back(assist::core::ConnectionLoading::create(getId(), e));
-            }
-        }
     }
+
     inline void save_object(core::helper::TreeElement::SPtr component) override {
         if (isFromSofa()) return;
         core::TaskNode::save_object(component);
@@ -412,6 +404,64 @@ public:
     }
 
     bool isFromSofa() { return m_from_sofa; }
+
+
+    void save_sofa_connection(core::helper::TreeElement::SPtr node) {
+        assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
+
+        if (getGroupId()!=0) {
+            component->setAttribute("group",getGroupId());
+        }
+
+//        //Do output links
+//        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
+//            auto d = (*itd);
+//            if (d->getName() == "name") continue;
+//            d->save(component);
+//            d->save_connection(component);
+//        }
+
+//        //Do input links
+//        for (auto itd=getInputLinks().cbegin();itd!=getInputLinks().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getOutputLinks().cbegin();itd!=getOutputLinks().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getInOutputLinks().cbegin();itd!=getInOutputLinks().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getDataListInput().cbegin();itd!=getDataListInput().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getInputSignals().cbegin();itd!=getInputSignals().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getOutputSignals().cbegin();itd!=getOutputSignals().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+        if (component->childs().size() || component->attributes().size()) {
+            component->setAttribute("id",getId());
+            node->insertEndChild(component);
+        }
+    }
 
 private:
     sofa::simulation::Node::SPtr m_sofa_reference;
@@ -459,6 +509,7 @@ private:
 
         d_context.endEdit();
     }
+
 };
 
 }

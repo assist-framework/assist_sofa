@@ -359,33 +359,18 @@ public:
 
     sofa::core::objectmodel::BaseData * getData() { return m_sofa_data; }
 
-    void save_connection(core::helper::TreeElement::SPtr root) {
-//        for(auto it = m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
-//            BaseAssistSofaOutput::SPtr link = it->second;
+    void save_connection(core::helper::TreeElement::SPtr parent) {
+        if (m_link_in_assist) {
+            core::helper::TreeElement::SPtr connection = core::helper::TreeElement::create("Connection");
+            if (save_connection_from_type(connection, "src", this) && save_connection_from_type(connection, "dst", m_link_in_assist->getAssistData()))
+                parent->insertEndChild(connection);
+        }
 
-//            core::helper::TreeElement::SPtr connection = core::helper::TreeElement::create("Connection");
-
-//            connection->setAttribute("src_id", getOwner()->getId());
-//            connection->setAttribute("src_pin", getName());
-//            connection->setAttribute("src_type", getType());
-
-//            if (BaseParameter * dlc = dynamic_cast<BaseParameter*>(sig)) {
-//                if (auto owner = dynamic_cast<BaseNode*>(dlc->getOwner())) {
-//                    connection->setAttribute("dst_id",owner->getId());
-//                    connection->setAttribute("dst_pin",sig->getName());
-//                    connection->setAttribute("dst_type","out");
-//                }
-//            } else if (BaseDataLinkInOut * dlio = dynamic_cast<BaseDataLinkInOut*>(sig)) {
-//                connection->setAttribute("dst_id",dlio->getOwner()->getId());
-//                connection->setAttribute("dst_pin",sig->getName());
-//                connection->setAttribute("dst_type","inout");
-//            } else if (BaseDataNode * dc = dynamic_cast<BaseDataNode*>(sig)) {
-//                connection->setAttribute("dst_id",dc->getId());
-//                connection->setAttribute("dst_type","data");
-//            }
-
-//            root->insertEndChild(connection);
-//        }
+        for (auto it=m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
+            core::helper::TreeElement::SPtr connection = core::helper::TreeElement::create("Connection");
+            if (save_connection_from_type(connection, "src", this) && save_connection_from_type(connection, "dst", it->first))
+                parent->insertEndChild(connection);
+        }
     }
 
 private:

@@ -15,6 +15,9 @@
 
 namespace assist::sofaplugin {
 
+class SofaObject;
+class SofaNode;
+
 class BaseDataSofaContext : public sofa::simulation::MutationListener {
 public:
 
@@ -69,6 +72,10 @@ public:
 
 //    void onEndRemoveSlave(sofa::core::objectmodel::BaseObject *master,sofa::core::objectmodel::BaseObject *slave) override
 //    { std::cout << "onEndRemoveSlave" << std::endl; }
+
+    std::shared_ptr<SofaObject> getAssistNode(sofa::core::objectmodel::BaseObject * o);
+
+    std::shared_ptr<SofaNode> getAssistNode(sofa::simulation::Node * o);
 
     virtual core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject *) = 0;
 

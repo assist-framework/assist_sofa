@@ -14,6 +14,7 @@
 #include <assist/sofaplugin/SofaObject.h>
 #include <assist/sofaplugin/SofaNode.h>
 #include <assist/core/type/FileName.h>
+#include <sofa/core/ExecParams.h>
 
 namespace assist::sofaplugin {
 
@@ -130,7 +131,7 @@ public:
         setRoot(root);
     }
 
-    inline void load_sofa_root(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
+    inline void create_object(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
         sofa::core::objectmodel::BaseObjectDescription arg;
         arg.setAttribute("type",c->Value());
         for (auto it=c->attributes().cbegin();it!=c->attributes().cend();it++) {
@@ -154,6 +155,27 @@ public:
                 std::cerr << "Cannot create sofa Object " << c->Value() << std::endl;
             }
         }
+    }
+
+    inline void load_sofa_root(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
+        if (c->Attribute("id")) {
+            size_t id;
+            c->getAttribute("id",id);
+            auto node = core::Context::getRootContext()->getNode(id).lock();
+            if (node) {
+
+                if (c->Attribute("group")) {
+                    size_t groupid;
+                    c->getAttribute("group",groupid);
+                    node->setGroup(groupid);
+                }
+
+                return;
+            }
+        }
+
+        std::cout << "CREZATE"  << std::endl;
+        create_object(c,ctx);
     }
 
 
@@ -213,6 +235,8 @@ public:
             auto node = it->second;
             if (auto sofa = std::dynamic_pointer_cast<SofaObject>(node)) {
                 sofa->save_sofa_connection(e);
+            } else if (auto sofa = std::dynamic_pointer_cast<SofaNode>(node)) {
+                sofa->save_sofa_connection(e);
             }
         }
     }
@@ -233,6 +257,9 @@ public:
         }
 
         m_node->addListener(this);
+
+        m_node->init(sofa::core::ExecParams::defaultInstance());
+
     }
 
     core::BaseDataContainer * getDataContainer() const { return m_owner; }
