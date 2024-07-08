@@ -286,7 +286,7 @@ public:
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
-        m_sofa_data->setDirtyValue();
+//        m_sofa_data->updateIfDirty();//setDirtyValue();
         m_nmodifs++;
         signal_modification.notify_event(this);
 
@@ -316,11 +316,11 @@ public:
     }
 
     const void * getValueVoid() const override {
-        return (void*) m_sofa_data->getValueVoidPtr();
+        return (const void*) m_sofa_data->getValueVoidPtr();
     }
 
     void * beginEditVoid() override {
-        return (void*) m_sofa_data->getValueVoidPtr();
+        return m_sofa_data->beginEditVoidPtr();
     }
 
     long getNumberOfModification() const override {
