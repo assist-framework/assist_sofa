@@ -28,7 +28,7 @@
 			<TriangleSetTopologyContainer name="ContainerVisuIn" position="@../mo.position"/>
 			<TriangleSetTopologyModifier name="Modifier" />
 			
-			<OglModel src="@ContainerVisuIn" name="visualModel" material="texture Ambient 1 0.25 0.1 0.1 0.1 Diffuse 1 0.1 0.1 0.1 1.0 Specular 1 0.0 0.0 0.0 0.0 Emissive 0 0.15 0.05 0.05 0.0 Shininess 1 50"/>
+			<OglModel src="@ContainerVisuIn" name="visualModel" material="texture Ambient 1 1.0 0.1 0.1 1.0 Diffuse 1 1 0.1 0.1 1.0 Specular 1 0.0 0.0 0.0 0.0 Emissive 0 0.15 0.05 0.05 0.0 Shininess 1 50"/>
 			
 			<Tetra2TriangleTopologicalMapping input="@../Container" output="@ContainerVisuIn" />
 			<IdentityMapping />

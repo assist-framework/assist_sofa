@@ -116,7 +116,7 @@ public:
         }
     }
 
-    void preDraw(BaseVisualModel::DisplayFlag * /*cam*/) override {
+    void preDraw(BaseVisualModel::DisplayFlag * flag) override {
 //        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
         m_vparams.drawTool() = getDrawTools();
@@ -161,6 +161,8 @@ public:
         m_vparams.displayFlags().setShowNormals(getFlag("showNormals"));
 
         m_vparams.update();
+
+        gl::VisualModel<SofaObject >::preDraw(flag);
 
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
