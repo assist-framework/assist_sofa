@@ -244,16 +244,16 @@ public:
     inline void loadXML(core::helper::TreeElement::SPtr e) {
         m_loaded = e;
 
-        for (unsigned i=0;i<e->childs().size();i++) {
-            load_sofa_root(e->childs()[i],getRoot());
-        }
-
         for (unsigned i=0;i<m_node->object.size();i++) {
             onEndAddObject(m_node.get(),m_node->object[i].get());
         }
 
         for (unsigned i=0;i<m_node->child.size();i++) {
             onEndAddChild(m_node.get(),m_node->child[i].get());
+        }
+
+        for (unsigned i=0;i<e->childs().size();i++) {
+            load_sofa_root(e->childs()[i],getRoot());
         }
 
         m_node->addListener(this);
