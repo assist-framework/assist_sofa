@@ -110,6 +110,7 @@ public:
     }
 
     void load() {
+        std::cout<< "LOAD" << std::endl;
         if (d_filename->getValue().empty()) return;
 
         std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename->getValue());
@@ -129,6 +130,14 @@ public:
 
 //        load_internal_xml();
         setRoot(root);
+
+        for (unsigned i=0;i<m_node->object.size();i++) {
+            onEndAddObject(m_node.get(),m_node->object[i].get());
+        }
+
+        for (unsigned i=0;i<m_node->child.size();i++) {
+            onEndAddChild(m_node.get(),m_node->child[i].get());
+        }
     }
 
     inline void create_object(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
@@ -161,6 +170,7 @@ public:
         if (c->Attribute("id")) {
             size_t id;
             c->getAttribute("id",id);
+            std::cout << "id : " << id << std::endl;
             auto node = core::Context::getRootContext()->getNode(id).lock();
             if (node) {
 
@@ -244,16 +254,17 @@ public:
     inline void loadXML(core::helper::TreeElement::SPtr e) {
         m_loaded = e;
 
+        for (unsigned i=0;i<e->childs().size();i++) {
+            load_sofa_root(e->childs()[i],getRoot());
+        }
+
+
         for (unsigned i=0;i<m_node->object.size();i++) {
             onEndAddObject(m_node.get(),m_node->object[i].get());
         }
 
         for (unsigned i=0;i<m_node->child.size();i++) {
             onEndAddChild(m_node.get(),m_node->child[i].get());
-        }
-
-        for (unsigned i=0;i<e->childs().size();i++) {
-            load_sofa_root(e->childs()[i],getRoot());
         }
 
         m_node->addListener(this);

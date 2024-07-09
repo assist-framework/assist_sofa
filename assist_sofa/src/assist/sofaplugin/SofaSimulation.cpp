@@ -33,6 +33,7 @@ void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa
 
     if (auto sofa = getAssistNode(child)) {
         sofa->d_sofa_object.addDataInput(getDataContainer());
+        sofa->notifyEndEdit();
         return;
     }
 
@@ -45,6 +46,7 @@ void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa
     ctx->addNode(assist_sofa);
     assist_sofa->d_sofa_object.addDataInput(getDataContainer());
     assist_sofa->setFromSofa();
+    assist_sofa->notifyEndEdit();
 }
 
 void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
@@ -56,6 +58,7 @@ void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, so
 
     if (auto sofa = getAssistNode(child)) {
         sofa->d_sofa_object.addDataInput(getDataContainer());
+        sofa->notifyEndEdit();
         return;
     }
 
@@ -68,6 +71,7 @@ void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, so
     ctx->addNode(assist_sofa);
     assist_sofa->d_sofa_object.addDataInput(getDataContainer());
     assist_sofa->setFromSofa();
+    assist_sofa->notifyEndEdit();
 }
 
 void BaseDataSofaContext::onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
