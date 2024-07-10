@@ -116,7 +116,7 @@ public:
         }
     }
 
-    void preDraw(BaseVisualModel::DisplayFlag * flag) override {
+    void preDraw(gl::DisplayFlag * flag) override {
 //        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
         m_vparams.drawTool() = getDrawTools();
@@ -172,7 +172,7 @@ public:
         }
     }
 
-    void draw(BaseVisualModel::DisplayFlag * /*cam*/) override {
+    void draw(gl::DisplayFlag * /*cam*/) override {
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
 
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
@@ -181,7 +181,7 @@ public:
         }else sofa->draw(&m_vparams);
     }
 
-    void drawTransparent(BaseVisualModel::DisplayFlag * /*cam*/) override {
+    void drawTransparent(gl::DisplayFlag * /*cam*/) override {
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
 
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
@@ -189,7 +189,7 @@ public:
         } else sofa->draw(&m_vparams);
     }
 
-    void postDraw(BaseVisualModel::DisplayFlag * /*cam*/) override {
+    void postDraw(gl::DisplayFlag * /*cam*/) override {
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
 
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
