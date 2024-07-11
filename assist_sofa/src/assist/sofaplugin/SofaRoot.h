@@ -269,7 +269,7 @@ public:
 
         m_node->addListener(this);
 
-        m_node->init(sofa::core::ExecParams::defaultInstance());
+//        m_node->init(sofa::core::ExecParams::defaultInstance());
 
     }
 
