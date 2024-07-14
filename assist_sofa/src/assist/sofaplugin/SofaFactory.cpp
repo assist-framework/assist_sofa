@@ -44,11 +44,14 @@ core::BaseNode::SPtr SofaEntry::create() {
     sofa::core::objectmodel::BaseObjectDescription arg;
     arg.setAttribute("type",_className);
     arg.setAttribute("template",_templateName);
+    if (arg.getAttributeMap().find("name") == arg.getAttributeMap().cend()) {
+        arg.setAttribute("name", _className + std::to_string(assist::core::BaseNode::getNbCreatedNodes()));
+    }
 
     sofa::core::objectmodel::BaseContext * ctx = NULL;//sofa::core::objectmodel::BaseContext::getDefault();
     sofa::core::objectmodel::BaseObject::SPtr obj = m_sofa_creator->createInstance(ctx,&arg);
     if (! obj) return NULL;
-    obj->setName(getDefaultName());
+
     return SofaFactory::getInstance()->createSofaObject(obj);
 }
 

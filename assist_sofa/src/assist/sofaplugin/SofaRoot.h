@@ -147,10 +147,6 @@ public:
             arg.setAttribute(it->first,it->second);
         }
 
-        if (! c->Attribute("name")) {
-            arg.setAttribute("name",core::ClassEntry::getDefaultName(c->Value()));
-        }
-
         if (c->Value() == "Node") {
             auto child_ctx = sofa::simulation::graph::DAGNode::create(NULL,&arg);
             if (! child_ctx) return;
@@ -184,7 +180,6 @@ public:
             }
         }
 
-        std::cout << "CREZATE"  << std::endl;
         create_object(c,ctx);
     }
 

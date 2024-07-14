@@ -513,6 +513,13 @@ private://must be defined befor dataout
             m_shared_loaded->setAttribute("name",this->getName());
         }
     }
+
+    void setup() override {
+        m_className = core::helper::NameDecoder::decodeClassName(typeid(*getSofaObject()));
+        m_templateName = core::helper::NameDecoder::decodeTemplateName(typeid(*getSofaObject()));
+        m_namespaceName = core::helper::NameDecoder::decodeNamespaceName(typeid(*getSofaObject()));
+        setName(getSofaObject()->getName());
+    }
 };
 
 }
