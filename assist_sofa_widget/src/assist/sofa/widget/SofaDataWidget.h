@@ -9,11 +9,11 @@
 
 namespace assist::sofaplugin {
 
-class SofaVisualParamsWidget : public assist::visual::WidgetData<std::map<std::string,bool>> {
+class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:
 
-    SofaVisualParamsWidget(core::BaseDataContainer::WPtr d)
-    : assist::visual::WidgetData<std::map<std::string,bool>>(d) {}
+    SofaVisualParamsWidget(core::Base::SPtr d)
+    : assist::visual::TBaseWidgetData<std::map<std::string,bool>>(d) {}
 
     void draw(float , float ) override {
         const std::map<std::string,bool> * data = this->getValue();
@@ -36,11 +36,11 @@ public:
 
 
 
-class SofaSimulationWidget : public assist::visual::WidgetData<SofaRoot> {
+class SofaSimulationWidget : public assist::visual::TBaseWidgetData<SofaRoot> {
 public:
 
-    SofaSimulationWidget(core::BaseDataContainer::WPtr d)
-        : assist::visual::WidgetData<SofaRoot>(d) {}
+    SofaSimulationWidget(core::Base::SPtr d)
+        : assist::visual::TBaseWidgetData<SofaRoot>(d) {}
 
     void draw(float width, float height) override {
         const SofaRoot * data = this->getValue();
@@ -146,11 +146,11 @@ private:
 
 
 template<class VecDataTypes,class DataTypes, class T>
-class SofaVecDataTypeWidget : public assist::visual::WidgetData<VecDataTypes> {
+class SofaVecDataTypeWidget : public assist::visual::TBaseWidgetData<VecDataTypes> {
 public:
 
-    SofaVecDataTypeWidget(core::BaseDataContainer::WPtr d)
-    : assist::visual::WidgetData<VecDataTypes>(d) {}
+    SofaVecDataTypeWidget(core::Base::SPtr d)
+    : assist::visual::TBaseWidgetData<VecDataTypes>(d) {}
 
     void draw(float width, float height) override {
         const VecDataTypes * data = this->getValue();
