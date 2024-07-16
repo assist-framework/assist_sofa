@@ -266,7 +266,7 @@ public:
             if (core::Context::getRootContext()->isFreeId(id)) return id;
         }
 
-        return core::Context::getRootContext()->getId(this);
+        return TaskNode::getId();
     }
 
 //    void context_connection(core::TaskEvent * ) {

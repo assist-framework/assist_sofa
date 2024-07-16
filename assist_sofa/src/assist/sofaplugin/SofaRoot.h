@@ -237,7 +237,7 @@ public:
 //        }
 
         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-            auto node = it->second;
+            auto node = (*it);
             if (auto sofa = std::dynamic_pointer_cast<SofaObject>(node)) {
                 sofa->save_sofa_connection(e);
             } else if (auto sofa = std::dynamic_pointer_cast<SofaNode>(node)) {
