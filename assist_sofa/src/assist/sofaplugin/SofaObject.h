@@ -97,6 +97,15 @@ public:
         core::Context::getRootContext()->setId(this,getSofaId());
     }
 
+    void setGroup(size_t g) override {
+        auto parent = core::Context::getRootContext()->getNode(g).lock();
+        if (parent) {
+            std::cout << "SET GROUP TO " << parent->getName() << std::endl;
+        }
+
+        TaskNode::setGroup(g);
+    }
+
     //Should never happen
     void update() override { std::cout << "UPDATE IS CALLED in SofaObject" << std::endl; }
 
