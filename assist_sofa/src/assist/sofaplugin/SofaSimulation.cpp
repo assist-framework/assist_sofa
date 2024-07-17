@@ -6,102 +6,61 @@
 
 namespace assist::sofaplugin {
 
-std::shared_ptr<SofaObject> BaseDataSofaContext::getAssistNode(sofa::core::objectmodel::BaseObject * o) {
+std::shared_ptr<SofaObject> BaseDataSofaContext::getAssistObject(sofa::core::objectmodel::BaseObject * o) {
+    if (o == NULL) return NULL;
+    if (o->getClassName()=="RequiredPlugin") return NULL;
+
     core::Context * ctx = core::Context::getRootContext();
     for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
         if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
             if (sofa->getSofaObject() == o) return sofa;
         }
     }
-    return NULL;
-}
 
-std::shared_ptr<SofaNode> BaseDataSofaContext::getAssistNode(sofa::simulation::Node * o) {
-    core::Context * ctx = core::Context::getRootContext();
-    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-        if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
-            if (sofa->getSofaObject() == o) return sofa;
-        }
-    }
-    return NULL;
-}
-
-
-void BaseDataSofaContext::onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-//    std::cout << "onEndAddChild" << std::endl;
-    core::Context * ctx = core::Context::getRootContext();
-
-    if (auto sofa = getAssistNode(child)) {
-        sofa->d_sofa_object.addDataInput(getDataContainer());
-        sofa->notifyEndEdit();
-        return;
-    }
-
-    auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNodeFromSofa(child)));
-    SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
-    if (!assist_sofa)  {
-        std::cerr << "Error " << child->getClassName() << " cannot be created in assist " << std::endl;
-        return;
-    }
-    ctx->addNode(assist_sofa);
-    assist_sofa->d_sofa_object.addDataInput(getDataContainer());
-    assist_sofa->setFromSofa();
-    assist_sofa->notifyEndEdit();
-}
-
-void BaseDataSofaContext::onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
-//    std::cout << "onEndAddObject" << std::endl;
-
-    if (child->getClassName()=="RequiredPlugin") return;
-
-    core::Context * ctx = core::Context::getRootContext();
-
-    if (auto sofa = getAssistNode(child)) {
-        sofa->d_sofa_object.addDataInput(getDataContainer());
-        sofa->notifyEndEdit();
-        return;
-    }
-
-    auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObjectFromSofa(child)));
+    auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObjectFromSofa(o)));
     SofaObject::SPtr assist_sofa = std::dynamic_pointer_cast<SofaObject>(obj);
     if (!assist_sofa) {
-        std::cerr << "Error " << child->getClassName() << " cannot be created in assist " << std::endl;
-        return;
+        std::cerr << "Error " << o->getClassName() << " cannot be created in assist " << std::endl;
+        return NULL;
     }
+
     ctx->addNode(assist_sofa);
-    assist_sofa->d_sofa_object.addDataInput(getDataContainer());
     assist_sofa->setFromSofa();
     assist_sofa->notifyEndEdit();
+    return assist_sofa;
 }
 
-void BaseDataSofaContext::onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-//    std::cout << "onBeginRemoveChild" << std::endl;
+BaseDataSofaContext * BaseDataSofaContext::getAssistContext(sofa::core::objectmodel::BaseContext * o) {
+    return getAssistNode(dynamic_cast<sofa::simulation::Node*>(o));
+}
 
+BaseDataSofaContext * BaseDataSofaContext::getAssistContext(sofa::core::objectmodel::BaseNode * o) {
+    return getAssistNode(dynamic_cast<sofa::simulation::Node*>(o));
+}
+
+
+BaseDataSofaContext * BaseDataSofaContext::getAssistNode(sofa::simulation::Node * o) {
+    if (o == NULL) return NULL;
     core::Context * ctx = core::Context::getRootContext();
-
-    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-        if (SofaNode::SPtr sofa = std::dynamic_pointer_cast<SofaNode>(*it)) {
-            if (sofa->getSofaObject() == child) {
-                sofa->d_sofa_object.delDataInput(getDataContainer());
-                return;
-            }
+    for (auto it=ctx->getGroups().cbegin();it!=ctx->getGroups().cend();it++) {
+        if (BaseDataSofaContext * sofa = dynamic_cast<BaseDataSofaContext*>((*it).get())) {
+            if (sofa->getSofaObject() == o) return sofa;
         }
     }
-}
 
-void BaseDataSofaContext::onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
-//    std::cout << "onBeginRemoveObject" << std::endl;
-
-    core::Context * ctx = core::Context::getRootContext();
-
-    for (auto it=ctx->getTasks().cbegin();it!=ctx->getTasks().cend();it++) {
-        if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
-            if (sofa->getSofaObject() == object) {
-                sofa->d_sofa_object.delDataInput(getDataContainer());
-                return;
-            }
-        }
+    auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNodeFromSofa(o)));
+    SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
+    if (!assist_sofa)  {
+        std::cerr << "Error " << o->getClassName() << " cannot be created in assist " << std::endl;
+        return NULL;
     }
+    ctx->addNode(assist_sofa);
+    assist_sofa->setFromSofa();
+    assist_sofa->notifyEndEdit();
+    return assist_sofa.get();
 }
+
+
+
 
 }

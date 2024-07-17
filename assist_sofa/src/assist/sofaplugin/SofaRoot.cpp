@@ -4,7 +4,7 @@
 
 namespace assist::sofaplugin {
 
-int SofaRootClass = SofaFactory::RegisterClass()
-.add_data<SofaRoot>();
+int SofaRootClass = assist::core::RegisterObject("")
+.add_group<SofaRoot>();
 
 }

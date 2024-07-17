@@ -138,9 +138,9 @@ public:
         double height = ImGui::GetContentRegionAvail().y;
 
         ImGui::BeginChildFrame(reinterpret_cast<unsigned long>(this),ImVec2(width,height - 10),false);
-        for (auto it=core::Context::getRootContext()->getDatas().cbegin();it!=core::Context::getRootContext()->getDatas().cend();it++) {
-            if (std::shared_ptr<core::DataNode<SofaRoot>> root = std::dynamic_pointer_cast<core::DataNode<SofaRoot>>(*it)) {
-                addTreeObjects(root->getValue().getSofaObject().get(),width,false);
+        for (auto it=core::Context::getRootContext()->getGroups().cbegin();it!=core::Context::getRootContext()->getGroups().cend();it++) {
+            if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
+                addTreeObjects(root->getSofaObject(),width,false);
             }
         }
         ImGui::EndChildFrame();

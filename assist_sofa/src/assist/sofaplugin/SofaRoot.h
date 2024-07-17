@@ -18,53 +18,53 @@
 
 namespace assist::sofaplugin {
 
-class SofaRoot : public BaseDataSofaContext {
+
+
+class SofaRoot : public core::GroupNode, public BaseDataSofaContext, public sofa::simulation::MutationListener {
 public:
-    core::Params<core::Filename> * d_filename;
-    core::Params<std::vector<std::string> > * d_sofa_path;
-    core::Params<double > * d_dt;
+
+    class SofaRootAccessor {
+    public:
+
+        SofaRootAccessor(SofaRoot * r) : m_root(r) {}
+
+        sofa::simulation::Node * getRoot() const { return m_root->getRoot(); }
+
+        inline friend std::ostream& operator<< (std::ostream& out, const SofaRootAccessor& /*t*/) { return out; }
+
+        inline friend std::istream& operator>>(std::istream& in, SofaRootAccessor& /*t*/) { return in; }
+    private:
+        SofaRoot * m_root;
+    };
+
+    core::Params<core::Filename> d_filename;
+    core::Params<std::vector<std::string> > d_sofa_path;
+    core::Params<double > d_dt;
+    core::Params<SofaRootAccessor> d_accessor;
 
     SofaRoot()
-    : d_filename(NULL)
-    , d_sofa_path(NULL)
-    , d_dt(NULL)
-    , m_loaded(NULL)
-    , m_owner(NULL) {}
-
-    virtual ~SofaRoot() {
-        delete d_filename;
-        delete d_sofa_path;
-        delete d_dt;
-
-        if (m_owner != NULL) {
-            auto obj = m_node->object;
-            auto child = m_node->child;
-            for (unsigned i=0;i<obj.size();i++) {
-                onBeginRemoveObject(m_node.get(),obj[i].get());
-            }
-
-            for (unsigned i=0;i<child.size();i++) {
-                onBeginRemoveChild(m_node.get(),child[i].get());
-            }
-        }
-    }
-
-    size_t getSofaId() const override {
-        return std::hash<std::string>{}(m_node->getName());
-    }
-
-    void initOwner(core::DataNode<SofaRoot> * owner) {
-        m_owner = owner;
-
+    : d_filename(initParams(&d_filename,"filename","filename to scn sofa"))
+    , d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
+    , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
+    , d_accessor(initParams(&d_accessor,SofaRootAccessor(this), "root","Root accessor"))
+    , m_loaded(NULL) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
+        setRoot(m_node);
 
-        d_filename->addCallback([this]() { load(); });
-        d_sofa_path->addCallback([this]() {
-            for (unsigned i=0;i<d_sofa_path->getValue().size();i++) {
-                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path->getValue()[i]);
+        d_dt.addCallback([this](){
+            getSofaObject()->setDt(d_dt.getValue());
+        });
+
+        d_name.addCallback([this](){
+            getSofaObject()->setName(m_node->getName());
+        });
+
+        d_sofa_path.addCallback([this]() {
+            for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
+                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue()[i]);
                 if (path.empty()) {
-                    std::cout << "Cannot load scene " << d_sofa_path->getValue()[i] << std::endl;
+                    std::cout << "Cannot load scene " << d_sofa_path.getValue()[i] << std::endl;
                     continue;
                 }
 
@@ -72,32 +72,47 @@ public:
             }
         });
 
-        d_dt->addCallback([this](){
-            getSofaObject()->setDt(d_dt->getValue());
-        });
-
-        owner->d_name.addCallback([this](){
-            getSofaObject()->setName(m_node->getName());
-        });
     }
 
-    friend void operator<<(const core::DataEvent_Create & init,SofaRoot & v) {
-        init.initParam(v.d_filename,"filename", "Filename path to sofa");
-        init.initParam(v.d_sofa_path,"sofa_path", "Search path for sofa");
-        init.initParam(v.d_dt,(double) 0.01, "dt","Search path for sofa");
+    virtual ~SofaRoot() {
+        auto obj = m_node->object;
+        auto child = m_node->child;
+        for (unsigned i=0;i<obj.size();i++) {
+            onBeginRemoveObject(m_node.get(),obj[i].get());
+        }
 
-        core::DataNode<SofaRoot> * node = dynamic_cast<core::DataNode<SofaRoot>*>(init.getOwner());
-        v.initOwner(node);
+        for (unsigned i=0;i<child.size();i++) {
+            onBeginRemoveChild(m_node.get(),child[i].get());
+        }
     }
 
-    friend void operator<<(const core::DataEvent_Init & ,SofaRoot & v) {
-        sofa::simulation::node::initRoot(v.getRoot());
+    void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+        auto sofa = getAssistNode(child);
+        if (sofa) sofa->setAssistContext(this);
     }
+
+    void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
+        auto sofa = getAssistObject(child);
+        if (sofa) sofa->setAssistContext(this);
+    }
+
+    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+        auto node = getAssistNode(child);
+        if (node) node->setAssistContext(NULL);
+    }
+
+    void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
+        auto obj = getAssistObject(object);
+        if (obj) obj->setAssistContext(NULL);
+    }
+
+    size_t getSofaId() const override { return getId(); }
 
     sofa::simulation::Node * getRoot() const override { return m_node.get(); }
 
     void setRoot(sofa::simulation::Node::SPtr & r) {
         m_node = r;
+
         m_node->addListener(this);
 
         for (unsigned i=0;i<m_node->object.size();i++) {
@@ -107,15 +122,20 @@ public:
         for (unsigned i=0;i<m_node->child.size();i++) {
             onEndAddChild(m_node.get(),m_node->child[i].get());
         }
+
     }
 
-    void load() {
-        std::cout<< "LOAD" << std::endl;
-        if (d_filename->getValue().empty()) return;
+    void setAssistContext(BaseDataSofaContext*) {
+        std::cerr << "You cannot set a partent context to sofa root" << std::endl;
+    }
 
-        std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename->getValue());
+    void load_sofa() {
+        std::cout<< "LOAD SOFA" << std::endl;
+        if (d_filename.getValue().empty()) return;
+
+        std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
         if (scene.empty()) {
-            std::cout << "Cannot load scene " << d_filename->getValue() << scene << std::endl;
+            std::cout << "Cannot load scene " << d_filename.getValue() << scene << std::endl;
             return;
         }
 
@@ -128,16 +148,7 @@ public:
             return;
         }
 
-//        load_internal_xml();
         setRoot(root);
-
-        for (unsigned i=0;i<m_node->object.size();i++) {
-            onEndAddObject(m_node.get(),m_node->object[i].get());
-        }
-
-        for (unsigned i=0;i<m_node->child.size();i++) {
-            onEndAddChild(m_node.get(),m_node->child[i].get());
-        }
     }
 
     inline void create_object(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
@@ -166,7 +177,6 @@ public:
         if (c->Attribute("id")) {
             size_t id;
             c->getAttribute("id",id);
-            std::cout << "id : " << id << std::endl;
             auto node = core::Context::getRootContext()->getNode(id).lock();
             if (node) {
 
@@ -247,32 +257,14 @@ public:
     }
 
     inline void loadXML(core::helper::TreeElement::SPtr e) {
-        m_loaded = e;
-
         for (unsigned i=0;i<e->childs().size();i++) {
             load_sofa_root(e->childs()[i],getRoot());
         }
-
-
-        for (unsigned i=0;i<m_node->object.size();i++) {
-            onEndAddObject(m_node.get(),m_node->object[i].get());
-        }
-
-        for (unsigned i=0;i<m_node->child.size();i++) {
-            onEndAddChild(m_node.get(),m_node->child[i].get());
-        }
-
-        m_node->addListener(this);
-
-//        m_node->init(sofa::core::ExecParams::defaultInstance());
-
     }
 
-    core::BaseDataContainer * getDataContainer() const { return m_owner; }
+    sofa::simulation::Node * getSofaObject() const override { return m_node.get(); }
 
-    sofa::simulation::Node::SPtr getSofaObject() const { return m_node; }
-
-    core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) override {
+    core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) {
         if (m_loaded == NULL) return NULL;
 
         for (unsigned i=0;i<m_loaded->childs().size();i++) {
@@ -287,7 +279,7 @@ public:
         return NULL;
     }
 
-    core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode * node) override {
+    core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode * node) {
         if (m_loaded == NULL) return NULL;
 
         for (unsigned i=0;i<m_loaded->childs().size();i++) {
@@ -302,25 +294,41 @@ public:
     }
 
 
+    void load_object(core::helper::TreeElement::SPtr node) override {
+        m_loaded = node;
+        for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
+            if (it->first == "classname") continue;
+            else if (it->first == "template") continue;
+            else if (it->first == "id") continue;
+            else setAttribute(it->first,it->second);
+        }
+
+        if (! d_filename.getValue().empty()) {
+            load_sofa();
+        };
+
+        loadXML(node);
+
+
+        for (unsigned i=0;i<m_node->object.size();i++) {
+            onEndAddObject(m_node.get(),m_node->object[i].get());
+        }
+
+        for (unsigned i=0;i<m_node->child.size();i++) {
+            onEndAddChild(m_node.get(),m_node->child[i].get());
+        }
+
+//        m_node->addListener(this);
+//        core::GroupNode::load_object(node);
+    }
+
+//    void save_object(core::helper::TreeElement::SPtr node) override {
+
+//    }
+
 private:
     sofa::simulation::Node::SPtr m_node;
     core::helper::TreeElement::SPtr m_loaded;
-    core::BaseDataNode * m_owner;
 };
-
-}
-
-namespace assist::core {
-
-template<>
-inline void DataNode<sofaplugin::SofaRoot>::load_value(helper::TreeElement::SPtr e) {
-    beginEdit().loadXML(e);
-    endEdit();
-}
-
-template<>
-inline void DataNode<sofaplugin::SofaRoot>::save_value(helper::TreeElement::SPtr e) {
-    getValue().saveXML(e);
-}
 
 }

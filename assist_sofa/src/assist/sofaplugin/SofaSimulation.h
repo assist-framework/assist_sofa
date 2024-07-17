@@ -18,71 +18,29 @@ namespace assist::sofaplugin {
 class SofaObject;
 class SofaNode;
 
-class BaseDataSofaContext : public sofa::simulation::MutationListener {
+class BaseDataSofaContext  {
 public:
-
-    BaseDataSofaContext()
-    : m_dirty(false) {}
-
-    bool getDirty() const { return m_dirty; }
-
-    void setDirty(bool dirty) const { m_dirty = dirty; }
 
     virtual size_t getSofaId() const = 0;
 
-    void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override;
+    virtual sofa::simulation::Node * getSofaObject() const = 0;
 
-    void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) override;
+    virtual void setAssistContext(BaseDataSofaContext*) = 0;
 
-    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override;
+    virtual sofa::simulation::Node * getRoot() const = 0;
 
-    void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) override;
+    static std::shared_ptr<SofaObject> getAssistObject(sofa::core::objectmodel::BaseObject * o);
 
-    virtual sofa::simulation::Node * getRoot() const { return NULL; }
+    static BaseDataSofaContext * getAssistNode(sofa::simulation::Node * o);
 
-    virtual core::BaseDataContainer * getDataContainer() const { return NULL; }
+    static BaseDataSofaContext * getAssistContext(sofa::core::objectmodel::BaseContext *o);
 
-    inline friend std::istream& operator >> ( std::istream& in, BaseDataSofaContext& ) { return in; }
+    static BaseDataSofaContext * getAssistContext(sofa::core::objectmodel::BaseNode * o);
 
-    inline friend std::ostream& operator << ( std::ostream& out, const BaseDataSofaContext& ) { return out; }
+//    virtual core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject *) = 0;
 
-//    void sleepChanged(sofa::simulation::Node *node) override
-//    { std::cout << "sleepChanged" << std::endl; }
+//    virtual core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode *) = 0;
 
-//    void onBeginAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override
-//    { std::cout << "onBeginAddChild" << std::endl; }
-
-//    void onBeginAddObject(sofa::simulation::Node *parent, sofa::core::objectmodel::BaseObject *object) override
-//    { std::cout << "onBeginAddObject" << std::endl; }
-
-//    void onBeginAddSlave(sofa::core::objectmodel::BaseObject *master, sofa::core::objectmodel::BaseObject *slave) override
-//    { std::cout << "onBeginAddSlave" << std::endl; }
-
-//    void onBeginRemoveSlave(sofa::core::objectmodel::BaseObject *master, sofa::core::objectmodel::BaseObject *slave) override
-//    { std::cout << "onBeginRemoveSlave" << std::endl; }
-
-//    void onEndRemoveChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override
-//    { std::cout << "onEndRemoveChild" << std::endl; }
-
-//    void onEndRemoveObject(sofa::simulation::Node *parent, sofa::core::objectmodel::BaseObject *object) override
-//    { std::cout << "onEndRemoveObject" << std::endl; }
-
-//    void onEndAddSlave(sofa::core::objectmodel::BaseObject *master,sofa::core::objectmodel::BaseObject *slave) override
-//    { std::cout << "onEndAddSlave" << std::endl; }
-
-//    void onEndRemoveSlave(sofa::core::objectmodel::BaseObject *master,sofa::core::objectmodel::BaseObject *slave) override
-//    { std::cout << "onEndRemoveSlave" << std::endl; }
-
-    std::shared_ptr<SofaObject> getAssistNode(sofa::core::objectmodel::BaseObject * o);
-
-    std::shared_ptr<SofaNode> getAssistNode(sofa::simulation::Node * o);
-
-    virtual core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject *) = 0;
-
-    virtual core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode *) = 0;
-
-protected:
-    mutable bool m_dirty;
 };
 
 }

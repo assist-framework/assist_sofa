@@ -36,14 +36,14 @@ public:
 
 
 
-class SofaSimulationWidget : public assist::visual::TBaseWidgetData<SofaRoot> {
+class SofaSimulationWidget : public assist::visual::TBaseWidgetData<SofaRoot::SofaRootAccessor> {
 public:
 
     SofaSimulationWidget(core::Base::SPtr d)
-        : assist::visual::TBaseWidgetData<SofaRoot>(d) {}
+        : assist::visual::TBaseWidgetData<SofaRoot::SofaRootAccessor>(d) {}
 
     void draw(float width, float height) override {
-        const SofaRoot * data = this->getValue();
+        const SofaRoot::SofaRootAccessor * data = this->getValue();
         if(data == NULL) return;
 
 //		if(height>=0) //Il it is the node widget and not the left pane
