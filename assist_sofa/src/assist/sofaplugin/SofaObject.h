@@ -52,10 +52,24 @@ public:
     }
 
     void setAssistContext(BaseDataSofaContext * ctx) {
-        if (ctx)
+
+        if (ctx) {
+            releaseReference();
+
+            sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(ctx->getRoot());
+            sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(getSofaObject()->getContext());
+            if (sofa_ctx != pin_ctx)
+                sofa_ctx->addObject(getSofaObject());
+
             setGroup(ctx->getSofaId());
-        else
+        } else {
+            takeReference();
+
+            if (auto root = getSofaObject()->getContext())
+                root->removeObject(getSofaObject());
+
             setGroup(0);
+        }
 
         notifyEndEdit();
     }
@@ -98,12 +112,20 @@ public:
     }
 
     void setGroup(size_t g) override {
-        auto parent = core::Context::getRootContext()->getNode(g).lock();
-        if (parent) {
-            std::cout << "SET GROUP TO " << parent->getName() << std::endl;
-        }
+        if (g == getGroupId()) return;
 
         TaskNode::setGroup(g);
+
+        auto parent = core::Context::getRootContext()->getNode(g).lock();
+        if (parent) {
+            if (auto ctx = dynamic_cast<BaseDataSofaContext*>(parent.get())) {
+                setAssistContext(ctx);
+                return;
+            }
+        }
+        setAssistContext(NULL);
+
+        notifyEndEdit();
     }
 
     //Should never happen

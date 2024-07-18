@@ -123,6 +123,7 @@ public:
             onEndAddChild(m_node.get(),m_node->child[i].get());
         }
 
+
     }
 
     void setAssistContext(BaseDataSofaContext*) {
@@ -320,11 +321,28 @@ public:
 
 //        m_node->addListener(this);
 //        core::GroupNode::load_object(node);
+        sofa::simulation::node::initRoot(getSofaObject());
     }
 
-//    void save_object(core::helper::TreeElement::SPtr node) override {
+    void init() {
+        sofa::simulation::node::initRoot(getSofaObject());
+    }
 
-//    }
+    void save_object(core::helper::TreeElement::SPtr node) override {
+        auto group = core::helper::TreeElement::create(getClassName());
+
+        group->setAttribute("id",getId());
+
+        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
+            (*itd)->save(group);
+    //        component->setAttribute(d->getName(), d->getValueString());
+        }
+
+//        save_sofa_root(group,getSofaObject());
+        saveXML(group);
+
+        node->insertEndChild(group);
+    }
 
 private:
     sofa::simulation::Node::SPtr m_node;
