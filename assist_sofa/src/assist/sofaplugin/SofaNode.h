@@ -85,12 +85,8 @@ public:
     }
 
     void setAssistContext(BaseDataSofaContext * ctx) override {
-        if (ctx)
-            setGroup(ctx->getSofaId());
-        else
-            setGroup(0);
-
-        notifyEndEdit();
+        if (ctx) setGroup(ctx->getSofaId());
+        else setGroup(0);
     }
 
     virtual ~SofaNode() {
@@ -182,6 +178,29 @@ public:
         }
     }
 
+    void setGroup(size_t g) override {
+        if (g == getGroupId()) return;
+
+        GroupNode::setGroup(g);
+
+        auto parent = core::Context::getRootContext()->getNode(g).lock();
+        if (parent) {
+            if (auto ctx = dynamic_cast<BaseDataSofaContext*>(parent.get())) {
+                sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(ctx->getRoot());
+                sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(getSofaObject()->getFirstParent());
+                if (sofa_ctx != pin_ctx) {
+                    sofa_ctx->addChild(getSofaObject());
+                    releaseReference();
+                }
+                return;
+            }
+        }
+        if (auto root = getSofaObject()->getFirstParent()) {
+            takeReference();
+            root->removeChild(getSofaObject());
+        }
+        notifyEndEdit();
+    }
 
     void setAssistName() {
 //        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());

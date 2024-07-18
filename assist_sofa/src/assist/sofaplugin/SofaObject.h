@@ -52,26 +52,8 @@ public:
     }
 
     void setAssistContext(BaseDataSofaContext * ctx) {
-
-        if (ctx) {
-            releaseReference();
-
-            sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(ctx->getRoot());
-            sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(getSofaObject()->getContext());
-            if (sofa_ctx != pin_ctx)
-                sofa_ctx->addObject(getSofaObject());
-
-            setGroup(ctx->getSofaId());
-        } else {
-            takeReference();
-
-            if (auto root = getSofaObject()->getContext())
-                root->removeObject(getSofaObject());
-
-            setGroup(0);
-        }
-
-        notifyEndEdit();
+        if (ctx) setGroup(ctx->getSofaId());
+        else setGroup(0);
     }
 
     void setFromSofa() {
@@ -119,12 +101,19 @@ public:
         auto parent = core::Context::getRootContext()->getNode(g).lock();
         if (parent) {
             if (auto ctx = dynamic_cast<BaseDataSofaContext*>(parent.get())) {
-                setAssistContext(ctx);
+                sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(ctx->getRoot());
+                sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(getSofaObject()->getContext());
+                if (sofa_ctx != pin_ctx) {
+                    sofa_ctx->addObject(getSofaObject());
+                    releaseReference();
+                }
                 return;
             }
         }
-        setAssistContext(NULL);
-
+        if (auto root = getSofaObject()->getContext()) {
+            takeReference();
+            root->removeObject(getSofaObject());
+        }
         notifyEndEdit();
     }
 
@@ -289,6 +278,8 @@ private://must be defined befor dataout
     void setAssistName(sofa::core::objectmodel::BaseObject * sofa) {
 //        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
 //        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
+        std::cout << "SOFA = " << sofa << std::endl;
+        std::cout << "SOFA NAME = " << sofa->getName() << std::endl;
         d_name.setValue(sofa->getName());
 
         if (m_shared_loaded) {
