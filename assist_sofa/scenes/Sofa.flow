@@ -5,6 +5,7 @@
     <RequiredPlugin plugin="NeedleConstraint" />
     <RequiredPlugin plugin="RegistrationConstraint" />
     <RequiredPlugin plugin="SofaCUDA" />
+    <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_sofa" />
     <SofaRoot filename="Sofa.scn" id="94849867967912" name="SofaRoot3">
         <DefaultAnimationLoop group="94849867967912" id="7459152089805591565" />

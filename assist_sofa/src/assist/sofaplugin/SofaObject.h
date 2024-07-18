@@ -276,10 +276,6 @@ private://must be defined befor dataout
     }
 
     void setAssistName(sofa::core::objectmodel::BaseObject * sofa) {
-//        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());
-//        else d_name.setValue(std::string("= ") + m_sofa_reference->getName());
-        std::cout << "SOFA = " << sofa << std::endl;
-        std::cout << "SOFA NAME = " << sofa->getName() << std::endl;
         d_name.setValue(sofa->getName());
 
         if (m_shared_loaded) {
