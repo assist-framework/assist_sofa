@@ -106,12 +106,16 @@ public:
         if (obj) obj->setAssistContext(NULL);
     }
 
-    size_t getSofaId() const override { return getId(); }
+    size_t getSofaId() const override {
+        return getId();
+    }
 
     sofa::simulation::Node * getRoot() const override { return m_node.get(); }
 
     void setRoot(sofa::simulation::Node::SPtr & r) {
         m_node = r;
+
+        core::Context::getRootContext()->setId(this,std::hash<std::string>{}(m_node->getName()));
 
         m_node->addListener(this);
 
@@ -234,7 +238,7 @@ public:
 
         if (! d_filename.getValue().empty()) {
             load_sofa();
-        };
+        };        
 
         for (unsigned i=0;i<node->childs().size();i++) {
             load_sofa_root(node->childs()[i]);
