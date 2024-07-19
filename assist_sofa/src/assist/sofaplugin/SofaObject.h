@@ -37,7 +37,6 @@ public:
 //            m_from_sofa = true;
         }
 
-//        setAssistName(obj);
         sofa::core::objectmodel::DDGNode::addInput(&obj->name);
 
         unregisterParam(&d_name);
@@ -45,9 +44,12 @@ public:
 
         for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
             auto data = *it;
-//            if (data->getName() == "name") continue;
-//            if (data->getName() == "printLog") continue;
             addParams(data);
+        }
+
+        for (auto it=getSofaObject()->getLinks().cbegin();it!=getSofaObject()->getLinks().cend();it++) {
+            auto link = *it;
+            addLink(link);
         }
     }
 
@@ -139,9 +141,15 @@ public:
     }
 
     void addParams(sofa::core::objectmodel::BaseData * data) {
-        SofaDataOut::SPtr dataout(new SofaDataOut(this,data));
+        SofaParamsWrapper::SPtr dataout(new SofaParamsWrapper(this,data));
         m_assist_params.insert(dataout);
     }
+
+    void addLink(sofa::core::objectmodel::BaseLink * link) {
+        SofaLinkWrapper::SPtr datalink(new SofaLinkWrapper(this,link));
+        m_assist_links.insert(datalink);
+    }
+
 
     sofa::core::objectmodel::BaseData * getSofaData(const std::string & name) {
         for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
@@ -305,7 +313,8 @@ public:
 
 private://must be defined befor dataout
 //    std::set<SofaLink::SPtr> m_sofa_link;
-    std::set<SofaDataOut::SPtr> m_assist_params;
+    std::set<SofaParamsWrapper::SPtr> m_assist_params;
+    std::set<SofaLinkWrapper::SPtr> m_assist_links;
 
 //    std::set<SofaDataLinkIn::SPtr> m_assist_linkin;
     bool m_deleting,m_from_sofa;
