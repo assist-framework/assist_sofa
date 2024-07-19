@@ -22,6 +22,8 @@ public:
 
     core::DataLinkIn<unsigned int> d_timeStep;
     core::Params<Vec2u> p_stepRange;
+    core::DataOut<unsigned> d_stepMin;
+    core::DataOut<unsigned> d_stepMax;
 
     SignalOut<ExtractEvent> ev_extractData;
     SignalOut<ExportEvent> ev_exportData;
@@ -30,6 +32,8 @@ public:
     SofaSimulationTimer()
     : d_timeStep(initLink(&d_timeStep, "timeStep","Time step of the simulation"))
     , p_stepRange(initParams(&p_stepRange, "stepRange","Simulation step range data"))
+    , d_stepMin(initParams(&d_stepMin, "stepMin","Min step data"))
+    , d_stepMax(initParams(&d_stepMax, "stepMax","Max step data"))
     , ev_extractData(initSignal(&ev_extractData, "extractData","Signal to recover data from the simulation"))
     , ev_exportData(initSignal(&ev_exportData, "exportData","Signal to export data after its recovery"))
     {
@@ -58,8 +62,10 @@ public:
 
 //        std::cout << "stepRange : " << stepRange << std::endl;
 
-        if (stepRange.size() == 0) {
+        if (stepRange.size() < 2) {
             m_validRange = false;
+            d_stepMin.setValue(0);
+            d_stepMax.setValue(0);
             return;
         }
 
@@ -68,6 +74,8 @@ public:
 
         if (m_min == m_max) {
             m_validRange = false;
+            d_stepMin.setValue(m_min);
+            d_stepMax.setValue(m_max);
             return;
         }
 
@@ -80,6 +88,8 @@ public:
         }
 
         m_validRange = true;
+        d_stepMin.setValue(m_min);
+        d_stepMax.setValue(m_max);
         return;
     }
 
@@ -95,25 +105,35 @@ public:
 
         if ((timeStep >= m_min) && (timeStep <= m_max)) {
             if (m_activationState == 0) {
-                const auto & it = assist::core::helper::AdvancedTimer::getRecordsMap().begin();
-                if (it == assist::core::helper::AdvancedTimer::getRecordsMap().cend()) return;
+//                const auto & it = assist::core::helper::AdvancedTimer::getRecordsMap().begin();
+//                if (it == assist::core::helper::AdvancedTimer::getRecordsMap().cend()) return;
 
-                const assist::core::helper::AdvancedTimer::TimerRecord & records = it->second;
-                records.activate();
-                m_activationState = 1;
+                for (auto it = assist::core::helper::AdvancedTimer::getRecordsMap().begin();
+                          it != assist::core::helper::AdvancedTimer::getRecordsMap().end();
+                          it ++) {
+                    const assist::core::helper::AdvancedTimer::TimerRecord & records = it->second;
+                    records.activate();
+                    m_activationState = 1;
+                }
+
             }
         }
 
 
         else if ((timeStep<m_min) || (timeStep>m_max)) {
             if (m_activationState == 1) {
-                const auto & it = assist::core::helper::AdvancedTimer::getRecordsMap().begin();
-                if (it == assist::core::helper::AdvancedTimer::getRecordsMap().cend()) return;
+//                const auto & it = assist::core::helper::AdvancedTimer::getRecordsMap().begin();
+//                if (it == assist::core::helper::AdvancedTimer::getRecordsMap().cend()) return;
 
-                const assist::core::helper::AdvancedTimer::TimerRecord & records = it->second;
-                records.desactivate();
-                m_activationState = 0;
-                ev_exportData.notify_event();
+                for (auto it = assist::core::helper::AdvancedTimer::getRecordsMap().begin();
+                          it != assist::core::helper::AdvancedTimer::getRecordsMap().end();
+                          it ++) {
+                    const assist::core::helper::AdvancedTimer::TimerRecord & records = it->second;
+                    records.desactivate();
+                    m_activationState = 0;
+                    ev_exportData.notify_event();
+                }
+
             }
         }
 

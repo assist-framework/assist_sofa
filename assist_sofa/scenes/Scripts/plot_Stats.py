@@ -10,7 +10,7 @@ options=['MOR','asyncPrecond','asyncPrecond_IsoDOFs','asyncPrecond_IsoDOFs_MOR',
 #data_list=[data_MOR, data_asyncPrecond, data_asyncPrecond_IsoDOFs, data_asyncPrecond_IsoDOFs_MOR]
 
 for i in range(len(options)):
-    path_file = path + options[i] + '.py'
+    path_file = path + options[i] + '_Sofa.py'
     check_file = os.path.isfile(path_file)
 
     print('checking file ', path_file)
@@ -18,6 +18,8 @@ for i in range(len(options)):
     if (check_file):
         exec(open(path_file).read())
         print('The file with option ', options[i], ' has been found !','\n')
+    else:
+        print('/!\ WARNING !!! The file with option ', options[i], ' has NOT been found !!!','\n')
     print('\n')
 
 labels_list = []
