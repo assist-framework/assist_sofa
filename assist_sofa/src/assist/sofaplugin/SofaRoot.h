@@ -253,9 +253,9 @@ public:
         sofa::simulation::node::initRoot(getSofaObject());
     }
 
-    void init() {
-        sofa::simulation::node::initRoot(getSofaObject());
-    }
+//    void init() {
+//        sofa::simulation::node::initRoot(getSofaObject());
+//    }
 
 //    void save_object(core::helper::TreeElement::SPtr node) override {
 //        auto group = core::helper::TreeElement::create(getClassName());
