@@ -110,9 +110,9 @@ public:
     }
 
     void updateId() {
-        if (m_from_sofa) {
-            core::Context::getRootContext()->setId(this,getSofaId());
-        }
+//        if (m_from_sofa) {
+        core::Context::getRootContext()->setId(this,getSofaId());
+//        }
 
         auto obj = getSofaObject()->object;
         for (unsigned i=0;i<obj.size();i++) {
@@ -152,9 +152,34 @@ public:
         }
     }
 
-    inline void save_object(core::helper::TreeElement::SPtr component) override {
-        if (isFromSofa()) return;
-        core::GroupNode::save_object(component);
+    inline void save_object(core::helper::TreeElement::SPtr node) override {
+//        if (isFromSofa()) return;
+//        core::GroupNode::save_object(component);
+
+        assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
+
+        if (getAssistContext() == NULL && getGroupId()!=0) {
+            component->setAttribute("group",getGroupId());
+        }
+
+//        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
+//            (*itd)->save(component);
+//        }
+
+        if (!isFromSofa() || component->childs().size() || component->attributes().size()) {
+            for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+                if ((*it)->getGroupId() != getId()) continue;
+                (*it)->save_object(component);
+            }
+
+            component->setAttribute("id",getId());
+            node->insertEndChild(component);
+        } else {
+            for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+                if ((*it)->getGroupId() != getId()) continue;
+                (*it)->save_object(node);
+            }
+        }
     }
 
     sofa::simulation::Node * getSofaObject() const {
@@ -164,19 +189,23 @@ public:
 
     bool isFromSofa() { return m_from_sofa; }
 
-
-    void save_sofa_connection(core::helper::TreeElement::SPtr node) {
-        assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
-
-        if (getGroupId()!=0) {
-            component->setAttribute("group",getGroupId());
-        }
-
-        if (component->childs().size() || component->attributes().size()) {
-            component->setAttribute("id",getId());
-            node->insertEndChild(component);
-        }
+    BaseDataSofaContext * getAssistContext() const {
+        if (getSofaObject()->getFirstParent()==NULL) return NULL;
+        else return BaseDataSofaContext::getAssistContext(getSofaObject()->getFirstParent());
     }
+
+//    void save_sofa_connection(core::helper::TreeElement::SPtr node) {
+//        assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
+
+//        if (getAssistContext() == NULL && getGroupId()!=0) {
+//            component->setAttribute("group",getGroupId());
+//        }
+
+//        if (component->childs().size() || component->attributes().size()) {
+//            component->setAttribute("id",getId());
+//            node->insertEndChild(component);
+//        }
+//    }
 
     void setGroup(size_t g) override {
         if (g == getGroupId()) return;

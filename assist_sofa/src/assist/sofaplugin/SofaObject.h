@@ -107,6 +107,7 @@ public:
                     sofa_ctx->addObject(getSofaObject());
                     releaseReference();
                 }
+                notifyEndEdit();
                 return;
             }
         }
@@ -187,15 +188,13 @@ public:
 
     bool isFromSofa() { return m_from_sofa; }
 
-    inline void save_object(core::helper::TreeElement::SPtr component) override {        
-        if (isFromSofa()) return;
-        core::TaskNode::save_object(component);
-    }
+    inline void save_object(core::helper::TreeElement::SPtr node) override {
+//        if (isFromSofa()) return;
+//        core::TaskNode::save_object(component);
 
-    void save_sofa_connection(core::helper::TreeElement::SPtr node) {
         assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
 
-        if (getGroupId()!=0) {
+        if (getAssistContext() == NULL && getGroupId()!=0) {
             component->setAttribute("group",getGroupId());
         }
 
@@ -242,11 +241,67 @@ public:
             d->save_connection(component);
         }
 
-        if (component->childs().size() || component->attributes().size()) {
+        if (!isFromSofa() || component->childs().size() || component->attributes().size()) {
             component->setAttribute("id",getId());
             node->insertEndChild(component);
         }
     }
+
+//    void save_sofa_connection(core::helper::TreeElement::SPtr node) {
+//        assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
+
+//        if (getAssistContext() == NULL && getGroupId()!=0) {
+//            component->setAttribute("group",getGroupId());
+//        }
+
+//        //Do output links
+//        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
+//            auto d = (*itd);
+//            d->save(component);
+//            d->save_connection(component);
+//        }
+
+//        //Do input links
+//        for (auto itd=getInputLinks().cbegin();itd!=getInputLinks().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getOutputLinks().cbegin();itd!=getOutputLinks().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getInOutputLinks().cbegin();itd!=getInOutputLinks().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getDataListInput().cbegin();itd!=getDataListInput().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getInputSignals().cbegin();itd!=getInputSignals().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        //Do output links
+//        for (auto itd=getOutputSignals().cbegin();itd!=getOutputSignals().cend();itd++) {
+//            auto d = (*itd);
+//            d->save_connection(component);
+//        }
+
+//        if (component->childs().size() || component->attributes().size()) {
+//            component->setAttribute("id",getId());
+//            node->insertEndChild(component);
+//        }
+//    }
 
 private://must be defined befor dataout
 //    std::set<SofaLink::SPtr> m_sofa_link;
