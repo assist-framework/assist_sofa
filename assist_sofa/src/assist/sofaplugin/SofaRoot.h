@@ -155,8 +155,17 @@ public:
 
         sofa::helper::system::DataRepository.addLastPath(scene);
         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
-        core::Context::getRootContext()->setId(this,std::hash<std::string>{}(m_node->getName()));
 
+#ifdef ASSIST_COMPATIBILITY
+        size_t hash_id = std::hash<std::string>{}(m_node->getName());
+        size_t old_id = getId();
+
+        core::Context::getRootContext()->setId(this,hash_id);
+
+        if (hash_id != old_id) {
+            core::Context::getRootContext()->compatibility_ids()[old_id] = core::Context::getRootContext()->getNode(hash_id);
+        }
+#endif
         if (root == NULL)
         {
             std::cout << "Error loadling sofa file : " << scene << std::endl;
@@ -248,7 +257,7 @@ public:
 
         if (! d_filename.getValue().empty()) {
             load_sofa();
-        };        
+        };
 
         for (unsigned i=0;i<node->childs().size();i++) {
             load_sofa_root(node->childs()[i]);
