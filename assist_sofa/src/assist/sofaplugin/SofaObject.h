@@ -47,10 +47,10 @@ public:
             addParams(data);
         }
 
-        for (auto it=getSofaObject()->getLinks().cbegin();it!=getSofaObject()->getLinks().cend();it++) {
-            auto link = *it;
-            addLink(link);
-        }
+//        for (auto it=getSofaObject()->getLinks().cbegin();it!=getSofaObject()->getLinks().cend();it++) {
+//            auto link = *it;
+//            addLink(link);
+//        }
     }
 
     void setAssistContext(BaseDataSofaContext * ctx) {
@@ -145,10 +145,10 @@ public:
         m_assist_params.insert(dataout);
     }
 
-    void addLink(sofa::core::objectmodel::BaseLink * link) {
-        SofaLinkWrapper::SPtr datalink(new SofaLinkWrapper(this,link));
-        m_assist_links.insert(datalink);
-    }
+//    void addLink(sofa::core::objectmodel::BaseLink * link) {
+//        SofaLinkWrapper::SPtr datalink(new SofaLinkWrapper(this,link));
+//        m_assist_links.insert(datalink);
+//    }
 
 
     sofa::core::objectmodel::BaseData * getSofaData(const std::string & name) {
@@ -314,7 +314,7 @@ public:
 private://must be defined befor dataout
 //    std::set<SofaLink::SPtr> m_sofa_link;
     std::set<SofaParamsWrapper::SPtr> m_assist_params;
-    std::set<SofaLinkWrapper::SPtr> m_assist_links;
+//    std::set<SofaLinkWrapper::SPtr> m_assist_links;
 
 //    std::set<SofaDataLinkIn::SPtr> m_assist_linkin;
     bool m_deleting,m_from_sofa;

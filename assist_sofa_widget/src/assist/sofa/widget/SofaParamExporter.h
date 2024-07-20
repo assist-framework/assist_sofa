@@ -10,8 +10,8 @@
 
 namespace assist::sofaplugin {
 
-//class SofaParamExporterMenu : public visual::ActionMenuNodeDrawer {
-//public:
+class SofaParamExporterMenu : public visual::ActionMenuNodeDrawer {
+public:
 //    /// This is a generic class from which inherits all classes that own data (params, datanode,...)
 //    /// This is essentially to get a common parent type in order to create component from the factory
 //    class SofaDataContainer : public assist::core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
@@ -109,15 +109,13 @@ namespace assist::sofaplugin {
 //        sofa::core::objectmodel::BaseLink * m_sofa_link;
 //    };
 
-//    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
+    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
-//    visual::BaseWidgetData::SPtr draw_tree(core::BaseNode::SPtr node) override {
-//        visual::BaseWidgetData::SPtr res = NULL;
+    visual::BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+        SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
-//        SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
-
-//        if (ImGui::BeginMenu("Sofa")) {
-//            if (ImGui::BeginMenu("Data")) {
+        if (ImGui::BeginMenu("Sofa")) {
+//            if (ImGui::BeginMenu("Links")) {
 //                for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
 //                    sofa::core::objectmodel::BaseData * sofa_data = *it;
 //                    std::string dataName = sofa_data->getName();
@@ -159,13 +157,14 @@ namespace assist::sofaplugin {
 //                ImGui::EndMenu();
 //            }
 
-//            if (ImGui::BeginMenu("Links")) {
-//                for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
-//                    auto link = *it;
+            if (ImGui::BeginMenu("Links")) {
+                for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
+                    auto link = *it;
 
 //                    sofa::core::objectmodel::BaseLink * sofa_link = *it;
 //                    std::string dataName = sofa_link->getName();
 
+                    ImGui::Text("%s:%s",link->getName().c_str(), link->getPath().c_str());
 //                    bool param = sofa->containsLink(dataName);
 
 //                    ImGui::PushID(this);
@@ -183,17 +182,17 @@ namespace assist::sofaplugin {
 //                        res = visual::BaseWidgetData::SPtr(new SofaLinkElement(link));
 //                    }
 //                    ImGui::PopID();
-//                }
-//                ImGui::EndMenu();
-//            }
+                }
+                ImGui::EndMenu();
+            }
 
-//            ImGui::EndMenu();
-//        }
+            ImGui::EndMenu();
+        }
 
-//        return res;
-//    }
+        return NULL;
+    }
 
-//};
+};
 
 }
 

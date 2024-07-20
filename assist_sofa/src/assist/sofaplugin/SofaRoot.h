@@ -115,8 +115,6 @@ public:
     void setRoot(sofa::simulation::Node::SPtr & r) {
         m_node = r;
 
-        core::Context::getRootContext()->setId(this,std::hash<std::string>{}(m_node->getName()));
-
         m_node->addListener(this);
 
         for (unsigned i=0;i<m_node->object.size();i++) {
@@ -134,8 +132,19 @@ public:
         std::cerr << "You cannot set a partent context to sofa root" << std::endl;
     }
 
+
+#ifdef ASSIST_COMPATIBILITY
+    core::BaseConnectable * getConnectable(const std::string & name, const std::string & type) {
+        if (name.empty() && type=="data") {
+            std::cerr << "You ccess the sofaroot with old format, update your scene !" << std::endl;
+            return &d_accessor;
+        }
+        return GroupNode::getConnectable(name,type);
+    }
+#endif
+
     void load_sofa() {
-        std::cout<< "LOAD SOFA" << std::endl;
+//        std::cout<< "LOAD SOFA" << std::endl;
         if (d_filename.getValue().empty()) return;
 
         std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
@@ -146,6 +155,7 @@ public:
 
         sofa::helper::system::DataRepository.addLastPath(scene);
         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
+        core::Context::getRootContext()->setId(this,std::hash<std::string>{}(m_node->getName()));
 
         if (root == NULL)
         {

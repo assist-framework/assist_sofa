@@ -374,10 +374,6 @@ public:
         }
     }
 
-    std::string getLinkPath() const override {
-        return m_sofa_data->getLinkPath();
-    }
-
 private:
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
@@ -392,103 +388,100 @@ private:
 
 
 
-class SofaLinkWrapper : public core::BaseDataLinkIn {
-public:
+//class SofaLinkWrapper : public core::BaseDataLinkIn {
+//public:
 
-    typedef std::shared_ptr<SofaLinkWrapper> SPtr;
+//    typedef std::shared_ptr<SofaLinkWrapper> SPtr;
 
-    SofaLinkWrapper(core::TaskNode * c,sofa::core::objectmodel::BaseLink * d)
-    : core::BaseDataLinkIn(core::BaseLink::InitLink(d->getName(),d->getHelp(),c))
-    , m_sofa_link(d)
-    , m_internalData(this) {
-        addFlag(NO_SAVE);
-    }
-
-    virtual ~SofaLinkWrapper() {}
-
-    const std::string & getHelp() const override {
-        return m_sofa_link->getHelp();
-    }
-
-//    void add_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
-//        core::BaseDataContainer::add_task_on_event(info,i,t);
+//    SofaLinkWrapper(core::TaskNode * c,sofa::core::objectmodel::BaseLink * d)
+//    : core::BaseDataLinkIn(core::BaseLink::InitLink(d->getName(),d->getHelp(),c))
+//    , m_sofa_link(d)
+//    , m_internalData(this) {
+//        addFlag(NO_SAVE);
 //    }
 
-//    void del_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
-//        core::BaseDataContainer::del_task_on_event(info,i,t);
+//    virtual ~SofaLinkWrapper() {}
+
+//    const std::string & getHelp() const override {
+//        return m_sofa_link->getHelp();
 //    }
 
-    const std::string & getName() const override {
-        return m_sofa_link->getName();
-    }
+////    void add_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
+////        core::BaseDataContainer::add_task_on_event(info,i,t);
+////    }
 
-//    std::string getValueString() const override {
-//        return m_sofa_link->getValueString();
+////    void del_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
+////        core::BaseDataContainer::del_task_on_event(info,i,t);
+////    }
+
+//    const std::string & getName() const override {
+//        return m_sofa_link->getName();
 //    }
 
-//    void setValueString(const char * str) override { m_local_string = str;}
+////    std::string getValueString() const override {
+////        return m_sofa_link->getValueString();
+////    }
 
-//    const void * getValueVoid() const override { return &m_local_string; }
+////    void setValueString(const char * str) override { m_local_string = str;}
 
-//    void * beginEditVoid() override { return &m_local_string; }
+////    const void * getValueVoid() const override { return &m_local_string; }
 
-//    long getNumberOfModification() const override { return 0; }
+////    void * beginEditVoid() override { return &m_local_string; }
 
-    core::InternalDataContainer & internalData() override { return m_internalData; }
+////    long getNumberOfModification() const override { return 0; }
 
-    const std::type_info& getTypeInfo() const {
-        return typeid(SofaLinkWrapper);
-    }
+//    core::InternalDataContainer & internalData() override { return m_internalData; }
 
-//    void endEdit() override {}
+//    const std::type_info& getTypeInfo() const {
+//        return typeid(SofaLinkWrapper);
+//    }
 
-    sofa::core::objectmodel::BaseLink * getLink() { return m_sofa_link; }
+////    void endEdit() override {}
 
-    bool canAddInput(BaseConnectable * ) override { return false;}
+//    sofa::core::objectmodel::BaseLink * getLink() { return m_sofa_link; }
 
-    bool canAddOutput(BaseConnectable * ) override { return false;}
+//    bool canAddInput(BaseConnectable * ) override { return false;}
 
-    void getInputs(std::vector<BaseConnectable *> & ) const override {}
+//    bool canAddOutput(BaseConnectable * ) override { return false;}
 
-    void getOutputs(std::vector<BaseConnectable *> & ) const override {}
+//    void getInputs(std::vector<BaseConnectable *> & ) const override {}
 
-    bool hasInput() const override { return false; }
+//    void getOutputs(std::vector<BaseConnectable *> & ) const override {}
 
-    bool hasOutput() const override { return false; }
+//    bool hasInput() const override { return false; }
 
-    void addInput(BaseConnectable * ) override {}
+//    bool hasOutput() const override { return false; }
 
-    void addOutput(BaseConnectable * ) override {}
+//    void addInput(BaseConnectable * ) override {}
 
-    void delInput(BaseConnectable * ) override {}
+//    void addOutput(BaseConnectable * ) override {}
 
-    void delOutput(BaseConnectable * ) override {}
+//    void delInput(BaseConnectable * ) override {}
 
-//    void copyVoidValueFromData(core::BaseDataContainer * ) override {}
+//    void delOutput(BaseConnectable * ) override {}
 
-//    void copyVoidValueToData(core::BaseDataContainer * ) const override {}
+////    void copyVoidValueFromData(core::BaseDataContainer * ) override {}
 
-    void addDataOutput(core::BaseDataContainer * ) override {}
+////    void copyVoidValueToData(core::BaseDataContainer * ) const override {}
 
-    void addDataInput(core::BaseDataContainer * ) override {}
+//    void addDataOutput(core::BaseDataContainer * ) override {}
 
-    void delDataOutput(core::BaseDataContainer * ) override {}
+//    void addDataInput(core::BaseDataContainer * ) override {}
 
-    void delDataInput(core::BaseDataContainer * ) override {}
+//    void delDataOutput(core::BaseDataContainer * ) override {}
 
-    void getDataInputs(std::vector<core::BaseDataContainer *> &) const override {}
+//    void delDataInput(core::BaseDataContainer * ) override {}
 
-    void getDataOutputs(std::vector<core::BaseDataContainer *> &) const override {}
+//    void getDataInputs(std::vector<core::BaseDataContainer *> &) const override {}
 
-    core::BaseDataContainer * getLinked() const override { return NULL; }
+//    void getDataOutputs(std::vector<core::BaseDataContainer *> &) const override {}
 
-    std::string getLinkPath() const override {
-        return m_sofa_link->getLinkedPath();
-    }
+//    core::BaseDataContainer * getLinked() const override { return NULL; }
 
-private:
-    sofa::core::objectmodel::BaseLink * m_sofa_link;
-    core::InternalDataContainer m_internalData;
-    std::string m_local_string;
-};
+//private:
+//    sofa::core::objectmodel::BaseLink * m_sofa_link;
+//    core::InternalDataContainer m_internalData;
+//    std::string m_local_string;
+//};
+
 }
