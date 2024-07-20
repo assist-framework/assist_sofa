@@ -7,33 +7,11 @@
     <RequiredPlugin plugin="SofaCUDA" />
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_sofa" />
-    <SofaRoot filename="Sofa.scn" id="94849867967912" name="SofaRoot3">
-        <DefaultAnimationLoop group="94849867967912" id="7459152089805591565" />
-        <DefaultVisualManagerLoop group="94849867967912" id="11765744067423912992" />
-        <SofaNode group="94849867967912" id="11234364214982463765" />
-        <RegularGridTopology group="11234364214982463765" id="14095307653132489351" />
-        <TetrahedronSetTopologyContainer group="11234364214982463765" id="7440998824671887097" />
-        <TetrahedronSetTopologyModifier group="11234364214982463765" id="4776189719927892765" />
-        <Hexa2TetraTopologicalMapping group="11234364214982463765" id="13715398507263417210" />
-        <SofaNode group="94849867967912" id="5275687407997079878" />
-        <EulerImplicitSolver group="5275687407997079878" id="10730736059187683798" />
-        <CGLinearSolver group="5275687407997079878" id="6556503227121394511" />
-        <TetrahedronSetTopologyContainer group="5275687407997079878" id="9624892775224968384" />
-        <MechanicalObject group="5275687407997079878" id="11945521620916309585" />
-        <DiagonalMass group="5275687407997079878" id="16118068527220958661" />
-        <TetrahedronFEMForceField group="5275687407997079878" id="16627336908708943081" />
-        <BoxROI group="5275687407997079878" id="14039814811641422276" />
-        <FixedProjectiveConstraint group="5275687407997079878" id="15426480229468090397" />
-        <SofaNode group="5275687407997079878" id="8241652211124183483" />
-        <TriangleSetTopologyContainer group="8241652211124183483" id="11942753796906549745" />
-        <TriangleSetTopologyModifier group="8241652211124183483" id="1783477716069612483" />
-        <OglModel group="8241652211124183483" id="6988084993471011051" />
-        <Tetra2TriangleTopologicalMapping group="8241652211124183483" id="2789536625690228286" />
-        <IdentityMapping group="8241652211124183483" id="14289421915684664451" />
-    </SofaRoot>
+    <SofaRoot filename="Sofa.scn" id="6142509188972423790" name="SofaRoot3"/>
+
     <RTScheduler id="106161434285440" name="RTScheduler5" namespace="assist::core" />
     <SofaAnimate id="140239061719552" name="SofaAnimate3" namespace="assist::sofaplugin">
-        <Connection dst_id="94849867967912" dst_pin="root" dst_type="param" src_id="140239061719552" src_pin="root" src_type="out" />
-        <Connection dst_id="106161434285440" dst_pin="signal" dst_type="signalout" src_id="140239061719552" src_pin="signal" src_type="signal" />
+        <Connection dst_id="6142509188972423790" dst_pin="root" dst_type="INPUT" src_id="140239061719552" src_pin="root" src_type="OUTPUT" />
+        <Connection dst_id="106161434285440" dst_pin="signal" dst_type="OUTPUT" src_id="140239061719552" src_pin="signal" src_type="INPUT" />
     </SofaAnimate>
 </Node>

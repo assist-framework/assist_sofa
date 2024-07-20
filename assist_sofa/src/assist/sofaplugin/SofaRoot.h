@@ -175,28 +175,6 @@ public:
         setRoot(root);
     }
 
-//    inline void create_object(core::helper::TreeElement::SPtr c,sofa::simulation::Node * ctx) {
-//        sofa::core::objectmodel::BaseObjectDescription arg;
-//        arg.setAttribute("type",c->Value());
-//        for (auto it=c->attributes().cbegin();it!=c->attributes().cend();it++) {
-//            arg.setAttribute(it->first,it->second);
-//        }
-
-//        if (c->Value() == "Node") {
-//            auto child_ctx = sofa::simulation::graph::DAGNode::create(NULL,&arg);
-//            if (! child_ctx) return;
-
-//            ctx->addChild(child_ctx);
-//            for (unsigned i=0;i<c->childs().size();i++)
-//                load_sofa_root(c->childs()[i],child_ctx.get());
-//        } else {
-//            auto obj = sofa::core::ObjectFactory::getInstance()->createObject(ctx,&arg);
-//            if (obj == NULL) {
-//                std::cerr << "Cannot create sofa Object " << c->Value() << std::endl;
-//            }
-//        }
-//    }
-
     inline void load_sofa_root(core::helper::TreeElement::SPtr c) {
         if (c->Attribute("id")) {
             size_t id;
@@ -271,30 +249,8 @@ public:
             onEndAddChild(m_node.get(),m_node->child[i].get());
         }
 
-//        m_node->addListener(this);
-//        core::GroupNode::load_object(node);
         sofa::simulation::node::initRoot(getSofaObject());
     }
-
-//    void init() {
-//        sofa::simulation::node::initRoot(getSofaObject());
-//    }
-
-//    void save_object(core::helper::TreeElement::SPtr node) override {
-//        auto group = core::helper::TreeElement::create(getClassName());
-
-//        group->setAttribute("id",getId());
-
-//        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
-//            (*itd)->save(group);
-//    //        component->setAttribute(d->getName(), d->getValueString());
-//        }
-
-////        save_sofa_root(group,getSofaObject());
-//        saveXML(group);
-
-//        node->insertEndChild(group);
-//    }
 
 private:
     sofa::simulation::Node::SPtr m_node;

@@ -192,28 +192,13 @@ public:
         viewport[2] = width;
         viewport[3] = height;
 
-//        std::cout << "==============" << std::endl;
-//        std::cout << "POS=" << camera_pos << std::endl;
-//        for (unsigned i=0;i<4;i++) {
-//            for (unsigned j=0;j<4;j++) {
-//                std::cout << viewmatrix[i][j] << " ";
-//            }
-//            std::cout << std::endl;
-//        }
-
-//        std::cout << "VIEW AMT=" << viewmatrix << std::endl;
-        auto imat = viewmatrix.inverted();
-
-//        std::cout << "VIEW = " << viewmatrix << std::endl;
-//        std::cout << "PROJ = " << projmatrix << std::endl;
-//        std::cout << "VP = " << width << " " << height << std::endl;
-
         double obj_x = 0, obj_y = 0, obj_z = 0;
-        gluUnProject(mouse_x, height-mouse_y, 0, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
+        gluUnProject(0, 0, 0, viewmatrix.data(), projmatrix.data(), viewport, &m_mouse_forcefield->m_picked_origin[0], &m_mouse_forcefield->m_picked_origin[1], &m_mouse_forcefield->m_picked_origin[2]);
+        gluUnProject(mouse_x, mouse_y, 1, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
 
-        m_mouse_forcefield->m_picked_origin = sofa::type::Vec3d(imat[3][0],imat[3][1],imat[3][2]);
         m_mouse_forcefield->m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_mouse_forcefield->m_picked_origin;
         m_mouse_forcefield->m_picked_dir.normalize();
+
 
 //        std::cout << "ORG = " << m_picked_origin << " dir = " << m_picked_dir << std::endl;
     }
