@@ -69,6 +69,7 @@ public:
 
     virtual ~SofaObject() {
         m_deleting = true; // start delete from assist
+        m_assist_params.clear();
     }
 
     inline size_t getSofaId() const {

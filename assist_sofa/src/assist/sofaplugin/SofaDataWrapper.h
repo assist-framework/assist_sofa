@@ -155,7 +155,12 @@ public:
     }
 
     virtual ~SofaParamsWrapper() {
-        m_sofa_data->delOutput(this);
+//        m_sofa_data->delOutput(this);
+    }
+
+    void doDelOutput(DDGNode* n) override {
+        sofa::core::objectmodel::DDGNode::doDelOutput(n);
+        m_link_in_assist= NULL;
         delDataInput();
         delDataOutput();
     }

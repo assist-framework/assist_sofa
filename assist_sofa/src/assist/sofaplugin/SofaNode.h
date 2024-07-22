@@ -33,7 +33,7 @@ public:
             m_sofa_pointer = root;
         }
 
-//        sofa::core::objectmodel::DDGNode::addInput(&getSofaObject()->name);
+        sofa::core::objectmodel::DDGNode::addInput(&getSofaObject()->name);
 //        setAssistName();
 //        syncFromSofa();
 
@@ -90,18 +90,19 @@ public:
     }
 
     virtual ~SofaNode() {
+        if (m_deleting) return;
         m_deleting = true; // start delete from assist
 
-        auto obj = getSofaObject()->object;
-        auto child = getSofaObject()->child;
+//        auto obj = getSofaObject()->object;
+//        auto child = getSofaObject()->child;
 
-        for (unsigned i=0;i<obj.size();i++) {
-            onBeginRemoveObject(getSofaObject(),obj[i].get());
-        }
+//        for (unsigned i=0;i<obj.size();i++) {
+//            onBeginRemoveObject(getSofaObject(),obj[i].get());
+//        }
 
-        for (unsigned i=0;i<child.size();i++) {
-            onBeginRemoveChild(getSofaObject(),child[i].get());
-        }
+//        for (unsigned i=0;i<child.size();i++) {
+//            onBeginRemoveChild(getSofaObject(),child[i].get());
+//        }
     }
 
     /// Notify links that the DGNode has been modified
@@ -126,7 +127,6 @@ public:
             if (s!=NULL) s->setAssistContext(this);
         }
     }
-
 
     //Should never happen
     void update() override { std::cout << "UPDATE IS CALLED in SofaObject" << std::endl; }
