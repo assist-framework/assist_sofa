@@ -25,13 +25,17 @@ std::shared_ptr<SofaObject> SofaFactory::createSofaObject(sofa::core::objectmode
 //    }
 
     if (auto assist = dynamic_cast<sofaplugin::SofaObject*>(obj.get())) {
-        return SofaObject::SPtr(assist,ReleaseLinkDestroy);
+        SofaObject::SPtr sofaObject(assist,ReleaseLinkDestroy);
+        sofaObject->addInput(&sofaObject->getSofaObject()->name);
+        return sofaObject;
     }
 
     auto it = m_sofaobject_factory.find(&typeid(*obj));
     if (it != m_sofaobject_factory.cend()) return it->second(obj.get());
 
-    return SofaObject::SPtr(new SofaObject(obj.get()));
+    SofaObject::SPtr sofaObject(new SofaObject(obj.get()));
+    sofaObject->addInput(&sofaObject->getSofaObject()->name);
+    return sofaObject;
 }
 
 SofaEntry::SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator)

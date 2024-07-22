@@ -37,7 +37,7 @@ public:
 //            m_from_sofa = true;
         }
 
-        sofa::core::objectmodel::DDGNode::addInput(&obj->name);
+
 
         unregisterParam(&d_name);
         unregisterParam(&d_printLog);
@@ -51,6 +51,10 @@ public:
 //            auto link = *it;
 //            addLink(link);
 //        }
+    }
+
+    void init() {
+        sofa::core::objectmodel::DDGNode::addInput(&getSofaObject()->name);
     }
 
     void setAssistContext(BaseDataSofaContext * ctx) {

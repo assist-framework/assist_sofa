@@ -157,12 +157,12 @@ public:
         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
 
 #ifdef ASSIST_COMPATIBILITY
-        size_t hash_id = std::hash<std::string>{}(m_node->getName());
+        size_t hash_id = std::hash<std::string>{}(root->getName());
         size_t old_id = getId();
 
-        core::Context::getRootContext()->setId(this,hash_id);
-
         if (hash_id != old_id) {
+            core::Context::getRootContext()->setId(this,hash_id);
+            std::cerr << "WARNING SOFA HAS A DIFFERENT ID THAT ASSIST" << std::endl;
             core::Context::getRootContext()->compatibility_ids()[old_id] = core::Context::getRootContext()->getNode(hash_id);
         }
 #endif

@@ -33,7 +33,7 @@ public:
             m_sofa_pointer = root;
         }
 
-        sofa::core::objectmodel::DDGNode::addInput(&getSofaObject()->name);
+//        sofa::core::objectmodel::DDGNode::addInput(&getSofaObject()->name);
 //        setAssistName();
 //        syncFromSofa();
 
