@@ -373,10 +373,6 @@ public:
         }
     }
 
-    std::string getLinkPath() const override {
-        return m_sofa_data->getLinkPath();
-    }
-
 private:
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
