@@ -252,6 +252,22 @@ public:
         sofa::simulation::node::initRoot(getSofaObject());
     }
 
+
+    void animate() {
+        if (core::helper::Scheduler::hasSchedulingData(this)) return;
+
+        core::helper::Scheduler::addScheduler(this, "SofaAnimate", std::bind(&SofaRoot::step,this), 0);
+    }
+
+    void step() {
+        sofa::simulation::node::animate(getSofaObject(),
+                                        getSofaObject()->getDt());
+    }
+
+    void stop() {
+        core::helper::Scheduler::removeScheduler(this);
+    }
+
 private:
     sofa::simulation::Node::SPtr m_node;
     core::helper::TreeElement::SPtr m_loaded;
