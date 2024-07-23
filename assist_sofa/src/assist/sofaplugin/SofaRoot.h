@@ -248,7 +248,10 @@ public:
         for (unsigned i=0;i<m_node->child.size();i++) {
             onEndAddChild(m_node.get(),m_node->child[i].get());
         }
+    }
 
+    void init() override {
+        std::cout << "iNIT" << std::endl;
         sofa::simulation::node::initRoot(getSofaObject());
     }
 
