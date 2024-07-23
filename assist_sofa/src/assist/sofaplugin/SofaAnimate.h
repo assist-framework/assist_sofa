@@ -8,6 +8,7 @@
 #include <assist/sofaplugin/SofaSimulation.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/components/RTScheduler.h>
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::sofaplugin {
 
@@ -15,7 +16,7 @@ class SofaAnimate : public core::TaskNode {
 public:
 
     SignalIn<core::TaskEvent_Any> d_signal;
-    DataLinkOut<BaseDataSofaContext> d_simulation;
+    DataLinkOut<sofaplugin::SofaRoot::SofaRootAccessor> d_simulation;
     DataOut<unsigned int> d_nbSteps;
 
     SofaAnimate()

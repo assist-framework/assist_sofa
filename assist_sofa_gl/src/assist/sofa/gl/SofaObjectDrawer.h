@@ -177,7 +177,7 @@ public:
 
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
             v->drawVisual(&m_vparams);
-            v->drawShadow(&m_vparams);
+//            v->drawShadow(&m_vparams);
         }else sofa->draw(&m_vparams);
     }
 
