@@ -26,7 +26,9 @@ public:
     class SofaRootAccessor {
     public:
 
-        SofaRootAccessor(SofaRoot * r) : m_root(r) {}
+        SofaRootAccessor(SofaRoot * r)
+        : m_root(r)
+        , m_init(false){}
 
         sofa::simulation::Node * getRoot() const { return m_root->getRoot(); }
 
@@ -34,12 +36,18 @@ public:
 
         inline friend std::istream& operator>>(std::istream& in, SofaRootAccessor& /*t*/) { return in; }
 
-        friend inline bool operator<<(const core::DataEvent_Validity & dv,const SofaRootAccessor & val) {
-            return val.m_root->isInitialised();
+        friend inline bool operator<<(const core::DataEvent_Validity & /*dv*/,const SofaRootAccessor & val) {
+            return val.m_init;
+        }
+
+        void setInitialise(bool b)
+        {
+            m_init = b;
         }
 
     private:
         SofaRoot * m_root;
+        bool m_init;
     };
 
     core::Params<core::Filename> d_filename;
@@ -52,8 +60,7 @@ public:
     , d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
     , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
     , d_accessor(initParams(&d_accessor,SofaRootAccessor(this), "root","Root accessor"))
-    , m_loaded(NULL)
-    , m_init(false){
+    , m_loaded(NULL) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
         setRoot(m_node);
@@ -92,10 +99,6 @@ public:
         }
     }
 
-    bool isInitialised()
-    {
-        return m_init;
-    }
 
     void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
         auto sofa = getAssistNode(child);
@@ -265,7 +268,8 @@ public:
 
     void init() override {
         sofa::simulation::node::initRoot(getSofaObject());
-        m_init = true;
+        d_accessor.beginEdit().setInitialise(true);
+        d_accessor.endEdit();
     }
 
 
@@ -287,7 +291,6 @@ public:
 private:
     sofa::simulation::Node::SPtr m_node;
     core::helper::TreeElement::SPtr m_loaded;
-    bool m_init;
 };
 
 }
