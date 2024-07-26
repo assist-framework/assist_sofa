@@ -33,6 +33,11 @@ public:
         inline friend std::ostream& operator<< (std::ostream& out, const SofaRootAccessor& /*t*/) { return out; }
 
         inline friend std::istream& operator>>(std::istream& in, SofaRootAccessor& /*t*/) { return in; }
+
+        friend inline bool operator<<(const core::DataEvent_Validity & dv,const SofaRootAccessor & val) {
+            return val.m_root->isInitialised();
+        }
+
     private:
         SofaRoot * m_root;
     };
@@ -47,7 +52,8 @@ public:
     , d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
     , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
     , d_accessor(initParams(&d_accessor,SofaRootAccessor(this), "root","Root accessor"))
-    , m_loaded(NULL) {
+    , m_loaded(NULL)
+    , m_init(false){
         sofa::core::objectmodel::BaseObjectDescription desc;
         m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
         setRoot(m_node);
@@ -84,6 +90,11 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             onBeginRemoveChild(m_node.get(),child[i].get());
         }
+    }
+
+    bool isInitialised()
+    {
+        return m_init;
     }
 
     void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
@@ -249,10 +260,12 @@ public:
             onEndAddChild(m_node.get(),m_node->child[i].get());
         }
 
-        sofa::simulation::node::initRoot(getSofaObject());
+        //sofa::simulation::node::initRoot(getSofaObject());
     }
 
     void init() override {
+        sofa::simulation::node::initRoot(getSofaObject());
+        m_init = true;
     }
 
 
@@ -274,6 +287,7 @@ public:
 private:
     sofa::simulation::Node::SPtr m_node;
     core::helper::TreeElement::SPtr m_loaded;
+    bool m_init;
 };
 
 }
