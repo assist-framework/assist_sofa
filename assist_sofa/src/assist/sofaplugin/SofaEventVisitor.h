@@ -10,7 +10,13 @@ public:
     SignalIn<SofaVisitorEvent> d_in;
 
     SofaEventVisitor()
-    : d_in(initLink(&d_in,"root","")) {}
+    : d_in(initSignal(&d_in,"root","")) {
+
+        installTask("ProcessSofaEvent",[this](core::TaskEvent*) {
+
+        })
+        .addInputs(core::TaskInput_OnSignal::create({&d_in}));
+    }
 
 
 };
