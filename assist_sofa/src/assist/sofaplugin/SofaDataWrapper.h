@@ -300,11 +300,11 @@ public:
         }
     }
 
-    void add_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
+    void add_task_on_event(const std::type_info & info, core::BaseConnectable * i,core::LocalTask* t) override {
         core::BaseDataContainer::add_task_on_event(info,i,t);
     }
 
-    void del_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
+    void del_task_on_event(const std::type_info & info, core::BaseConnectable * i,core::LocalTask* t) override {
         core::BaseDataContainer::del_task_on_event(info,i,t);
     }
 
