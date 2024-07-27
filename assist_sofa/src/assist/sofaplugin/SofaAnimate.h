@@ -15,12 +15,12 @@ namespace assist::sofaplugin {
 class SofaAnimate : public core::TaskNode {
 public:
 
-    SignalIn<core::TaskEvent_Any> d_signal;
+    SignalIn<TaskEvent_Any> d_signal;
     DataLinkOut<sofaplugin::SofaRoot::SofaRootAccessor> d_simulation;
     DataOut<unsigned int> d_nbSteps;
 
     SofaAnimate()
-    : d_signal(initLink(&d_signal, "signal","Simulation data"))
+    : d_signal(initSignal(&d_signal, "signal","Simulation data"))
     , d_simulation(initLink(&d_simulation, "root","Simulation data"))
     , d_nbSteps(initData(&d_nbSteps, "steps","Number of performed simulation steps"))
     {
@@ -28,7 +28,7 @@ public:
 
         installTask("execute", std::bind(&SofaAnimate::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_signal}))
+        .addInputs(core::TaskInput_OnSignal::create({&d_signal}))
         ;
     }
 

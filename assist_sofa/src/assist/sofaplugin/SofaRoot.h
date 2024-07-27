@@ -15,13 +15,34 @@
 #include <assist/sofaplugin/SofaNode.h>
 #include <assist/core/type/FileName.h>
 #include <sofa/core/ExecParams.h>
+#include <sofa/simulation/UpdateLinksVisitor.h>
 
 namespace assist::sofaplugin {
 
+class SofaVisitorEvent : public core::TaskEvent {
+public:
+    SofaVisitorEvent(sofa::simulation::Visitor* action) : m_action(action) {}
+
+    sofa::simulation::Visitor* m_action;
+};
 
 
 class SofaRoot : public core::GroupNode, public BaseDataSofaContext, public sofa::simulation::MutationListener {
 public:
+
+    class AssistNode : public sofa::simulation::graph::DAGNode {
+      public:
+
+        AssistNode(SofaRoot * r) : m_root(r) {}
+
+        void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) override {
+            m_root->d_visitor.notify_event(action);
+            sofa::simulation::graph::DAGNode::doExecuteVisitor(action,precomputedOrder);
+        }
+
+    private:
+        SofaRoot * m_root;
+    };
 
     class SofaRootAccessor {
     public:
@@ -38,6 +59,7 @@ public:
 
         friend inline bool operator<<(const core::DataEvent_Validity & /*dv*/,const SofaRootAccessor & val) {
             return val.m_init;
+
         }
 
         void setInitialise(bool b)
@@ -54,16 +76,19 @@ public:
     core::Params<std::vector<std::string> > d_sofa_path;
     core::Params<double > d_dt;
     core::Params<SofaRootAccessor> d_accessor;
+    core::SignalOut<SofaVisitorEvent> d_visitor;
 
     SofaRoot()
     : d_filename(initParams(&d_filename,"filename","filename to scn sofa"))
     , d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
     , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
     , d_accessor(initParams(&d_accessor,SofaRootAccessor(this), "root","Root accessor"))
+    , d_visitor(d_accessor.initSignal(&d_visitor,"sofa_visitor","Signal Visitor"))
     , m_loaded(NULL) {
         sofa::core::objectmodel::BaseObjectDescription desc;
-        m_node = sofa::simulation::graph::DAGNode::create(NULL,&desc);
-        setRoot(m_node);
+        m_node = sofa::simulation::Node::SPtr(new AssistNode(this));
+        m_node->parse(&desc);
+        m_node->addListener(this);
 
         d_dt.addCallback([this](){
             getSofaObject()->setDt(d_dt.getValue());
@@ -126,22 +151,6 @@ public:
 
     sofa::simulation::Node * getRoot() const override { return m_node.get(); }
 
-    void setRoot(sofa::simulation::Node::SPtr & r) {
-        m_node = r;
-
-        m_node->addListener(this);
-
-        for (unsigned i=0;i<m_node->object.size();i++) {
-            onEndAddObject(m_node.get(),m_node->object[i].get());
-        }
-
-        for (unsigned i=0;i<m_node->child.size();i++) {
-            onEndAddChild(m_node.get(),m_node->child[i].get());
-        }
-
-
-    }
-
     void setAssistContext(BaseDataSofaContext*) {
         std::cerr << "You cannot set a partent context to sofa root" << std::endl;
     }
@@ -158,7 +167,6 @@ public:
 #endif
 
     void load_sofa() {
-//        std::cout<< "LOAD SOFA" << std::endl;
         if (d_filename.getValue().empty()) return;
 
         std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
@@ -169,7 +177,6 @@ public:
 
         sofa::helper::system::DataRepository.addLastPath(scene);
         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
-
 #ifdef ASSIST_COMPATIBILITY
         size_t hash_id = std::hash<std::string>{}(root->getName());
         size_t old_id = getId();
@@ -186,7 +193,15 @@ public:
             return;
         }
 
-        setRoot(root);
+        auto objects = root->object;
+        for (unsigned i=0;i<objects.size();i++) {
+            m_node->moveObject(objects[i]);
+        }
+
+        auto childs = root->child;
+        for (unsigned i=0;i<root->child.size();i++) {
+            m_node->moveChild(childs[i]);
+        }
     }
 
     inline void load_sofa_root(core::helper::TreeElement::SPtr c) {
@@ -254,20 +269,11 @@ public:
         for (unsigned i=0;i<node->childs().size();i++) {
             load_sofa_root(node->childs()[i]);
         }
-
-        for (unsigned i=0;i<m_node->object.size();i++) {
-            onEndAddObject(m_node.get(),m_node->object[i].get());
-        }
-
-        for (unsigned i=0;i<m_node->child.size();i++) {
-            onEndAddChild(m_node.get(),m_node->child[i].get());
-        }
-
-        //sofa::simulation::node::initRoot(getSofaObject());
     }
 
     void init() override {
         sofa::simulation::node::initRoot(getSofaObject());
+
         d_accessor.beginEdit().setInitialise(true);
         d_accessor.endEdit();
     }
