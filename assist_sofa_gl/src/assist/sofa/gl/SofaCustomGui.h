@@ -154,7 +154,11 @@ public:
         SofaObject::SPtr sofa = m_clicked.lock();
         if (sofa!=NULL && m_menu_displayed && ImGui::BeginPopup("AddWidgetSofa")) {
             auto w = visual::ActionMenuFactory::draw_as_tree(sofa);
-            if (w) visual::MainWindow::getActiveWindow()->addPopupWidget(w);
+            if (w) {
+                auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+                auto window = backend->getActiveWindow();
+                if (window) window->addPopupWidget(w);
+            }
 
             ImGui::EndPopup();
         } else m_menu_displayed = false;

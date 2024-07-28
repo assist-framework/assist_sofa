@@ -44,7 +44,8 @@ public:
 //                            auto curw = visual::MainWindow::getBackend()->getWindow(this);
 //                            if (curw)
 //                        }
-                        visual::MainWindow::getBackend()->setWindow(gui,mw);
+                        auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+                        backend->setWindow(gui,mw);
                     }
 
                     ImGui::End();
