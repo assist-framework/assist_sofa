@@ -21,9 +21,17 @@ namespace assist::sofaplugin {
 
 class SofaVisitorEvent : public core::TaskEvent {
 public:
-    SofaVisitorEvent(sofa::simulation::Visitor* action) : m_action(action) {}
+    typedef enum {
+        EVENT_START,
+        EVENT_END
+    } SOFA_TYPE;
+
+    SofaVisitorEvent(sofa::simulation::Visitor* action,SOFA_TYPE type)
+    : m_action(action)
+    , m_type(type) {}
 
     sofa::simulation::Visitor* m_action;
+    SOFA_TYPE m_type;
 };
 
 
@@ -36,8 +44,9 @@ public:
         AssistNode(SofaRoot * r) : m_root(r) {}
 
         void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) override {
-            m_root->d_visitor.notify_event(action);
+            m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
             sofa::simulation::graph::DAGNode::doExecuteVisitor(action,precomputedOrder);
+            m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
         }
 
     private:
@@ -193,14 +202,12 @@ public:
             return;
         }
 
-        auto objects = root->object;
-        for (unsigned i=0;i<objects.size();i++) {
-            m_node->moveObject(objects[i]);
+        while (root->object.size()) {
+            m_node->moveObject(root->object[0]);
         }
 
-        auto childs = root->child;
-        for (unsigned i=0;i<root->child.size();i++) {
-            m_node->moveChild(childs[i]);
+        while (root->child.size()) {
+            m_node->moveChild(root->child[0]);
         }
     }
 
