@@ -111,7 +111,7 @@ public:
 
     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
-    visual::BaseWidget::SPtr draw_tree(core::BaseNode::SPtr node) override {
+    void draw_tree(core::BaseNode::SPtr node) override {
         SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
         if (ImGui::BeginMenu("Sofa")) {
@@ -188,8 +188,6 @@ public:
 
             ImGui::EndMenu();
         }
-
-        return NULL;
     }
 
 };
