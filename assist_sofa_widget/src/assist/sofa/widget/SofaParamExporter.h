@@ -42,7 +42,7 @@ public:
 
 //        void * beginEditVoid() override { return m_data->beginEditVoidPtr(); }
 
-//        long getNumberOfModification() const override { return m_modifs; }
+//        long getNbModification() const override { return m_modifs; }
 
 //        void endEdit() override { m_data->endEditVoidPtr(); }
 

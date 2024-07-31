@@ -8,7 +8,7 @@
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_sofa" />
     <SofaRoot filename="Sofa.scn" id="6142509188972423790" name="SofaRoot3" />
-    <RTScheduler id="106161434285440" name="RTScheduler5" namespace="assist::core" />
+    <RTScheduler ellapsed="0.1" id="106161434285440" name="RTScheduler5" namespace="assist::core" />
     <SofaAnimate id="140239061719552" name="SofaAnimate3" namespace="assist::sofaplugin">
         <Connection dst_id="6142509188972423790" dst_pin="root" dst_type="INPUT" src_id="140239061719552" src_pin="root" src_type="OUTPUT" />
         <Connection dst_id="106161434285440" dst_pin="signal" dst_type="OUTPUT" src_id="140239061719552" src_pin="signal" src_type="INPUT" />

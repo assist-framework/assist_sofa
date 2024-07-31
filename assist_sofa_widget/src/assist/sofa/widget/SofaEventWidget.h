@@ -31,7 +31,7 @@ public:
     }
 
     void drawBeginPauseResume(SofaEventVisitor * data) {
-        if (ImGui::ArrowButtonEx("##UNPAUSE",ImGuiDir_Right,ImVec2(23,23),0)) {
+        if (ImGui::ArrowButton("##UNPAUSE",ImGuiDir_Right)) {
             data->unpause_begin();
         }
     }
@@ -45,7 +45,7 @@ public:
     }
 
     void drawEndPauseResume(SofaEventVisitor * data) {
-        if (ImGui::ArrowButtonEx("##UNPAUSE",ImGuiDir_Left,ImVec2(23,23),0)) {
+        if (ImGui::ArrowButton("##UNPAUSE",ImGuiDir_Left)) {
             data->unpause_end();
         }
     }

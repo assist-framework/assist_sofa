@@ -328,7 +328,7 @@ public:
         return m_sofa_data->beginEditVoidPtr();
     }
 
-    long getNumberOfModification() const override {
+    long getNbModification() const override {
         return m_nmodifs;
     }
 
@@ -433,7 +433,7 @@ private:
 
 ////    void * beginEditVoid() override { return &m_local_string; }
 
-////    long getNumberOfModification() const override { return 0; }
+////    long getNbModification() const override { return 0; }
 
 //    core::InternalDataContainer & internalData() override { return m_internalData; }
 
