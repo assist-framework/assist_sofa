@@ -58,6 +58,7 @@ public:
 
         unsigned int nbSteps = d_nbSteps.getValue();
         d_nbSteps.setValue(nbSteps + 1);
+        d_simulation.endEdit();
     }
 
     void stop() {
