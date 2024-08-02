@@ -17,80 +17,101 @@
 #include <sofa/core/visual/VisualModel.h>
 
 
-namespace std {
-
-inline std::istream& operator>>(std::istream& in, std::map<std::string,bool> & map)
-{
-    std::string tempVal;
-
-    while(std::getline(in, tempVal, ' '))
-    {
-        map[tempVal] = true;
-    }
-    return in;
-}
-
-inline std::ostream& operator<<(std::ostream& out, const std::map<std::string,bool>& map)
-{
-    for(auto item : map)
-        if(item.second)
-            out<<item.first<<" ";
-    return out;
-}
-
-}
-
 namespace assist::sofaplugin {
+
+class SofaDisplayFlag : public core::InternalDataContainer::InternalData {
+public:
+
+    typedef std::shared_ptr<SofaDisplayFlag> SPtr;
+    typedef std::shared_ptr<SofaDisplayFlag> WPtr;
+
+    bool getFlag(const std::string & str) const {
+        auto it = m_flags.find(str);
+        if (it==m_flags.cend()) return false;
+        return it->second;
+    }
+
+    void setFlag(const std::string & str,bool v) {
+        m_flags[str] = v;
+    }
+
+    bool hasFlag(const std::string & str) const {
+        auto it = m_flags.find(str);
+        return it!=m_flags.cend();
+    }
+
+    friend inline std::istream& operator>>(std::istream& in,  SofaDisplayFlag & map) {
+        std::string tempVal;
+
+        map.m_flags.clear();
+        while(std::getline(in, tempVal, ' '))
+        {
+            map.m_flags[tempVal] = true;
+        }
+        return in;
+    }
+
+    friend inline std::ostream& operator<<(std::ostream& out, const SofaDisplayFlag& map) {
+        for(auto item : map.m_flags)
+            if(item.second)
+                out<<item.first<<" ";
+        return out;
+    }
+
+//    SofaDisplayFlag & operator=(const SofaDisplayFlag& m) {
+//        clear();
+//        for(auto it=m.cbegin();it!=m.cend();it++) {
+//            (*this)[it->first] = it->second;
+//        }
+//        return *this;
+//    }
+
+private:
+    std::map<std::string,bool> m_flags;
+};
 
 class SofaObjectDrawer : public gl::VisualModel<SofaObject > {
 public:
 
     typedef std::shared_ptr<SofaObjectDrawer> SPtr;
 
-    core::Params<std::map<std::string,bool> > d_visualParams;
+//    core::Params<SofaDisplayFlag> d_visualParams;
 
     SofaObjectDrawer()
-    : d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params")) {
-        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
+//    : d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params"))
+    {
+//        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
 
-        flags["showAll"] = true;
-        flags["showVisual"] = true;
-        flags["showVisualModels"] = true;
+//        flags["showAll"] = true;
+//        flags["showVisual"] = true;
+//        flags["showVisualModels"] = true;
 
-        flags["showBehavior"] = false;
-        flags["showBehaviorModels"] = false;
-        flags["showForceFields"] = false;
-        flags["showInteractionForceFields"] = false;
+//        flags["showBehavior"] = false;
+//        flags["showBehaviorModels"] = false;
+//        flags["showForceFields"] = false;
+//        flags["showInteractionForceFields"] = false;
 
-        flags["showCollision"] = false;
-        flags["showCollisionModels"] = false;
-        flags["showBoundingCollisionModels"] = false;
-        flags["showDetectionOutputs"] = false;
+//        flags["showCollision"] = false;
+//        flags["showCollisionModels"] = false;
+//        flags["showBoundingCollisionModels"] = false;
+//        flags["showDetectionOutputs"] = false;
 
-        flags["showMapping"]   = false;
-        flags["showMappings"]   = false;
-        flags["showMechanicalMappings"] = false;
-        flags["showOptions"]   = false;
-        flags["showAdvancedRendering"] = false;
-        flags["showWireFrame"] = false;
-        flags["showNormals"]   = false;
+//        flags["showMapping"]   = false;
+//        flags["showMappings"]   = false;
+//        flags["showMechanicalMappings"] = false;
+//        flags["showOptions"]   = false;
+//        flags["showAdvancedRendering"] = false;
+//        flags["showWireFrame"] = false;
+//        flags["showNormals"]   = false;
 
-        d_visualParams.endEdit();
+//        d_visualParams.endEdit();
     }
 
-    bool getFlag(const std::string & str) {
-        const std::map<std::string,bool> & flags = d_visualParams.getValue();
-        auto it = flags.find(str);
-        if (it==flags.cend()) return false;
-        return it->second;
-    }
-
-
-    void setFlag(const std::string & str, bool flag) {
-        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
-        auto it = flags.find(str);
-        if (it==flags.cend()) return;
-         it->second = flag;
+    inline bool getFlag(SofaDisplayFlag::SPtr sofa, const std::string & str) {
+//        const SofaDisplayFlag & flags = d_visualParams.getValue();
+//        if (flags.hasFlag(str)) return flags.getFlag(str);
+//        else
+            return sofa->getFlag(str);
     }
 
     void computeBBox(assist::gl::BoundingBox & bbox) override {
@@ -119,6 +140,8 @@ public:
     void preDraw(gl::DisplayFlag * flag) override {
 //        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
+        SofaDisplayFlag::SPtr sofa_flag = flag->get_or_create<SofaDisplayFlag>();
+
         m_vparams.drawTool() = getDrawTools();
         m_vparams.setSupported(sofa::core::visual::API_OpenGL);
 
@@ -137,28 +160,28 @@ public:
 //                sofa::simulation::getSimulation()->updateVisual(root.get());
 
 
-        m_vparams.displayFlags().setShowAll(getFlag("showAll"));
-        m_vparams.displayFlags().setShowVisual(getFlag("showVisual"));
-        m_vparams.displayFlags().setShowVisualModels(getFlag("showVisualModels"));
+        m_vparams.displayFlags().setShowAll(getFlag(sofa_flag,"showAll"));
+        m_vparams.displayFlags().setShowVisual(getFlag(sofa_flag,"showVisual"));
+        m_vparams.displayFlags().setShowVisualModels(getFlag(sofa_flag,"showVisualModels"));
 
-        m_vparams.displayFlags().setShowBehavior(getFlag("showBehavior"));
-        m_vparams.displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
-        m_vparams.displayFlags().setShowForceFields(getFlag("showForceFields"));
-        m_vparams.displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+        m_vparams.displayFlags().setShowBehavior(getFlag(sofa_flag,"showBehavior"));
+        m_vparams.displayFlags().setShowBehaviorModels(getFlag(sofa_flag,"showBehaviorModels"));
+        m_vparams.displayFlags().setShowForceFields(getFlag(sofa_flag,"showForceFields"));
+        m_vparams.displayFlags().setShowInteractionForceFields(getFlag(sofa_flag,"showInteractionForceFields"));
 
-        m_vparams.displayFlags().setShowCollision(getFlag("showCollision"));
-        m_vparams.displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
-        m_vparams.displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
-        m_vparams.displayFlags().setShowDetectionOutputs(getFlag("showDetectionOutputs"));
+        m_vparams.displayFlags().setShowCollision(getFlag(sofa_flag,"showCollision"));
+        m_vparams.displayFlags().setShowCollisionModels(getFlag(sofa_flag,"showCollisionModels"));
+        m_vparams.displayFlags().setShowBoundingCollisionModels(getFlag(sofa_flag,"showBoundingCollisionModels"));
+        m_vparams.displayFlags().setShowDetectionOutputs(getFlag(sofa_flag,"showDetectionOutputs"));
 
-        m_vparams.displayFlags().setShowMapping(getFlag("showMapping"));
-        m_vparams.displayFlags().setShowMappings(getFlag("showMappings"));
-        m_vparams.displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
-        m_vparams.displayFlags().setShowOptions(getFlag("showOptions"));
+        m_vparams.displayFlags().setShowMapping(getFlag(sofa_flag,"showMapping"));
+        m_vparams.displayFlags().setShowMappings(getFlag(sofa_flag,"showMappings"));
+        m_vparams.displayFlags().setShowMechanicalMappings(getFlag(sofa_flag,"showMechanicalMappings"));
+        m_vparams.displayFlags().setShowOptions(getFlag(sofa_flag,"showOptions"));
 
-        m_vparams.displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
-        m_vparams.displayFlags().setShowWireFrame(getFlag("showWireFrame"));
-        m_vparams.displayFlags().setShowNormals(getFlag("showNormals"));
+        m_vparams.displayFlags().setShowAdvancedRendering(getFlag(sofa_flag,"showAdvancedRendering"));
+        m_vparams.displayFlags().setShowWireFrame(getFlag(sofa_flag,"showWireFrame"));
+        m_vparams.displayFlags().setShowNormals(getFlag(sofa_flag,"showNormals"));
 
         m_vparams.update();
 

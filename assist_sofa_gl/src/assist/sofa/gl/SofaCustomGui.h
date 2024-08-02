@@ -21,26 +21,6 @@ public:
     SofaCustomGui()
     : m_height(400)
     {
-        showAll = true;
-        showVisual = true;
-        showVisualModels = true;
-        showBehavior = false;
-        showBehaviorModels = false;
-        showForceFields = false;
-        showInteractionForceFields = false;
-
-        showCollision = false;
-        showCollisionModels = false;
-        showBoundingCollisionModels = false;
-        showDetectionOutputs = false;
-        showMapping = false;
-        showMappings = false;
-        showMechanicalMappings = false;
-        showOptions = false;
-        showAdvancedRendering = false;
-        showWireFrame = false;
-        showNormals = false;
-
         m_clicked = std::weak_ptr<SofaObject>();
         m_open_popup = false;
         m_menu_displayed = false;
@@ -52,7 +32,35 @@ public:
         core::helper::Scheduler::removeScheduler(this);
     }
 
-    void draw_menu(gl::GLRenderingFrame * frame) override {
+    void init() override {
+
+        auto sofa = getGLRenderingFrame()->getDisplayFlag().get_or_create<SofaDisplayFlag>();
+        sofa->setFlag("showAll",true);
+        sofa->setFlag("showVisual",true);
+        sofa->setFlag("showVisualModels",true);
+
+//        showAll = true;
+//        showVisual = true;
+//        showVisualModels = true;
+//        showBehavior = false;
+//        showBehaviorModels = false;
+//        showForceFields = false;
+//        showInteractionForceFields = false;
+
+//        showCollision = false;
+//        showCollisionModels = false;
+//        showBoundingCollisionModels = false;
+//        showDetectionOutputs = false;
+//        showMapping = false;
+//        showMappings = false;
+//        showMechanicalMappings = false;
+//        showOptions = false;
+//        showAdvancedRendering = false;
+//        showWireFrame = false;
+//        showNormals = false;
+    }
+
+    void draw_menu() override {
         ImGui::BeginChild("Animation", ImVec2(0, 85),true);
 
         ImGui::Text("Scheduler FPS = %d",core::helper::Scheduler::getFPS());
@@ -91,46 +99,42 @@ public:
         ImGui::EndChild();
 
         ImGui::BeginChild("Display Flags", ImVec2(0, m_bottom_height),false);
-            drawDisplayFlags(frame);
+            drawDisplayFlags();
         ImGui::EndChild();
     }
 
-    inline void updateFlags(gl::GLRenderingFrame * /*frame*/, const char * str, bool * flag) {
+    inline void updateFlags(SofaDisplayFlag * flag, const char * str) {
         ImGui::PushID(flag);
-        if (ImGui::Checkbox(str,flag)) {
 
-            for (auto it=gl::GLContext::getGlContext()->getVisualModelFromContext().cbegin();it!=gl::GLContext::getGlContext()->getVisualModelFromContext().cend();it++) {
-                auto visual = (*it).lock();
-                if (!visual) continue;
-
-                if (SofaObjectDrawer::SPtr sofa = std::dynamic_pointer_cast<SofaObjectDrawer>(visual)) {
-                    sofa->d_visualParams.beginEdit()[str] = *flag;
-                    sofa->d_visualParams.endEdit();
-                }
-            }
+        bool f = flag->getFlag(str);
+        if (ImGui::Checkbox(str,&f)) {
+            flag->setFlag(str,f);
         }
         ImGui::PopID();
     }
 
-    void drawDisplayFlags(gl::GLRenderingFrame * frame) {
-        updateFlags(frame,"showAll",&showAll);
-        updateFlags(frame,"showVisual",&showVisual);
-        updateFlags(frame,"showVisualModels",&showVisualModels);
-        updateFlags(frame,"showBehavior",&showBehavior);
-        updateFlags(frame,"showBehaviorModels",&showBehaviorModels);
-        updateFlags(frame,"showForceFields",&showForceFields);
-        updateFlags(frame,"showInteractionForceFields",&showInteractionForceFields);
-        updateFlags(frame,"showCollision",&showCollision);
-        updateFlags(frame,"showCollisionModels",&showCollisionModels);
-        updateFlags(frame,"showBoundingCollisionModels",&showBoundingCollisionModels);
-        updateFlags(frame,"showDetectionOutputs",&showDetectionOutputs);
-        updateFlags(frame,"showMapping",&showMapping);
-        updateFlags(frame,"showMappings",&showMappings);
-        updateFlags(frame,"showMechanicalMappings",&showMechanicalMappings);
-        updateFlags(frame,"showOptions",&showOptions);
-        updateFlags(frame,"showAdvancedRendering",&showAdvancedRendering);
-        updateFlags(frame,"showWireFrame",&showWireFrame);
-        updateFlags(frame,"showNormals",&showNormals);
+    void drawDisplayFlags() {
+        auto flags = getGLRenderingFrame()->getDisplayFlag();
+        auto sofa_flag = flags.get_or_create<SofaDisplayFlag>().get();
+
+        updateFlags(sofa_flag,"showAll");
+        updateFlags(sofa_flag,"showVisual");
+        updateFlags(sofa_flag,"showVisualModels");
+        updateFlags(sofa_flag,"showBehavior");
+        updateFlags(sofa_flag,"showBehaviorModels");
+        updateFlags(sofa_flag,"showForceFields");
+        updateFlags(sofa_flag,"showInteractionForceFields");
+        updateFlags(sofa_flag,"showCollision");
+        updateFlags(sofa_flag,"showCollisionModels");
+        updateFlags(sofa_flag,"showBoundingCollisionModels");
+        updateFlags(sofa_flag,"showDetectionOutputs");
+        updateFlags(sofa_flag,"showMapping");
+        updateFlags(sofa_flag,"showMappings");
+        updateFlags(sofa_flag,"showMechanicalMappings");
+        updateFlags(sofa_flag,"showOptions");
+        updateFlags(sofa_flag,"showAdvancedRendering");
+        updateFlags(sofa_flag,"showWireFrame");
+        updateFlags(sofa_flag,"showNormals");
     }
 
     void drawSofaGUI() {
@@ -261,31 +265,44 @@ public:
         return true;
     }
 
+    void loadFromXml(core::helper::TreeElement::SPtr sofa_menu) override {
+        if (sofa_menu->Attribute("flags")) {
+            auto flags = getGLRenderingFrame()->getDisplayFlag();
+            auto sofa_flag = flags.get_or_create<SofaDisplayFlag>().get();
+
+            std::string flag;
+            sofa_menu->getAttribute("flags",flag);
+
+            std::stringstream ss_flags(flag);
+            ss_flags >> *sofa_flag;
+        }
+
+        if (sofa_menu->Attribute("height")) {
+            sofa_menu->getAttribute("height",m_height);
+        }
+    }
+
+    void saveToXml(core::helper::TreeElement::SPtr menu) override {
+        auto sofa_menu = core::helper::TreeElement::create("SofaCustomGui");
+        std::stringstream ss_flags;
+
+        auto flags = getGLRenderingFrame()->getDisplayFlag();
+        auto sofa_flag = flags.get_or_create<SofaDisplayFlag>().get();
+        ss_flags << *sofa_flag;
+
+        sofa_menu->setAttribute("flags",ss_flags.str());
+        sofa_menu->setAttribute("height",m_height);
+
+        menu->insertEndChild(sofa_menu);
+    }
+
+
 private:
 //    std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
     std::weak_ptr<SofaObject> m_clicked;
     bool m_open_popup,m_menu_displayed;
-
     float m_height,m_bottom_height;
 
-    bool showAll;
-    bool showVisual;
-    bool showVisualModels;
-    bool showBehavior;
-    bool showBehaviorModels;
-    bool showForceFields;
-    bool showInteractionForceFields;
-    bool showCollision;
-    bool showCollisionModels;
-    bool showBoundingCollisionModels;
-    bool showDetectionOutputs;
-    bool showMapping;
-    bool showMappings;
-    bool showMechanicalMappings;
-    bool showOptions;
-    bool showAdvancedRendering;
-    bool showWireFrame;
-    bool showNormals;
 };
 
 }
