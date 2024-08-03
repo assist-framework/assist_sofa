@@ -195,6 +195,8 @@ public:
 
     const std::vector<std::shared_ptr<core::BaseParameter> > & getInteractionParams() const { return getParams(); }
 
+    size_t getInteractionId() const { return getId(); }
+
     void mouseLeftPressed(int x, int y) override {
         auto root = getRoot();
         if(root) {
@@ -260,7 +262,7 @@ public:
 
         double obj_x = 0, obj_y = 0, obj_z = 0;
         gluUnProject(0, 0, 0, viewmatrix.data(), projmatrix.data(), viewport, &m_mouse_forcefield->m_picked_origin[0], &m_mouse_forcefield->m_picked_origin[1], &m_mouse_forcefield->m_picked_origin[2]);
-        gluUnProject(mouse_x, mouse_y, 1, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
+        gluUnProject(mouse_x, viewport[3]-mouse_y, 1, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
 
 //        m_mouse_forcefield->m_picked_origin = sofa::type::Vec3d(imat[3][0],imat[3][1],imat[3][2]);
         m_mouse_forcefield->m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_mouse_forcefield->m_picked_origin;

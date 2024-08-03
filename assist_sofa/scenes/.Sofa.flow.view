@@ -1,0 +1,150 @@
+<?xml version="1.0" ?>
+<Node>
+    <Backend>
+        <GlfwBackend>
+            <ExternalWindow frequency="25" h="720" id="104742786716480 110987698549712 104742794955760" name="Assist blueprint" w="1280" x="320" y="181" />
+        </GlfwBackend>
+    </Backend>
+    <NodeEditor>
+        <SofaRoot expanded="0" id="6142509188972423790" name="SofaRoot3" position="208 -128" size="63 56" tag="" />
+        <DefaultAnimationLoop id="13601566428910047443" name="DefaultAnimationLoop1" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </DefaultAnimationLoop>
+        <DefaultVisualManagerLoop id="17908158406528368870" name="DefaultVisualManagerLoop1" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </DefaultVisualManagerLoop>
+        <SofaNode expanded="0" id="17376778554086919643" name="RegularGrid" position="208 -128" size="0 0" tag="" />
+        <RegularGridTopology id="1790977918527393613" name="HexaTop" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </RegularGridTopology>
+        <TetrahedronSetTopologyContainer id="13583413163776342975" name="TetraContainer" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </TetrahedronSetTopologyContainer>
+        <TetrahedronSetTopologyModifier id="10918604059032348643" name="Modifier" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </TetrahedronSetTopologyModifier>
+        <Hexa2TetraTopologicalMapping id="1411068772658321472" name="Hexa2TetraTopologicalMapping1" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </Hexa2TetraTopologicalMapping>
+        <SofaNode expanded="0" id="11418101747101535756" name="DeformArmadillo" position="208 -128" size="0 0" tag="" />
+        <EulerImplicitSolver id="16873150398292139676" name="EulerImplicitSolver1" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </EulerImplicitSolver>
+        <CGLinearSolver id="12698917566225850389" name="CGLinearSolver1" position="208 -128" size="0 0" tag="" template="sofa::component::linearsolver::GraphScatteredMatrix, sofa::component::linearsolver::GraphScatteredVector">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </CGLinearSolver>
+        <TetrahedronSetTopologyContainer id="15767307114329424262" name="Container" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </TetrahedronSetTopologyContainer>
+        <MechanicalObject id="18087935960020765463" name="mo" position="208 -128" size="0 0" tag="" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </MechanicalObject>
+        <DiagonalMass id="3813738792615862923" name="DiagonalMass1" position="208 -128" size="0 0" tag="" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt;, sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </DiagonalMass>
+        <TetrahedronFEMForceField id="4323007174103847343" name="FEM" position="208 -128" size="0 0" tag="" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </TetrahedronFEMForceField>
+        <BoxROI id="1735485077036326538" name="box" position="208 -128" size="0 0" tag="" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </BoxROI>
+        <FixedProjectiveConstraint id="3122150494862994659" name="FixedProjectiveConstraint1" position="208 -128" size="0 0" tag="" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </FixedProjectiveConstraint>
+        <SofaNode expanded="0" id="14384066550228639361" name="VisualLiverIn" position="208 -128" size="0 0" tag="" />
+        <TriangleSetTopologyContainer id="18085168136011005623" name="ContainerVisuIn" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </TriangleSetTopologyContainer>
+        <TriangleSetTopologyModifier id="7925892055174068361" name="Modifier" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </TriangleSetTopologyModifier>
+        <OglModel id="13130499332575466929" name="visualModel" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </OglModel>
+        <Tetra2TriangleTopologicalMapping id="8931950964794684164" name="Tetra2TriangleTopologicalMapping1" position="208 -128" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </Tetra2TriangleTopologicalMapping>
+        <IdentityMapping id="1985092181079568713" name="IdentityMapping1" position="208 -128" size="0 0" tag="" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt;, sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </IdentityMapping>
+        <RTScheduler id="106161434285440" name="RTScheduler5" position="-170 -40" size="142 85" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+            <ParamExportOut name="signal" />
+        </RTScheduler>
+        <SofaAnimate id="140239061719552" name="SofaAnimate3" position="250 120" size="170 113" tag="">
+            <ParamExportIn name="signal" />
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </SofaAnimate>
+        <SofaEventVisitor id="95288579977824" name="SofaEventVisitor26" position="-148 232" size="128 85" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </SofaEventVisitor>
+        <ProjectionMatrixCamera id="104742796130016" name="ProjectionMatrixCamera27" position="-610 205" size="170 109" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </ProjectionMatrixCamera>
+    </NodeEditor>
+    <CustomGui>
+        <GLRenderingFrame id="110987698549712" name="GLRenderingFrame110987698549712">
+            <GLMenu width="200" />
+            <GLMainMenu GL_BLEND="0" GL_COLOR_MATERIAL="0" GL_CULL_FACE="0" GL_DEPTH_TEST="1" GL_LIGHT_MODEL_AMBIENT="0" GL_LIGHT_MODEL_LOCAL_VIEWER="0" GL_LIGHT_MODEL_TWO_SIDE="0" GL_LINE_SMOOTH="0" GL_MULTISAMPLE="0" GL_NORMALIZE="0" backgroundColor="0.2 0.2 0.2" lmodel_ambient="0 0 0 1" lmodel_local="0" lmodel_specref="1 1 1 1" lmodel_twoside="0" resolution="" show_axis="0" show_bbox="0" />
+            <GLInteractionMenu>
+                <Camera className="AbsoluteCamera" dynamic="1" id="104048634652416" orientation="-0.047378 0.152414 0.114863 0.980475" position="12.7876 -0.838123 27.8688" />
+            </GLInteractionMenu>
+            <SofaCustomGui flags="showAll showVisual showVisualModels " height="400" />
+        </GLRenderingFrame>
+        <GLRenderingFrame id="104742786716480" name="GLRenderingFrame104742786716480">
+            <GLMenu width="200" />
+            <GLMainMenu GL_BLEND="0" GL_COLOR_MATERIAL="0" GL_CULL_FACE="0" GL_DEPTH_TEST="1" GL_LIGHT_MODEL_AMBIENT="0" GL_LIGHT_MODEL_LOCAL_VIEWER="0" GL_LIGHT_MODEL_TWO_SIDE="0" GL_LINE_SMOOTH="0" GL_MULTISAMPLE="0" GL_NORMALIZE="0" backgroundColor="0.2 0.2 0.2" lmodel_ambient="0 0 0 1" lmodel_local="0" lmodel_specref="1 1 1 1" lmodel_twoside="0" resolution="" show_axis="0" show_bbox="0" />
+            <GLInteractionMenu>
+                <Camera className="ProjectionCamera" dynamic="0" id="104742796130016" name="ProjectionMatrixCamera27" />
+            </GLInteractionMenu>
+            <SofaCustomGui flags="showAll showVisual showVisualModels " height="400" />
+        </GLRenderingFrame>
+        <NodeView id="104742794955760" name="NodeView104742794955760" viewLocation="-685.2 164.6 159.6 699.8">
+            <MenuNodeView width="200" />
+        </NodeView>
+    </CustomGui>
+    <GLContext>
+        <DefaultAnimationLoop id="13601566428910047443" name="DefaultAnimationLoop1" show="1" />
+        <DefaultVisualManagerLoop id="17908158406528368870" name="DefaultVisualManagerLoop1" show="1" />
+        <RegularGridTopology id="1790977918527393613" name="HexaTop" show="1" />
+        <TetrahedronSetTopologyContainer id="13583413163776342975" name="TetraContainer" show="1" />
+        <TetrahedronSetTopologyModifier id="10918604059032348643" name="Modifier" show="1" />
+        <Hexa2TetraTopologicalMapping id="1411068772658321472" name="Hexa2TetraTopologicalMapping1" show="1" />
+        <EulerImplicitSolver id="16873150398292139676" name="EulerImplicitSolver1" show="1" />
+        <CGLinearSolver id="12698917566225850389" name="CGLinearSolver1" show="1" template="sofa::component::linearsolver::GraphScatteredMatrix, sofa::component::linearsolver::GraphScatteredVector" />
+        <TetrahedronSetTopologyContainer id="15767307114329424262" name="Container" show="1" />
+        <MechanicalObject id="18087935960020765463" name="mo" show="1" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; " />
+        <DiagonalMass id="3813738792615862923" name="DiagonalMass1" show="1" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt;, sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; " />
+        <TetrahedronFEMForceField id="4323007174103847343" name="FEM" show="1" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; " />
+        <BoxROI id="1735485077036326538" name="box" show="1" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; " />
+        <FixedProjectiveConstraint id="3122150494862994659" name="FixedProjectiveConstraint1" show="1" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; " />
+        <TriangleSetTopologyContainer id="18085168136011005623" name="ContainerVisuIn" show="1" />
+        <TriangleSetTopologyModifier id="7925892055174068361" name="Modifier" show="1" />
+        <OglModel id="13130499332575466929" name="visualModel" show="1" />
+        <Tetra2TriangleTopologicalMapping id="8931950964794684164" name="Tetra2TriangleTopologicalMapping1" show="1" />
+        <IdentityMapping id="1985092181079568713" name="IdentityMapping1" show="1" template="sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt;, sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; " />
+    </GLContext>
+</Node>

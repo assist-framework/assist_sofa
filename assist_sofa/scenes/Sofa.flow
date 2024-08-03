@@ -5,8 +5,11 @@
     <RequiredPlugin plugin="NeedleConstraint" />
     <RequiredPlugin plugin="RegistrationConstraint" />
     <RequiredPlugin plugin="SofaCUDA" />
+    <RequiredPlugin plugin="assist_cv" />
     <RequiredPlugin plugin="assist_gl" />
+    <RequiredPlugin plugin="assist_image" />
     <RequiredPlugin plugin="assist_sofa" />
+    <RequiredPlugin plugin="assist_utils" />
     <SofaRoot filename="Sofa.scn" id="6142509188972423790" name="SofaRoot3" />
     <RTScheduler ellapsed="0.1" id="106161434285440" name="RTScheduler5" namespace="assist::core" />
     <SofaAnimate id="140239061719552" name="SofaAnimate3" namespace="assist::sofaplugin">
@@ -16,4 +19,5 @@
     <SofaEventVisitor id="95288579977824" name="SofaEventVisitor26" namespace="assist::sofaplugin">
         <Connection dst_id="6142509188972423790" dst_pin="root" dst_type="OUTPUT" src_id="95288579977824" src_pin="root" src_type="INPUT" />
     </SofaEventVisitor>
+    <ProjectionMatrixCamera id="104742796130016" name="ProjectionMatrixCamera27" namespace="assist::image::utils" />
 </Node>
