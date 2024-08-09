@@ -52,7 +52,7 @@
 
 
 macro(sofa_export_package)
-    message("EXPORT ${ARGV0}")
+#    message("EXPORT ${ARGV0}")
     #if we are on the mimesis branch, this function must be disable since targets are exported by sofa
     #if you are in master you need to acrivate this function so that assist export targets of sofa
 
@@ -67,6 +67,10 @@ macro(sofa_export_package)
     target_compile_options(${ARGV0} PRIVATE -w)
 endmacro(sofa_export_package)
 
+
+macro(sofa_no_export_package)
+endmacro(sofa_no_export_package)
+
 macro(add_sofa)
     list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/lib/cmake")
 
@@ -76,15 +80,8 @@ macro(add_sofa)
     set(ASSIST_EXPORT_FUNC "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
 
-#    list(REMOVE_ITEM SUB_PROJECT_NAME " ") # Remove empty imtem
-#    list(REMOVE_ITEM SUB_PROJECT_NAME "Sofa.GUI") # Remove empty imtem
-#    list(REMOVE_ITEM SUB_PROJECT_NAME "cxxopts") # Remove empty imtem
-
-#    export_all_new_targets()
-
-#    foreach(SOFA_TARGET ${SUB_PROJECT_NAME})
-#        export_sofa_target(${SOFA_TARGET})
-#    endforeach()
+    set(Sofa.GUI_EXPORT_FUNC "sofa_no_export_package" CACHE INTERNAL "")
+    set(cxxopts_EXPORT_FUNC "sofa_no_export_package" CACHE INTERNAL "")
 
     set(SOFA_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib" CACHE INTERNAL "")
     set(SOFA_SOURCE_DIR ${PLUGIN_PATH} CACHE INTERNAL "")
