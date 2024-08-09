@@ -1,30 +1,33 @@
 
 ######################
 
-function(export_sofa_target)
-    #if we are on the mimesis branch, this function must be disable since targets are exported by sofa
-    #if you are in master you need to acrivate this function so that assist export targets of sofa
+#function(export_sofa_target)
+#    #if we are on the mimesis branch, this function must be disable since targets are exported by sofa
+#    #if you are in master you need to acrivate this function so that assist export targets of sofa
 
-    install(TARGETS ${ARGV0} EXPORT ${ARGV0})
-    export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake")
+#    install(TARGETS ${ARGV0} EXPORT ${ARGV0})
+#    export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake")
 
-    set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
-    set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
-    set_target_properties(${ARGV0} PROPERTIES DEBUG_POSTFIX "")
-endfunction()
+#    set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
+#    set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
+#    set_target_properties(${ARGV0} PROPERTIES DEBUG_POSTFIX "")
+
+#    #Disable warnings in sofa
+#    target_compile_options(${ARGV0} PRIVATE -w)
+#endfunction()
 
 #redefine cmake project() command to set the MAIN_PROJECT_NAME
-macro(project)
-    _project(${ARGN})
+#macro(project)
+#    _project(${ARGN})
 
-    #capture MAIN_PROJECT_NAME only if not set i.e. only the first project name
-    if ("${MAIN_PROJECT_NAME}" STREQUAL "")
-        set(MAIN_PROJECT_NAME "${PROJECT_NAME}" CACHE INTERNAL "")
-#        set(LAST_PROJECT_LIBRARY_PATH "${CMAKE_LIBRARY_PATH}" CACHE INTERNAL "")
-    else()
-        set(SUB_PROJECT_NAME "${PROJECT_NAME};${SUB_PROJECT_NAME}" CACHE INTERNAL "")
-    endif()
-endmacro()
+#    #capture MAIN_PROJECT_NAME only if not set i.e. only the first project name
+#    if ("${MAIN_PROJECT_NAME}" STREQUAL "")
+#        set(MAIN_PROJECT_NAME "${PROJECT_NAME}" CACHE INTERNAL "")
+##        set(LAST_PROJECT_LIBRARY_PATH "${CMAKE_LIBRARY_PATH}" CACHE INTERNAL "")
+#    else()
+#        set(SUB_PROJECT_NAME "${PROJECT_NAME};${SUB_PROJECT_NAME}" CACHE INTERNAL "")
+#    endif()
+#endmacro()
 
 #function(export_sofa_plugin)
 #    #if we are on the mimesis branch, this function must be disable since targets are exported by sofa
@@ -47,29 +50,41 @@ endmacro()
 
 #endfunction()
 
-macro(add_sofa)
-    #find dependencies of all ros2 modules :)
 
+macro(sofa_export_package)
+    message("EXPORT ${ARGV0}")
+    #if we are on the mimesis branch, this function must be disable since targets are exported by sofa
+    #if you are in master you need to acrivate this function so that assist export targets of sofa
+
+    install(TARGETS ${ARGV0} EXPORT ${ARGV0})
+    export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake")
+
+    set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
+    set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
+    set_target_properties(${ARGV0} PROPERTIES DEBUG_POSTFIX "")
+
+    #Disable warnings in sofa
+    target_compile_options(${ARGV0} PRIVATE -w)
+endmacro(sofa_export_package)
+
+macro(add_sofa)
     list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/lib/cmake")
 
     get_plugin_path(${ARGV0} PLUGIN_PATH BUILD_PLUGIN_PATH)
     list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/cmake/Modules/)
 
-    #set MAIN_PROJECT_NAME to empty so that we capture only the first project name
-    set(MAIN_PROJECT_NAME "" CACHE INTERNAL "")
-    set(SUB_PROJECT_NAME "" CACHE INTERNAL "")
-
+    set(ASSIST_EXPORT_FUNC "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
 
-    list(REMOVE_ITEM SUB_PROJECT_NAME " ") # Remove empty imtem
-    list(REMOVE_ITEM SUB_PROJECT_NAME "Sofa.GUI") # Remove empty imtem
-    list(REMOVE_ITEM SUB_PROJECT_NAME "cxxopts") # Remove empty imtem
-    
-    foreach(SOFA_TARGET ${SUB_PROJECT_NAME})
-        export_sofa_target(${SOFA_TARGET})
-        #Disable warnings in sofa
-        target_compile_options(${SOFA_TARGET} PRIVATE -w)
-    endforeach()
+#    list(REMOVE_ITEM SUB_PROJECT_NAME " ") # Remove empty imtem
+#    list(REMOVE_ITEM SUB_PROJECT_NAME "Sofa.GUI") # Remove empty imtem
+#    list(REMOVE_ITEM SUB_PROJECT_NAME "cxxopts") # Remove empty imtem
+
+#    export_all_new_targets()
+
+#    foreach(SOFA_TARGET ${SUB_PROJECT_NAME})
+#        export_sofa_target(${SOFA_TARGET})
+#    endforeach()
 
     set(SOFA_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib" CACHE INTERNAL "")
     set(SOFA_SOURCE_DIR ${PLUGIN_PATH} CACHE INTERNAL "")
@@ -79,6 +94,8 @@ macro(add_sofa)
 
     set(metis_FIND_VERSION_EXACT FALSE)
     list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/Sofa/framework/Config/cmake/Modules)
+
+    export_all_new_targets()
 endmacro()
 
 macro(link_sofa_plugin)
