@@ -52,12 +52,22 @@
 
 
 macro(sofa_export_package)
-#    message("EXPORT ${ARGV0}")
-    #if we are on the mimesis branch, this function must be disable since targets are exported by sofa
-    #if you are in master you need to acrivate this function so that assist export targets of sofa
+    target_get_linked_libraries(${ARGV0}  DEPENDENCIES)
+    list(REMOVE_ITEM DEPENDENCIES ${ARGV0}) # Remove the plugin itself
+
+    #Export target only if all dependencies are present (but only check dependencies that are built in the project)
+    set(DO_EXPORT True)
+    FOREACH(FILE_DEP ${DEPENDENCIES})
+        find_package(${FILE_DEP} QUIET)
+        if (DEFINED ${FILE_DEP}_TARGET_EXPORTED AND NOT ${FILE_DEP}_FOUND)
+            set(DO_EXPORT False)
+        endif()
+    ENDFOREACH()
 
     install(TARGETS ${ARGV0} EXPORT ${ARGV0})
-    export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake")
+    if (DO_EXPORT)
+        export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake" )
+    endif()
 
     set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
     set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
@@ -74,7 +84,9 @@ macro(add_sofa)
     list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/cmake/Modules/)
 
     set(ASSIST_EXPORT_FUNC "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
+    set(ASSIST_CREATE_LINK False)
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
+    set(ASSIST_CREATE_LINK True)
 
     set(Sofa.GUI_EXPORT_FUNC "" CACHE INTERNAL "")
     set(cxxopts_EXPORT_FUNC "" CACHE INTERNAL "")
