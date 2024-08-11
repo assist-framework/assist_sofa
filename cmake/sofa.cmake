@@ -67,10 +67,6 @@ macro(sofa_export_package)
     target_compile_options(${ARGV0} PRIVATE -w)
 endmacro(sofa_export_package)
 
-
-macro(sofa_no_export_package)
-endmacro(sofa_no_export_package)
-
 macro(add_sofa)
     list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/lib/cmake")
 
@@ -80,8 +76,8 @@ macro(add_sofa)
     set(ASSIST_EXPORT_FUNC "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
 
-    set(Sofa.GUI_EXPORT_FUNC "sofa_no_export_package" CACHE INTERNAL "")
-    set(cxxopts_EXPORT_FUNC "sofa_no_export_package" CACHE INTERNAL "")
+    set(Sofa.GUI_EXPORT_FUNC "" CACHE INTERNAL "")
+    set(cxxopts_EXPORT_FUNC "" CACHE INTERNAL "")
 
     set(SOFA_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib" CACHE INTERNAL "")
     set(SOFA_SOURCE_DIR ${PLUGIN_PATH} CACHE INTERNAL "")
@@ -95,15 +91,15 @@ macro(add_sofa)
     export_all_new_targets()
 endmacro()
 
-macro(link_sofa_plugin)
-    #create a sim link to make the sofa plugin a assist plugin
-    add_custom_target(
-        ${ARGV0}_LINK ALL
-        COMMAND ${CMAKE_COMMAND} -P ${ASSIST_BINARY_DIR}/cmake-generated/create_assist_link.cmake ${ASSIST_INSTALL_LIBS}/lib${ARGV0}.so
-    )
+#macro(link_sofa_plugin)
+#    #create a sim link to make the sofa plugin a assist plugin
+#    add_custom_target(
+#        ${ARGV0}_LINK ALL
+#        COMMAND ${CMAKE_COMMAND} -P ${ASSIST_BINARY_DIR}/cmake-generated/create_assist_link.cmake ${ASSIST_INSTALL_LIBS}/lib${ARGV0}.so
+#    )
 
-    add_dependencies(${ARGV0}_LINK ${ARGV0})
-endmacro(link_sofa_plugin)
+#    add_dependencies(${ARGV0}_LINK ${ARGV0})
+#endmacro(link_sofa_plugin)
 
 macro(add_sofa_plugin)
     get_plugin_path(${ARGV0} PLUGIN_PATH BUILD_PLUGIN_PATH)
@@ -112,35 +108,36 @@ macro(add_sofa_plugin)
     set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/install/lib)
 
     #set MAIN_PROJECT_NAME to empty so that we capture only the first project name
-    set(MAIN_PROJECT_NAME "" CACHE INTERNAL "")
-    set(SUB_PROJECT_NAME "" CACHE INTERNAL "")
+#    set(MAIN_PROJECT_NAME "" CACHE INTERNAL "")
+#    set(SUB_PROJECT_NAME "" CACHE INTERNAL "")
 
+    set(ASSIST_EXPORT_FUNC "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
     add_subdirectory(${PLUGIN_PATH} ${BUILD_PLUGIN_PATH})
 
-    export_sofa_target(${MAIN_PROJECT_NAME})
-    link_sofa_plugin(${MAIN_PROJECT_NAME})
+#    export_sofa_target(${MAIN_PROJECT_NAME})
+#    link_sofa_plugin(${MAIN_PROJECT_NAME})
 
-    foreach(SOFA_TARGET ${SUB_PROJECT_NAME})
-
-        export_sofa_target(${SOFA_TARGET})
-    endforeach()
+#    foreach(SOFA_TARGET ${SUB_PROJECT_NAME})
+#        export_sofa_target(${SOFA_TARGET})
+#    endforeach()
+    export_all_new_targets()
 endmacro(add_sofa_plugin)
 
-macro(add_sofa_plugin_no_target)
-    get_plugin_path(${ARGV0} PLUGIN_PATH BUILD_PLUGIN_PATH)
+#macro(add_sofa_plugin_no_target)
+#    get_plugin_path(${ARGV0} PLUGIN_PATH BUILD_PLUGIN_PATH)
 
-    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/install/lib)
-    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/install/lib)
+#    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/install/lib)
+#    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/install/lib)
 
-    #set MAIN_PROJECT_NAME to empty so that we capture only the first project name
-    set(MAIN_PROJECT_NAME "" CACHE INTERNAL "")
-    set(SUB_PROJECT_NAME "" CACHE INTERNAL "")
+#    #set MAIN_PROJECT_NAME to empty so that we capture only the first project name
+#    set(MAIN_PROJECT_NAME "" CACHE INTERNAL "")
+#    set(SUB_PROJECT_NAME "" CACHE INTERNAL "")
 
-    add_subdirectory(${PLUGIN_PATH} ${BUILD_PLUGIN_PATH})
+#    add_subdirectory(${PLUGIN_PATH} ${BUILD_PLUGIN_PATH})
 
-    export_sofa_target(${MAIN_PROJECT_NAME})
-    link_sofa_plugin(${MAIN_PROJECT_NAME})
-endmacro(add_sofa_plugin_no_target)
+#    export_sofa_target(${MAIN_PROJECT_NAME})
+#    link_sofa_plugin(${MAIN_PROJECT_NAME})
+#endmacro(add_sofa_plugin_no_target)
 
 
 file(GLOB SOFA_FILES  "${CMAKE_BINARY_DIR}/lib/cmake/*.cmake")
