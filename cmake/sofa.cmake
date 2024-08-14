@@ -68,9 +68,8 @@ macro(add_sofa)
 endmacro()
 
 macro(add_sofa_plugin)
-    get_plugin_path(${ARGV0} PLUGIN_PATH BUILD_PLUGIN_PATH)
     set(ASSIST_EXPORT_FUNC "sofa_plugin_export_package" CACHE INTERNAL "") ##Function for exporting new package
-    add_subdirectory(${PLUGIN_PATH} ${BUILD_PLUGIN_PATH})
+    add_subdirectory(${ARGN})
     export_all_new_targets()
 endmacro(add_sofa_plugin)
 
