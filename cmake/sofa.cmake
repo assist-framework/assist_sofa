@@ -2,7 +2,7 @@
 ######################
 
 macro(main_sofa_export_package)
-    target_get_linked_libraries(${ARGV0}  DEPENDENCIES)
+    target_get_linked_libraries(${ARGV0} DEPENDENCIES)
     list(REMOVE_ITEM DEPENDENCIES ${ARGV0}) # Remove the plugin itself
 
     #Export target only if all dependencies are present (but only check dependencies that are built in the project)
