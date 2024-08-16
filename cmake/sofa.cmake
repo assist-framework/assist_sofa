@@ -33,10 +33,6 @@ endmacro(sofa_export_package)
 
 macro(sofa_plugin_export_package)
     main_sofa_export_package(${ARGV0})
-
-    if (${TARGET_TYPE} STREQUAL "SHARED_LIBRARY")
-        make_plugin_autoload(${ARGV0})
-    endif()
 endmacro(sofa_plugin_export_package)
 
 
@@ -48,9 +44,8 @@ macro(add_sofa)
     list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/cmake/Modules/)
 
     set(ASSIST_EXPORT_FUNC "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
-    set(ASSIST_CREATE_LINK False)
+    set(ASSIST_MAKE_AUTOLOAD False)
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
-    set(ASSIST_CREATE_LINK True)
 
     set(Sofa.GUI_EXPORT_FUNC "" CACHE INTERNAL "")
     set(cxxopts_EXPORT_FUNC "" CACHE INTERNAL "")
@@ -69,6 +64,7 @@ endmacro()
 
 macro(add_sofa_plugin)
     set(ASSIST_EXPORT_FUNC "sofa_plugin_export_package" CACHE INTERNAL "") ##Function for exporting new package
+    set(ASSIST_MAKE_AUTOLOAD True)
     add_subdirectory(${ARGN})
     export_all_new_targets()
 endmacro(add_sofa_plugin)
