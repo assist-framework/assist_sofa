@@ -44,7 +44,6 @@ macro(add_sofa)
     list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/cmake/Modules/)
 
     set(ASSIST_EXPORT_FUNC "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
-    set(ASSIST_MAKE_AUTOLOAD False)
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
 
     set(Sofa.GUI_EXPORT_FUNC "" CACHE INTERNAL "")
@@ -64,7 +63,6 @@ endmacro()
 
 macro(add_sofa_plugin)
     set(ASSIST_EXPORT_FUNC "sofa_plugin_export_package" CACHE INTERNAL "") ##Function for exporting new package
-    set(ASSIST_MAKE_AUTOLOAD True)
     add_subdirectory(${ARGN})
     export_all_new_targets()
 endmacro(add_sofa_plugin)
