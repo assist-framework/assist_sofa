@@ -2,23 +2,14 @@
 ######################
 
 macro(main_sofa_export_package)
-    message("EXPORT SOFA_ ${ARGV0} ${ARGV1}")
-    target_get_linked_libraries(${ARGV0} DEPENDENCIES)
-    list(REMOVE_ITEM DEPENDENCIES ${ARGV0}) # Remove the plugin itself
-
     #Export target only if all dependencies are present (but only check dependencies that are built in the project)
-#    set(DO_EXPORT True)
-#    FOREACH(FILE_DEP ${DEPENDENCIES})
-#        find_package(${FILE_DEP} QUIET)
-#        if (DEFINED ${FILE_DEP}_TARGET_EXPORTED AND NOT ${FILE_DEP}_FOUND)
-#            set(DO_EXPORT False)
-#        endif()
-#    ENDFOREACH()
+    set(DO_EXPORT True)
+    check_export_dependencies(${ARGV0})
 
     install(TARGETS ${ARGV0} EXPORT ${ARGV0})
-#    if (DO_EXPORT)
+    if (DO_EXPORT)
         export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake" )
-#    endif()
+    endif()
 
     set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
     set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
@@ -26,10 +17,18 @@ macro(main_sofa_export_package)
 endmacro(main_sofa_export_package)
 
 macro(sofa_export_package)
-    main_sofa_export_package(${ARGV0} ${ARGV1})
+    get_target_property(TARGET_EXPORT ${ARGV0} INSTALL_RPATH)
+    if (NOT "${TARGET_EXPORT}" STREQUAL TARGET_EXPORT-NOTFOUND)
+        main_sofa_export_package(${ARGV0} ${ARGV1})
+#    else()
+#        message("SKIP ${ARGV0}")
+    endif()
 
     #Disable warnings in sofa
-    target_compile_options(${ARGV0} PRIVATE -w)
+    get_target_property(TARGET_TYPE ${ARGV0} TYPE)
+    if (${TARGET_TYPE} STREQUAL "SHARED_LIBRARY")
+        target_compile_options(${ARGV0} PRIVATE -w)
+    endif()
 endmacro(sofa_export_package)
 
 macro(sofa_plugin_export_package)
@@ -43,9 +42,9 @@ macro(add_sofa)
 
     get_plugin_path(${ARGV0} PLUGIN_PATH BUILD_PLUGIN_PATH)
     list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/cmake/Modules/)
+    list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/Sofa/framework/Config/cmake/Modules)
+    set(metis_FIND_VERSION_EXACT FALSE)
 
-    set(ASSIST_EXPORT_CALLBACK "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
-    add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
 
 #    set(Sofa.GUI_EXPORT_FUNC "" CACHE INTERNAL "")
 #    set(cxxopts_EXPORT_FUNC "" CACHE INTERNAL "")
@@ -56,8 +55,8 @@ macro(add_sofa)
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Compat)
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Component.Compat)
 
-    set(metis_FIND_VERSION_EXACT FALSE)
-    list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/Sofa/framework/Config/cmake/Modules)
+    set(ASSIST_EXPORT_CALLBACK "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
+    add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
 endmacro()
 
 macro(add_sofa_plugin)
