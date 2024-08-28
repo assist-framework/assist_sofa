@@ -33,6 +33,8 @@ endmacro(sofa_export_package)
 
 macro(sofa_plugin_export_package)
     main_sofa_export_package(${ARGV0} ${ARGV1})
+
+    create_autoload(${ARGV0} PLUGIN_LINK)
 endmacro(sofa_plugin_export_package)
 
 
