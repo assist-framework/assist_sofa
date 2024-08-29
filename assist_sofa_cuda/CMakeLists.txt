@@ -46,7 +46,8 @@ target_link_libraries(${PROJECT_NAME}
     SofaCUDA
 )
 
-create_package()
-
-
-
+assist_create_autoload(${PROJECT_NAME}
+    assist_sofa
+    SofaCUDA
+)
+            

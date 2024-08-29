@@ -73,7 +73,4 @@ target_link_libraries(${PROJECT_NAME}
     assist_core
 )
 
-create_package()
-
-
-
+assist_create_plugin(${PROJECT_NAME})
