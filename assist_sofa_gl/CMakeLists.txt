@@ -38,4 +38,10 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.GL.Component.Rendering3D
 )
 
-create_package()
+assist_create_autoload(${PROJECT_NAME}
+    assist_gl
+    assist_sofa
+    assist_imgui
+    assist_imgui_gl
+)
+            

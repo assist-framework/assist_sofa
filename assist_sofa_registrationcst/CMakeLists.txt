@@ -50,7 +50,8 @@ target_link_libraries(${PROJECT_NAME}
     RegistrationConstraint
         ZLIB::ZLIB)
 
-create_package()
-
-
-
+assist_create_autoload(${PROJECT_NAME}
+    assist_sofa
+    assist_cv
+)
+            
