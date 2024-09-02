@@ -29,6 +29,7 @@ macro(sofa_export_package)
     if (${TARGET_TYPE} STREQUAL "SHARED_LIBRARY")
         target_compile_options(${ARGV0} PRIVATE -w)
     endif()
+
 endmacro(sofa_export_package)
 
 macro(sofa_plugin_export_package)
