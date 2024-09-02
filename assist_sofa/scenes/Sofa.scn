@@ -17,7 +17,7 @@
 		
 		<TetrahedronSetTopologyContainer name="Container" src="@../RegularGrid/TetraContainer" />
 		
-		<MechanicalObject name="mo" />
+		<MechanicalObject name="mo" template="CudaVec3f" />
 		<DiagonalMass massDensity="1" />
 		<TetrahedronFEMForceField name="FEM" youngModulus="100" poissonRatio="0.4" />
 		
