@@ -1,9 +1,9 @@
-#include <assist/sofaplugin/SofaEventVisitor.h>
+#include <assist/sofaplugin/SofaPauseVisitor.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::sofaplugin {
 
-int SofaEventVisitorClass = assist::core::RegisterObject("")
-.add_task<SofaEventVisitor>();
+int SofaPauseVisitorClass = assist::core::RegisterObject("")
+.add_task<SofaPauseVisitor>();
 
 }

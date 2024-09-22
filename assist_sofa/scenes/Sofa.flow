@@ -8,6 +8,7 @@
     <RequiredPlugin plugin="assist_cv" />
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_image" />
+    <RequiredPlugin plugin="assist_node-editor" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
     <SofaRoot filename="Sofa.scn" id="6142509188972423790" name="SofaRoot3" />
