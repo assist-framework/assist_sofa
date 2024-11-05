@@ -32,10 +32,8 @@ public:
 
         m_count = 1;
 
-        installTask("execute", std::bind(&CopyJacobian::execute,this))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_cst_in/*,&d_freePos*/}))
-//        .addInputs(core::TaskInput_OnModification::create({&d_cst_in}))
-//        .addInputs(core::TaskInput_OnModification::create({&d_freePos}))
+        installTask("perform_copy", std::bind(&CopyJacobian::execute,this))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_cst_in}))
         .addInputs(core::TaskInput_OnSignal::create({&d_perform_copy}))
         ;
     }
@@ -43,23 +41,24 @@ public:
     void execute() {
         unsigned int steps = d_steps.getValue();
 
-        if (m_count < steps) {
-            m_count ++;
-//            std::cout << "Cst Jacobian Matrix : " << d_cst_out.getValue() << std::endl;
-            return;
-        }
+        if (m_count >= steps) {
+            m_currentJacobian.clear();
+            m_currentJacobian = d_cst_in.getValue();
+            m_count = 1;
+        } else {m_count ++;}
 
-//        d_cst_out.beginEdit() = d_cst_in.getValue();
         auto & cstOut = d_cst_out.beginEdit();
         cstOut.clear();
-        cstOut = d_cst_in.getValue();
+
+        cstOut = m_currentJacobian;
         d_cst_out.endEdit();
-        m_count = 1;
+
     }
 
 
 protected:
     unsigned int m_count;
+    MatrixDeriv m_currentJacobian;
 
 };
 
