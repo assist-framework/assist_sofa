@@ -1,58 +1,76 @@
 #pragma once
 
 #include <sofa/core/objectmodel/BaseObject.h>
-#include <assist/core/model/TaskNode.h>
-#include <assist/core/model/TaskPolicy.h>
-#include <assist/core/model/TaskEvent.h>
+#include <sofa/core/objectmodel/BaseLink.h>
+#include <sofa/core/objectmodel/Data.h>
+#include <sofa/component/statecontainer/MechanicalObject.h>
+#include <sofa/simulation/AnimateBeginEvent.h>
+#include <sofa/simulation/CollisionEndEvent.h>
 
 
 namespace assist::sofaplugin {
 
 template <class DataTypes>
-class CopyJacobian : public core::TaskNode {
+class CopyJacobian : public sofa::core::objectmodel::BaseObject {
 public:
 
+    typedef sofa::core::objectmodel::BaseLink BaseLink;
+    typedef sofa::core::objectmodel::Event Event;
+    typedef typename sofa::component::statecontainer::MechanicalObject<DataTypes> MechanicalObject;
     typedef typename DataTypes::MatrixDeriv MatrixDeriv;
     typedef typename DataTypes::Deriv Deriv;
 
-    SignalIn<TaskEvent_Any> d_perform_copy;
-    DataLinkIn<MatrixDeriv> d_cst_in;
-    DataLinkIn<typename DataTypes::VecCoord> d_freePos;
-    DataOut<MatrixDeriv> d_cst_out;
-    Params<unsigned int> d_steps;
+    SOFA_CLASS(SOFA_TEMPLATE(CopyJacobian,DataTypes), sofa::core::objectmodel::BaseObject);
+
+    sofa::core::objectmodel::Data<MatrixDeriv> l_stateIn;
+    sofa::core::objectmodel::Data<MatrixDeriv> l_stateOut;
+    sofa::core::objectmodel::Data<int> d_steps;
+
 
     CopyJacobian()
-    : d_perform_copy(initSignal(&d_perform_copy, "perform_copy", "Signal to perform the copy of the matrix"))
-    , d_cst_in(initLink(&d_cst_in, "cst_in","Input Constraint Jacobian"))
-    , d_freePos(initLink(&d_freePos, "freePos","Input Free positions"))
-    , d_cst_out(initData(&d_cst_out, "cst_out","Output Constraint Jacobian"))
-    , d_steps(initParams(&d_steps,(unsigned int) 1, "steps","Number of time steps before new constraint Jacobian copy"))
+    : l_stateIn(this->initData(&l_stateIn,"stateIn","link to input Mechanical State"))
+    , l_stateOut(this->initData(&l_stateOut,"stateOut","link to output Mechanical State"))
+    , d_steps(this->initData(&d_steps, 1, "steps","Number of time steps before new constraint Jacobian copy"))
     {
-        d_cst_out.addFlag(core::BaseParameter::NO_SAVE);
-
-        m_count = 1;
-
-        installTask("perform_copy", std::bind(&CopyJacobian::execute,this))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_cst_in}))
-        .addInputs(core::TaskInput_OnSignal::create({&d_perform_copy}))
-        ;
+        m_count = 0;
+        this->f_listening.setValue(true);
     }
 
-    void execute() {
-        unsigned int steps = d_steps.getValue();
+    void handleEvent(Event *ev) override {
+        if (dynamic_cast<sofa::simulation::AnimateBeginEvent*>(ev)) {
+            m_count ++;
+            std::cout << "AnimateBeginEvent" << std::endl;
+        }
 
-        if (m_count >= steps) {
-            m_currentJacobian.clear();
-            m_currentJacobian = d_cst_in.getValue();
-            m_count = 1;
-        } else {m_count ++;}
 
-        auto & cstOut = d_cst_out.beginEdit();
-        cstOut.clear();
+        if (dynamic_cast<sofa::simulation::CollisionEndEvent*>(ev)) {
+            std::cout << "CollisionEndEvent" << std::endl;
+            unsigned int steps = d_steps.getValue();
 
-        cstOut = m_currentJacobian;
-        d_cst_out.endEdit();
+            if (m_count >= steps) {
+                m_currentJacobian.clear();
+                m_currentJacobian = l_stateIn.getValue();
+                m_count = 0;
+            }
 
+            auto & cstOut = * l_stateOut.beginEdit();
+            cstOut.clear();
+
+            for (auto rowIt=m_currentJacobian.begin(); rowIt!=m_currentJacobian.end(); rowIt++) {
+                const int cid = rowIt.index();
+                typename DataTypes::MatrixDeriv::RowIterator outRowIterator = cstOut.writeLine(cid);
+
+                for (auto colIt = rowIt.begin(); colIt != rowIt.end(); ++colIt) {
+                    const unsigned int dof = colIt.index();
+                    const Deriv n = colIt.val();
+
+                    outRowIterator.setCol(dof, n);
+                }
+            }
+            std::cout << "INPUT Jacobian : " << l_stateIn.getValue() << std::endl;
+            std::cout << "Jacobian from state : " << l_stateOut.getValue() << std::endl;
+            /*cMatrix*/l_stateOut.endEdit();
+        }
     }
 
 
