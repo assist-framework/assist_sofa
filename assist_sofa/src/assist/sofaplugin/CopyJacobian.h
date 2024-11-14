@@ -39,12 +39,10 @@ public:
     void handleEvent(Event *ev) override {
         if (dynamic_cast<sofa::simulation::AnimateBeginEvent*>(ev)) {
             m_count ++;
-            std::cout << "AnimateBeginEvent" << std::endl;
         }
 
 
         if (dynamic_cast<sofa::simulation::CollisionEndEvent*>(ev)) {
-            std::cout << "CollisionEndEvent" << std::endl;
             unsigned int steps = d_steps.getValue();
 
             if (m_count >= steps) {
@@ -67,9 +65,8 @@ public:
                     outRowIterator.setCol(dof, n);
                 }
             }
-            std::cout << "INPUT Jacobian : " << l_stateIn.getValue() << std::endl;
-            std::cout << "Jacobian from state : " << l_stateOut.getValue() << std::endl;
-            /*cMatrix*/l_stateOut.endEdit();
+
+            l_stateOut.endEdit();
         }
     }
 
