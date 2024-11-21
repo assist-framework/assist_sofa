@@ -112,6 +112,7 @@ static void initPlugin(void) {
     if (!plugin_path.empty()) {
         auto lib_path = std::filesystem::canonical(plugin_path);
         sofa::helper::system::PluginRepository.addFirstPath(lib_path);
+
     }
 #endif
 
@@ -123,6 +124,8 @@ static void initPlugin(void) {
     if (!source_dir.empty()) {
         auto src_path = std::filesystem::canonical(source_dir);
         sofa::helper::system::DataRepository.addLastPath(src_path);
+        sofa::helper::system::DataRepository.addLastPath(src_path / "/share/");
+
     }
 #endif
 
