@@ -122,9 +122,9 @@ static void initPlugin(void) {
     std::string source_dir = QUOTE(SOFA_SOURCE_DIR);
     std::cout << "SOURCE DIR IS = " << source_dir << std::endl;
     if (!source_dir.empty()) {
-        auto src_path = std::filesystem::canonical(source_dir);
+        std::string path_share = "/share/";
+        auto src_path = std::filesystem::canonical(source_dir + path_share);
         sofa::helper::system::DataRepository.addLastPath(src_path);
-        sofa::helper::system::DataRepository.addLastPath(src_path / "/share/");
 
     }
 #endif
