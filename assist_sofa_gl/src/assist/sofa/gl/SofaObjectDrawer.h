@@ -117,7 +117,7 @@ public:
     void computeBBox(assist::gl::BoundingBox & bbox) override {
         getThis()->getSofaObject()->computeBBox(sofa::core::ExecParams::defaultInstance());
 
-        auto bbox_sofa = getThis()->getSofaObject()->f_bbox.getValue();
+        const auto & bbox_sofa = getThis()->getSofaObject()->f_bbox.getValue();
         if (bbox_sofa.isValid()) {
             bbox.include(Vector3(bbox_sofa.minBBoxPtr()));
             bbox.include(Vector3(bbox_sofa.maxBBoxPtr()));

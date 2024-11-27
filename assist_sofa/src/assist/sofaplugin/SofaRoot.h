@@ -119,6 +119,12 @@ public:
             }
         });
 
+        d_filename.addCallback([this]() {
+            init();
+            if (! d_filename.getValue().empty()) {
+                load_sofa();
+            };
+        });
     }
 
     virtual ~SofaRoot() {
@@ -184,6 +190,8 @@ public:
             return;
         }
 
+        if (m_loaded_filename == scene) return; //already initialized
+
         sofa::helper::system::DataRepository.addLastPath(scene);
         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
 #ifdef ASSIST_COMPATIBILITY
@@ -209,6 +217,8 @@ public:
         while (root->child.size()) {
             m_node->moveChild(root->child[0]);
         }
+
+        m_loaded_filename = scene;
     }
 
     inline void load_sofa_root(core::helper::TreeElement::SPtr c) {
@@ -302,6 +312,7 @@ public:
     }
 
 private:
+    std::string m_loaded_filename;
     sofa::simulation::Node::SPtr m_node;
     core::helper::TreeElement::SPtr m_loaded;
 };
