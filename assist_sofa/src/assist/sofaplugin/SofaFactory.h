@@ -24,6 +24,8 @@ class SofaEntry : public core::ClassEntry {
 public:
     SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator);
     virtual core::BaseNode::SPtr create();
+
+    const std::type_info & getType();
 private:
     sofa::core::ObjectFactory::Creator::SPtr m_sofa_creator;
 };
@@ -32,6 +34,8 @@ class SofaEntrySofaObject : public core::ClassEntry {
 public:
     SofaEntrySofaObject(sofa::core::objectmodel::BaseObject::SPtr s);
     core::BaseNode::SPtr create() override;
+
+    const std::type_info & getType();
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_sofa;
 };
@@ -40,6 +44,8 @@ class SofaEntrySofaObjectFromSofa : public core::ClassEntry {
 public:
     SofaEntrySofaObjectFromSofa(sofa::core::objectmodel::BaseObject::SPtr s);
     core::BaseNode::SPtr create() override;
+
+    const std::type_info & getType();
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_sofa;
 };
@@ -48,6 +54,8 @@ class SofaEntrySofaNode : public core::ClassEntry {
 public:
     SofaEntrySofaNode(sofa::simulation::Node::SPtr s);
     virtual core::BaseNode::SPtr create() override;
+
+    const std::type_info & getType();
 private:
     sofa::simulation::Node::SPtr m_sofa;
 };
@@ -56,6 +64,8 @@ class SofaEntrySofaNodeFromSofa : public core::ClassEntry {
 public:
     SofaEntrySofaNodeFromSofa(sofa::simulation::Node::SPtr s);
     virtual core::BaseNode::SPtr create() override;
+
+    const std::type_info & getType();
 private:
     sofa::simulation::Node::SPtr m_sofa;
 };
