@@ -5,7 +5,8 @@
 namespace assist::sofaplugin {
 
 int SofaAnimateClass = SofaFactory::RegisterClass()
-.add_task<SofaAnimate>();
+    .add_task<SofaAnimate>("Task for animating and updating SOFA scene objects during simulation steps.");
+
 
 }
 

@@ -22,52 +22,12 @@ class SofaNode;
 
 class SofaEntry : public core::ClassEntry {
 public:
-    SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator);
+    SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator,const char  * d);
     virtual core::BaseNode::SPtr create();
 
     const std::type_info & getType();
 private:
     sofa::core::ObjectFactory::Creator::SPtr m_sofa_creator;
-};
-
-class SofaEntrySofaObject : public core::ClassEntry {
-public:
-    SofaEntrySofaObject(sofa::core::objectmodel::BaseObject::SPtr s);
-    core::BaseNode::SPtr create() override;
-
-    const std::type_info & getType();
-private:
-    sofa::core::objectmodel::BaseObject::SPtr m_sofa;
-};
-
-class SofaEntrySofaObjectFromSofa : public core::ClassEntry {
-public:
-    SofaEntrySofaObjectFromSofa(sofa::core::objectmodel::BaseObject::SPtr s);
-    core::BaseNode::SPtr create() override;
-
-    const std::type_info & getType();
-private:
-    sofa::core::objectmodel::BaseObject::SPtr m_sofa;
-};
-
-class SofaEntrySofaNode : public core::ClassEntry {
-public:
-    SofaEntrySofaNode(sofa::simulation::Node::SPtr s);
-    virtual core::BaseNode::SPtr create() override;
-
-    const std::type_info & getType();
-private:
-    sofa::simulation::Node::SPtr m_sofa;
-};
-
-class SofaEntrySofaNodeFromSofa : public core::ClassEntry {
-public:
-    SofaEntrySofaNodeFromSofa(sofa::simulation::Node::SPtr s);
-    virtual core::BaseNode::SPtr create() override;
-
-    const std::type_info & getType();
-private:
-    sofa::simulation::Node::SPtr m_sofa;
 };
 
 class SofaFactoryIterator : public core::FactoryIterator {
@@ -127,14 +87,41 @@ public:
             for (auto it=e->creatorMap.cbegin();it!=e->creatorMap.cend();it++) {
                sofa::core::ObjectFactory::Creator::SPtr creator = it->second;
 
-               m_entries.push_back(core::ClassEntry::SPtr(new SofaEntry(e->className,it->first,creator)));
+               m_entries.push_back(core::ClassEntry::SPtr(new SofaEntry(e->className,it->first,creator,e->description.c_str())));
             }
         }
     }
 
     static SofaFactory * getInstance();
 
-    std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject::SPtr);
+    /**
+     * @brief Creates an Assist object from a given SOFA object.
+     *
+     * This function checks if an Assist type is associated with the provided
+     * SOFA type (BaseObject). If an associated type exists, it creates the
+     * corresponding Assist object, which may have specific signals or behaviors
+     * based on the type of the SOFA object. If no associated type is found,
+     * a default SofaObject is created.
+     *
+     * @param sofaObject A smart pointer to the SOFA object of type BaseObject.
+     * @return A shared pointer to the corresponding Assist object or default SofaObject.
+     */
+    std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject::SPtr sofaObject);
+
+
+    /**
+     * @brief Creates an Assist node from a given SOFA node.
+     *
+     * This function checks if an Assist type is associated with the provided
+     * SOFA type (Node). If an associated type exists, it creates the
+     * corresponding Assist node, which may have specific signals or behaviors
+     * depending on the type of the SOFA node. If no associated type is found,
+     * a default SofaNode is created.
+     *
+     * @param sofaNode A smart pointer to the SOFA node of type Node.
+     * @return A shared pointer to the corresponding Assist node or default SofaNode.
+     */
+    std::shared_ptr<SofaNode> createSofaNode(sofa::simulation::Node::SPtr sofaNode);
 
     class RegisterClass {
     public:
@@ -153,15 +140,15 @@ public:
         }
 
         template<class ASSIST_T>
-        RegisterClass add_task() {
-            core::ClassEntry::SPtr entry(new core::TaskClassEntry<ASSIST_T>());
+        RegisterClass add_task(const char * d) {
+            core::ClassEntry::SPtr entry(new core::TaskClassEntry<ASSIST_T>(d));
             getInstance()->m_assist_entries.push_back(entry);
             return *this;
         }
 
         template<class ASSIST_T>
-        RegisterClass add_data() {
-            core::ClassEntry::SPtr entry(new core::DataClassEntry<ASSIST_T >());
+        RegisterClass add_data(const char * d) {
+            core::ClassEntry::SPtr entry(new core::DataClassEntry<ASSIST_T >(d));
             getInstance()->m_assist_entries.push_back(entry);
             return *this;
         }
@@ -178,6 +165,8 @@ private:
     //factory to create specific SofaObjects (assist) from a Sofa (Base) Object
     std::map<const std::type_info *,CreateFunc> m_sofaobject_factory;
     std::vector<core::ClassEntry::SPtr> m_assist_entries;
+
+
 };
 
 }

@@ -16,6 +16,12 @@ SofaFactory * SofaFactory::getInstance() {
 
 static void ReleaseLinkDestroy(SofaObject* ) {}
 
+std::shared_ptr<SofaNode> SofaFactory::createSofaNode(sofa::simulation::Node::SPtr sofa) {
+    SofaNode::SPtr sofaNode(new SofaNode(sofa.get()));
+    setup(sofaNode);
+    return sofaNode;
+}
+
 std::shared_ptr<SofaObject> SofaFactory::createSofaObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
 
 //    std::cout << "TYPE = " << assist::core::helper::NameDecoder::decodeFullClassName(typeid(*obj)) << std::endl;
@@ -27,21 +33,28 @@ std::shared_ptr<SofaObject> SofaFactory::createSofaObject(sofa::core::objectmode
     if (auto assist = dynamic_cast<sofaplugin::SofaObject*>(obj.get())) {
         SofaObject::SPtr sofaObject(assist,ReleaseLinkDestroy);
         sofaObject->addInput(&sofaObject->getSofaObject()->name);
+        setup(sofaObject);
         return sofaObject;
     }
 
     auto it = m_sofaobject_factory.find(&typeid(*obj));
-    if (it != m_sofaobject_factory.cend()) return it->second(obj.get());
+    if (it != m_sofaobject_factory.cend()) {
+        SofaObject::SPtr sofaObject= it->second(obj.get());
+        setup(sofaObject);
+        return sofaObject;
+    }
 
     SofaObject::SPtr sofaObject(new SofaObject(obj.get()));
     sofaObject->addInput(&sofaObject->getSofaObject()->name);
+    setup(sofaObject);
     return sofaObject;
 }
 
-SofaEntry::SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator)
+SofaEntry::SofaEntry(const std::string & c, const std::string & t, sofa::core::ObjectFactory::Creator::SPtr creator,const char * d)
 : core::ClassEntry(c,
                    core::helper::NameDecoder::decodeNamespaceName(creator->type()),
-                   t)
+                   t,
+                   d)
 , m_sofa_creator(creator) {}
 
 const std::type_info & SofaEntry::getType() {
@@ -62,59 +75,6 @@ core::BaseNode::SPtr SofaEntry::create() {
     if (! obj) return NULL;
 
     return SofaFactory::getInstance()->createSofaObject(obj);
-}
-
-SofaEntrySofaObject::SofaEntrySofaObject(sofa::core::objectmodel::BaseObject::SPtr s)
-: core::ClassEntry(s->getClassName(),s->getNameSpaceName(),s->getTemplateName())
-, m_sofa(s) {}
-
-const std::type_info & SofaEntrySofaObject::getType() {
-        return typeid(m_sofa.get());
-}
-
-
-core::BaseNode::SPtr SofaEntrySofaObject::create() {
-    return SofaFactory::getInstance()->createSofaObject(m_sofa);
-}
-
-SofaEntrySofaObjectFromSofa::SofaEntrySofaObjectFromSofa(sofa::core::objectmodel::BaseObject::SPtr s)
-: core::ClassEntry(s->getClassName(),s->getNameSpaceName(),s->getTemplateName())
-, m_sofa(s) {}
-
-
-const std::type_info & SofaEntrySofaObjectFromSofa::getType() {
-    return typeid(m_sofa.get());
-}
-
-core::BaseNode::SPtr SofaEntrySofaObjectFromSofa::create() {
-    return SofaFactory::getInstance()->createSofaObject(m_sofa);
-}
-
-
-const std::type_info & SofaEntrySofaNode::getType() {
-    return typeid(m_sofa.get());
-}
-
-SofaEntrySofaNode::SofaEntrySofaNode(sofa::simulation::Node::SPtr s)
-: core::ClassEntry(s->getClassName(),s->getNameSpaceName(),s->getTemplateName())
-, m_sofa(s) {}
-
-core::BaseNode::SPtr SofaEntrySofaNode::create() {
-    SofaNode::SPtr res(new SofaNode(m_sofa.get()));
-    return res;
-}
-
-SofaEntrySofaNodeFromSofa::SofaEntrySofaNodeFromSofa(sofa::simulation::Node::SPtr s)
-: core::ClassEntry(s->getClassName(),s->getNameSpaceName(),s->getTemplateName())
-, m_sofa(s) {}
-
-const std::type_info & SofaEntrySofaNodeFromSofa::getType() {
-    return typeid(m_sofa.get());
-}
-
-core::BaseNode::SPtr SofaEntrySofaNodeFromSofa::create() {
-    SofaNode::SPtr res(new SofaNode(m_sofa.get()));
-    return res;
 }
 
 int sofa_factory = core::ObjectFactory::register_factory<SofaFactory>(SofaFactory::getInstance());

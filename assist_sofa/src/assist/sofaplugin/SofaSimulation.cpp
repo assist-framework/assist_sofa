@@ -3,6 +3,8 @@
 #include <assist/sofaplugin/SofaNode.h>
 #include <assist/sofaplugin/SofaObject.h>
 #include <assist/sofaplugin/SofaFactory.h>
+#include <assist/sofaplugin/SofaNode.h>
+#include <assist/sofaplugin/SofaObject.h>
 
 namespace assist::sofaplugin {
 
@@ -17,7 +19,7 @@ std::shared_ptr<SofaObject> BaseDataSofaContext::getAssistObject(sofa::core::obj
         }
     }
 
-    auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaObjectFromSofa(o)));
+    auto obj = SofaFactory::getInstance()->createSofaObject(o);
     SofaObject::SPtr assist_sofa = std::dynamic_pointer_cast<SofaObject>(obj);
     if (!assist_sofa) {
         std::cerr << "Error " << o->getClassName() << " cannot be created in assist " << std::endl;
@@ -48,8 +50,7 @@ BaseDataSofaContext * BaseDataSofaContext::getAssistNode(sofa::simulation::Node 
         }
     }
 
-    auto obj = SofaFactory::create(core::ClassEntry::SPtr(new SofaEntrySofaNodeFromSofa(o)));
-    SofaNode::SPtr assist_sofa = std::dynamic_pointer_cast<SofaNode>(obj);
+    auto assist_sofa = SofaFactory::getInstance()->createSofaNode(o);
     if (!assist_sofa)  {
         std::cerr << "Error " << o->getClassName() << " cannot be created in assist " << std::endl;
         return NULL;
