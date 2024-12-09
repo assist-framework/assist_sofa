@@ -1,5 +1,3 @@
-add_search_path(${CMAKE_CURRENT_SOURCE_DIR})
-
 add_assist_plugin(assist_sofa)
 add_assist_plugin(assist_sofa_registrationcst)
 add_assist_plugin(assist_sofa_widget)
