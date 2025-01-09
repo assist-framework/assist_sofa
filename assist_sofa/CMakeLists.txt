@@ -32,6 +32,7 @@ find_package(Sofa.Framework REQUIRED)
 find_package(Sofa.Component.LinearSystem REQUIRED)
 find_package(Sofa.Component.LinearSolver REQUIRED)
 find_package(Sofa.Component.LinearSolver.Iterative REQUIRED)
+find_package(Sofa.Component.Mass REQUIRED)
 find_package(Sofa.Helper REQUIRED)
 find_package(Sofa.Core REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)
@@ -56,6 +57,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.LinearSolver
     Sofa.Component.LinearSolver.Direct
     Sofa.Component.LinearSolver.Iterative
+    Sofa.Component.Mass
     Sofa.Helper
     Sofa.Core
     Sofa.Simulation.Core

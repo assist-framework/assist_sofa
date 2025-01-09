@@ -61,7 +61,7 @@ public:
         installTask("Arrays Vectors Conv", std::bind(&ArraysVectorsConv::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&sofa_triangles, &assist_triangles}))
 //        .addRequirements(core::TaskRequirement_DataValid::create({&d_input}))
-        // .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnTaskValidation::create())
 //        .addInputs(core::TaskInput_OnDataValidation::create({&d_input}))
         .addInputs(core::TaskInput_OnModification::create({&sofa_triangles,&d_trigger}))
         ;
@@ -73,13 +73,14 @@ public:
     void execute(core::TaskEvent * ev) {
         // std::cout << "TASK FOR ASSIST SHARED OBJECT EXECUTED in:" << core::helper::NameDecoder::decodeClassName(*ev->getTypeInfo()) << " : " << d_input.getValue() << std::endl;
         std::cout << "TASK FOR ArraysVectors Convertion EXECUTED" << std::endl;
+    
 
         // Convert it to std::vector with assist::core::fixed_array
         auto stdVectorWithAssist = convertToStdVectorWithAssist(sofa_triangles.getValue());
 
         assist_triangles.setValue(stdVectorWithAssist);
 
-        
+        std::cout << "count: " << assist_triangles.getValue().size() << std::endl;
     }
 
     assist::core::fixed_array<visual_index_type, 3> convertVisualTriangleToAssistFixedArray(const sofa::type::fixed_array<visual_index_type, 3>& sofaTriangle) {
