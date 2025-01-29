@@ -63,19 +63,34 @@ public:
     void draw_menu() override {
         ImGui::BeginChild("Animation", ImVec2(0, 85),true);
 
-        ImGui::Text("Scheduler FPS = %d",core::helper::Scheduler::getFPS());
 
-        if (ImGui::Button("Animate")) {
-            animate();
+        for (auto it=core::Context::getRootContext()->getGroups().cbegin();it!=core::Context::getRootContext()->getGroups().cend();it++) {
+            if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
+                sofa::simulation::Node * node = root->getRoot();
+                if (core::helper::Scheduler::hasSchedulingData(node)) {
+                    auto data = assist::core::helper::Scheduler::getSchedulingData(node);
+
+                    if (ImGui::Button("Stop")) {
+                        core::helper::Scheduler::removeScheduler(node);
+                    }
+                    ImGui::SameLine();
+                    ImGui::Text("Sofa FPS = %u",data->m_fps);
+                } else {
+                    if (ImGui::Button("Animate")) {
+                        core::helper::Scheduler::addScheduler(node, "SofaAnimate", [node](){
+                            sofa::simulation::node::animate(node,node->getDt());
+                        }, 0);
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Step")) {
+                        sofa::simulation::node::animate(node,node->getDt());
+                    }
+                }
+//                ImGui::SameLine();
+            }
         }
-        ImGui::SameLine();
-        if (ImGui::Button("Stop")) {
-            stop();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Step")) {
-            step();
-        }
+
+
 
 //        ImGui::PushItemWidth(ImGui::CalcTextSize("Interaction").x * 1.5);
 //        unsigned item_current_idx_interaction = frame->d_interaction.getValue().getSelectedIndex();
@@ -162,29 +177,29 @@ public:
         } else m_menu_displayed = false;
     }
 
-    void animate() {
-        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
-                a->animate();
-            }
-        }
-    }
+//    void animate() {
+////        for (auto it=core::Context::getRootContext()->getGroups().cbegin();it!=core::Context::getRootContext()->getGroups().cend();it++) {
+////            if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
+////                a->animate();
+////            }
+////        }
+//    }
 
-    void stop() {
-        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
-                a->stop();
-            }
-        }
-    }
+//    void stop() {
+//        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+//            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
+//                a->stop();
+//            }
+//        }
+//    }
 
-    void step() {
-        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
-                a->step();
-            }
-        }
-    }
+//    void step() {
+//        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+//            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
+//                a->step();
+//            }
+//        }
+//    }
 
     void addTreeObjects(sofa::core::objectmodel::BaseNode * node, float width, bool addTreeNode = true)
     {

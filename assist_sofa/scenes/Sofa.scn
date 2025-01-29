@@ -1,27 +1,33 @@
-<?xml version="1.0" ?>
-
 <Node gravity="0 -9 0" dt="0.02" >
+	<RequiredPlugin pluginName="Sofa.Component.Topology.Container.Grid" />
+	<RequiredPlugin pluginName="Sofa.Component.Topology.Container.Dynamic" />
+	<RequiredPlugin pluginName="Sofa.Component.Topology.Mapping" />
+	<RequiredPlugin pluginName="Sofa.Component.ODESolver.Backward"/>
+	<RequiredPlugin pluginName="Sofa.Component.LinearSolver.Iterative"/>
+	<RequiredPlugin pluginName="Sofa.GL.Component.Rendering3D"/>
+	<RequiredPlugin pluginName="SofaCUDA" />
+	
 	<DefaultAnimationLoop />
 	<DefaultVisualManagerLoop />
 	
 	<Node name="RegularGrid" >
-		<RegularGrid name="HexaTop" n="8 20 8" min="-2 -8 -2" max="2 2 2" />
+		<RegularGridTopology name="HexaTop" n="12 30 12" min="-2 -8 -2" max="2 2 2" />
 		<TetrahedronSetTopologyContainer name="TetraContainer" position="@HexaTop.position" />
 		<TetrahedronSetTopologyModifier name="Modifier"/>
 		<Hexa2TetraTopologicalMapping input="@HexaTop" output="@TetraContainer"/>
 	</Node>
 	
 	<Node name="DeformArmadillo">
-		<EulerImplicitSolver/>
-		<CGLinearSolver iterations="600" tolerance="1e-10" threshold="1e-05" />
+		<EulerImplicitSolver rayleighStiffness="0.1" rayleighMass="0.1" />
+		<CGLinearSolver iterations="600" tolerance="1e-10" threshold="1e-09" />
 		
 		<TetrahedronSetTopologyContainer name="Container" src="@../RegularGrid/TetraContainer" />
 		
 		<MechanicalObject name="mo" template="CudaVec3f" />
-		<DiagonalMass massDensity="1" />
+		<UniformMass totalMass="100" />
 		<TetrahedronFEMForceField name="FEM" youngModulus="100" poissonRatio="0.4" />
 		
-		<BoxROI name="box" box="-5 2.2 -6  5 1.8 6" drawBoxes="true" />
+		<BoxROI name="box" box="-5 2.2 -6  5 1.8 6" drawBoxes="true" template="CudaVec3f" />
 		<FixedConstraint indices="@box.indices"  />
 		
 		<Node name="VisualLiverIn">

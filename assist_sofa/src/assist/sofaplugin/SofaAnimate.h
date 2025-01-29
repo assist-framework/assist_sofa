@@ -40,14 +40,16 @@ public:
         d_nbSteps.setValue(0);
     }
 
-    virtual void execute(core::TaskEvent *) {
+    void execute(core::TaskEvent *) {
         step();
     }
 
     void animate() {
-        if (core::helper::Scheduler::hasSchedulingData(this)) return;
+        if (! d_simulation.isConnected()) return;
 
-        core::helper::Scheduler::addScheduler(this, "SofaAnimate", std::bind(&SofaAnimate::step,this), 0);
+        if (core::helper::Scheduler::hasSchedulingData(d_simulation.getValue().getRoot())) return;
+
+        core::helper::Scheduler::addScheduler(d_simulation.getValue().getRoot(), "SofaAnimate", std::bind(&SofaAnimate::step,this), 0);
     }
 
     void step() {
@@ -62,7 +64,9 @@ public:
     }
 
     void stop() {
-        core::helper::Scheduler::removeScheduler(this);
+        if (! d_simulation.isConnected()) return;
+
+        core::helper::Scheduler::removeScheduler(d_simulation.getValue().getRoot());
     }
 
 };
