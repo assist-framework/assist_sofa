@@ -2,6 +2,7 @@
 <Node>
     <Backend>
         <GlfwBackend>
+<<<<<<< Updated upstream
             <ExternalWindow frequency="25" h="1016" id="100341711074120 110987698549712 104742794955760" name="Assist blueprint" w="1920" x="1920" y="28" />
         </GlfwBackend>
     </Backend>
@@ -68,13 +69,44 @@
             <LinkHideOut name="disconnection" />
         </TetrahedronFEMForceField>
         <BoxROI id="1735485077036326538" name="box" position="448 -80" size="100 36" tag="" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; ">
+=======
+            <ExternalWindow frequency="25" h="1011" id="110987698549712 104742794955760" name="Assist blueprint" w="1854" x="1986" y="188" />
+        </GlfwBackend>
+    </Backend>
+    <NodeEditor>
+        <SofaRoot expanded="1" id="6142509188972423790" name="SofaRoot3" position="-176 -448" size="1078 512" tag="" />
+        <DefaultAnimationLoop id="13601566428910047443" name="DefaultAnimationLoop1" position="-156 -396" size="147 36" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </DefaultAnimationLoop>
+        <DefaultVisualManagerLoop id="17908158406528368870" name="DefaultVisualManagerLoop1" position="96 -368" size="175 36" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </DefaultVisualManagerLoop>
+        <SofaNode expanded="0" id="17376778554086919643" name="RegularGrid" position="192 -144" size="77 56" tag="" />
+        <SofaNode expanded="1" id="11418101747101535756" name="DeformArmadillo" position="384 -352" size="478 386" tag="" />
+        <MechanicalObject id="18087935960020765463" name="mo" position="394 -300" size="112 36" tag="" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </MechanicalObject>
+        <DiagonalMass id="3813738792615862923" name="DiagonalMass1" position="544 -256" size="100 36" tag="" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt;, sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </DiagonalMass>
+        <TetrahedronFEMForceField id="4323007174103847343" name="FEM" position="496 -112" size="168 36" tag="" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </TetrahedronFEMForceField>
+        <BoxROI id="1735485077036326538" name="box" position="400 -176" size="100 36" tag="" template="sofa::gpu::cuda::CudaRigidTypes&lt;3, double&gt; ">
+>>>>>>> Stashed changes
             <LinkHideOut name="connection" />
             <LinkHideOut name="disconnection" />
         </BoxROI>
-        <FixedProjectiveConstraint id="3122150494862994659" name="FixedProjectiveConstraint1" position="448 -48" size="182 36" tag="" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; ">
+        <FixedProjectiveConstraint id="3122150494862994659" name="FixedProjectiveConstraint1" position="640 -32" size="182 36" tag="" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; ">
             <LinkHideOut name="connection" />
             <LinkHideOut name="disconnection" />
         </FixedProjectiveConstraint>
+<<<<<<< Updated upstream
         <SofaNode expanded="0" id="14384066550228639361" name="VisualLiverIn" position="768 -128" size="91 56" tag="" />
         <TriangleSetTopologyContainer id="18085168136011005623" name="ContainerVisuIn" position="0 0" size="0 0" tag="">
             <LinkHideOut name="connection" />
@@ -96,17 +128,61 @@
             <LinkHideOut name="connection" />
             <LinkHideOut name="disconnection" />
         </IdentityMapping>
+=======
+        <SofaNode expanded="0" id="14384066550228639361" name="VisualLiverIn" position="714 -240" size="91 56" tag="" />
+        <OglModel id="13130499332575466929" name="visualModel" position="714 -344" size="0 0" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </OglModel>
+        <IdentityMapping id="1985092181079568713" name="IdentityMapping1" position="714 -344" size="0 0" tag="" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt;, sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; ">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </IdentityMapping>
+        <RTScheduler id="106161434285440" name="RTScheduler5" position="-170 88" size="142 85" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+            <ParamExportOut name="signal" />
+        </RTScheduler>
+        <SofaAnimate id="140239061719552" name="SofaAnimate3" position="106 88" size="170 113" tag="">
+            <ParamExportIn name="signal" />
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </SofaAnimate>
+        <SofaEventVisitor id="95288579977824" name="SofaEventVisitor26" position="348 104" size="128 85" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </SofaEventVisitor>
+        <ProjectionMatrixCamera id="104742796130016" name="ProjectionMatrixCamera27" position="-404 40" size="170 109" tag="">
+            <LinkHideOut name="connection" />
+            <LinkHideOut name="disconnection" />
+        </ProjectionMatrixCamera>
+>>>>>>> Stashed changes
     </NodeEditor>
     <CustomGui>
         <GLRenderingFrame id="110987698549712" name="GLRenderingFrame110987698549712">
             <GLMenu width="200" />
-            <GLMainMenu GL_BLEND="0" GL_COLOR_MATERIAL="0" GL_CULL_FACE="0" GL_DEPTH_TEST="1" GL_LIGHT_MODEL_AMBIENT="0" GL_LIGHT_MODEL_LOCAL_VIEWER="0" GL_LIGHT_MODEL_TWO_SIDE="0" GL_LINE_SMOOTH="0" GL_MULTISAMPLE="0" GL_NORMALIZE="0" backgroundColor="0.2 0.2 0.2" lmodel_ambient="0 0 0 1" lmodel_local="0" lmodel_specref="1 1 1 1" lmodel_twoside="0" resolution="" show_axis="0" show_bbox="0" />
+            <GLMainMenu GL_BLEND="1" GL_COLOR_MATERIAL="1" GL_CULL_FACE="1" GL_DEPTH_TEST="1" GL_LIGHT_MODEL_AMBIENT="1" GL_LIGHT_MODEL_LOCAL_VIEWER="1" GL_LIGHT_MODEL_TWO_SIDE="1" GL_LINE_SMOOTH="0" GL_MULTISAMPLE="0" GL_NORMALIZE="1" backgroundColor="0.2 0.2 0.2" lmodel_ambient="0 0 0 1" lmodel_local="0" lmodel_specref="1 1 1 1" lmodel_twoside="0" resolution="" show_axis="1" show_bbox="1">
+                <Light ambient="1 0 0 1" diffuseLight="1 0 0 1" draw="1" lightPosition="-1.754 4.007 6.947" num="0" specular="1 0 0 1" />
+            </GLMainMenu>
             <GLInteractionMenu>
+<<<<<<< Updated upstream
                 <Camera className="AbsoluteCamera" dynamic="1" id="100341796564784" orientation="-0.0590721 0.328073 0.0857249 0.938898" position="20.4898 0.600487 23.3965" />
             </GLInteractionMenu>
             <SofaCustomGui flags="showAll showVisual showVisualModels " height="390" />
         </GLRenderingFrame>
         <NodeView id="104742794955760" name="NodeView104742794955760" viewLocation="-272.957 -474.551 1083.84 297.449">
+=======
+                <Camera className="AbsoluteCamera" dynamic="1" id="103874078312336" orientation="-0.143937 -0.539707 -0.164121 0.813058" position="-11.5248 6.57867 11.0034" />
+            </GLInteractionMenu>
+            <SofaCustomGui flags="showAdvancedRendering showAll showBehavior showBehaviorModels showBoundingCollisionModels showCollision showCollisionModels showDetectionOutputs showForceFields showInteractionForceFields showMapping showMappings showMechanicalMappings showNormals showOptions showVisual showVisualModels showWireFrame " height="400" />
+        </GLRenderingFrame>
+        <GLRenderingFrame id="104742786716480" name="GLRenderingFrame104742786716480">
+            <GLMenu width="200" />
+            <GLMainMenu GL_BLEND="0" GL_COLOR_MATERIAL="0" GL_CULL_FACE="0" GL_DEPTH_TEST="1" GL_LIGHT_MODEL_AMBIENT="0" GL_LIGHT_MODEL_LOCAL_VIEWER="0" GL_LIGHT_MODEL_TWO_SIDE="0" GL_LINE_SMOOTH="0" GL_MULTISAMPLE="0" GL_NORMALIZE="0" backgroundColor="0.2 0.2 0.2" lmodel_ambient="0 0 0 1" lmodel_local="0" lmodel_specref="1 1 1 1" lmodel_twoside="0" resolution="" show_axis="0" show_bbox="0" />
+            <SofaCustomGui flags="showAll showVisual showVisualModels " height="400" />
+        </GLRenderingFrame>
+        <NodeView id="104742794955760" name="NodeView104742794955760" viewLocation="-703.751 -537.564 926.249 422.436">
+>>>>>>> Stashed changes
             <MenuNodeView width="200" />
         </NodeView>
     </CustomGui>
@@ -115,22 +191,16 @@
         <DefaultVisualManagerLoop id="686126291288283108" name="DefaultVisualManagerLoop" show="1" />
         <DefaultAnimationLoop id="13601566428910047443" name="DefaultAnimationLoop1" show="1" />
         <DefaultVisualManagerLoop id="17908158406528368870" name="DefaultVisualManagerLoop1" show="1" />
-        <RegularGridTopology id="1790977918527393613" name="HexaTop" show="1" />
-        <TetrahedronSetTopologyContainer id="13583413163776342975" name="TetraContainer" show="1" />
-        <TetrahedronSetTopologyModifier id="10918604059032348643" name="Modifier" show="1" />
-        <Hexa2TetraTopologicalMapping id="1411068772658321472" name="Hexa2TetraTopologicalMapping1" show="1" />
-        <EulerImplicitSolver id="16873150398292139676" name="EulerImplicitSolver1" show="1" />
-        <CGLinearSolver id="12698917566225850389" name="CGLinearSolver1" show="1" template="sofa::component::linearsolver::GraphScatteredMatrix, sofa::component::linearsolver::GraphScatteredVector" />
-        <TetrahedronSetTopologyContainer id="15767307114329424262" name="Container" show="1" />
         <MechanicalObject id="18087935960020765463" name="mo" show="1" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; " />
         <UniformMass id="11186002206227601948" name="UniformMass1" show="1" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; " />
         <TetrahedronFEMForceField id="4323007174103847343" name="FEM" show="1" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; " />
+<<<<<<< Updated upstream
         <BoxROI id="1735485077036326538" name="box" show="1" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; " />
+=======
+        <BoxROI id="1735485077036326538" name="box" show="1" template="sofa::gpu::cuda::CudaRigidTypes&lt;3, double&gt; " />
+>>>>>>> Stashed changes
         <FixedProjectiveConstraint id="3122150494862994659" name="FixedProjectiveConstraint1" show="1" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt; " />
-        <TriangleSetTopologyContainer id="18085168136011005623" name="ContainerVisuIn" show="1" />
-        <TriangleSetTopologyModifier id="7925892055174068361" name="Modifier" show="1" />
         <OglModel id="13130499332575466929" name="visualModel" show="1" />
-        <Tetra2TriangleTopologicalMapping id="8931950964794684164" name="Tetra2TriangleTopologicalMapping1" show="1" />
         <IdentityMapping id="1985092181079568713" name="IdentityMapping1" show="1" template="sofa::gpu::cuda::CudaVectorTypes&lt;sofa::type::Vec&lt;3u, float&gt;, sofa::type::Vec&lt;3u, float&gt;, float&gt;, sofa::defaulttype::StdVectorTypes&lt;sofa::type::Vec&lt;3u, double&gt;, sofa::type::Vec&lt;3u, double&gt;, double&gt; " />
     </GLContext>
 </Node>

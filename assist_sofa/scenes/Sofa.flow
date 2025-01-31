@@ -3,7 +3,6 @@
     <RequiredPlugin plugin="CollisionAlgorithm" />
     <RequiredPlugin plugin="ConstraintGeometry" />
     <RequiredPlugin plugin="NeedleConstraint" />
-    <RequiredPlugin plugin="RegistrationConstraint" />
     <RequiredPlugin plugin="SofaCUDA" />
     <RequiredPlugin plugin="assist_cv" />
     <RequiredPlugin plugin="assist_gl" />

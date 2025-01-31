@@ -37,8 +37,6 @@ public:
 //            m_from_sofa = true;
         }
 
-
-
         unregisterParam(&d_name);
         unregisterParam(&d_printLog);
 
@@ -123,6 +121,20 @@ public:
             root->removeObject(getSofaObject());
         }
         notifyEndEdit();
+    }
+
+    // const std::type_info& getTypeInfo() const override {
+    //     return typeid(*getSofaObject());
+    // }
+
+    bool canCast(const std::type_info & info) const override {
+        auto cast = core::helper::CanCast::create(typeid(*getSofaObject()));
+        return cast->canCast(info);
+    }
+
+    void cast(const std::type_info & info,void** obj) const override {
+        auto cast = core::helper::CanCast::create(typeid(*getSofaObject()));
+        cast->doCast(info,obj,getSofaObject());
     }
 
     //Should never happen
