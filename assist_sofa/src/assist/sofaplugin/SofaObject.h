@@ -128,14 +128,13 @@ public:
     // }
 
     bool canCast(const std::type_info & info) const override {
-        if (core::helper::AbiCast::can_dynamic_cast(typeid(*getSofaObject()),info)) return true;
-        return core::BaseNode::canCast(info);
+        if (core::TaskNode::canCast(info)) return true;
+        return core::helper::AbiCast::can_dynamic_cast(typeid(*getSofaObject()),info);
     }
 
     void * cast(const std::type_info & info) override {
-        if (auto sofa_cast = core::helper::AbiCast::abi_dynamic_cast(getSofaObject(),typeid(*getSofaObject()),info)) return sofa_cast;
-
-        return core::BaseNode::cast(info);
+        if (auto *res  = core::TaskNode::cast(info)) return res;
+        return core::helper::AbiCast::abi_dynamic_cast(getSofaObject(),typeid(sofa::core::objectmodel::BaseObject),info);
     }
 
     //Should never happen
