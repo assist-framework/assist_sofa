@@ -11,7 +11,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaObject : public core::TaskNode, public sofa::core::objectmodel::DDGNode {
+class SofaObject : public core::BaseNode, public sofa::core::objectmodel::DDGNode {
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_sofa_reference;
     sofa::core::objectmodel::BaseObject* m_sofa_pointer;
@@ -21,7 +21,7 @@ public:
     typedef std::weak_ptr<SofaObject> WPtr;
 
     SofaObject(sofa::core::objectmodel::BaseObject * obj)
-    : TaskNode()
+    : BaseNode()
 //    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_deleting(false)
     , m_shared_loaded(NULL) {
@@ -79,7 +79,7 @@ public:
             if (core::Context::getRootContext()->isFreeId(id)) return id;
         }
 
-        return TaskNode::getId();
+        return BaseNode::getId();
     }
 
 
@@ -101,7 +101,7 @@ public:
     void setGroup(size_t g) override {
         if (g == getGroupId()) return;
 
-        TaskNode::setGroup(g);
+        BaseNode::setGroup(g);
 
         auto parent = core::Context::getRootContext()->getNode(g).lock();
         if (parent) {
@@ -128,12 +128,12 @@ public:
     // }
 
     bool canCast(const std::type_info & info) const override {
-        if (core::TaskNode::canCast(info)) return true;
+        if (core::BaseNode::canCast(info)) return true;
         return core::helper::AbiCast::can_dynamic_cast(typeid(*getSofaObject()),info);
     }
 
     void * cast(const std::type_info & info) override {
-        if (auto *res  = core::TaskNode::cast(info)) return res;
+        if (auto *res  = core::BaseNode::cast(info)) return res;
         return core::helper::AbiCast::abi_dynamic_cast(getSofaObject(),typeid(sofa::core::objectmodel::BaseObject),info);
     }
 

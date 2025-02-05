@@ -1,14 +1,8 @@
 <?xml version="1.0" ?>
 <Node>
-    <RequiredPlugin plugin="CollisionAlgorithm" />
-    <RequiredPlugin plugin="ConstraintGeometry" />
-    <RequiredPlugin plugin="NeedleConstraint" />
-    <RequiredPlugin plugin="SofaCUDA" />
-    <RequiredPlugin plugin="assist_cv" />
-    <RequiredPlugin plugin="assist_gl" />
-    <RequiredPlugin plugin="assist_image" />
-    <RequiredPlugin plugin="assist_node-editor" />
     <RequiredPlugin plugin="assist_sofa" />
-    <RequiredPlugin plugin="assist_utils" />
+    <RequiredPlugin plugin="assist_gl" />
+    <RequiredPlugin plugin="assist_node-editor" />
+
     <SofaRoot filename="Sofa.scn" id="6142509188972423790" name="SofaRoot3" />
 </Node>
