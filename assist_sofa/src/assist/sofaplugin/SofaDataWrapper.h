@@ -141,7 +141,7 @@ public:
         }
     };
 
-    SofaParamsWrapper(core::TaskNode * c,sofa::core::objectmodel::BaseData * d)
+    SofaParamsWrapper(core::BaseNode * c,sofa::core::objectmodel::BaseData * d)
     : core::BaseParameter(core::BaseParameter::BaseInitParams(d->getName(),d->getHelp(),c))
     , core::BaseDataLink(core::BaseLink::InitLink(d->getName(),d->getHelp(),c))
     , m_sofa_data(d)
