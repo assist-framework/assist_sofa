@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/visual/widget/WidgetData.h>
-#include <assist/core/model/DataNode.h>
+#include <assist/core/model/nodes/DataNode.h>
 #include <assist/sofaplugin/SofaObject.h>
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>

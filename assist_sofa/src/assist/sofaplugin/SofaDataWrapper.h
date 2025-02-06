@@ -7,7 +7,7 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/model/links/DataOut.h>
 #include <sofa/defaulttype/typeinfo/NameOnlyTypeInfo.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/TaskEvent.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/factory/TypeConvFactory.h>
@@ -29,12 +29,12 @@ public:
         : m_owner(owner)
         , m_input(d) {
             m_input->addListner(this);
-            m_input->add_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
+            // m_input->add_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
         }
 
         virtual ~BaseAssistSofaInput() {
             m_input->delListner(this);
-            m_input->del_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
+            // m_input->del_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
         }
 
         void notify_deleted(BaseConnectable *) override {
@@ -143,11 +143,11 @@ public:
 
     SofaParamsWrapper(core::BaseNode * c,sofa::core::objectmodel::BaseData * d)
     : core::BaseParameter(core::BaseParameter::BaseInitParams(d->getName(),d->getHelp(),c))
-    , core::BaseDataLink(core::BaseLink::InitLink(d->getName(),d->getHelp(),c))
+    , core::BaseDataLink(core::BaseInitLink(d->getName(),d->getHelp(),c))
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
-    , m_task_update(c,"update_sofa_data",[this](core::TaskEvent*) { update_from_assist(); })
+    // , m_task_update(c,"update_sofa_data",[this](core::TaskEvent*) { update_from_assist(); })
     , m_link_in_assist(NULL)
     {
         m_sofa_data->addOutput(this);
@@ -383,7 +383,7 @@ private:
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     unsigned m_nmodifs;
-    core::LocalTask m_task_update;
+    // core::LocalTask m_task_update;
 
     BaseAssistSofaInput::SPtr m_link_in_assist;
     std::map<BaseDataContainer*,BaseAssistSofaOutput::SPtr> m_link_out_assist;

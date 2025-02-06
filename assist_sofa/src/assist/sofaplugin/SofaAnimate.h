@@ -3,7 +3,7 @@
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <sofa/simulation/graph/DAGSimulation.h>
 
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/sofaplugin/SofaSimulation.h>
 #include <assist/core/helper/Scheduler.h>

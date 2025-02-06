@@ -1,4 +1,4 @@
-#include <assist/core/model/DataNode.h>
+#include <assist/core/model/nodes/DataNode.h>
 #include <assist/core/ObjectFactory.h>
 #include <sofa/type/Vec.h>
 #include <sofa/defaulttype/RigidTypes.h>

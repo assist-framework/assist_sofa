@@ -1,7 +1,7 @@
 #pragma once
 
 #include <sofa/core/objectmodel/BaseObject.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/type/Vec.h>
 

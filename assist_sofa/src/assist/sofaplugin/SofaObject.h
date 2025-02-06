@@ -261,10 +261,10 @@ public:
         }
 
         //Do output links
-        for (auto itd=getOutputSignals().cbegin();itd!=getOutputSignals().cend();itd++) {
-            auto d = (*itd);
-            d->save_connection(component);
-        }
+        // for (auto itd=getOutputSignals().cbegin();itd!=getOutputSignals().cend();itd++) {
+        //     auto d = (*itd);
+        //     d->save_connection(component);
+        // }
 
         if (!isFromSofa() || component->childs().size() || component->attributes().size()) {
             component->setAttribute("id",getId());
@@ -328,6 +328,24 @@ public:
 //        }
 //    }
 
+    const std::type_info& getTypeInfo() const override {
+        return typeid(*this);
+    }
+
+    void load_object(core::helper::TreeElement::SPtr node) override {
+        for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
+            if (it->first == "classname") continue;
+            else if (it->first == "template") continue;
+            else if (it->first == "id") continue;
+            else setAttribute(it->first,it->second);
+        }
+    }
+
+    core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
+        if (auto l = getParam(name).lock()) return l.get();
+        return NULL;
+    }
+
 private://must be defined befor dataout
 //    std::set<SofaLink::SPtr> m_sofa_link;
     std::set<SofaParamsWrapper::SPtr> m_assist_params;
@@ -372,6 +390,8 @@ private://must be defined befor dataout
         m_namespaceName = core::helper::NameDecoder::decodeNamespaceName(typeid(*getSofaObject()));
         setName(getSofaObject()->getName());
     }
+
+
 };
 
 }
