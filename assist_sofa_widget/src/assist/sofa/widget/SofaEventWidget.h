@@ -1,9 +1,9 @@
 #pragma once
 
 #include <assist/visual/widget/WidgetData.h>
-#include <assist/core/model/DataNode.h>
+#include <assist/core/model/nodes/DataNode.h>
 #include <assist/sofaplugin/SofaSimulation.h>
-#include <assist/core/model/links/Params.h>
+#include <assist/core/model/links/DataLinks.h>
 #include <imgui_internal.h>
 #include <assist/sofaplugin/SofaEventVisitor.h>
 

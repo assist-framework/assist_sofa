@@ -7,7 +7,7 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/model/links/DataOut.h>
 #include <sofa/defaulttype/typeinfo/NameOnlyTypeInfo.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/TaskEvent.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/factory/TypeConvFactory.h>

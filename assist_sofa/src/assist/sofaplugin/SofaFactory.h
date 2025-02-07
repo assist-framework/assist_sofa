@@ -9,7 +9,7 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/core/helper/NameDecoder.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/factory/ClassEntry.h>
 #include <assist/core/ObjectFactory.h>
 #include <sofa/core/objectmodel/BaseObject.h>

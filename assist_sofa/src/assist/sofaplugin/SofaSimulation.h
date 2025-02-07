@@ -11,7 +11,7 @@
 #include <sofa/simulation/graph/DAGNode.h>
 #include <assist/core/model/InternalData.h>
 #include <sofa/simulation/MutationListener.h>
-#include <assist/core/model/links/Params.h>
+#include <assist/core/model/links/DataLinks.h>
 
 namespace assist::sofaplugin {
 
