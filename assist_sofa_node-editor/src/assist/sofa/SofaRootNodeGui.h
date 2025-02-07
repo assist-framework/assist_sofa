@@ -268,9 +268,14 @@ public:
         for (unsigned i=0;i<obj.size();i++) {
             // auto s = BaseDataSofaContext::getAssistObject(obj[i].get());
             // if (s!=NULL) s->setAssistContext(this);
-            SofaRefGui gui(obj[i].get());
-
-            gui.draw(fw);
+            auto it = m_sofa_object.find(obj[i].get());
+            if (it == m_sofa_object.cend()) {
+                std::shared_ptr<SofaRefGui> gui(new SofaRefGui(obj[i].get()));
+                m_sofa_object[obj[i].get()] = gui;
+                gui->draw(fw);
+            } else {
+                it->second->draw(fw);
+            }
         }
 
         auto child = sofa_root->child;
@@ -551,7 +556,7 @@ public:
 private:
     sofaplugin::SofaRoot::WPtr m_node;
     ed::NodeId m_ID;
-
+    std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaRefGui> > m_sofa_object;
 protected:
 
     SofaRootNodeGui(sofaplugin::SofaRoot::WPtr node)

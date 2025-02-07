@@ -419,14 +419,6 @@ void SofaRefGui::draw(NodeView * fw) {
     widget_size[0] = node_param.size[0];
     widget_size[1] = node_param.size[1] - node_param.header_size[1] - node_param.pin_size[1];
 
-    if (getWidget() && node_param.widget_size[1]>=20) {
-        ImGui::GetWindowDrawList()->AddRectFilled(
-            ImGui::GetCursorScreenPos(),
-            ImGui::GetCursorScreenPos() + ImVec2(node_param.size[0], 0),
-            ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
-    }
-
-
     ImGui::Dummy(ImVec2(node_param.widget_size[0],node_param.widget_size[1]));
 
     ed::EndNode();
@@ -439,65 +431,6 @@ void SofaRefGui::draw(NodeView * fw) {
     //        getResize()->draw(cid,fw);
     draw_resize(fw);
 }
-
-BaseWidget::SPtr SofaRefGui::getWidget() {
-    auto data = getNode().lock();
-    if (!data) return NULL;
-
-    BaseWidget::SPtr widget = data->internalData().get<BaseWidget>();
-    if (widget==NULL) {
-        widget = WidgetFactory::getFactory()->create(data);
-        if (widget == NULL) return NULL;
-        data->internalData().set<BaseWidget>(widget);
-    }
-    return widget;
-}
-
-void SofaRefGui::renderWidget(int tabs_y, NodeView * fw) {
-    auto n = getNode().lock();
-    if (n == NULL) return;
-    if (n->internalData().has<HideWidget>()) return;
-
-    ContextParam & node_param = m_params[fw->getContextId()];
-    Vec2d widget_size = node_param.widget_size;
-    if (widget_size[1]<=20) return;
-
-    //these infos should not depend on the view since they may be shared byu other node editors
-    Vec2d widget_pos;
-    widget_pos[0] = node_param.position[0] + 6;
-    widget_pos[1] = node_param.position[1] + node_param.header_size[1] + node_param.pin_size[1] + 16;
-
-    auto view_rect = reinterpret_cast<ax::NodeEditor::Detail::EditorContext*>(ed::GetCurrentEditor())->GetViewRect();
-    if (! view_rect.Overlaps(ImRect(widget_pos[0],
-                                   widget_pos[1],
-                                   widget_pos[0]+widget_size[0],
-                                   widget_pos[1]+widget_size[1]))) return;
-
-    BaseWidget::SPtr widget = getWidget();
-    if (widget==NULL) return;
-
-    if (widget_size[1]<=widget->getMinimumHeight()) return;
-
-    ImVec2 posNow = ImGui::GetCursorPos();
-
-    double pos_x = (widget_pos[0] - view_rect.Min.x)/ed::GetCurrentZoom();
-    //    double pos_y = ed::CanvasToScreen(ImVec2(m_widget_pos_x,m_widget_pos_y)).y - screen_y;
-    double pos_y = (widget_pos[1] - view_rect.Min.y)/ed::GetCurrentZoom() + tabs_y;
-    double width = widget_size[0]/ed::GetCurrentZoom();
-    double height = widget_size[1]/ed::GetCurrentZoom();
-
-    ImGui::SetCursorPos(ImVec2(pos_x,pos_y));
-
-    ImGuiID id((long) widget.get());
-    ImGui::BeginChild(id, ImVec2(width,height));
-    ImGui::SetWindowFontScale(1/ed::GetCurrentZoom());
-    widget->draw_widget(width-6,height-6);
-    ImGui::SetWindowFontScale(1);
-    ImGui::EndChild();
-
-    ImGui::SetCursorPos(posNow) ;
-}
-
 
 void SofaRefGui::dragAction(NodeView * fw) {
     auto pos = ed::GetNodePosition(getId());
