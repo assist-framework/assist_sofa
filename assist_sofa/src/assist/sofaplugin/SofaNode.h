@@ -43,23 +43,23 @@ public:
     core::BaseNode * getAssistNode() { return this; }
 
     void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override {
-        auto sofa = BaseDataSofaContext::getAssistNode(child);
-        if (sofa) sofa->setAssistContext(this);
+        // auto sofa = BaseDataSofaContext::getAssistNode(child);
+        // if (sofa) sofa->setAssistContext(this);
     }
 
     void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) override {
-        auto sofa = BaseDataSofaContext::getAssistObject(child);
-        if (sofa) sofa->setAssistContext(this);
+        // auto sofa = BaseDataSofaContext::getAssistObject(child);
+        // if (sofa) sofa->setAssistContext(this);
     }
 
     void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override {
-        auto node = BaseDataSofaContext::getAssistNode(child);
-        if (node) node->setAssistContext(NULL);
+        // auto node = BaseDataSofaContext::getAssistNode(child);
+        // if (node) node->setAssistContext(NULL);
     }
 
     void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) override {
-        auto obj = BaseDataSofaContext::getAssistObject(object);
-        if (obj) obj->setAssistContext(NULL);
+        // auto obj = BaseDataSofaContext::getAssistObject(object);
+        // if (obj) obj->setAssistContext(NULL);
     }
 
     void setFromSofa() {

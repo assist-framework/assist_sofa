@@ -35,8 +35,12 @@ public:
 };
 
 
-class SofaRoot : public core::GroupNode, public BaseDataSofaContext, public sofa::simulation::MutationListener {
+class SofaRoot : public core::BaseNode, public BaseDataSofaContext, public sofa::simulation::MutationListener {
 public:
+
+    typedef std::shared_ptr<SofaRoot> SPtr;
+    typedef std::weak_ptr<SofaRoot> WPtr;
+
 
     class AssistNode : public sofa::simulation::graph::DAGNode {
       public:
@@ -128,36 +132,36 @@ public:
     }
 
     virtual ~SofaRoot() {
-        auto obj = m_node->object;
-        auto child = m_node->child;
-        for (unsigned i=0;i<obj.size();i++) {
-            onBeginRemoveObject(m_node.get(),obj[i].get());
-        }
+        // auto obj = m_node->object;
+        // auto child = m_node->child;
+        // for (unsigned i=0;i<obj.size();i++) {
+        //     onBeginRemoveObject(m_node.get(),obj[i].get());
+        // }
 
-        for (unsigned i=0;i<child.size();i++) {
-            onBeginRemoveChild(m_node.get(),child[i].get());
-        }
+        // for (unsigned i=0;i<child.size();i++) {
+        //     onBeginRemoveChild(m_node.get(),child[i].get());
+        // }
     }
 
 
     void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-        auto sofa = getAssistNode(child);
-        if (sofa) sofa->setAssistContext(this);
+        // auto sofa = getAssistNode(child);
+        // if (sofa) sofa->setAssistContext(this);
     }
 
     void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
-        auto sofa = getAssistObject(child);
-        if (sofa) sofa->setAssistContext(this);
+        // auto sofa = getAssistObject(child);
+        // if (sofa) sofa->setAssistContext(this);
     }
 
     void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-        auto node = getAssistNode(child);
-        if (node) node->setAssistContext(NULL);
+        // auto node = getAssistNode(child);
+        // if (node) node->setAssistContext(NULL);
     }
 
     void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
-        auto obj = getAssistObject(object);
-        if (obj) obj->setAssistContext(NULL);
+        // auto obj = getAssistObject(object);
+        // if (obj) obj->setAssistContext(NULL);
     }
 
     size_t getSofaId() const override {
@@ -169,6 +173,18 @@ public:
     void setAssistContext(BaseDataSofaContext*) {
         std::cerr << "You cannot set a partent context to sofa root" << std::endl;
     }
+
+
+
+    core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
+        if (auto l = getParam(name).lock()) return l.get();
+        return NULL;
+    }
+
+    void save_object(core::helper::TreeElement::SPtr node) override {
+    }
+
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
 
 #ifdef ASSIST_COMPATIBILITY
@@ -309,6 +325,13 @@ public:
 
     void stop() {
         core::helper::Scheduler::removeScheduler(this);
+    }
+
+    void setup() override {
+        m_className = core::helper::NameDecoder::decodeClassName(typeid(*this));
+        m_templateName = core::helper::NameDecoder::decodeTemplateName(typeid(*this));
+        m_namespaceName = core::helper::NameDecoder::decodeNamespaceName(typeid(*this));
+        setName(m_className + std::to_string(getNbCreatedNodes()));
     }
 
 private:
