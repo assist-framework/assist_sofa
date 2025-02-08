@@ -233,8 +233,8 @@ public:
             draw_resize(fw);
 
             show_nodes(fw);
-            if (! ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
-                fit_size_to_childs(fw);
+            // if (! ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
+            //     fit_size_to_childs(fw);
         }
     }
 
@@ -257,24 +257,37 @@ public:
     }
 
     void show_nodes(NodeView * fw) {
-        //    auto node = m_node.lock();
+        ContextParam & node_param = m_params[fw->getContextId()];
 
         sofaplugin::SofaRoot::SPtr node = m_node.lock();
         if (!node) return;
 
         sofa::simulation::Node * sofa_root = node->getSofaObject();
 
+        auto pos = node_param.position;
+        auto size = node_param.size;
+
+        double x = size[0];
+        double y = node_param.header_size[1];
+
         auto obj = sofa_root->object;
         for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            if (obj[i]->getClassName()=="RequiredPlugin") continue;
+
             // auto s = BaseDataSofaContext::getAssistObject(obj[i].get());
             // if (s!=NULL) s->setAssistContext(this);
             auto it = m_sofa_object.find(obj[i].get());
             if (it == m_sofa_object.cend()) {
                 std::shared_ptr<SofaRefGui> gui(new SofaRefGui(obj[i].get()));
                 m_sofa_object[obj[i].get()] = gui;
-                gui->draw(fw);
+                auto sz = gui->draw(fw,pos[0]+5,pos[1]+y);
+                x = std::max(sz[0]+10,x);
+                y += sz[1] + 10;
             } else {
-                it->second->draw(fw);
+                auto sz = it->second->draw(fw,pos[0]+5,pos[1]+y);
+                x = std::max(sz[0]+10,x);
+                y += sz[1] + 10;
             }
         }
 
@@ -283,6 +296,8 @@ public:
             // auto s = BaseDataSofaContext::getAssistNode(child[i].get());
             // if (s!=NULL) s->setAssistContext(this);
         }
+
+        node_param.size = Vec2d(x,y);
 
         // ContextParam & node_param = m_params[fw->getContextId()];
         // for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {

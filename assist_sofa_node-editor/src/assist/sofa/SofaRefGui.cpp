@@ -5,71 +5,7 @@
 
 namespace assist::visual {
 
-
-void SofaRefGui::resizeAction(NodeView * fw) {
-    ImGuiIO& io = ImGui::GetIO();
-
-    auto it=m_params.find(fw->getContextId());
-    if (it == m_params.cend()) return;
-    ContextParam & params = it->second;
-
-    Vec2d & pos = params.position;
-    Vec2d & size = params.size;
-    ImVec2 mouse_pos = ed::ScreenToCanvas(ImGui::GetMousePos());
-
-    if (m_click_time!=io.MouseClickedTime[0]) {
-        ImVec2 mouse_click_pos = ed::ScreenToCanvas(io.MouseClickedPos[0]);
-        const int CLICK_THRESHOLD = 5;
-
-        ed::NodeId resize_id(&m_resize);
-        ImVec2 nodePos = ed::GetNodePosition(resize_id);
-        ImVec2 nodeSize = ed::GetNodeSize(resize_id);
-        //            ImVec2 nodePos = ed::GetNodePosition(m_ID);
-        //            ImVec2 nodeSize = ed::GetNodeSize(m_ID);
-
-        m_resizing[0] = fabs(mouse_click_pos[0]-nodePos[0])<CLICK_THRESHOLD;
-        m_resizing[1] = fabs(mouse_click_pos[1]-nodePos[1])<CLICK_THRESHOLD;
-        m_resizing[2] = fabs(mouse_click_pos[0]-(nodePos[0]+nodeSize[0]))<CLICK_THRESHOLD;
-        m_resizing[3] = fabs(mouse_click_pos[1]-(nodePos[1]+nodeSize[1]))<CLICK_THRESHOLD;
-        m_click_time = io.MouseClickedTime[0];
-    }
-
-    if (m_resizing[0]) {
-        size[0] = pos[0] - mouse_pos[0]  + size[0];
-        pos = Vec2d(mouse_pos[0],pos[1]);
-    }
-
-    if (m_resizing[1]) {
-        size[1] = pos[1] - mouse_pos[1] + size[1];
-        pos = Vec2d(pos[0],mouse_pos[1]);
-    }
-
-    if (m_resizing[2]) {
-        size[0] = mouse_pos[0] - pos[0];
-    }
-
-    if (m_resizing[3]) {
-        size[1] = mouse_pos[1] - pos[1];
-    }
-
-    if (size[0] < m_minimum_size[0]) size[0] = m_minimum_size[0];
-    if (size[1] < m_minimum_size[1]) size[1] = m_minimum_size[1];
-
-    //            m_node->resize(cid, size[0], size[1]);
-}
-
-void SofaRefGui::menuAction(NodeView * /*fw*/) {
-
-}
-
-void SofaRefGui::doubleClickAction(NodeView * /*fw*/) {
-    // auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-    // BaseWidget::SPtr widget(new WidgetNodeConfig(getNode()));
-    // backend->getActiveWindow()->addPopupWidget(widget, getTask().lock()->getName());
-}
-
-void SofaRefGui::drawHeader(NodeView * fw) {
-    ContextParam & node_param = m_params[fw->getContextId()];
+Vec2d SofaRefGui::drawHeader(NodeView * fw,ImVec2 posc) {
     std::string taskType = std::string("SOFA<") +
         m_node->getClassName()
         + std::string(">")
@@ -78,27 +14,26 @@ void SofaRefGui::drawHeader(NodeView * fw) {
     double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
     double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
-
-    ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0] + node_param.size[0] * 0.5 - name_size * 0.5,
-                               node_param.cursor_position[1]));
+    double size_x = std::max(name_size,class_template_size);
+    ImGui::SetCursorPos(ImVec2(posc[0] + size_x * 0.5 - name_size * 0.5,
+                               posc[1]));
 
     ImGui::TextUnformatted(m_node->getName().c_str());
 
-    ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0] + node_param.size[0] * 0.5 - class_template_size * 0.5,
-                               node_param.cursor_position[1] + 15));
+    ImGui::SetCursorPos(ImVec2(posc[0] + size_x * 0.5 - class_template_size * 0.5,
+                               posc[1] + 15));
     ImGui::TextUnformatted(taskType.c_str());
 
     ImGui::Spacing();
     ImGui::GetWindowDrawList()->AddRectFilled(
         ImGui::GetCursorScreenPos(),
-        ImGui::GetCursorScreenPos() + ImVec2(node_param.size[0], 0),
+        ImGui::GetCursorScreenPos() + ImVec2(size_x, 0),
         ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
 
-    node_param.header_size = Vec2d(std::max(name_size,class_template_size),
-                                   ImGui::GetCursorPos().y - node_param.cursor_position[1]);
+    return Vec2d(size_x,ImGui::GetCursorPos().y - posc[1]);
 }
 
-void SofaRefGui::drawPins(NodeView * fw) {
+Vec2d SofaRefGui::drawPins(NodeView * fw, ImVec2 posc) {
     // auto node = m_node.lock();
     // if (!node) return;
 
@@ -242,6 +177,7 @@ void SofaRefGui::drawPins(NodeView * fw) {
 
     // double sizeX = std::max(sz_in + sz_out + 100, sz_inout + 70);
     // node_param.pin_size = Vec2d(sizeX,ImGui::GetCursorPosY() - pos_y);
+    return Vec2d();
 }
 
 void SofaRefGui::update_links() {
@@ -344,50 +280,8 @@ void SofaRefGui::getLinks(std::vector<LinkGui*> & c) {
     // // }
 }
 
-void SofaRefGui::draw_resize(NodeView * fw) {
-    ed::NodeId resize_id(&m_resize);
-    if (ed::IsNodeSelected(resize_id)) {
-        ed::SelectNode(getId(),true);
-        ed::DeselectNode(resize_id);
-    }
-
-    const float RESIZE_PADDING = fw->get_resizePadding();
-
-    ed::SetNodePosition(resize_id, ed::GetNodePosition(getId())+ ImVec2(-RESIZE_PADDING,-RESIZE_PADDING)*0.5);
-
-    ed::PushStyleColor(ed::StyleColor_GroupBorder, ImColor(0, 0, 0, 0));
-    ed::PushStyleColor(ed::StyleColor_GroupBg, ImColor(0, 0, 0,0));
-    ed::PushStyleVar(ed::StyleVar_NodeBorderWidth, 0);
-    //    ed::PushStyleColor(ed::StyleColor_NodeBg, ImColor(0, 0, 0,0));
-    //    ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.0);
-    ed::BeginNode(resize_id);
-
-    auto & builder = reinterpret_cast<ax::NodeEditor::Detail::EditorContext*>(fw->getEditor())->GetNodeBuilder();
-    builder.m_IsGroup = true;
-
-    Vec2d size = getSize(fw->getContextId());
-
-    double w = std::max((double) size[0]+RESIZE_PADDING,m_minimum_size[0]);
-    double h = std::max((double) size[1]+RESIZE_PADDING,m_minimum_size[1]);
-
-    ImVec2 size_resize(w ,h );
-
-    ImVec2 posHeader = ImGui::GetCursorScreenPos();
-    ImGui::Dummy(size_resize);
-    builder.m_GroupBounds = ImRect(posHeader, posHeader + size_resize);
-    builder.m_GroupBounds.Floor();
-
-    ed::EndNode();
-    //	ImGui::PopStyleVar();
-    ed::PopStyleColor();
-    ed::PopStyleColor();
-    ed::PopStyleVar();
-
-    //    m_size = m_node->d_size.getValue();
-}
-
-void SofaRefGui::draw(NodeView * fw) {
-    ContextParam & node_param = m_params[fw->getContextId()];
+Vec2d SofaRefGui::draw(NodeView * fw, double x, double y) {
+    // ContextParam & node_param = m_params[fw->getContextId()];
 
     //    auto alpha = fw->p_alpha.getValue();
     Vec4f c = fw->getColor(getId());
@@ -397,80 +291,23 @@ void SofaRefGui::draw(NodeView * fw) {
 
     ed::BeginNode(m_ID);
 
-    ed::SetNodePosition(getId(), ImVec2(node_param.position[0],node_param.position[1]));
+    ed::SetNodePosition(getId(), ImVec2(x,y));
     ImVec2 posc = ImGui::GetCursorPos();
-    node_param.cursor_position = Vec2d(posc.x,posc.y);
-    ImGui::Dummy(ImVec2(node_param.size[0],node_param.size[1]));
+    // node_param.cursor_position = Vec2d(posc.x,posc.y);
+    // ImGui::Dummy(ImVec2(node_param.size[0],node_param.size[1]));
 
-    drawHeader(fw);
-    drawPins(fw);
-
-    //    double header_height = ImGui::GetCursorPos().y - posc.y;
-    //    ImVec2 posHeader = ImVec2(node_param.position[0],node_param.position[1]);//ImGui::GetCursorPos();
-
-    ImVec2 minimumSize = ImVec2(std::max(node_param.header_size[0],node_param.pin_size[0]),
-                                node_param.header_size[1]+node_param.pin_size[1]);
-    if (node_param.size[0]<minimumSize[0]) node_param.size[0] = minimumSize[0];
-    if (node_param.size[1]<minimumSize[1]) node_param.size[1] = minimumSize[1];
-
-    m_minimum_size = Vec2d(minimumSize.x,minimumSize.y);
-
-    Vec2d & widget_size = node_param.widget_size;
-    widget_size[0] = node_param.size[0];
-    widget_size[1] = node_param.size[1] - node_param.header_size[1] - node_param.pin_size[1];
-
-    ImGui::Dummy(ImVec2(node_param.widget_size[0],node_param.widget_size[1]));
+    auto header_size = drawHeader(fw,posc);
+    auto pin_size = drawPins(fw,posc);
 
     ed::EndNode();
 
     ImGui::PopStyleVar();
     ed::PopStyleColor();
 
-    ////    m_resize.resize(d_size.getValue());
-    //    if (getResize()!=NULL)
-    //        getResize()->draw(cid,fw);
-    draw_resize(fw);
+    return Vec2d(std::max(header_size[0],pin_size[0]),
+                 header_size[1]+pin_size[1]);
 }
 
-void SofaRefGui::dragAction(NodeView * fw) {
-    auto pos = ed::GetNodePosition(getId());
-    setPosition(fw->getContextId(),pos.x,pos.y);
-
-    ImGuiIO& io = ImGui::GetIO();
-    if (io.MouseReleased[ImGuiMouseButton_Left]) fw->do_group_or_ungroup(getId());
-    else fw->try_group_or_ungroup(getId());
-}
-
-template<class T>
-inline void savePinExport(const T & it, core::helper::TreeElement::SPtr e) {
-    if (it->internalData().template has<visual::ParamExportIn>()) {
-        auto child = core::helper::TreeElement::create("ParamExportIn");
-        child->setAttribute("name",it->getName());
-        e->insertEndChild(child);
-    }
-
-    if (it->internalData().template has<ParamExportOut>()) {
-        auto child = core::helper::TreeElement::create("ParamExportOut");
-        child->setAttribute("name",it->getName());
-        e->insertEndChild(child);
-    }
-
-    if (it->internalData().template has<LinkHideIn>()) {
-        auto child = core::helper::TreeElement::create("LinkHideIn");
-        child->setAttribute("name",it->getName());
-        e->insertEndChild(child);
-    }
-
-    if (it->internalData().template has<LinkHideOut>()) {
-        auto child = core::helper::TreeElement::create("LinkHideOut");
-        child->setAttribute("name",it->getName());
-        e->insertEndChild(child);
-    }
-}
-
-
-void SofaRefGui::save_pin_export(core::helper::TreeElement::SPtr e) {
-}
 
 
 }
