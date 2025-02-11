@@ -26,9 +26,6 @@ public:
     virtual ~SofaNodeRefGui() { }
 
     void drawHeader(NodeView * fw,ImVec2 posc) {
-
-
-
         std::string taskType = std::string("SOFA<") +
                                m_node->getClassName()
                                + std::string(">")
@@ -319,7 +316,7 @@ public:
         auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
 
         double sz_x = std::max(name_size.x,class_template_size.x+5);
-        double sz_y = name_size.y+class_template_size.y+40;
+        double sz_y = name_size.y+class_template_size.y+25;
 
 
         if (isExpanded()) {
@@ -351,10 +348,10 @@ public:
     void draw(NodeView * fw, double x, double y,double sz_x) {
         // ContextParam & node_param = m_params[fw->getContextId()];
 
-        Vec2d size = getSize();
+        // Vec2d size = getSize();
 
-        ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(30,0,0,250));
-        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 250);
+        ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(30,0,0,255));
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
 
         ed::BeginNode(m_ID);
 
@@ -363,7 +360,7 @@ public:
         // node_param.cursor_position = Vec2d(posc.x,posc.y);
         // ImGui::Dummy(ImVec2(node_param.size[0],node_param.size[1]));
 
-        ImGui::Dummy(ImVec2(sz_x,0));
+        ImGui::Dummy(ImVec2(sz_x-15,0));
 
         drawHeader(fw,posc);
 
@@ -389,7 +386,7 @@ public:
                 if (obj[i]->getClassName()=="RequiredPlugin") continue;
                 auto object = getObject(obj[i].get());
                 auto sz = object->getSize();
-                object->draw(fw,x+5,y+pos_y,sz_x);
+                object->draw(fw,x+15,y+pos_y,sz_x-30);
                 pos_y += sz[1];
             }
 
@@ -398,13 +395,13 @@ public:
 
                 auto node = getNode(child[i].get());
                 auto sz = node->getSize();
-                node->draw(fw,x+5,y+pos_y,sz_x);
+                node->draw(fw,x+15,y+pos_y,sz_x-30);
                 pos_y += sz[1];
             }
 
             ImVec2 pos0(x,y);
             // // ImVec2 pos = ImGui::GetCursorPos();
-            ImVec2 pos_end(pos0[0]+size[0],pos0[1]+pos_y);
+            ImVec2 pos_end(pos0[0]+sz_x,pos0[1]+pos_y);
 
             auto drawList  = ImGui::GetWindowDrawList();
             auto& editorStyle = ed::GetStyle();

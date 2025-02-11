@@ -366,7 +366,7 @@ public:
         ed::SetNodePosition(getId(), ImVec2(x,y));
         ImVec2 posc = ImGui::GetCursorPos();
         // node_param.cursor_position = Vec2d(posc.x,posc.y);
-        ImGui::Dummy(ImVec2(sz_x,0));
+        ImGui::Dummy(ImVec2(sz_x-10,0));
 
         drawHeader(fw,posc);
         drawPins(fw,sz_x);
