@@ -20,6 +20,7 @@ class SofaParamsWrapper : public virtual core::BaseParameter, public virtual cor
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
+    typedef std::weak_ptr<SofaParamsWrapper> WPtr;
 
     class BaseAssistSofaInput : public assist::core::DeleteListener {
     public:
@@ -141,9 +142,9 @@ public:
         }
     };
 
-    SofaParamsWrapper(core::BaseNode * c,sofa::core::objectmodel::BaseData * d)
-    : core::BaseParameter(core::BaseParameter::BaseInitParams(d->getName(),d->getHelp(),c))
-    , core::BaseDataLink(core::BaseInitLink(d->getName(),d->getHelp(),c))
+    SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
+    : core::BaseParameter(core::BaseParameter::BaseInitParams(d->getName(),d->getHelp(),NULL))
+    , core::BaseDataLink(core::BaseInitLink(d->getName(),d->getHelp(),NULL))
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)

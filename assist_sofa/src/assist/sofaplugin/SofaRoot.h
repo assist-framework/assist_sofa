@@ -16,6 +16,7 @@
 #include <assist/core/type/FileName.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>
+#include <assist/sofaplugin/AssistSofaOwner.h>
 
 namespace assist::sofaplugin {
 
@@ -35,7 +36,7 @@ public:
 };
 
 
-class SofaRoot : public core::BaseNode, public BaseDataSofaContext, public sofa::simulation::MutationListener {
+class SofaRoot : public core::BaseNode, public BaseDataSofaContext, public sofa::simulation::MutationListener, public AssistSofaOwner {
 public:
 
     typedef std::shared_ptr<SofaRoot> SPtr;

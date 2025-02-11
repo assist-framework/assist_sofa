@@ -158,8 +158,8 @@ public:
     }
 
     void addParams(sofa::core::objectmodel::BaseData * data) {
-        SofaParamsWrapper::SPtr dataout(new SofaParamsWrapper(this,data));
-        m_assist_params.insert(dataout);
+        // SofaParamsWrapper::SPtr dataout(new SofaParamsWrapper(this,data));
+        // m_assist_params.insert(dataout);
     }
 
 //    void addLink(sofa::core::objectmodel::BaseLink * link) {

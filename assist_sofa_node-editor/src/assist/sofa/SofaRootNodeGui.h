@@ -5,7 +5,8 @@
 #include <assist/visual/NodeView.h>
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/WidgetNodeConfig.h>
-#include <assist/sofa/SofaRefGui.h>
+#include <assist/sofa/SofaObjectRefGui.h>
+#include <assist/sofa/SofaNodeRefGui.h>
 
 namespace assist::visual {
 
@@ -267,37 +268,49 @@ public:
         auto pos = node_param.position;
         auto size = node_param.size;
 
-        double x = size[0];
-        double y = node_param.header_size[1];
+        double sz_x = size[0];
+        double sz_y = node_param.header_size[1];
 
-        auto obj = sofa_root->object;
+        auto &obj = sofa_root->object;
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
 
-            // auto s = BaseDataSofaContext::getAssistObject(obj[i].get());
-            // if (s!=NULL) s->setAssistContext(this);
-            auto it = m_sofa_object.find(obj[i].get());
-            if (it == m_sofa_object.cend()) {
-                std::shared_ptr<SofaRefGui> gui(new SofaRefGui(obj[i].get()));
-                m_sofa_object[obj[i].get()] = gui;
-                auto sz = gui->draw(fw,pos[0]+5,pos[1]+y);
-                x = std::max(sz[0]+10,x);
-                y += sz[1] + 10;
-            } else {
-                auto sz = it->second->draw(fw,pos[0]+5,pos[1]+y);
-                x = std::max(sz[0]+10,x);
-                y += sz[1] + 10;
-            }
+            auto object = getObject(obj[i].get());
+            auto sz = object->getSize();
+            sz_x = std::max(sz[0]+10,sz_x);
+            sz_y += sz[1];
         }
-
-        auto child = sofa_root->child;
+        auto &child = sofa_root->child;
         for (unsigned i=0;i<child.size();i++) {
-            // auto s = BaseDataSofaContext::getAssistNode(child[i].get());
-            // if (s!=NULL) s->setAssistContext(this);
+            if (child[i] == NULL) continue;
+
+            auto node = getNode(child[i].get());
+            auto sz = node->getSize();
+            sz_x = std::max(sz[0]+10,sz_x);
+            sz_y += sz[1];
         }
 
-        node_param.size = Vec2d(x,y);
+        double y = node_param.header_size[1];
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            if (obj[i]->getClassName()=="RequiredPlugin") continue;
+            auto object = getObject(obj[i].get());
+            auto sz = object->getSize();
+            object->draw(fw,pos[0]+5,pos[1]+y,sz_x);
+            y += sz[1];
+        }
+
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+
+            auto node = getNode(child[i].get());
+            auto sz = node->getSize();
+            node->draw(fw,pos[0]+5,pos[1]+y,sz_x);
+            y += sz[1];
+        }
+
+        node_param.size = Vec2d(sz_x,sz_y);
 
         // ContextParam & node_param = m_params[fw->getContextId()];
         // for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {
@@ -568,10 +581,39 @@ public:
                                        size_pins - node_param.cursor_position[1]+20);
     }
 
+    SofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+        auto node = m_node.lock();
+        if (!node) return NULL;
+
+        auto it = m_sofa_object.find(obj.get());
+        if (it == m_sofa_object.cend()) {
+            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get(),node.get()));
+            m_sofa_object[obj.get()] = gui;
+            return gui;
+        }
+        return it->second;
+    }
+
+    SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {
+        auto node = m_node.lock();
+        if (!node) return NULL;
+
+        auto it = m_sofa_nodes.find(obj.get());
+        if (it == m_sofa_nodes.cend()) {
+            std::shared_ptr<SofaNodeRefGui> gui(new SofaNodeRefGui(obj.get(),node.get()));
+            m_sofa_nodes[obj.get()] = gui;
+            return gui;
+        }
+        return it->second;
+    }
+
 private:
     sofaplugin::SofaRoot::WPtr m_node;
     ed::NodeId m_ID;
-    std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaRefGui> > m_sofa_object;
+    std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
+    std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
+
+
 protected:
 
     SofaRootNodeGui(sofaplugin::SofaRoot::WPtr node)
