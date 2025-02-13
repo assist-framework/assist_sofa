@@ -46,6 +46,10 @@ public:
         return m_owner.lock()->getTypeInfo();
     }
 
+    ed::PinId getInPinId() override { return m_pin_in.getId(); }
+
+    ed::PinId getOutPinId() override { return m_pin_out.getId(); }
+
 private:
     sofaplugin::SofaParamsWrapper::WPtr m_owner;
     PinIn m_pin_in;
