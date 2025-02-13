@@ -65,12 +65,17 @@ public:
         auto name_size = ImGui::CalcTextSize(m_node->getName().c_str());
         auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
 
+        double sz_y = name_size.y+class_template_size.y+25;
+        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+            if (m_owner->is_exported(*it)) sz_y += name_size.y+5;
+        }
+
 
         return Vec2d(std::max(name_size.x,class_template_size.x+15),
-                     name_size.y+class_template_size.y+25);
+                     sz_y);
     }
 
-    void drawHeader(NodeView * fw,ImVec2 posc) {
+    void drawHeader(NodeView * fw,double sz_x) {
         std::string taskType = std::string("SOFA<") +
                                m_node->getClassName()
                                + std::string(">")
@@ -79,21 +84,23 @@ public:
         double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
         double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
-        double size_x = std::max(name_size,class_template_size);
-        ImGui::SetCursorPos(ImVec2(posc[0] + size_x * 0.5 - name_size * 0.5,
+        // double size_x = std::max(name_size,class_template_size);
+        ImVec2 posc = ImGui::GetCursorPos();
+
+        ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - name_size * 0.5,
                                    posc[1]));
 
         ImGui::TextUnformatted(m_node->getName().c_str());
 
-        ImGui::SetCursorPos(ImVec2(posc[0] + size_x * 0.5 - class_template_size * 0.5,
+        ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - class_template_size * 0.5,
                                    posc[1] + 15));
         ImGui::TextUnformatted(taskType.c_str());
 
-        // ImGui::Spacing();
-        // ImGui::GetWindowDrawList()->AddRectFilled(
-        //     ImGui::GetCursorScreenPos(),
-        //     ImGui::GetCursorScreenPos() + ImVec2(size_x, 0),
-        //     ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
+        ImGui::Spacing();
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            ImGui::GetCursorScreenPos(),
+            ImGui::GetCursorScreenPos() + ImVec2(sz_x-20, 0),
+            ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
     }
 
     void drawPins(NodeView * fw,double sz_x) {
@@ -364,11 +371,11 @@ public:
         ed::BeginNode(m_ID);
 
         ed::SetNodePosition(getId(), ImVec2(x,y));
-        ImVec2 posc = ImGui::GetCursorPos();
+        // ImVec2 posc = ImGui::GetCursorPos();
         // node_param.cursor_position = Vec2d(posc.x,posc.y);
         ImGui::Dummy(ImVec2(sz_x-10,0));
 
-        drawHeader(fw,posc);
+        drawHeader(fw,sz_x);
         drawPins(fw,sz_x);
 
         ed::EndNode();

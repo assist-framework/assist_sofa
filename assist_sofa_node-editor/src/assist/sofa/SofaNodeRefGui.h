@@ -25,18 +25,13 @@ public:
 
     virtual ~SofaNodeRefGui() { }
 
-    void drawHeader(NodeView * fw,ImVec2 posc) {
+    void drawHeader(NodeView * fw,double sz_x) {
         std::string taskType = std::string("SOFA<") +
                                m_node->getClassName()
                                + std::string(">")
             ;
 
-        double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
-        double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
-
-        double size_x = std::max(name_size,class_template_size);
-        ImGui::SetCursorPos(ImVec2(posc[0] + size_x * 0.5 - name_size * 0.5,
-                                   posc[1]));
+        ImVec2 posc = ImGui::GetCursorPos();
 
         ImGui::PushID(&m_expanded);
         if (isExpanded()) {
@@ -47,9 +42,16 @@ public:
         ImGui::PopID();
         ImGui::SameLine();
 
+        double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
+        double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
+
+        // double size_x = std::max(name_size,class_template_size);
+        ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - name_size * 0.5,
+                                   posc[1]));
+
         ImGui::TextUnformatted(m_node->getName().c_str());
 
-        ImGui::SetCursorPos(ImVec2(posc[0] + size_x * 0.5 - class_template_size * 0.5,
+        ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - class_template_size * 0.5,
                                    posc[1] + 15));
         ImGui::TextUnformatted(taskType.c_str());
 
@@ -60,7 +62,7 @@ public:
         //     ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
     }
 
-    void drawPins(NodeView * fw, ImVec2 posc) {
+    void drawPins(NodeView * fw, double sz_x) {
         // auto node = m_node.lock();
         // if (!node) return;
 
@@ -356,18 +358,17 @@ public:
         ed::BeginNode(m_ID);
 
         ed::SetNodePosition(getId(), ImVec2(x,y));
-        ImVec2 posc = ImGui::GetCursorPos();
         // node_param.cursor_position = Vec2d(posc.x,posc.y);
         // ImGui::Dummy(ImVec2(node_param.size[0],node_param.size[1]));
 
-        ImGui::Dummy(ImVec2(sz_x-15,0));
 
-        drawHeader(fw,posc);
+        drawHeader(fw,sz_x);
+        ImGui::Dummy(ImVec2(sz_x-15,0));
 
         // ImVec2 posHeader = ImGui::GetCursorPos();
 
         if (!isExpanded())
-            drawPins(fw,posc);
+            drawPins(fw,sz_x);
 
         ed::EndNode();
 

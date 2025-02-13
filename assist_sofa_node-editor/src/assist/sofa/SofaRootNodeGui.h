@@ -397,6 +397,7 @@ public:
     //Pin IN
     void find_pins(NodeView * fw, std::set<GuiPinData*> & rendered, const std::set<core::BaseNode::SPtr> & in_nodes) {
         //    std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(getNodeId());
+#ifdef DISABLE8DURING_NOGROUP
 
         const std::vector<LinkGui* > & links = fw->getLinks();
         for (unsigned i=0;i<links.size();i++) {
@@ -421,6 +422,7 @@ public:
             if (out_in) rendered.insert(pin_in.get());
             if (in_out) rendered.insert(pin_out.get());
         }
+#endif
     }
 
 
