@@ -160,7 +160,6 @@ public:
     }
 
     void doDelOutput(DDGNode* n) override {
-        std::cout << "DO DEL OUT" << std::endl;
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
         m_link_in_assist= NULL;
         delDataInput();
@@ -241,14 +240,11 @@ public:
     }
 
     void delDataInput(BaseDataContainer * = NULL) override {
-        std::cout << "DO DEL delDataInput" << std::endl;
         m_sofa_data->parentData.unSet();
         if (m_link_in_assist) m_link_in_assist = NULL;
     }
 
     void delDataOutput(BaseDataContainer * l = NULL) override {
-        std::cout << "DO DEL delDataOutput" << std::endl;
-        core::helper::BackTrace::dump();
         m_link_out_assist.erase(l);
     }
 
@@ -278,7 +274,6 @@ public:
     bool hasOutput() const override { return ! m_link_out_assist.empty(); }
 
     void notify_deleted(BaseConnectable * l) override {
-        std::cout << "DO DEL notify_deleted" << std::endl;
         BaseDataContainer * data = dynamic_cast<BaseDataContainer * >(l);
         if (data == NULL) return;
 

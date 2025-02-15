@@ -72,7 +72,6 @@ public:
 
         sofa::simulation::Node * sofa_root = node->getSofaObject();
 
-        std::cout << ">UPDATE_LINKS" << std::endl;
         auto &obj = sofa_root->object;
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i]==NULL) continue;
@@ -95,7 +94,6 @@ public:
             auto pin = param->internalData().get<NodePinGui>();
             if (pin) pin->update_links();
         }
-        std::cout << "<UPDATE_LINKS" << std::endl;
     }
 
     void doubleClickAction(NodeView * /*fw*/) {
@@ -513,7 +511,6 @@ public:
 
         sofa::simulation::Node * sofa_root = node->getSofaObject();
 
-        std::cout << ">GET_LINKS" << std::endl;
         auto &obj = sofa_root->object;
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i]==NULL) continue;
@@ -536,7 +533,6 @@ public:
             auto pin = param->internalData().get<NodePinGui>();
             if (pin) pin->getLinks(c);
         }
-        std::cout << "<GET_LINKS" << std::endl;
     }
 
     void drawHeader(NodeView * fw) {
