@@ -12,11 +12,12 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/factory/TypeConvFactory.h>
 #include <assist/sofaplugin/AssistSofaTypes.h>
+#include <assist/core/helper/BackTrace.h>
 
 namespace assist::sofaplugin {
 
 
-class SofaParamsWrapper : public virtual core::BaseParameter, public virtual core::BaseDataLink, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseDataLink, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
@@ -143,8 +144,7 @@ public:
     };
 
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
-    : core::BaseParameter(core::BaseParameter::BaseInitParams(d->getName(),d->getHelp(),NULL))
-    , core::BaseDataLink(core::BaseInitLink(d->getName(),d->getHelp(),NULL))
+    : core::BaseDataLink(core::BaseInitLink(d->getName(),d->getHelp(),NULL))
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
@@ -160,6 +160,7 @@ public:
     }
 
     void doDelOutput(DDGNode* n) override {
+        std::cout << "DO DEL OUT" << std::endl;
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
         m_link_in_assist= NULL;
         delDataInput();
@@ -240,11 +241,14 @@ public:
     }
 
     void delDataInput(BaseDataContainer * = NULL) override {
+        std::cout << "DO DEL delDataInput" << std::endl;
         m_sofa_data->parentData.unSet();
         if (m_link_in_assist) m_link_in_assist = NULL;
     }
 
     void delDataOutput(BaseDataContainer * l = NULL) override {
+        std::cout << "DO DEL delDataOutput" << std::endl;
+        core::helper::BackTrace::dump();
         m_link_out_assist.erase(l);
     }
 
@@ -274,6 +278,7 @@ public:
     bool hasOutput() const override { return ! m_link_out_assist.empty(); }
 
     void notify_deleted(BaseConnectable * l) override {
+        std::cout << "DO DEL notify_deleted" << std::endl;
         BaseDataContainer * data = dynamic_cast<BaseDataContainer * >(l);
         if (data == NULL) return;
 

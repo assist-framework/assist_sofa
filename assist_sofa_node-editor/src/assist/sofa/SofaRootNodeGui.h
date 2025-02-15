@@ -67,17 +67,35 @@ public:
     }
 
     void update_links() {
-        auto node = m_node.lock();
+        sofaplugin::SofaRoot::SPtr node = m_node.lock();
         if (!node) return;
+
+        sofa::simulation::Node * sofa_root = node->getSofaObject();
+
+        std::cout << ">UPDATE_LINKS" << std::endl;
+        auto &obj = sofa_root->object;
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i]==NULL) continue;
+            if (obj[i]->getClassName()=="RequiredPlugin") continue;
+
+            auto object = getObject(obj[i].get());
+            object->update_links();
+        }
+
+        auto &child = sofa_root->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+
+            auto node = getNode(child[i].get());
+            node->update_links();
+        }
 
         for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
             core::BaseParameter::SPtr param = *it;
-            ParamInPin::SPtr pin_in = param->internalData().get_or_create<ParamInPin,ParamInPin>(param,this);
-            pin_in->update_links();
-
-            ParamOutPin::SPtr pin_out = param->internalData().get_or_create<ParamOutPin,ParamOutPin>(param,this);
-            pin_out->update_links();
+            auto pin = param->internalData().get<NodePinGui>();
+            if (pin) pin->update_links();
         }
+        std::cout << "<UPDATE_LINKS" << std::endl;
     }
 
     void doubleClickAction(NodeView * /*fw*/) {
@@ -490,16 +508,35 @@ public:
 
 
     void getLinks(std::vector<LinkGui*> & c) {
-        auto node = m_node.lock();
+        sofaplugin::SofaRoot::SPtr node = m_node.lock();
         if (!node) return;
-        std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(node->getId());
-        for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {
-            auto n = *it;
-            if (n->getGroupId() == getGroupId()) {
-                auto node_gui = n->internalData().get<BaseNodeGui>();
-                if (node_gui) node_gui->getLinks(c);
-            }
+
+        sofa::simulation::Node * sofa_root = node->getSofaObject();
+
+        std::cout << ">GET_LINKS" << std::endl;
+        auto &obj = sofa_root->object;
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i]==NULL) continue;
+            if (obj[i]->getClassName()=="RequiredPlugin") continue;
+
+            auto object = getObject(obj[i].get());
+            object->getLinks(c);
         }
+
+        auto &child = sofa_root->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+
+            auto node = getNode(child[i].get());
+            node->getLinks(c);
+        }
+
+        for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
+            core::BaseParameter::SPtr param = *it;
+            auto pin = param->internalData().get<NodePinGui>();
+            if (pin) pin->getLinks(c);
+        }
+        std::cout << "<GET_LINKS" << std::endl;
     }
 
     void drawHeader(NodeView * fw) {

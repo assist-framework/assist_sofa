@@ -12,13 +12,17 @@ public:
         return m_exported_data.find(d) != m_exported_data.cend();
     }
 
-    void export_data(sofa::core::objectmodel::BaseData* d) {
-        if (m_exported_data.find(d) != m_exported_data.cend()) return;;
-
-        m_exported_data[d] = sofaplugin::SofaParamsWrapper::SPtr(new sofaplugin::SofaParamsWrapper(d));
+    SofaParamsWrapper::SPtr export_wrapper(sofa::core::objectmodel::BaseData* d) {
+        auto it = m_exported_data.find(d);
+        if (it == m_exported_data.cend()) {
+            auto res = sofaplugin::SofaParamsWrapper::SPtr(new sofaplugin::SofaParamsWrapper(d));
+            m_exported_data[d] = res;
+            return res;
+        }
+        return it->second;
     }
 
-    void hide_data(sofa::core::objectmodel::BaseData* d) {
+    void delete_wrapper(sofa::core::objectmodel::BaseData* d) {
         m_exported_data.erase(d);
     }
 
@@ -27,6 +31,8 @@ public:
         if (it == m_exported_data.cend()) return SofaParamsWrapper::WPtr();
         return it->second;
     }
+
+    const std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> & getWrapperMap() { return m_exported_data; }
 
 private:
     std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> m_exported_data;

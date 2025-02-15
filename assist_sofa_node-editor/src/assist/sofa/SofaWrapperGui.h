@@ -34,17 +34,9 @@ public:
         return calc;
     }
 
-    core::BaseConnectable::WPtr getBaseConnectable(PinType ) override {
-        return m_owner;
-    }
+    core::BaseConnectable::WPtr getBaseConnectable(PinType ) override { return m_owner; }
 
-    void getLinks(std::vector<LinkGui*> & links) override {
-
-    }
-
-    const std::type_info & getTypeInfo() const override {
-        return m_owner.lock()->getTypeInfo();
-    }
+    const std::type_info & getTypeInfo() const override { return m_owner.lock()->getTypeInfo(); }
 
     ed::PinId getInPinId() override { return m_pin_in.getId(); }
 

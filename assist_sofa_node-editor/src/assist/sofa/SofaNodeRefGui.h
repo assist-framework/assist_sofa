@@ -25,7 +25,7 @@ public:
 
     virtual ~SofaNodeRefGui() { }
 
-    void drawHeader(NodeView * fw,double sz_x) {
+    void drawHeader(NodeView * /*fw*/,double sz_x) {
         std::string taskType = std::string("SOFA<") +
                                m_node->getClassName()
                                + std::string(">")
@@ -209,103 +209,47 @@ public:
     }
 
     void update_links() {
-        // auto node = m_node.lock();
-        // if (!node) return;
+        sofa::simulation::Node * sofa_root = m_node;
 
-        // for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-        //     core::BaseParameter::SPtr param = *it;
-        //     ParamInPin::SPtr pin_in = param->internalData().get_or_create<ParamInPin,ParamInPin>(param,this);
-        //     pin_in->update_links();
+        auto &obj = sofa_root->object;
+        auto &child = sofa_root->child;
 
-        //     ParamOutPin::SPtr pin_out = param->internalData().get_or_create<ParamOutPin,ParamOutPin>(param,this);
-        //     pin_out->update_links();
-        // }
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            if (obj[i]->getClassName()=="RequiredPlugin") continue;
+            auto object = getObject(obj[i].get());
+            object->update_links();
+        }
 
-        // for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
-        //     core::BaseDataLinkInOut::SPtr link = *it;
-        //     DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link,this);
-        //     data_link->update_links();
-        // }
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
 
-        // for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
-        //     core::BaseDataLinkIn::SPtr link = *it;
-        //     DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link,this);
-        //     data_link->update_links();
-        // }
-
-        // for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
-        //     core::BaseDataLinkOut::SPtr link = *it;
-        //     DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link,this);
-        //     data_link->update_links();
-        // }
-
-        // for (auto it=node->getDataListInput().cbegin();it!=node->getDataListInput().cend();it++) {
-        //     core::BaseDataListInput::SPtr link = *it;
-        //     DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link,this);
-        //     data_link->update_links();
-        // }
-
-        // for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
-        //     core::BaseSignalIn::SPtr link = *it;
-        //     SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link,this);
-        //     data_link->update_links();
-        // }
-
-        // // for (auto it=node->getOutputSignals().cbegin();it!=node->getOutputSignals().cend();it++) {
-        // //     core::BaseSignalOut::SPtr link = *it;
-        // //     SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link,this);
-        // //     data_link->update_links();
-        // // }
+            auto node = getNode(child[i].get());
+            node->update_links();
+        }
     }
 
     void getLinks(std::vector<LinkGui*> & c) {
-        // auto node = m_node.lock();
-        // if (!node) return;
+        if (isExpanded()) {
+            sofa::simulation::Node * sofa_root = m_node;
 
-        // for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-        //     core::BaseParameter::SPtr param = *it;
-        //     ParamInPin::SPtr pin_in = param->internalData().get_or_create<ParamInPin,ParamInPin>(param,this);
-        //     pin_in->getLinks(c);
+            auto &obj = sofa_root->object;
+            auto &child = sofa_root->child;
 
-        //     ParamOutPin::SPtr pin_out = param->internalData().get_or_create<ParamOutPin,ParamOutPin>(param,this);
-        //     pin_out->getLinks(c);
-        // }
+            for (unsigned i=0;i<obj.size();i++) {
+                if (obj[i] == NULL) continue;
+                if (obj[i]->getClassName()=="RequiredPlugin") continue;
+                auto object = getObject(obj[i].get());
+                object->getLinks(c);
+            }
 
-        // for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
-        //     core::BaseDataLinkInOut::SPtr link = *it;
-        //     DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link,this);
-        //     data_link->getLinks(c);
-        // }
+            for (unsigned i=0;i<child.size();i++) {
+                if (child[i] == NULL) continue;
 
-        // for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
-        //     core::BaseDataLinkIn::SPtr link = *it;
-        //     DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link,this);
-        //     data_link->getLinks(c);
-        // }
-
-        // for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
-        //     core::BaseDataLinkOut::SPtr link = *it;
-        //     DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link,this);
-        //     data_link->getLinks(c);
-        // }
-
-        // for (auto it=node->getDataListInput().cbegin();it!=node->getDataListInput().cend();it++) {
-        //     core::BaseDataListInput::SPtr link = *it;
-        //     DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link,this);
-        //     data_link->getLinks(c);
-        // }
-
-        // for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
-        //     core::BaseSignalIn::SPtr link = *it;
-        //     SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link,this);
-        //     data_link->getLinks(c);
-        // }
-
-        // // for (auto it=node->getOutputSignals().cbegin();it!=node->getOutputSignals().cend();it++) {
-        // //     core::BaseSignalOut::SPtr link = *it;
-        // //     SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link,this);
-        // //     data_link->getLinks(c);
-        // // }
+                auto node = getNode(child[i].get());
+                node->getLinks(c);
+            }
+        }
     }
 
     Vec2d getSize() {
