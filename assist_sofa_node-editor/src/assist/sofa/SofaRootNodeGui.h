@@ -7,6 +7,7 @@
 #include <assist/visual/WidgetNodeConfig.h>
 #include <assist/sofa/SofaObjectRefGui.h>
 #include <assist/sofa/SofaNodeRefGui.h>
+#include <assist/sofa/SofaWrapperGui.h>
 
 namespace assist::visual {
 
@@ -263,7 +264,7 @@ public:
         auto pos = getPosition(fw->getContextId());
         ImVec2 posHeader(pos[0],pos[1] + node_param.header_size[1] - 5);
         double w = (float) size[0] + 15;
-        double h = (float) size[1] - node_param.header_size[1] + 5;
+        double h = (float) size[1] - node_param.header_size[1] + 10;
         ImVec2 size_resize(w ,h );
 
         auto drawList  = ImGui::GetWindowDrawList();
@@ -410,38 +411,6 @@ public:
         return getId();
     }
 
-    //Pin IN
-    void find_pins(NodeView * fw, std::set<GuiPinData*> & rendered, const std::set<core::BaseNode::SPtr> & in_nodes) {
-        //    std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(getNodeId());
-#ifdef DISABLE8DURING_NOGROUP
-
-        const std::vector<LinkGui* > & links = fw->getLinks();
-        for (unsigned i=0;i<links.size();i++) {
-            auto l = links[i];
-            auto pin_in = l->getPinIn();
-            auto pin_out = l->getPinOut();
-            if (pin_in==NULL) continue;
-            if (pin_out==NULL) continue;
-
-            if (pin_in->getOwnerNode()==NULL) continue;
-            if (pin_out->getOwnerNode()==NULL) continue;
-
-            auto node_in = pin_in->getOwnerNode()->getNode().lock();
-            auto node_out = pin_out->getOwnerNode()->getNode().lock();
-
-            bool in_out = in_nodes.find(node_in) == in_nodes.cend() &&
-                          in_nodes.find(node_out) != in_nodes.cend();
-
-            bool out_in = in_nodes.find(node_in) != in_nodes.cend() &&
-                          in_nodes.find(node_out) == in_nodes.cend();
-
-            if (out_in) rendered.insert(pin_in.get());
-            if (in_out) rendered.insert(pin_out.get());
-        }
-#endif
-    }
-
-
     void get_internal_nodes(size_t  nodeid, std::set<core::BaseNode::SPtr> & nodes) {
         std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(nodeid);
 
@@ -454,56 +423,30 @@ public:
         }
     }
 
-    void drawPins(NodeView * fw) {
-        auto node = m_node.lock();
-        if (!node) return;
-
+    void drawPins(NodeView * fw) override {
         ContextParam & node_param = m_params[fw->getContextId()];
 
-        std::set<core::BaseNode::SPtr> internal_nodes;
-        get_internal_nodes(getNodeId(), internal_nodes);
+        std::vector<LinkGui*> c;
+        getLinks(c);
 
-        std::set<GuiPinData*> rendered;
-        find_pins(fw,rendered,internal_nodes);
+        for (unsigned i=0;i<c.size();i++) {
+            LinkGui * link = c[i];
 
-        ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0],
-                                   node_param.cursor_position[1] + node_param.header_size[1]));
+            auto pinIn = link->getPinIn().lock();
+            if (pinIn == NULL) continue;
 
-        //Pin IN
-        for (auto it=rendered.cbegin();it!=rendered.cend();it++) {
-            if ((*it)->type()) (*it)->draw(fw);
+            auto pinOut = link->getPinOut().lock();
+            if (pinOut == NULL) continue;
+
+            if (auto sofa = std::dynamic_pointer_cast<SofaWrapperGui>(pinIn)) {
+                sofa->draw(fw,node_param.size[0]);
+            }
+
+            if (auto sofa = std::dynamic_pointer_cast<SofaWrapperGui>(pinOut)) {
+                sofa->draw(fw,node_param.size[0]);
+            }
         }
-        double sx = ImGui::GetCursorPosY()-node_param.cursor_position[1];
-
-        ImGui::SetCursorPosY(node_param.cursor_position[1] + node_param.header_size[1]);
-
-        //Pin Out
-        for (auto it=rendered.cbegin();it!=rendered.cend();it++) {
-            ImGui::SetCursorPosX(node_param.cursor_position[0] + node_param.header_size[0]-20);
-
-            if (! (*it)->type()) (*it)->draw(fw);
-        }
-        double sy = ImGui::GetCursorPosY()-node_param.cursor_position[1];
-
-        node_param.header_size[1] = std::max(std::max(sx,sy),m_minimum_size[1]);
-        //    if (node_param.size[1]<m_minimum_size[1]) node_param.size[1]=m_minimum_size[1];
     }
-
-
-    //void getLinks(std::vector<LinkGui*> & c) {
-    //    auto node = m_node.lock();
-    //    if (!node) return;
-
-    //    for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-    //        core::BaseParameter::SPtr param = *it;
-    //        ParamInPin::SPtr pin_in = param->internalData().get_or_create<ParamInPin,ParamInPin>(param,this);
-    //        pin_in->getLinks(c);
-
-    //        ParamOutPin::SPtr pin_out = param->internalData().get_or_create<ParamOutPin,ParamOutPin>(param,this);
-    //        pin_out->getLinks(c);
-    //    }
-    //}
-
 
     void getLinks(std::vector<LinkGui*> & c) {
         sofaplugin::SofaRoot::SPtr node = m_node.lock();
@@ -586,28 +529,28 @@ public:
                 ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
         }
 
-        float pos_y_inout = ImGui::GetCursorPosY();
+        // float pos_y_inout = ImGui::GetCursorPosY();
 
         float sz_in = 0.0;
-        for (auto it = node->getParams().cbegin(); it != node->getParams().cend(); it++) {
-            core::BaseParameter::SPtr param = *it;
+        // for (auto it = node->getParams().cbegin(); it != node->getParams().cend(); it++) {
+        //     core::BaseParameter::SPtr param = *it;
 
-            ParamInPin::SPtr data_link = param->internalData().get_or_create<ParamInPin, ParamInPin>(param,this);
-            float calc = data_link->draw(fw, node_param.size[0]);
-            sz_in = std::max(sz_in, calc);
-        }
+        //     ParamInPin::SPtr data_link = param->internalData().get_or_create<ParamInPin, ParamInPin>(param,this);
+        //     float calc = data_link->draw(fw, node_param.size[0]);
+        //     sz_in = std::max(sz_in, calc);
+        // }
 
         float s_in = ImGui::GetCursorPos().y;
-        ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0],pos_y_inout));
+        // ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0],pos_y_inout));
 
         float sz_out = 0.0;
-        for (auto it = node->getParams().cbegin(); it != node->getParams().cend(); it++) {
-            core::BaseParameter::SPtr param = *it;
+        // for (auto it = node->getParams().cbegin(); it != node->getParams().cend(); it++) {
+        //     core::BaseParameter::SPtr param = *it;
 
-            ParamOutPin::SPtr data_link = param->internalData().get_or_create<ParamOutPin, ParamOutPin>(param,this);
-            float calc = data_link->draw(fw, getSize(fw->getContextId())[0]);
-            sz_out = std::max(sz_out, calc);
-        }
+        //     ParamOutPin::SPtr data_link = param->internalData().get_or_create<ParamOutPin, ParamOutPin>(param,this);
+        //     float calc = data_link->draw(fw, getSize(fw->getContextId())[0]);
+        //     sz_out = std::max(sz_out, calc);
+        // }
 
         float s_out = ImGui::GetCursorPos().y;
         float size_pins = std::max(s_in,s_out);
