@@ -72,10 +72,7 @@ public:
 
         visual::BaseWidget::SPtr sofaw(new SofaWidget(m_node));
         visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
-        if (mw) {
-            if (! mw->hasPopupWidget(m_node->getPathName()))
-                mw->addPopupWidget(sofaw,m_node->getPathName());
-        }
+        if (mw) mw->addPopupWidget(sofaw,m_node->getPathName());
     }
 
     std::string getInternalDataName() { return std::string("SofaRef"); }
