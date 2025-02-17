@@ -24,7 +24,7 @@ public:
     typedef std::shared_ptr<SofaRootNodeGui> SPtr;
     typedef std::weak_ptr<SofaRootNodeGui> WPtr;
 
-    Params<bool> p_expanded;
+    Data<bool> p_expanded;
 
     core::BaseNode::WPtr getNode() override { return m_node; }
 
@@ -595,7 +595,7 @@ private:
 protected:
 
     SofaRootNodeGui(sofaplugin::SofaRoot::WPtr node)
-        : p_expanded(initParams(&p_expanded,false,"expanded",""))
+        : p_expanded(initData(&p_expanded,false,"expanded",""))
         , m_node(node)
         , m_ID(this)
     //    , m_resize(this)

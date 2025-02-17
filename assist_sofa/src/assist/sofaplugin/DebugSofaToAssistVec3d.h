@@ -18,7 +18,7 @@ public:
 
     DebugSofaToAssistVec3d()
     : d_sofa_in(initLink(&d_sofa_in, "sofa_in","Sofa Vec3d"))
-    , d_assist_out(initData(&d_assist_out, "assist_out","Assist Vec3d"))
+    , d_assist_out(initDataOut(&d_assist_out, "assist_out","Assist Vec3d"))
     {
         d_assist_out.addFlag(core::BaseParameter::NO_SAVE);
 

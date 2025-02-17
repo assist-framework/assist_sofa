@@ -39,7 +39,7 @@ public:
             m_input->del_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
         }
 
-        void notify_deleted(BaseConnectable *) override {
+        void notify_deleted(ConnectableDeleteNotifier *) override {
             m_owner->delDataInput();
         }
 
@@ -102,7 +102,7 @@ public:
 
         core::BaseDataContainer * getAssistData() { return m_output; }
 
-        void notify_deleted(BaseConnectable *) override {
+        void notify_deleted(ConnectableDeleteNotifier *) override {
             m_owner->delDataInput();
         }
 
@@ -275,7 +275,7 @@ public:
 
     bool hasOutput() const override { return ! m_link_out_assist.empty(); }
 
-    void notify_deleted(BaseConnectable * l) override {
+    void notify_deleted(ConnectableDeleteNotifier * l) override {
         BaseDataContainer * data = dynamic_cast<BaseDataContainer * >(l);
         if (data == NULL) return;
 
@@ -335,7 +335,7 @@ public:
         return m_nmodifs;
     }
 
-    void copyVoidValueFromData(BaseDataContainer * data) override {
+    void copyVoidValueFromData(BaseData * data) override {
         if (dynamic_cast<SofaParamsWrapper*>(data)) {
             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
             return; //this should be handeled by sofa
@@ -344,7 +344,7 @@ public:
         data->copyVoidValueToData(this);
     }
 
-    void copyVoidValueToData(BaseDataContainer * data) const override {
+    void copyVoidValueToData(BaseData * data) const override {
         if (dynamic_cast<SofaParamsWrapper*>(data)) {
             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
             return; //this should be handeled by sofa
@@ -381,6 +381,8 @@ public:
             }
         }
     }
+
+    std::string getDefaultValueString() const override { return ""; }
 
 private:
     sofa::core::objectmodel::BaseData * m_sofa_data;

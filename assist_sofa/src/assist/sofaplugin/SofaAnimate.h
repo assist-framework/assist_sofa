@@ -22,7 +22,7 @@ public:
     SofaAnimate()
     : d_signal(initSignal(&d_signal, "signal","Simulation data"))
     , d_simulation(initLink(&d_simulation, "root","Simulation data"))
-    , d_nbSteps(initData(&d_nbSteps, "steps","Number of performed simulation steps"))
+    , d_nbSteps(initDataOut(&d_nbSteps, "steps","Number of performed simulation steps"))
     {
         d_nbSteps.addFlag(core::BaseParameter::NO_SAVE);
 

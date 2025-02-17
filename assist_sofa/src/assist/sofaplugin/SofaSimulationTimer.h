@@ -32,8 +32,8 @@ public:
     SofaSimulationTimer()
     : d_timeStep(initLink(&d_timeStep, "timeStep","Time step of the simulation"))
     , p_stepRange(initParams(&p_stepRange, "stepRange","Simulation step range data"))
-    , d_stepMin(initParams(&d_stepMin, "stepMin","Min step data"))
-    , d_stepMax(initParams(&d_stepMax, "stepMax","Max step data"))
+    , d_stepMin(initDataOut(&d_stepMin, "stepMin","Min step data"))
+    , d_stepMax(initDataOut(&d_stepMax, "stepMax","Max step data"))
     , ev_extractData(initSignal(&ev_extractData, "extractData","Signal to recover data from the simulation"))
     , ev_exportData(initSignal(&ev_exportData, "exportData","Signal to export data after its recovery"))
     {

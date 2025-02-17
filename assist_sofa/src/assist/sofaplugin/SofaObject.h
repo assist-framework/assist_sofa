@@ -37,8 +37,8 @@ public:
 //            m_from_sofa = true;
         }
 
-        unregisterParam(&d_name);
-        unregisterParam(&d_printLog);
+        unregisterParameter(&d_name);
+        unregisterParameter(&d_printLog);
 
         for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
             auto data = *it;
