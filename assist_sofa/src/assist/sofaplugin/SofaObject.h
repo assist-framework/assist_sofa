@@ -55,11 +55,6 @@ public:
         sofa::core::objectmodel::DDGNode::addInput(&getSofaObject()->name);
     }
 
-    void setAssistContext(BaseDataSofaContext * ctx) {
-        if (ctx) setGroup(ctx->getSofaId());
-        else setGroup(0);
-    }
-
     void setFromSofa() {
         m_from_sofa = true; // no svae
 //        updateId();
@@ -97,35 +92,6 @@ public:
     void updateId() {
         core::Context::getRootContext()->setId(this,getSofaId());
     }
-
-    void setGroup(size_t g) override {
-        if (g == getGroupId()) return;
-
-        BaseNode::setGroup(g);
-
-        auto parent = core::Context::getRootContext()->getNode(g).lock();
-        if (parent) {
-            if (auto ctx = dynamic_cast<BaseDataSofaContext*>(parent.get())) {
-                sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(ctx->getRoot());
-                sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(getSofaObject()->getContext());
-                if (sofa_ctx != pin_ctx) {
-                    sofa_ctx->addObject(getSofaObject());
-                    releaseReference();
-                }
-                notifyEndEdit();
-                return;
-            }
-        }
-        if (auto root = getSofaObject()->getContext()) {
-            takeReference();
-            root->removeObject(getSofaObject());
-        }
-        notifyEndEdit();
-    }
-
-    // const std::type_info& getTypeInfo() const override {
-    //     return typeid(*getSofaObject());
-    // }
 
     bool canCast(const std::type_info & info) const override {
         if (core::BaseNode::canCast(info)) return true;
@@ -213,15 +179,15 @@ public:
 
     bool isFromSofa() { return m_from_sofa; }
 
+    void setAssistContext(BaseDataSofaContext*) {
+        std::cerr << "You cannot set a partent context to sofa root" << std::endl;
+    }
+
     inline void save_object(core::helper::TreeElement::SPtr node) override {
 //        if (isFromSofa()) return;
 //        core::TaskNode::save_object(component);
 
         assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
-
-        if (getAssistContext() == NULL && getGroupId()!=0) {
-            component->setAttribute("group",getGroupId());
-        }
 
         //Do output links
         for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
@@ -383,15 +349,6 @@ private://must be defined befor dataout
 
         updateId();
     }
-
-    void setup() override {
-        m_className = core::helper::NameDecoder::decodeClassName(typeid(*getSofaObject()));
-        m_templateName = core::helper::NameDecoder::decodeTemplateName(typeid(*getSofaObject()));
-        m_namespaceName = core::helper::NameDecoder::decodeNamespaceName(typeid(*getSofaObject()));
-        setName(getSofaObject()->getName());
-    }
-
-
 };
 
 }

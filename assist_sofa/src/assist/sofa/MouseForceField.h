@@ -213,7 +213,7 @@ public:
     void add_picking_to_sofa() {
         if (m_mouse_forcefield == NULL) return;
 
-        for (auto it=core::Context::getRootContext()->getGroups().cbegin();it!=core::Context::getRootContext()->getGroups().cend();it++) {
+        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
                 PickingVisitor v(m_mouse_forcefield->m_picked_origin,
                                  m_mouse_forcefield->m_picked_dir);

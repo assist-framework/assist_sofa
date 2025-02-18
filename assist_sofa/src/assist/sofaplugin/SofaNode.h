@@ -14,12 +14,12 @@
 
 namespace assist::sofaplugin {
 
-class SofaNode : public core::GroupNode, public BaseDataSofaContext, public sofa::core::objectmodel::DDGNode, public sofa::simulation::MutationListener {
+class SofaNode : public core::BaseNode, public BaseDataSofaContext, public sofa::core::objectmodel::DDGNode, public sofa::simulation::MutationListener {
 public:
     typedef std::shared_ptr<SofaNode> SPtr;
 
     SofaNode(sofa::simulation::Node * root)
-    : GroupNode() {
+    {
         bool take_reference = root->getContext() == sofa::core::objectmodel::Context::getDefault();
 
         m_from_sofa = false;
@@ -39,6 +39,14 @@ public:
 
         root->addListener(this);
     }
+
+    core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
+        if (auto l = getParam(name).lock()) return l.get();
+        return NULL;
+    }
+
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+
 
     core::BaseNode * getAssistNode() { return this; }
 
@@ -81,12 +89,7 @@ public:
             if (core::Context::getRootContext()->isFreeId(id)) return id;
         }
 
-        return core::GroupNode::getId();
-    }
-
-    void setAssistContext(BaseDataSofaContext * ctx) override {
-        if (ctx) setGroup(ctx->getSofaId());
-        else setGroup(0);
+        return core::BaseNode::getId();
     }
 
     virtual ~SofaNode() {
@@ -108,6 +111,10 @@ public:
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
         setAssistName();
+    }
+
+    void setAssistContext(BaseDataSofaContext*) {
+        std::cerr << "You cannot set a partent context to sofa root" << std::endl;
     }
 
     void updateId() {
@@ -158,17 +165,12 @@ public:
 
         assist::core::helper::TreeElement::SPtr component = assist::core::helper::TreeElement::create(getClassName());
 
-        if (getAssistContext() == NULL && getGroupId()!=0) {
-            component->setAttribute("group",getGroupId());
-        }
-
 //        for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
 //            (*itd)->save(component);
 //        }
 
         if (!isFromSofa() || component->childs().size() || component->attributes().size()) {
             for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-                if ((*it)->getGroupId() != getId()) continue;
                 (*it)->save_object(component);
             }
 
@@ -176,7 +178,6 @@ public:
             node->insertEndChild(component);
         } else {
             for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-                if ((*it)->getGroupId() != getId()) continue;
                 (*it)->save_object(node);
             }
         }
@@ -206,30 +207,6 @@ public:
 //            node->insertEndChild(component);
 //        }
 //    }
-
-    void setGroup(size_t g) override {
-        if (g == getGroupId()) return;
-
-        GroupNode::setGroup(g);
-
-        auto parent = core::Context::getRootContext()->getNode(g).lock();
-        if (parent) {
-            if (auto ctx = dynamic_cast<BaseDataSofaContext*>(parent.get())) {
-                sofa::simulation::Node * sofa_ctx = dynamic_cast<sofa::simulation::Node *>(ctx->getRoot());
-                sofa::simulation::Node * pin_ctx = dynamic_cast<sofa::simulation::Node *>(getSofaObject()->getFirstParent());
-                if (sofa_ctx != pin_ctx) {
-                    sofa_ctx->addChild(getSofaObject());
-                    releaseReference();
-                }
-                return;
-            }
-        }
-        if (auto root = getSofaObject()->getFirstParent()) {
-            takeReference();
-            root->removeChild(getSofaObject());
-        }
-        notifyEndEdit();
-    }
 
     void setAssistName() {
 //        if(m_sofa_pointer) d_name.setValue(std::string("* ") + m_sofa_pointer->getName());

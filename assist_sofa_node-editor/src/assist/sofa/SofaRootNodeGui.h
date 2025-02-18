@@ -47,11 +47,11 @@ public:
         return node->getId();
     }
 
-    size_t getGroupId() {
-        auto node = m_node.lock();
-        if (!node) return 0;
-        return node->getGroupId();
-    }
+    // size_t getGroupId() {
+    //     auto node = m_node.lock();
+    //     if (!node) return 0;
+    //     return node->getGroupId();
+    // }
 
     void renderWidget(int ,NodeView * ) override {}
 
@@ -153,33 +153,33 @@ public:
         //    if (size[1] < m_minimum_size[1]) size[1] = m_minimum_size[1];
     }
 
-    void fit_size_to_childs(NodeView * fw) {
-        auto node = m_node.lock();
-        if (!node) return;
+    // void fit_size_to_childs(NodeView * fw) {
+    //     auto node = m_node.lock();
+    //     if (!node) return;
 
-        ContextParam & node_param = m_params[fw->getContextId()];
-        Vec2d g_pos = node_param.position;
-        Vec2d max_pos = node_param.position;
+    //     ContextParam & node_param = m_params[fw->getContextId()];
+    //     Vec2d g_pos = node_param.position;
+    //     Vec2d max_pos = node_param.position;
 
-        std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(node->getId());
-        for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {
-            auto gui = NodeGuiFactory::create(*it);
-            if (gui==NULL) continue;
+    //     std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(node->getId());
+    //     for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {
+    //         auto gui = NodeGuiFactory::create(*it);
+    //         if (gui==NULL) continue;
 
-            auto pos = gui->getPosition(fw->getContextId());
-            auto sz = gui->getSize(fw->getContextId());
+    //         auto pos = gui->getPosition(fw->getContextId());
+    //         auto sz = gui->getSize(fw->getContextId());
 
-            if (g_pos[0]>pos[0]-10) g_pos[0] = pos[0]-10;
-            if (g_pos[1]>pos[1]-node_param.header_size[1]) g_pos[1] = pos[1] - node_param.header_size[1];
-            if (max_pos[0] < pos[0]+sz[0]+40) max_pos[0] = pos[0]+sz[0]+40;
-            if (max_pos[1] < pos[1]+sz[1]+30) max_pos[1] = pos[1]+sz[1]+30;
-        }
+    //         if (g_pos[0]>pos[0]-10) g_pos[0] = pos[0]-10;
+    //         if (g_pos[1]>pos[1]-node_param.header_size[1]) g_pos[1] = pos[1] - node_param.header_size[1];
+    //         if (max_pos[0] < pos[0]+sz[0]+40) max_pos[0] = pos[0]+sz[0]+40;
+    //         if (max_pos[1] < pos[1]+sz[1]+30) max_pos[1] = pos[1]+sz[1]+30;
+    //     }
 
-        node_param.position = g_pos;
-        node_param.size = max_pos - g_pos;
-        //    if (maxsz[0]>node_param.size[0]) node_param.size[0] = maxsz[0];
-        //    if (maxsz[1]>node_param.size[1]-node_param.header_size[1]) node_param.size[1] = maxsz[1]+node_param.header_size[1]+30;
-    }
+    //     node_param.position = g_pos;
+    //     node_param.size = max_pos - g_pos;
+    //     //    if (maxsz[0]>node_param.size[0]) node_param.size[0] = maxsz[0];
+    //     //    if (maxsz[1]>node_param.size[1]-node_param.header_size[1]) node_param.size[1] = maxsz[1]+node_param.header_size[1]+30;
+    // }
 
     void translate(const std::string & cid,const Vec2d & t) {
         auto node = m_node.lock();
@@ -188,19 +188,19 @@ public:
         auto & params = m_params[cid];
         params.position += t;
 
-        std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(node->getId());
-        for (auto it=model_grouped_nodes.cbegin();it!=model_grouped_nodes.cend();it++) {
-            auto gui = NodeGuiFactory::create(*it);
-            if (gui==NULL) continue;
+        // std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(node->getId());
+        // for (auto it=model_grouped_nodes.cbegin();it!=model_grouped_nodes.cend();it++) {
+        //     auto gui = NodeGuiFactory::create(*it);
+        //     if (gui==NULL) continue;
 
-            Vec2d translation = t;
+        //     Vec2d translation = t;
 
-            //        Vec2d pos = gui->getPosition(cid);
-            //        if (pos[0]+t[0]<params.position[0]+10) translation[0] = 0;
-            //        if (pos[1]+t[1]<params.position[1]+params.header_size[1]+10) translation[1] = 0;
+        //     //        Vec2d pos = gui->getPosition(cid);
+        //     //        if (pos[0]+t[0]<params.position[0]+10) translation[0] = 0;
+        //     //        if (pos[1]+t[1]<params.position[1]+params.header_size[1]+10) translation[1] = 0;
 
-            gui->translate(cid,translation);
-        }
+        //     gui->translate(cid,translation);
+        // }
     }
 
     void dragAction(NodeView * fw) {
@@ -357,6 +357,7 @@ public:
     }
 
     ed::NodeId can_group(const std::string & cid, ax::NodeEditor::NodeId id,  NodeView * fw) {
+#ifdef NOGROUP
         if (! isInContext(cid)) return 0;
         if (getId() == id) return 0;
 
@@ -406,22 +407,22 @@ public:
             ed::NodeId internal_group = group_gui->can_group(cid, id, fw);
             if (internal_group) return internal_group;
         }
-
+#endif
 
         return getId();
     }
 
-    void get_internal_nodes(size_t  nodeid, std::set<core::BaseNode::SPtr> & nodes) {
-        std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(nodeid);
+    // void get_internal_nodes(size_t  nodeid, std::set<core::BaseNode::SPtr> & nodes) {
+    //     std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(nodeid);
 
-        for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {
-            nodes.insert((*it));
+    //     for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {
+    //         nodes.insert((*it));
 
-            if (std::dynamic_pointer_cast<core::GroupNode>(*it)) {
-                get_internal_nodes((*it)->getId(), nodes);
-            }
-        }
-    }
+    //         if (std::dynamic_pointer_cast<core::GroupNode>(*it)) {
+    //             get_internal_nodes((*it)->getId(), nodes);
+    //         }
+    //     }
+    // }
 
     void drawPins(NodeView * fw) override {
         ContextParam & node_param = m_params[fw->getContextId()];

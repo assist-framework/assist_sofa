@@ -64,7 +64,7 @@ public:
         ImGui::BeginChild("Animation", ImVec2(0, 85),true);
 
 
-        for (auto it=core::Context::getRootContext()->getGroups().cbegin();it!=core::Context::getRootContext()->getGroups().cend();it++) {
+        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
                 sofa::simulation::Node * node = root->getRoot();
                 if (core::helper::Scheduler::hasSchedulingData(node)) {
@@ -157,7 +157,7 @@ public:
         double height = ImGui::GetContentRegionAvail().y;
 
         ImGui::BeginChildFrame(reinterpret_cast<unsigned long>(this),ImVec2(width,height - 10),false);
-        for (auto it=core::Context::getRootContext()->getGroups().cbegin();it!=core::Context::getRootContext()->getGroups().cend();it++) {
+        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
                 addTreeObjects(root->getSofaObject(),width,false);
             }

@@ -2,9 +2,9 @@
 #include <assist/sofa/SofaNodeGui.h>
 
 namespace assist::visual {
-
+#ifdef NOGROUP
 int sofaNodeGui = NodeGuiFactory::RegisterClass()
 .add<sofaplugin::SofaNode,SofaNodeGui>();
-
+#endif
 }
 

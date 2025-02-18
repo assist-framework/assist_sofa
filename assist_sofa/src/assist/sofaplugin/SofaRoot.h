@@ -250,7 +250,7 @@ public:
             }
         }
 
-        core::Context::getRootContext()->load_treeElement(c,getId());
+        core::Context::getRootContext()->load_treeElement(c);
     }
 
     sofa::simulation::Node * getSofaObject() const override { return m_node.get(); }
@@ -324,13 +324,6 @@ public:
 
     void stop() {
         core::helper::Scheduler::removeScheduler(this);
-    }
-
-    void setup() override {
-        m_className = core::helper::NameDecoder::decodeClassName(typeid(*this));
-        m_templateName = core::helper::NameDecoder::decodeTemplateName(typeid(*this));
-        m_namespaceName = core::helper::NameDecoder::decodeNamespaceName(typeid(*this));
-        setName(m_className + std::to_string(getNbCreatedNodes()));
     }
 
 private:

@@ -141,7 +141,7 @@ public:
 
         template<class ASSIST_T>
         RegisterClass add_task(const char * d) {
-            core::ClassEntry::SPtr entry(new core::TaskClassEntry<ASSIST_T>(d));
+            core::ClassEntry::SPtr entry(new core::NodeClassEntry<ASSIST_T>(d));
             getInstance()->m_assist_entries.push_back(entry);
             return *this;
         }

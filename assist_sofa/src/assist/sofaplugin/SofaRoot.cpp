@@ -7,6 +7,6 @@
 namespace assist::sofaplugin {
 
 int SofaRootClass = assist::core::RegisterObject("")
-.add_group<SofaRoot>();
+.add_node<SofaRoot>();
 
 }

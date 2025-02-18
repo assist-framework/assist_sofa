@@ -5,7 +5,7 @@
 #include <assist/visual/drawing/GroupNodeGui.h>
 
 namespace assist::visual {
-
+#ifdef NOGROUP
 class SofaNodeGui : public GroupNodeGui {
 public:
 
@@ -13,7 +13,7 @@ public:
     : GroupNodeGui(node) {}
 
 };
-
+#endif
 
 }
 
