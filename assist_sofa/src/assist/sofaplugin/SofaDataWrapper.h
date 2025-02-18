@@ -17,7 +17,7 @@
 namespace assist::sofaplugin {
 
 
-class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseDataLink, public core::TaskContainer, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public core::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
@@ -40,7 +40,7 @@ public:
         }
 
         void notify_deleted(ConnectableDeleteNotifier *) override {
-            m_owner->delDataInput();
+            m_owner->delInput();
         }
 
         core::BaseDataContainer * getAssistData() { return m_input; }
@@ -103,7 +103,7 @@ public:
         core::BaseDataContainer * getAssistData() { return m_output; }
 
         void notify_deleted(ConnectableDeleteNotifier *) override {
-            m_owner->delDataInput();
+            m_owner->delInput();
         }
 
         virtual void update() = 0;
@@ -144,7 +144,7 @@ public:
     };
 
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
-    : core::BaseDataLink(core::BaseInitLink(d->getName(),d->getHelp(),NULL))
+    : core::BaseLink(core::BaseInitLink(d->getName(),d->getHelp(),NULL))
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
@@ -164,21 +164,23 @@ public:
     void doDelOutput(DDGNode* n) override {
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
         m_link_in_assist= NULL;
-        delDataInput();
-        delDataOutput();
+        delInput();
+        delOutput();
     }
 
     //if its exactly the same type we will create a wrapper in sofa to link the data
     //else we will use typeconv
-    bool canAddInput(BaseConnectable * l) override {
-        if (l==NULL) return false;
+    bool canAddInput(BaseConnectable * c) override {
+        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        if (l == NULL) return false;
         return l->getTypeInfo() == getTypeInfo() ||
                core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());;
     }
 
     //
-    bool canAddOutput(BaseConnectable * l) override {
-        if (l==NULL) return false;
+    bool canAddOutput(BaseConnectable * c) override {
+        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        if (l == NULL) return false;
         if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
         return l->getTypeInfo() == getTypeInfo() ||
                core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
@@ -214,8 +216,10 @@ public:
         return NULL;
     }
 
-    void addDataOutput(BaseDataContainer * l) override {
-        if (!canAddOutput(l)) return;
+    void addOutput(BaseConnectable * c) override {
+        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        if (l == NULL) return;
+        if (!canAddOutput(c)) return;
 
         if (l->getTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
             m_link_out_assist[l] = BaseAssistSofaOutput::SPtr(new AssistSofaOutputCopyWrapper(this,l));
@@ -226,27 +230,30 @@ public:
         }
     }
 
-    void addDataInput(BaseDataContainer * l) override {
+    void addInput(BaseConnectable * c) override {
+        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        if (l == NULL) return;
+
         if (SofaParamsWrapper * sofa = dynamic_cast<SofaParamsWrapper*>(l)) {
-            delDataInput();
+            delInput();
             m_sofa_data->setParent(sofa->getData());
         } else if (l->getTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
-            delDataInput();
+            delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyWrapper(this,l));
             m_link_in_assist->update();
         } else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
-            delDataInput();
+            delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
             m_link_in_assist->update();
         }
     }
 
-    void delDataInput(BaseDataContainer * = NULL) override {
+    void delInput(BaseConnectable * = NULL) override {
         m_sofa_data->parentData.unSet();
         if (m_link_in_assist) m_link_in_assist = NULL;
     }
 
-    void delDataOutput(BaseDataContainer * l = NULL) override {
+    void delOutput(BaseConnectable * l = NULL) override {
         m_link_out_assist.erase(l);
     }
 
@@ -261,16 +268,6 @@ public:
         }
     }
 
-    void getDataInputs(std::vector<core::BaseDataContainer *> & c) const override {
-        if (getInLinked()) c.push_back(getInLinked());
-    }
-
-    void getDataOutputs(std::vector<core::BaseDataContainer *> & c) const override {
-        for (auto it=m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
-            c.push_back(it->first);
-        }
-    }
-
     bool hasInput() const override { return getInLinked(); }
 
     bool hasOutput() const override { return ! m_link_out_assist.empty(); }
@@ -279,10 +276,10 @@ public:
         BaseDataContainer * data = dynamic_cast<BaseDataContainer * >(l);
         if (data == NULL) return;
 
-        if (data == getInLinked()) delDataInput(data);
+        if (data == getInLinked()) delInput(data);
         else {
             auto it = m_link_out_assist.find(data);
-            if (it!=m_link_out_assist.cend()) delDataOutput(data);
+            if (it!=m_link_out_assist.cend()) delOutput(data);
         }
     }
 
@@ -391,7 +388,7 @@ private:
     core::LocalTask m_task_update;
 
     BaseAssistSofaInput::SPtr m_link_in_assist;
-    std::map<BaseDataContainer*,BaseAssistSofaOutput::SPtr> m_link_out_assist;
+    std::map<BaseConnectable*,BaseAssistSofaOutput::SPtr> m_link_out_assist;
 };
 
 
