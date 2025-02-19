@@ -67,7 +67,7 @@ core::BaseNode::SPtr SofaEntry::create() {
     arg.setAttribute("type",_className);
     arg.setAttribute("template",_templateName);
     if (arg.getAttributeMap().find("name") == arg.getAttributeMap().cend()) {
-        arg.setAttribute("name", _className + std::to_string(assist::core::BaseNode::getNbCreatedNodes()));
+        arg.setAttribute("name", _className);
     }
 
     sofa::core::objectmodel::BaseContext * ctx = NULL;//sofa::core::objectmodel::BaseContext::getDefault();
