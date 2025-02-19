@@ -11,7 +11,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaObject : public core::BaseNode, public sofa::core::objectmodel::DDGNode {
+class SofaObject : public core::TaskNode, public sofa::core::objectmodel::DDGNode {
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_sofa_reference;
     sofa::core::objectmodel::BaseObject* m_sofa_pointer;
@@ -21,7 +21,7 @@ public:
     typedef std::weak_ptr<SofaObject> WPtr;
 
     SofaObject(sofa::core::objectmodel::BaseObject * obj)
-    : BaseNode()
+    : TaskNode()
 //    , d_sofa_object(initLink(&d_sofa_object,"root","root of sofa"), this)
     , m_deleting(false)
     , m_shared_loaded(NULL) {
@@ -295,7 +295,7 @@ public:
 //    }
 
     const std::type_info& getTypeInfo() const override {
-        return typeid(*this);
+        return typeid(*getSofaObject());
     }
 
     void load_object(core::helper::TreeElement::SPtr node) override {

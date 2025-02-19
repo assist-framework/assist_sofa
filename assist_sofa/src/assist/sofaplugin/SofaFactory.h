@@ -67,10 +67,6 @@ public:
         return core::FactoryIterator::SPtr(new SofaFactoryIterator(m_entries));
     }
 
-    virtual bool hasTask() const override { return true; }
-
-    virtual bool hasData() const override { return false; }
-
     void update_sofa_entries() const {
         std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> sofa_entries;
         sofa::core::ObjectFactory::getInstance()->getAllEntries(sofa_entries);

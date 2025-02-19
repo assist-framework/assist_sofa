@@ -7,7 +7,6 @@
 
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/Context.h>
-#include <assist/core/factory/TaskFactory.h>
 
 #include <assist/sofaplugin/SofaSimulation.h>
 #include <assist/sofaplugin/SofaObject.h>
