@@ -17,7 +17,7 @@
 namespace assist::sofaplugin {
 
 
-class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public core::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public core::LocalTask::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;

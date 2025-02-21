@@ -16,10 +16,9 @@ public:
     typedef std::shared_ptr<SofaNodeRefGui> SPtr;
     typedef std::weak_ptr<SofaNodeRefGui> WPtr;
 
-    SofaNodeRefGui(sofa::simulation::Node * node, sofaplugin::AssistSofaOwner * owner)
+    SofaNodeRefGui(sofa::simulation::Node * node)
     : m_ID(this)
     , m_node(node)
-    , m_owner(owner)
     , m_expanded(false)
     {}
 
@@ -164,7 +163,8 @@ public:
 
         // Vec2d size = getSize();
 
-        ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(30,0,0,255));
+        Vec4f c(1.0,0.3,0.0,1.0);// = fw->getColor(getId());
+        ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
 
         ed::BeginNode(m_ID);
@@ -247,7 +247,6 @@ public:
 private:
     ed::NodeId m_ID;
     sofa::simulation::Node * m_node;
-    sofaplugin::AssistSofaOwner * m_owner;
     bool m_expanded;
     std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
     std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
@@ -255,7 +254,7 @@ private:
     SofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
         auto it = m_sofa_object.find(obj.get());
         if (it == m_sofa_object.cend()) {
-            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get(),m_owner));
+            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));
             m_sofa_object[obj.get()] = gui;
             return gui;
         }
@@ -265,7 +264,7 @@ private:
     SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {
         auto it = m_sofa_nodes.find(obj.get());
         if (it == m_sofa_nodes.cend()) {
-            std::shared_ptr<SofaNodeRefGui> gui(new SofaNodeRefGui(obj.get(),m_owner));
+            std::shared_ptr<SofaNodeRefGui> gui(new SofaNodeRefGui(obj.get()));
             m_sofa_nodes[obj.get()] = gui;
             return gui;
         }

@@ -36,7 +36,7 @@ public:
 };
 
 
-class SofaRoot : public core::TaskNode, public BaseDataSofaContext, public sofa::simulation::MutationListener, public AssistSofaOwner {
+class SofaRoot : public core::BaseNode, public virtual core::LocalTask::TaskContainer, public sofa::simulation::MutationListener {
 public:
 
     typedef std::shared_ptr<SofaRoot> SPtr;
@@ -89,15 +89,17 @@ public:
     Params<core::Filename> d_filename;
     Params<std::vector<std::string> > d_sofa_path;
     Params<double > d_dt;
-    Params<SofaRootAccessor> d_accessor;
+    DataOut<SofaRootAccessor > d_accessor;
+    SignalIn<TaskEvent_Any> d_signal;
     SignalOut<SofaVisitorEvent> d_visitor;
 
     SofaRoot()
     : d_filename(initParams(&d_filename,"filename","filename to scn sofa"))
     , d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
     , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
-    , d_accessor(initParams(&d_accessor,SofaRootAccessor(this), "root","Root accessor"))
-    , d_visitor(d_accessor.initSignal(&d_visitor,"sofa_visitor","Signal Visitor"))
+    , d_accessor(initDataOut(&d_accessor,SofaRootAccessor(this), "root","Override dt in sofa"))
+    , d_signal(initSignal(&d_signal, "step","Root accessor"))
+    , d_visitor(initSignal(&d_visitor,"sofa_visitor","Signal Visitor"))
     , m_loaded(NULL) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         m_node = sofa::simulation::Node::SPtr(new AssistNode(this));
@@ -142,6 +144,15 @@ public:
         // }
     }
 
+    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
+        return core::InitSignalIn(name,help,this);
+    }
+
+    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
+        return core::InitSignalOut(name,help,this);
+    }
+
+    const std::string & getName() const override { return d_name.getValue(); }
 
     void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
         // auto sofa = getAssistNode(child);
@@ -163,17 +174,15 @@ public:
         // if (obj) obj->setAssistContext(NULL);
     }
 
-    size_t getSofaId() const override {
-        return getId();
-    }
+//    size_t getSofaId() const override {
+//        return getId();
+//    }
 
-    sofa::simulation::Node * getRoot() const override { return m_node.get(); }
+    sofa::simulation::Node * getRoot() const { return m_node.get(); }
 
     void setAssistContext(BaseDataSofaContext*) {
         std::cerr << "You cannot set a partent context to sofa root" << std::endl;
     }
-
-
 
     core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
         if (auto l = getParam(name).lock()) return l.get();
@@ -253,7 +262,7 @@ public:
         core::Context::getRootContext()->load_treeElement(c);
     }
 
-    sofa::simulation::Node * getSofaObject() const override { return m_node.get(); }
+    sofa::simulation::Node * getSofaObject() const { return m_node.get(); }
 
     core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) {
         if (m_loaded == NULL) return NULL;

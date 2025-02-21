@@ -215,7 +215,7 @@ public:
     }
 
     void draw(NodeView * fw) {
-        Vec4f c = fw->getColor(getId());
+        Vec4f c(1.0,0.3,0.0,1.0);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, c[3]);
 
@@ -566,7 +566,7 @@ public:
 
         auto it = m_sofa_object.find(obj.get());
         if (it == m_sofa_object.cend()) {
-            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get(),node.get()));
+            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));
             m_sofa_object[obj.get()] = gui;
             return gui;
         }
@@ -579,7 +579,7 @@ public:
 
         auto it = m_sofa_nodes.find(obj.get());
         if (it == m_sofa_nodes.cend()) {
-            std::shared_ptr<SofaNodeRefGui> gui(new SofaNodeRefGui(obj.get(),node.get()));
+            std::shared_ptr<SofaNodeRefGui> gui(new SofaNodeRefGui(obj.get()));
             m_sofa_nodes[obj.get()] = gui;
             return gui;
         }

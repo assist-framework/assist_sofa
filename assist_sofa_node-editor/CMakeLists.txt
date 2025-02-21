@@ -29,7 +29,6 @@ target_link_libraries(${PROJECT_NAME}
 )
 
 assist_create_autoload(${PROJECT_NAME}
-    assist_gl
     assist_sofa
     assist_node-editor
 )

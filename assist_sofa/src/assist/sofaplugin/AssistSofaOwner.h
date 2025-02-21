@@ -5,34 +5,48 @@
 
 namespace assist::sofaplugin {
 
-class AssistSofaOwner {
+class AssistSofaOwner : public core::InternalDataContainer::InternalData {
 public:
 
-    bool is_exported(sofa::core::objectmodel::BaseData* d) {
-        return m_exported_data.find(d) != m_exported_data.cend();
+    typedef std::shared_ptr<AssistSofaOwner> SPtr;
+
+    static AssistSofaOwner::SPtr getContext() {
+        return core::Context::getRootContext()->internalData().get_or_create<AssistSofaOwner>();
     }
 
-    SofaParamsWrapper::SPtr export_wrapper(sofa::core::objectmodel::BaseData* d) {
-        auto it = m_exported_data.find(d);
-        if (it == m_exported_data.cend()) {
+    static bool is_exported(sofa::core::objectmodel::BaseData* d) {
+        auto c = getContext();
+        return c->m_exported_data.find(d) != c->m_exported_data.cend();
+    }
+
+    static SofaParamsWrapper::SPtr export_wrapper(sofa::core::objectmodel::BaseData* d) {
+        auto c = getContext();
+
+        auto it = c->m_exported_data.find(d);
+        if (it == c->m_exported_data.cend()) {
             auto res = sofaplugin::SofaParamsWrapper::SPtr(new sofaplugin::SofaParamsWrapper(d));
-            m_exported_data[d] = res;
+            c->m_exported_data[d] = res;
             return res;
         }
         return it->second;
     }
 
-    void delete_wrapper(sofa::core::objectmodel::BaseData* d) {
-        m_exported_data.erase(d);
+    static void delete_wrapper(sofa::core::objectmodel::BaseData* d) {
+        auto c = getContext();
+        c->m_exported_data.erase(d);
     }
 
-    SofaParamsWrapper::WPtr getWrapper(sofa::core::objectmodel::BaseData* d) {
-        auto it = m_exported_data.find(d);
-        if (it == m_exported_data.cend()) return SofaParamsWrapper::WPtr();
+    static SofaParamsWrapper::WPtr getWrapper(sofa::core::objectmodel::BaseData* d) {
+        auto c = getContext();
+        auto it = c->m_exported_data.find(d);
+        if (it == c->m_exported_data.cend()) return SofaParamsWrapper::WPtr();
         return it->second;
     }
 
-    const std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> & getWrapperMap() { return m_exported_data; }
+    static const std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> & getWrapperMap() {
+        auto c = getContext();
+        return c->m_exported_data;
+    }
 
 private:
     std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> m_exported_data;
