@@ -26,7 +26,7 @@ public:
 
     Data<bool> p_expanded;
 
-    core::BaseNode::WPtr getNode() override { return m_node; }
+    core::BaseNode::WPtr getNode() { return m_node; }
 
     std::string getInternalDataName() { return std::string("GroupNodeGui"); }
 
