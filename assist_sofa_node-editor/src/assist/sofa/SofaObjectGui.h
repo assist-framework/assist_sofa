@@ -16,9 +16,29 @@ public:
 
     virtual ~SofaObjectGui() { }
 
-    void drawHeader(NodeView * fw) override;
+    void drawHeader(NodeView * fw);
 
-    void drawPins(NodeView * fw) override;
+    void drawPins(NodeView * fw);
+
+    void drawTreeMenu(NodeView * fw) {
+
+    }
+
+    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) {
+
+    }
+
+    const std::string &getName() {
+        return m_node.lock()->getName();
+    }
+
+    void deleteNode() {
+
+    }
+
+    core::BaseNode::SPtr duplicate(NodeView * ) {}
+
+    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) {}
 
     void draw(NodeView * fw) override;
 
@@ -61,6 +81,9 @@ protected:
     : m_node(node)
     , m_task_hovered(NULL)
     , m_resize(this) {}
+
+
+    Vec4f getColor(NodeView * fw);
 
 };
 

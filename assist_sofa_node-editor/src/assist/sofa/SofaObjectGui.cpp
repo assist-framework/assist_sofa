@@ -398,11 +398,23 @@ void SofaObjectGui::draw_resize(NodeView * fw) {
     //    m_size = m_node->d_size.getValue();
 }
 
+Vec4f SofaObjectGui::getColor(NodeView * fw) {
+    if (getId() == fw->getGroupingGroup()) return Vec4f(0,255,0,255);
+
+    // if (!getTag().empty()) {
+    //     auto node_editor = core::Context::getRootContext()->internalData().get_or_create<NodeEditor>();
+    //     auto it = node_editor->getTagColors().find(getTag());
+    //     if (it!=node_editor->getTagColors().cend()) return it->second;
+    // }
+
+    return fw->get_task_color();
+}
+
 void SofaObjectGui::draw(NodeView * fw) {
     ContextParam & node_param = m_params[fw->getContextId()];
 
     //    auto alpha = fw->p_alpha.getValue();
-    Vec4f c = fw->getColor(getId());
+    Vec4f c = getColor(fw);
 
     ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
     ImGui::PushStyleVar(ImGuiStyleVar_Alpha, c[3]);

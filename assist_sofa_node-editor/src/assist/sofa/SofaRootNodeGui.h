@@ -214,6 +214,26 @@ public:
         else fw->try_group_or_ungroup(getId());
     }
 
+    void drawTreeMenu(NodeView * fw) {
+
+    }
+
+    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) {
+
+    }
+
+    const std::string &getName() {
+        return m_node.lock()->getName();
+    }
+
+    void deleteNode() {
+
+    }
+
+    core::BaseNode::SPtr duplicate(NodeView * ) {}
+
+    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) {}
+
     void draw(NodeView * fw) {
         Vec4f c(1.0,0.3,0.0,1.0);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
@@ -424,7 +444,7 @@ public:
     //     }
     // }
 
-    void drawPins(NodeView * fw) override {
+    void drawPins(NodeView * fw) {
         ContextParam & node_param = m_params[fw->getContextId()];
 
         std::vector<LinkGui*> c;
