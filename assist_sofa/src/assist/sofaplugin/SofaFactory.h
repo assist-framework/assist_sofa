@@ -90,53 +90,53 @@ public:
 
     static SofaFactory * getInstance();
 
-    /**
-     * @brief Creates an Assist object from a given SOFA object.
-     *
-     * This function checks if an Assist type is associated with the provided
-     * SOFA type (BaseObject). If an associated type exists, it creates the
-     * corresponding Assist object, which may have specific signals or behaviors
-     * based on the type of the SOFA object. If no associated type is found,
-     * a default SofaObject is created.
-     *
-     * @param sofaObject A smart pointer to the SOFA object of type BaseObject.
-     * @return A shared pointer to the corresponding Assist object or default SofaObject.
-     */
-    std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject::SPtr sofaObject);
+    // /**
+    //  * @brief Creates an Assist object from a given SOFA object.
+    //  *
+    //  * This function checks if an Assist type is associated with the provided
+    //  * SOFA type (BaseObject). If an associated type exists, it creates the
+    //  * corresponding Assist object, which may have specific signals or behaviors
+    //  * based on the type of the SOFA object. If no associated type is found,
+    //  * a default SofaObject is created.
+    //  *
+    //  * @param sofaObject A smart pointer to the SOFA object of type BaseObject.
+    //  * @return A shared pointer to the corresponding Assist object or default SofaObject.
+    //  */
+    // std::shared_ptr<SofaObject> createSofaObject(sofa::core::objectmodel::BaseObject::SPtr sofaObject);
 
 
-    /**
-     * @brief Creates an Assist node from a given SOFA node.
-     *
-     * This function checks if an Assist type is associated with the provided
-     * SOFA type (Node). If an associated type exists, it creates the
-     * corresponding Assist node, which may have specific signals or behaviors
-     * depending on the type of the SOFA node. If no associated type is found,
-     * a default SofaNode is created.
-     *
-     * @param sofaNode A smart pointer to the SOFA node of type Node.
-     * @return A shared pointer to the corresponding Assist node or default SofaNode.
-     */
-    std::shared_ptr<SofaNode> createSofaNode(sofa::simulation::Node::SPtr sofaNode);
+    // /**
+    //  * @brief Creates an Assist node from a given SOFA node.
+    //  *
+    //  * This function checks if an Assist type is associated with the provided
+    //  * SOFA type (Node). If an associated type exists, it creates the
+    //  * corresponding Assist node, which may have specific signals or behaviors
+    //  * depending on the type of the SOFA node. If no associated type is found,
+    //  * a default SofaNode is created.
+    //  *
+    //  * @param sofaNode A smart pointer to the SOFA node of type Node.
+    //  * @return A shared pointer to the corresponding Assist node or default SofaNode.
+    //  */
+    // std::shared_ptr<SofaNode> createSofaNode(sofa::simulation::Node::SPtr sofaNode);
 
     class RegisterClass {
     public:
 
-        template<class SOFA_T,class ASSIST_T>
-        static std::shared_ptr<SofaObject> create_sofa_factory(sofa::core::objectmodel::BaseObject* sofa) {
-            SOFA_T* sofa_t = dynamic_cast<SOFA_T*>(sofa);
-            if (sofa_t==NULL) return NULL;
-            return std::shared_ptr<ASSIST_T>(new ASSIST_T(sofa_t));
-        }
+        // template<class SOFA_T,class ASSIST_T>
+        // static std::shared_ptr<SofaObject> create_sofa_factory(sofa::core::objectmodel::BaseObject* sofa) {
+        //     SOFA_T* sofa_t = dynamic_cast<SOFA_T*>(sofa);
+        //     if (sofa_t==NULL) return NULL;
+        //     return std::shared_ptr<ASSIST_T>(new ASSIST_T(sofa_t));
+        // }
 
-        template<class SOFA_T,class ASSIST_T>
-        RegisterClass add_sofa() {
-            getInstance()->m_sofaobject_factory[&typeid(SOFA_T)] = &RegisterClass::create_sofa_factory<SOFA_T,ASSIST_T>;
-            return RegisterClass();
-        }
+        // template<class SOFA_T,class ASSIST_T>
+        // RegisterClass add_sofa() {
+        //     getInstance()->m_sofaobject_factory[&typeid(SOFA_T)] = &RegisterClass::create_sofa_factory<SOFA_T,ASSIST_T>;
+        //     return RegisterClass();
+        // }
 
         template<class ASSIST_T>
-        RegisterClass add_task(const char * d) {
+        RegisterClass add_sofa(const char * d) {
             core::ClassEntry::SPtr entry(new core::NodeClassEntry<ASSIST_T>(d));
             getInstance()->m_assist_entries.push_back(entry);
             return *this;
@@ -159,7 +159,7 @@ private:
     mutable std::vector<core::ClassEntry::SPtr> m_entries;
 
     //factory to create specific SofaObjects (assist) from a Sofa (Base) Object
-    std::map<const std::type_info *,CreateFunc> m_sofaobject_factory;
+    // std::map<const std::type_info *,CreateFunc> m_sofaobject_factory;
     std::vector<core::ClassEntry::SPtr> m_assist_entries;
 
 
