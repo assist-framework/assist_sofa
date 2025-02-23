@@ -4,7 +4,6 @@
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/NodeView.h>
 #include <assist/visual/drawing/BaseNodeGui.h>
-#include <assist/visual/WidgetNodeConfig.h>
 #include <assist/sofa/SofaObjectRefGui.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaWrapperGui.h>
@@ -61,7 +60,7 @@ public:
             ImGui::Text("%s",m_node.lock()->getName().c_str());
             ImGui::Separator();
 
-            ActionMenuFactory::draw_as_tree(m_node);
+            // ActionMenuFactory::draw_as_tree(m_node);
 
             ImGui::EndPopup();
         }
@@ -98,11 +97,11 @@ public:
     }
 
     void doubleClickAction(NodeView * /*fw*/) {
-        //    if (isExpanded()) group();
-        //    else expand();
-        auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-        BaseWidget::SPtr widget(new WidgetNodeConfig(getNode()));
-        backend->getActiveWindow()->addPopupWidget(widget,getNode().lock()->getName());
+       if (isExpanded()) group();
+       else expand();
+        // auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
+        // BaseWidget::SPtr widget(new WidgetNodeConfig(getNode()));
+        // backend->getActiveWindow()->addPopupWidget(widget,getNode().lock()->getName());
     }
 
     void resizeAction(NodeView * /*fw*/) {

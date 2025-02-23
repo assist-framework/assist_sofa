@@ -234,6 +234,8 @@ public:
 
     void doubleClickAction(NodeView * /*fw*/) {}
 
+    void drawTreeMenu(NodeView * fw) {}
+
     std::string getInternalDataName() { return std::string("SofaNodeRef"); }
 
     inline ed::NodeId getId() const { return m_ID; }

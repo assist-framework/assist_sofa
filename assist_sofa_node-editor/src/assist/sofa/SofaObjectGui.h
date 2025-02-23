@@ -66,7 +66,7 @@ public:
 
     void renderWidget(int , NodeView * ) override;
 
-    void save_pin_export(core::helper::TreeElement::SPtr e);
+    // void save_pin_export(core::helper::TreeElement::SPtr e);
 
 private:
     sofaplugin::SofaObject::WPtr m_node;

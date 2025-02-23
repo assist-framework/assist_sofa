@@ -1,197 +1,196 @@
-#pragma once
+// #pragma once
 
-#include <assist/visual/widget/WidgetData.h>
-#include <assist/core/model/nodes/DataNode.h>
-#include <assist/sofaplugin/SofaObject.h>
-#include <assist/core/model/links/Params.h>
-#include <imgui_internal.h>
-#include <assist/visual/ActionMenuNodeFactory.h>
-#include <assist/visual/widget/WidgetFactory.h>
+// #include <assist/visual/widget/WidgetData.h>
+// #include <assist/core/model/nodes/DataNode.h>
+// #include <assist/sofaplugin/SofaObject.h>
+// #include <assist/core/model/links/Params.h>
+// #include <imgui_internal.h>
+// #include <assist/visual/widget/WidgetFactory.h>
 
-namespace assist::sofaplugin {
+// namespace assist::sofaplugin {
 
-class SofaParamExporterMenu : public visual::ActionMenuNodeDrawer {
-public:
-//    /// This is a generic class from which inherits all classes that own data (params, datanode,...)
-//    /// This is essentially to get a common parent type in order to create component from the factory
-//    class SofaDataContainer : public assist::core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
-//    public:
+// class SofaParamExporterMenu : public visual::ActionMenuNodeDrawer {
+// public:
+// //    /// This is a generic class from which inherits all classes that own data (params, datanode,...)
+// //    /// This is essentially to get a common parent type in order to create component from the factory
+// //    class SofaDataContainer : public assist::core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
+// //    public:
 
-//        SofaDataContainer(sofa::core::objectmodel::BaseData * d)
-//        : m_modifs(0)
-//        , m_data(d)
-//        , m_internalData(this) {
-//            m_data->addOutput(this);
-//        }
+// //        SofaDataContainer(sofa::core::objectmodel::BaseData * d)
+// //        : m_modifs(0)
+// //        , m_data(d)
+// //        , m_internalData(this) {
+// //            m_data->addOutput(this);
+// //        }
 
-//        virtual ~SofaDataContainer() {
-//            m_data->delOutput(this);
-//        }
+// //        virtual ~SofaDataContainer() {
+// //            m_data->delOutput(this);
+// //        }
 
-//        void update() override { m_modifs++; }
+// //        void update() override { m_modifs++; }
 
-//        void notifyEndEdit() override { m_modifs++; }
+// //        void notifyEndEdit() override { m_modifs++; }
 
-//        const std::string & getName() const override  { return m_data->getName(); }
+// //        const std::string & getName() const override  { return m_data->getName(); }
 
-//        std::string getValueString() const override { return m_data->getValueString(); }
+// //        std::string getValueString() const override { return m_data->getValueString(); }
 
-//        void setValueString(const char * str) override { m_data->read(str); }
+// //        void setValueString(const char * str) override { m_data->read(str); }
 
-//        const void * getValueVoid() const override { return m_data->getValueVoidPtr(); }
+// //        const void * getValueVoid() const override { return m_data->getValueVoidPtr(); }
 
-//        void * beginEditVoid() override { return m_data->beginEditVoidPtr(); }
+// //        void * beginEditVoid() override { return m_data->beginEditVoidPtr(); }
 
-//        long getNbModification() const override { return m_modifs; }
+// //        long getNbModification() const override { return m_modifs; }
 
-//        void endEdit() override { m_data->endEditVoidPtr(); }
+// //        void endEdit() override { m_data->endEditVoidPtr(); }
 
-//        const std::type_info& getTypeInfo() const override { return *(m_data->getValueTypeInfo()->type_info()); }
+// //        const std::type_info& getTypeInfo() const override { return *(m_data->getValueTypeInfo()->type_info()); }
 
-//        core::InternalDataContainer & internalData() override { return m_internalData; }
+// //        core::InternalDataContainer & internalData() override { return m_internalData; }
 
-//        sofa::core::objectmodel::BaseData * getSofaData() { return m_data; }
+// //        sofa::core::objectmodel::BaseData * getSofaData() { return m_data; }
 
-//        const std::string & getHelp() const override { return m_data->getHelp(); }
+// //        const std::string & getHelp() const override { return m_data->getHelp(); }
 
-//    private:
-//        long m_modifs;
-//        sofa::core::objectmodel::BaseData * m_data;
-//        core::InternalDataContainer m_internalData;
-//    };
+// //    private:
+// //        long m_modifs;
+// //        sofa::core::objectmodel::BaseData * m_data;
+// //        core::InternalDataContainer m_internalData;
+// //    };
 
-//    class SofaDataElement : public visual::BaseWidgetData {
-//    public:
+// //    class SofaDataElement : public visual::BaseWidgetData {
+// //    public:
 
-//        SofaDataElement(sofa::core::objectmodel::BaseData * t)
-//        : m_data(t) {
-//            m_data_container = std::shared_ptr<SofaDataContainer>(new SofaDataContainer(t));
-//            m_widget = visual::WidgetFactory::getFactory()->create(m_data_container);
-//        }
+// //        SofaDataElement(sofa::core::objectmodel::BaseData * t)
+// //        : m_data(t) {
+// //            m_data_container = std::shared_ptr<SofaDataContainer>(new SofaDataContainer(t));
+// //            m_widget = visual::WidgetFactory::getFactory()->create(m_data_container);
+// //        }
 
-//        bool isValid() override { return m_widget!=NULL; }
+// //        bool isValid() override { return m_widget!=NULL; }
 
-//        std::string getPathName() const { return m_data->getOwner()->getName() + "::" + m_data->getName(); }
+// //        std::string getPathName() const { return m_data->getOwner()->getName() + "::" + m_data->getName(); }
 
-//        void draw(float w,float h) override { m_widget->draw_widget(w,h); }
+// //        void draw(float w,float h) override { m_widget->draw_widget(w,h); }
 
-//    private:
-//        std::shared_ptr<SofaDataContainer> m_data_container;
-//        sofa::core::objectmodel::BaseData * m_data;
-//        visual::BaseWidgetData::SPtr m_widget;
-//    };
+// //    private:
+// //        std::shared_ptr<SofaDataContainer> m_data_container;
+// //        sofa::core::objectmodel::BaseData * m_data;
+// //        visual::BaseWidgetData::SPtr m_widget;
+// //    };
 
-//    class SofaLinkElement : public visual::BaseWidgetData {
-//    public:
+// //    class SofaLinkElement : public visual::BaseWidgetData {
+// //    public:
 
-//        SofaLinkElement(sofa::core::objectmodel::BaseLink * t)
-//        : m_sofa_link(t) {}
+// //        SofaLinkElement(sofa::core::objectmodel::BaseLink * t)
+// //        : m_sofa_link(t) {}
 
-//        bool isValid() override { return m_sofa_link!=NULL; }
+// //        bool isValid() override { return m_sofa_link!=NULL; }
 
-//        std::string getPathName() const { return m_sofa_link->getOwner()->getName() + "::" + m_sofa_link->getName(); }
+// //        std::string getPathName() const { return m_sofa_link->getOwner()->getName() + "::" + m_sofa_link->getName(); }
 
-//        void draw(float ,float ) override {
-//            char * inputChar;
-//            int inputSize = std::max(500,(int) (m_sofa_link->getValueString().size())*2);
-//            inputChar = new char[inputSize];
+// //        void draw(float ,float ) override {
+// //            char * inputChar;
+// //            int inputSize = std::max(500,(int) (m_sofa_link->getValueString().size())*2);
+// //            inputChar = new char[inputSize];
 
-//            if (m_sofa_link->getSize()==0) strcpy(inputChar,"Not connected");
-//            else strcpy(inputChar,m_sofa_link->getLinkedPath().c_str());
+// //            if (m_sofa_link->getSize()==0) strcpy(inputChar,"Not connected");
+// //            else strcpy(inputChar,m_sofa_link->getLinkedPath().c_str());
 
-//            if(ImGui::InputText("##SofaInputText",inputChar,inputSize,ImGuiInputTextFlags_EnterReturnsTrue))
-//            {
-//                m_sofa_link->read(std::string(inputChar));
-//            }
-//        }
+// //            if(ImGui::InputText("##SofaInputText",inputChar,inputSize,ImGuiInputTextFlags_EnterReturnsTrue))
+// //            {
+// //                m_sofa_link->read(std::string(inputChar));
+// //            }
+// //        }
 
-//    private:
-//        sofa::core::objectmodel::BaseLink * m_sofa_link;
-//    };
+// //    private:
+// //        sofa::core::objectmodel::BaseLink * m_sofa_link;
+// //    };
 
-    bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
+//     bool accept(core::BaseNode::SPtr node) override { return std::dynamic_pointer_cast<SofaObject>(node)!=NULL; }
 
-    void draw_tree(core::BaseNode::SPtr node) override {
-        SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
+//     void draw_tree(core::BaseNode::SPtr node) override {
+//         SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(node);
 
-        if (ImGui::BeginMenu("Sofa")) {
-//            if (ImGui::BeginMenu("Links")) {
-//                for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
-//                    sofa::core::objectmodel::BaseData * sofa_data = *it;
-//                    std::string dataName = sofa_data->getName();
-////                    if (dataName=="name") continue;
-//    //                bool param = object->containsParams(dataName);
-//                    bool dataout = sofa->containsDataout(dataName);
-//                    bool linkin = sofa->containsLinkin(dataName);
+//         if (ImGui::BeginMenu("Sofa")) {
+// //            if (ImGui::BeginMenu("Links")) {
+// //                for (auto it=sofa->getSofaObject()->getDataFields().cbegin();it!=sofa->getSofaObject()->getDataFields().cend();it++) {
+// //                    sofa::core::objectmodel::BaseData * sofa_data = *it;
+// //                    std::string dataName = sofa_data->getName();
+// ////                    if (dataName=="name") continue;
+// //    //                bool param = object->containsParams(dataName);
+// //                    bool dataout = sofa->containsDataout(dataName);
+// //                    bool linkin = sofa->containsLinkin(dataName);
 
-////                    ImGui::PushID(this);
-//    //                std::stringstream os_param;
-//                    std::stringstream os_dataout;
-//                    std::stringstream os_datain;
+// ////                    ImGui::PushID(this);
+// //    //                std::stringstream os_param;
+// //                    std::stringstream os_dataout;
+// //                    std::stringstream os_datain;
 
-//    //                os_param << "##param" << sofa_data->getName();
-//                    os_dataout << "##dataout" << sofa_data->getName();
-//                    os_datain << "##datain" << sofa_data->getName();
+// //    //                os_param << "##param" << sofa_data->getName();
+// //                    os_dataout << "##dataout" << sofa_data->getName();
+// //                    os_datain << "##datain" << sofa_data->getName();
 
-//    //                if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
-//    //                    if (param) object->addParams(dataName);
-//    //                    else object->delParams(dataName);
-//    //                }
-//    //                ImGui::SameLine();
-//                    if (ImGui::Checkbox(os_datain.str().c_str(),&linkin)) {
-//                        if (linkin) sofa->addLinkin(dataName);
-//                        else sofa->delLinkin(dataName);
-//                    }
-//                    ImGui::SameLine();
-//                    if (ImGui::Checkbox(os_dataout.str().c_str(),&dataout)) {
-//                        if (dataout) sofa->addDataout(dataName);
-//                        else sofa->delDataout(dataName);
-//                    }
+// //    //                if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
+// //    //                    if (param) object->addParams(dataName);
+// //    //                    else object->delParams(dataName);
+// //    //                }
+// //    //                ImGui::SameLine();
+// //                    if (ImGui::Checkbox(os_datain.str().c_str(),&linkin)) {
+// //                        if (linkin) sofa->addLinkin(dataName);
+// //                        else sofa->delLinkin(dataName);
+// //                    }
+// //                    ImGui::SameLine();
+// //                    if (ImGui::Checkbox(os_dataout.str().c_str(),&dataout)) {
+// //                        if (dataout) sofa->addDataout(dataName);
+// //                        else sofa->delDataout(dataName);
+// //                    }
 
-//                    ImGui::SameLine();
-//                    if (ImGui::Selectable(dataName.c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-//                        res = visual::BaseWidgetData::SPtr(new SofaDataElement(sofa_data));
-//                    }
-////                    ImGui::PopID();
-//                }
-//                ImGui::EndMenu();
-//            }
+// //                    ImGui::SameLine();
+// //                    if (ImGui::Selectable(dataName.c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+// //                        res = visual::BaseWidgetData::SPtr(new SofaDataElement(sofa_data));
+// //                    }
+// ////                    ImGui::PopID();
+// //                }
+// //                ImGui::EndMenu();
+// //            }
 
-            if (ImGui::BeginMenu("Links")) {
-                for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
-                    auto link = *it;
+//             if (ImGui::BeginMenu("Links")) {
+//                 for (auto it=sofa->getSofaObject()->getLinks().cbegin();it!=sofa->getSofaObject()->getLinks().cend();it++) {
+//                     auto link = *it;
 
-//                    sofa::core::objectmodel::BaseLink * sofa_link = *it;
-//                    std::string dataName = sofa_link->getName();
+// //                    sofa::core::objectmodel::BaseLink * sofa_link = *it;
+// //                    std::string dataName = sofa_link->getName();
 
-                    ImGui::Text("%s:%s",link->getName().c_str(), link->getPath().c_str());
-//                    bool param = sofa->containsLink(dataName);
+//                     ImGui::Text("%s:%s",link->getName().c_str(), link->getPath().c_str());
+// //                    bool param = sofa->containsLink(dataName);
 
-//                    ImGui::PushID(this);
-//                    std::stringstream os_param;
+// //                    ImGui::PushID(this);
+// //                    std::stringstream os_param;
 
-//                    os_param << "##link" << sofa_link->getName();
+// //                    os_param << "##link" << sofa_link->getName();
 
-//                    if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
-//                        if (param) sofa->addLink(dataName);
-//                        else sofa->delLink(dataName);
-//                    }
+// //                    if (ImGui::Checkbox(os_param.str().c_str(),&param)) {
+// //                        if (param) sofa->addLink(dataName);
+// //                        else sofa->delLink(dataName);
+// //                    }
 
-//                    ImGui::SameLine();
-//                    if (ImGui::Selectable(link->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-//                        res = visual::BaseWidgetData::SPtr(new SofaLinkElement(link));
-//                    }
-//                    ImGui::PopID();
-                }
-                ImGui::EndMenu();
-            }
+// //                    ImGui::SameLine();
+// //                    if (ImGui::Selectable(link->getName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
+// //                        res = visual::BaseWidgetData::SPtr(new SofaLinkElement(link));
+// //                    }
+// //                    ImGui::PopID();
+//                 }
+//                 ImGui::EndMenu();
+//             }
 
-            ImGui::EndMenu();
-        }
-    }
+//             ImGui::EndMenu();
+//         }
+//     }
 
-};
+// };
 
-}
+// }
 
 

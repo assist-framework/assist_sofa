@@ -11,7 +11,6 @@
 #include <assist/gl/interaction/InteractionFactory.h>
 #include <assist/sofa/gl/SofaObjectDrawer.h>
 #include <assist/sofaplugin/SofaAnimate.h>
-#include <assist/visual/ActionMenuNodeFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -172,7 +171,7 @@ public:
 
         SofaObject::SPtr sofa = m_clicked.lock();
         if (sofa!=NULL && m_menu_displayed && ImGui::BeginPopup("AddWidgetSofa")) {
-            visual::ActionMenuFactory::draw_as_tree(sofa);
+            // visual::ActionMenuFactory::draw_as_tree(sofa);
             ImGui::EndPopup();
         } else m_menu_displayed = false;
     }

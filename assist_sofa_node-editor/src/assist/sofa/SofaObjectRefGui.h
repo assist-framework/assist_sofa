@@ -4,7 +4,6 @@
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/drawing/NodeTaskGui.h>
 #include <assist/visual/NodeView.h>
-#include <assist/visual/WidgetNodeConfig.h>
 #include <assist/sofaplugin/AssistSofaOwner.h>
 #include <assist/sofa/SofaWrapperGui.h>
 
@@ -47,6 +46,8 @@ public:
             ImGui::EndPopup();
         }
     }
+
+    void drawTreeMenu(NodeView * fw) {}
 
     void doubleClickAction(NodeView * /*fw*/) {
         class SofaWidget : public visual::BaseWidget {
