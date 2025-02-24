@@ -4,13 +4,14 @@
 #include <sofa/defaulttype/RigidTypes.h>
 #include <sofa/type/vector.h>
 #include <assist/sofaplugin/SofaFactory.h>
+#include <assist/core/ObjectFactory.h>
 
 namespace assist::sofaplugin {
 
 typedef sofa::defaulttype::RigidDeriv<3,double> RigidDeriv3d;
 typedef sofa::defaulttype::RigidCoord<3,double> RigidCoord3d;
 
-int SofaVectorDouble = SofaFactory::RegisterClass()
+int SofaVectorDouble = core::RegisterObject()
     .add_data<sofa::type::vector<double>>("Assist data for a vector of doubles using SOFA types.")
     .add_data<sofa::type::Vec3>("Assist data for a 3D vector using SOFA types.")
     .add_data<sofa::type::vector<sofa::type::Vec3>>("Assist data for a vector of 3D vectors using SOFA types.")

@@ -7,6 +7,7 @@
 #include <assist/sofa/SofaObjectRefGui.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaWrapperGui.h>
+#include <assist/sofaplugin/SofaFactory.h>
 
 namespace assist::visual {
 
@@ -56,11 +57,24 @@ public:
 
 
     void menuAction(NodeView * /*fw*/) {
+        auto node = m_node.lock();
+        if (!node) return;
+
         if (ImGui::BeginPopup("Node Menu")) {
-            ImGui::Text("%s",m_node.lock()->getName().c_str());
+            ImGui::Text("%s",node->getName().c_str());
             ImGui::Separator();
 
             // ActionMenuFactory::draw_as_tree(m_node);
+
+            std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> sofa_entries;
+            sofa::core::ObjectFactory::getInstance()->getAllEntries(sofa_entries);
+            core::FactoryIterator<sofaplugin::SofaEntry>::SPtr iterator(new sofaplugin::SofaFactoryIterator(sofa_entries));
+
+            auto parse = NamespaceMapEntries<sofaplugin::SofaEntry>::parse(iterator);
+            if (auto entry = draw_menu_tree<sofaplugin::SofaEntry>("Create Sofa Object",parse, "")) {
+                entry->create(node->getSofaObject());
+            }
+
 
             ImGui::EndPopup();
         }
