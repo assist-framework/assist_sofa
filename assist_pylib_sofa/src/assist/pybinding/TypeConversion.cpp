@@ -1,6 +1,7 @@
 #include <assist/pylib/AssistPython.h>
 #include <sofa/type/Vec.h>
-#include <assist/sofaplugin/SofaSimulation.h>
+#include <sofa/type/vector.h>
+#include <sofa/defaulttype/RigidTypes.h>
 
 namespace assist::pylib::binding {
 

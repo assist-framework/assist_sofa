@@ -10,7 +10,8 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/helper/FileRepository.h>
 
-#include <assist/sofaplugin/Timer.h>
+#include <sofa/helper/AdvancedTimer.h>
+#include <assist/core/helper/AdvancedTimer.h>
 #include <assist/sofaplugin/SofaFactory.h>
 #include <assist/sofaplugin/SofaRoot.h>
 

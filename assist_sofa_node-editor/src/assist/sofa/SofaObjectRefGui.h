@@ -4,8 +4,9 @@
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/drawing/NodeTaskGui.h>
 #include <assist/visual/NodeView.h>
-#include <assist/sofaplugin/AssistSofaOwner.h>
+#include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/sofa/SofaWrapperGui.h>
+#include <assist/sofaplugin/SofaFactory.h>
 
 namespace assist::visual {
 
@@ -24,6 +25,12 @@ public:
 
     virtual ~SofaObjectRefGui() { }
 
+    virtual void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) {}
+    virtual void deleteNode() {}
+    virtual core::BaseNode::SPtr duplicate(NodeView * fw) { return NULL; }
+    virtual void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) {}
+    virtual void renderWidget(int tabs_y, NodeView * fw) {}
+
     void dragAction(NodeView * /*fw*/) {}
 
     void resizeAction(NodeView * /*fw*/) {
@@ -35,11 +42,23 @@ public:
             ImGui::Text("%s",m_node->getName().c_str());
             ImGui::Separator();
 
+            auto & wrappers = sofaplugin::SofaFactory::getWrapper(m_node);
+            if (wrappers.cbegin() != wrappers.cend()) {
+                if (ImGui::BeginMenu("Warp")) {
+                    for (auto it = wrappers.cbegin();it!=wrappers.cend();it++) {
+                        if (ImGui::MenuItem((*it)->getName().c_str())) {
+                            std::cout << "WARP" << std::endl;
+                        }
+                    }
+                    ImGui::EndMenu();
+                }
+            }
+
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-                bool exported = sofaplugin::AssistSofaOwner::is_exported(*it);
+                bool exported = sofaplugin::AssistSofaContext::is_exported(*it);
                 if (ImGui::Checkbox((*it)->getName().c_str(), &exported)) {
-                    if (exported) sofaplugin::AssistSofaOwner::export_wrapper(*it);
-                    else sofaplugin::AssistSofaOwner::delete_wrapper(*it);
+                    if (exported) sofaplugin::AssistSofaContext::export_wrapper(*it);
+                    else sofaplugin::AssistSofaContext::delete_wrapper(*it);
                 }
             }
 
@@ -131,7 +150,7 @@ public:
 
     void drawPins(NodeView * fw,double sz_x) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::AssistSofaOwner::getWrapper(*it).lock();
+            auto wrapper = sofaplugin::AssistSofaContext::getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui, SofaWrapperGui>(wrapper);
@@ -141,7 +160,7 @@ public:
 
     void update_links() {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::AssistSofaOwner::getWrapper(*it).lock();
+            auto wrapper = sofaplugin::AssistSofaContext::getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
@@ -151,7 +170,7 @@ public:
 
     void getLinks(std::vector<LinkGui*> & c) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::AssistSofaOwner::getWrapper(*it).lock();
+            auto wrapper = sofaplugin::AssistSofaContext::getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();

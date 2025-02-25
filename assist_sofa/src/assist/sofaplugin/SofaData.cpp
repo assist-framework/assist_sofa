@@ -3,7 +3,6 @@
 #include <sofa/type/Vec.h>
 #include <sofa/defaulttype/RigidTypes.h>
 #include <sofa/type/vector.h>
-#include <assist/sofaplugin/SofaFactory.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::sofaplugin {

@@ -4,7 +4,7 @@
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/drawing/NodeTaskGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
-#include <assist/sofaplugin/AssistSofaOwner.h>
+#include <assist/sofaplugin/AssistSofaContext.h>
 
 namespace assist::visual {
 

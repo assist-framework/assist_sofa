@@ -6,6 +6,7 @@
 
 namespace assist::visual {
 
+
 class SofaObjectGui : public BaseNodeGui {
     friend class NodeGuiFactory;
 
@@ -50,7 +51,16 @@ public:
 
     void resizeAction(NodeView * /*fw*/) override;
 
-    void menuAction(NodeView * fw) override;
+    void menuAction(NodeView * fw) override {
+        if (ImGui::BeginPopup("Node Menu")) {
+            ImGui::Text("%s",m_node.lock()->getName().c_str());
+            ImGui::Separator();
+
+            // ActionMenuFactory::draw_as_tree(m_node.lock());
+
+            ImGui::EndPopup();
+        }
+    }
 
     void doubleClickAction(NodeView * /*fw*/) override;
 

@@ -16,22 +16,26 @@
 #include <assist/sofaplugin/SofaFactory.h>
 #include <assist/sofaplugin/SofaObject.h>
 #include <sofa/component/animationloop/FreeMotionAnimationLoop.h>
+#include <sofa/simulation/DefaultAnimationLoop.h>
 
 namespace assist::sofaplugin {
 
-//class AssistFreeMotionAnimationLoop : public SofaObject {
-//public:
+class AssistDefaultLoop : public SofaObjectWrapper<sofa::simulation::DefaultAnimationLoop> {
+public:
 
-//    //Creation from sofa
-//    AssistFreeMotionAnimationLoop(sofa::component::animationloop::FreeMotionAnimationLoop * obj,bool ref)
-//    : SofaObject(obj,ref) {
-//        std::cout << "I create a FM in assist" << std::endl;
-//    }
+    SignalOut<TaskEvent_Any> d_signal;
 
-//};
+    //Creation from sofa
+    AssistDefaultLoop(sofa::core::objectmodel::BaseObject * obj)
+    : SofaObjectWrapper<sofa::simulation::DefaultAnimationLoop>(obj)
+    , d_signal(initSignal(&d_signal, "signal","signal test")) {
+        std::cout << "I create a FM in assist" << std::endl;
+    }
 
-//int sofaRegClass = SofaFactory::RegisterClass()
-//.add_sofa<sofa::component::animationloop::FreeMotionAnimationLoop,AssistFreeMotionAnimationLoop>();
+};
+
+int sofaRegClass = SofaFactory::RegisterClass()
+.add_sofa<sofa::simulation::DefaultAnimationLoop,AssistDefaultLoop>();
 
 }
 

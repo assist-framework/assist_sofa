@@ -1,6 +1,7 @@
 #include <assist/core/Context.h>
 #include <assist/pylib/AssistPython.h>
-#include <assist/sofaplugin/SofaSimulation.h>
+#include <sofa/core/objectmodel/BaseData.h>
+#include <sofa/core/objectmodel/Data.h>
 
 namespace assist::pylib::binding {
 

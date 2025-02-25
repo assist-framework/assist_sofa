@@ -3,13 +3,52 @@
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
-#include <assist/core/model/links/Params.h>
 
+#include <assist/core/model/links/Params.h>
 #include <assist/core/Context.h>
-#include <assist/sofaplugin/SofaSimulation.h>
-#include <assist/sofaplugin/SofaDataWrapper.h>
 
 namespace assist::sofaplugin {
+
+class BaseSofaObjectWrapper : public core::BaseLinkContainer, public virtual core::LocalTask::TaskContainer, core::DataContainer {
+private:
+    std::vector<std::shared_ptr<core::BaseConnectable> > m_links;
+
+public:
+    typedef std::shared_ptr<BaseSofaObjectWrapper> SPtr;
+
+    virtual ~BaseSofaObjectWrapper() {}
+
+    virtual bool isValid() = 0;
+
+    virtual size_t getId() const {
+        return (size_t) this;
+    }
+
+    virtual void registerConnectable(core::BaseConnectable* l) {}
+
+    virtual void unregisterConnectable(core::BaseConnectable * l) {}
+
+    virtual void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+
+    virtual void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+};
+
+template<class SOFA>
+class SofaObjectWrapper : public BaseSofaObjectWrapper {
+public:
+
+    SofaObjectWrapper(sofa::core::objectmodel::BaseObject * obj)
+    : m_sofa_ptr(dynamic_cast<SOFA*>(obj)) {}
+
+    bool isValid() { return m_sofa_ptr != NULL; }
+
+    const std::type_info & getTypeInfo() const override { return typeid(SOFA); }
+
+    const std::string & getName() const override { return m_sofa_ptr->getName(); }
+protected:
+    SOFA * m_sofa_ptr;
+};
+
 
 class SofaObject : public core::TaskNode, public sofa::core::objectmodel::DDGNode {
 private:
@@ -39,16 +78,6 @@ public:
 
         unregisterConnectable(&d_name);
         unregisterConnectable(&d_printLog);
-
-        for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
-            auto data = *it;
-            addParams(data);
-        }
-
-//        for (auto it=getSofaObject()->getLinks().cbegin();it!=getSofaObject()->getLinks().cend();it++) {
-//            auto link = *it;
-//            addLink(link);
-//        }
     }
 
     void init() {
@@ -62,27 +91,11 @@ public:
 
     virtual ~SofaObject() {
         m_deleting = true; // start delete from assist
-        m_assist_params.clear();
     }
 
     inline size_t getSofaId() const {
-        if (m_from_sofa){
-            std::size_t id = std::hash<std::string>{}(getSofaObject()->getName());
-            if (auto ctx = getAssistContext())
-                id += ctx->getSofaId();
-
-            if (core::Context::getRootContext()->isFreeId(id)) return id;
-        }
-
         return BaseNode::getId();
     }
-
-
-    BaseDataSofaContext * getAssistContext() const {
-        if (getSofaObject()->getContext()==NULL) return NULL;
-        else return BaseDataSofaContext::getAssistContext(getSofaObject()->getContext());
-    }
-
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
@@ -122,17 +135,6 @@ public:
         if (m_sofa_pointer) return m_sofa_pointer;
         return m_sofa_reference.get();
     }
-
-    void addParams(sofa::core::objectmodel::BaseData * data) {
-        // SofaParamsWrapper::SPtr dataout(new SofaParamsWrapper(this,data));
-        // m_assist_params.insert(dataout);
-    }
-
-//    void addLink(sofa::core::objectmodel::BaseLink * link) {
-//        SofaLinkWrapper::SPtr datalink(new SofaLinkWrapper(this,link));
-//        m_assist_links.insert(datalink);
-//    }
-
 
     sofa::core::objectmodel::BaseData * getSofaData(const std::string & name) {
         for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) {
@@ -178,10 +180,6 @@ public:
     }
 
     bool isFromSofa() { return m_from_sofa; }
-
-    void setAssistContext(BaseDataSofaContext*) {
-        std::cerr << "You cannot set a partent context to sofa root" << std::endl;
-    }
 
     inline void save_object(core::helper::TreeElement::SPtr node) override {
 //        if (isFromSofa()) return;
@@ -313,11 +311,6 @@ public:
     }
 
 private://must be defined befor dataout
-//    std::set<SofaLink::SPtr> m_sofa_link;
-    std::set<SofaParamsWrapper::SPtr> m_assist_params;
-//    std::set<SofaLinkWrapper::SPtr> m_assist_links;
-
-//    std::set<SofaDataLinkIn::SPtr> m_assist_linkin;
     bool m_deleting,m_from_sofa;
 
     core::helper::TreeElement::SPtr m_shared_loaded;

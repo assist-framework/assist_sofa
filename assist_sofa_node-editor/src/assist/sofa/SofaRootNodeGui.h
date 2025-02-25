@@ -593,9 +593,22 @@ public:
                                        size_pins - node_param.cursor_position[1]+20);
     }
 
-    SofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    NodeActionGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
         auto node = m_node.lock();
         if (!node) return NULL;
+
+        if (sofaplugin::AssistSofaContext::is_wrapped(obj.get())) {
+            auto warp = sofaplugin::AssistSofaContext::get_wrapped(obj.get());
+            m_sofa_object.erase(obj.get());
+
+            auto it = m_sofa_object_warp.find(warp.get());
+            if (it == m_sofa_object_warp.cend()) {
+                std::shared_ptr<SofaWarpObjectGui> gui(new SofaWarpObjectGui(warp.get()));
+                m_sofa_object_warp[warp.get()] = gui;
+                return gui;
+            }
+            return it->second;
+        }
 
         auto it = m_sofa_object.find(obj.get());
         if (it == m_sofa_object.cend()) {
@@ -624,7 +637,7 @@ private:
     ed::NodeId m_ID;
     std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
     std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
-
+    std::map<sofaplugin::BaseSofaObjectWrapper *,std::shared_ptr<SofaWarpObjectGui> > m_sofa_object_warp;
 
 protected:
 

@@ -9,11 +9,8 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/core/helper/NameDecoder.h>
-#include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/factory/ClassEntry.h>
-#include <assist/core/ObjectFactory.h>
 #include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/simulation/Node.h>
+#include <assist/sofaplugin/AssistSofaContext.h>
 
 namespace assist::sofaplugin {
 
@@ -78,12 +75,45 @@ private:
     std::map<std::string, sofa::core::ObjectFactory::Creator::SPtr>::const_iterator m_iterator;
 };
 
+class SofaAssistWrapperCreator {
+public:
+    typedef std::shared_ptr<SofaAssistWrapperCreator> SPtr;
+
+    virtual std::string getName() const = 0;
+
+    virtual void create(sofa::core::objectmodel::BaseObject * obj) const = 0;
+
+};
+
+template<class SOFA_T,class ASSIST_T>
+class TSofaAssistWrapperCreator : public SofaAssistWrapperCreator {
+public:
+
+    std::string getName() const override {
+        return core::helper::NameDecoder::decodeClassName(typeid(ASSIST_T));
+    }
+
+    void create(sofa::core::objectmodel::BaseObject * obj) const override {
+        AssistSofaContext::add_wrapper(obj,BaseSofaObjectWrapper::SPtr(new ASSIST_T(obj)));
+    }
+
+};
 
 class SofaFactory {
 // class SofaFactory : public core::ObjectFactory {
 //     friend class RegisterObject;
 //     friend class ObjectFactory;
 public:
+
+
+    static const std::set<SofaAssistWrapperCreator::SPtr> & getWrapper(sofa::core::objectmodel::BaseObject * o) {
+        static std::set<SofaAssistWrapperCreator::SPtr> s_empty_wrappers;
+
+        auto it = getInstance()->m_assist_wrappers.find(&typeid(*o));
+
+        if (it == getInstance()->m_assist_wrappers.cend()) return s_empty_wrappers;
+        return it->second;
+    }
 
 //     typedef std::function<std::shared_ptr<SofaObject>(sofa::core::objectmodel::BaseObject*) > CreateFunc;
 //     typedef std::map<std::string, std::map<std::string, core::ClassEntry::SPtr> > EntryMap;
@@ -121,7 +151,7 @@ public:
 //         }
 //     }
 
-//     static SofaFactory * getInstance();
+     static SofaFactory * getInstance();
 
 //     // /**
 //     //  * @brief Creates an Assist object from a given SOFA object.
@@ -164,8 +194,8 @@ public:
 
         template<class SOFA_T,class ASSIST_T>
         RegisterClass add_sofa() {
-            // getInstance()->m_sofaobject_factory[&typeid(SOFA_T)] = &RegisterClass::create_sofa_factory<SOFA_T,ASSIST_T>;
-            return RegisterClass();
+            getInstance()->m_assist_wrappers[&typeid(SOFA_T)].insert(SofaAssistWrapperCreator::SPtr(new TSofaAssistWrapperCreator<SOFA_T,ASSIST_T>()));
+            return *this;
         }
 
 //         template<class ASSIST_T>
@@ -186,8 +216,10 @@ public:
     };
 
 
-// private:
-//     SofaFactory() {}
+ private:
+    std::map<const std::type_info *,std::set<SofaAssistWrapperCreator::SPtr> > m_assist_wrappers;
+
+    SofaFactory() {}
 
 //     mutable std::vector<core::ClassEntry::SPtr> m_entries;
 

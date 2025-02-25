@@ -10,13 +10,25 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/vector.h>
 
-#include <assist/sofaplugin/SofaSimulation.h>
 #include <assist/sofaplugin/SofaObject.h>
-#include <assist/sofaplugin/SofaNode.h>
 #include <assist/core/type/FileName.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>
-#include <assist/sofaplugin/AssistSofaOwner.h>
+#include <assist/sofaplugin/AssistSofaContext.h>
+#include <sofa/simulation/graph/DAGNode.h>
+#include <sofa/helper/system/FileRepository.h>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/simulation/graph/DAGSimulation.h>
+#include <sofa/simulation/common/init.h>
+#include <sofa/simulation/Node.h>
+#include <sofa/simulation/graph/init.h>
+#include <sofa/helper/system/FileRepository.h>
+#include <sofa/helper/system/SetDirectory.h>
+#include <sofa/core/objectmodel/BaseNode.h>
+#include <sofa/simulation/graph/DAGNode.h>
+#include <assist/core/model/InternalData.h>
+#include <sofa/simulation/MutationListener.h>
+#include <assist/core/model/links/Params.h>
 
 namespace assist::sofaplugin {
 
@@ -36,7 +48,7 @@ public:
 };
 
 
-class SofaRoot : public core::BaseNode, public virtual core::LocalTask::TaskContainer, public sofa::simulation::MutationListener {
+class SofaRoot : public core::BaseNode, public virtual core::LocalTask::TaskContainer {
 public:
 
     typedef std::shared_ptr<SofaRoot> SPtr;
@@ -104,7 +116,6 @@ public:
         sofa::core::objectmodel::BaseObjectDescription desc;
         m_node = sofa::simulation::Node::SPtr(new AssistNode(this));
         m_node->parse(&desc);
-        m_node->addListener(this);
 
         installTask("dt_changed",[this](core::TaskEvent *){ getSofaObject()->setDt(d_dt.getValue()); })
         .addInputs(core::TaskInput_OnModification::create({&d_dt}));
@@ -154,35 +165,7 @@ public:
 
     const std::string & getName() const override { return d_name.getValue(); }
 
-    void onEndAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-        // auto sofa = getAssistNode(child);
-        // if (sofa) sofa->setAssistContext(this);
-    }
-
-    void onEndAddObject(sofa::simulation::Node * /*parent*/, sofa::core::objectmodel::BaseObject * child) {
-        // auto sofa = getAssistObject(child);
-        // if (sofa) sofa->setAssistContext(this);
-    }
-
-    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-        // auto node = getAssistNode(child);
-        // if (node) node->setAssistContext(NULL);
-    }
-
-    void onBeginRemoveObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
-        // auto obj = getAssistObject(object);
-        // if (obj) obj->setAssistContext(NULL);
-    }
-
-//    size_t getSofaId() const override {
-//        return getId();
-//    }
-
     sofa::simulation::Node * getRoot() const { return m_node.get(); }
-
-    void setAssistContext(BaseDataSofaContext*) {
-        std::cerr << "You cannot set a partent context to sofa root" << std::endl;
-    }
 
     core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
         if (auto l = getParam(name).lock()) return l.get();
@@ -193,17 +176,6 @@ public:
     }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
-
-
-#ifdef ASSIST_COMPATIBILITY
-    core::BaseConnectable * getConnectable(const std::string & name, const std::string & type) {
-        if (name.empty() && type=="data") {
-            std::cerr << "You ccess the sofaroot with old format, update your scene !" << std::endl;
-            return &d_accessor;
-        }
-        return GroupNode::getConnectable(name,type);
-    }
-#endif
 
     void load_sofa() {
         if (d_filename.getValue().empty()) return;
@@ -251,9 +223,6 @@ public:
             c->getAttribute("id",id);
             auto node = core::Context::getRootContext()->getNode(id).lock();
             if (auto sofa = std::dynamic_pointer_cast<SofaObject>(node)) {
-                sofa->load_object(c);
-                return;
-            } else if (auto sofa = std::dynamic_pointer_cast<SofaNode>(node)) {
                 sofa->load_object(c);
                 return;
             }

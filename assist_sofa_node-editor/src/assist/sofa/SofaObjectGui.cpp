@@ -57,17 +57,6 @@ void SofaObjectGui::resizeAction(NodeView * fw) {
     //            m_node->resize(cid, size[0], size[1]);
 }
 
-void SofaObjectGui::menuAction(NodeView * /*fw*/) {
-    if (ImGui::BeginPopup("Node Menu")) {
-        ImGui::Text("%s",m_node.lock()->getName().c_str());
-        ImGui::Separator();
-
-        // ActionMenuFactory::draw_as_tree(m_node.lock());
-
-        ImGui::EndPopup();
-    }
-}
-
 void SofaObjectGui::doubleClickAction(NodeView * /*fw*/) {
     // auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
     // BaseWidget::SPtr widget(new WidgetNodeConfig(getNode()));

@@ -2,7 +2,6 @@
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/GLContext.h>
 
-#include <assist/sofaplugin/SofaSimulation.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/VisualVisitor.h>
 #include <sofa/core/visual/VisualParams.h>

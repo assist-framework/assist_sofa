@@ -4,18 +4,13 @@
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
 
-#include <assist/core/model/Base.h>
-#include <assist/core/model/links/DataOut.h>
 #include <sofa/defaulttype/typeinfo/NameOnlyTypeInfo.h>
-#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/TaskEvent.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/factory/TypeConvFactory.h>
 #include <assist/sofaplugin/AssistSofaTypes.h>
-#include <assist/core/helper/BackTrace.h>
 
 namespace assist::sofaplugin {
-
 
 class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public core::LocalTask::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
 public:
