@@ -6,7 +6,23 @@
 
 namespace assist::visual {
 
-class SofaWarpObjectGui : public NodeActionGui {
+class BaseSofaObjectRefGui : public NodeActionGui {
+public:
+    typedef std::shared_ptr<BaseSofaObjectRefGui> SPtr;
+    typedef std::weak_ptr<BaseSofaObjectRefGui> WPtr;
+
+
+    virtual Vec2d getSize() = 0 ;
+
+    virtual void draw(NodeView * fw, double x, double y,double sz_x) = 0;
+
+    virtual void getLinks(std::vector<LinkGui*> & c) = 0;
+
+    virtual void update_links() = 0;
+};
+
+
+class SofaWarpObjectGui : public BaseSofaObjectRefGui {
 public:
 
     typedef std::shared_ptr<SofaWarpObjectGui> SPtr;
@@ -16,12 +32,6 @@ public:
     : m_ID(this)
     , m_node(node)
     {}
-
-    virtual void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) {}
-    virtual void deleteNode() {}
-    virtual core::BaseNode::SPtr duplicate(NodeView * fw) { return NULL; }
-    virtual void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) {}
-    virtual void renderWidget(int tabs_y, NodeView * fw) {}
 
     virtual ~SofaWarpObjectGui() { }
 

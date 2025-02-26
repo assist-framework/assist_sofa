@@ -81,7 +81,7 @@ public:
 
     virtual std::string getName() const = 0;
 
-    virtual void create(sofa::core::objectmodel::BaseObject * obj) const = 0;
+    virtual BaseSofaObjectWrapper::SPtr create(sofa::core::objectmodel::BaseObject * obj) const = 0;
 
 };
 
@@ -93,8 +93,8 @@ public:
         return core::helper::NameDecoder::decodeClassName(typeid(ASSIST_T));
     }
 
-    void create(sofa::core::objectmodel::BaseObject * obj) const override {
-        AssistSofaContext::add_wrapper(obj,BaseSofaObjectWrapper::SPtr(new ASSIST_T(obj)));
+    BaseSofaObjectWrapper::SPtr create(sofa::core::objectmodel::BaseObject * obj) const override {
+        return BaseSofaObjectWrapper::SPtr(new ASSIST_T(obj));
     }
 
 };

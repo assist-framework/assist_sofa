@@ -10,7 +10,7 @@
 
 namespace assist::visual {
 
-class SofaObjectRefGui : public NodeActionGui {
+class SofaObjectRefGui : public BaseSofaObjectRefGui {
     friend class NodeGuiFactory;
 
 public:
@@ -24,12 +24,6 @@ public:
     {}
 
     virtual ~SofaObjectRefGui() { }
-
-    virtual void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) {}
-    virtual void deleteNode() {}
-    virtual core::BaseNode::SPtr duplicate(NodeView * fw) { return NULL; }
-    virtual void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) {}
-    virtual void renderWidget(int tabs_y, NodeView * fw) {}
 
     void dragAction(NodeView * /*fw*/) {}
 
@@ -47,7 +41,8 @@ public:
                 if (ImGui::BeginMenu("Warp")) {
                     for (auto it = wrappers.cbegin();it!=wrappers.cend();it++) {
                         if (ImGui::MenuItem((*it)->getName().c_str())) {
-                            std::cout << "WARP" << std::endl;
+                            auto warp = (*it)->create(m_node);
+                            if (warp) sofaplugin::AssistSofaContext::add_wrapper(m_node,warp);
                         }
                     }
                     ImGui::EndMenu();
