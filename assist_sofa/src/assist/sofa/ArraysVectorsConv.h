@@ -44,7 +44,7 @@ public:
 
 
     DataLinkIn<VisualTriangles> sofa_triangles;
-    DataLinkOut<assistVisualTriangles> assist_triangles;
+    DataOut<assistVisualTriangles> assist_triangles;
 
 
     Params<bool> d_trigger;
@@ -55,11 +55,11 @@ public:
 */
     ArraysVectorsConv()
     : sofa_triangles(initLink(&sofa_triangles, "sofa_triangles", "link vector of the sofa triangles"))
-    , assist_triangles(initLink(&assist_triangles, "assist_triangles ", "send the converted vector triangles"))
+    , assist_triangles(initData(&assist_triangles, "assist_triangles ", "send the converted vector triangles"))
     , d_trigger(initParams(&d_trigger, "trigger", "Number of ms ellapsed between updates"))
     {
         installTask("Arrays Vectors Conv", std::bind(&ArraysVectorsConv::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&sofa_triangles, &assist_triangles}))
+        .addRequirements(core::TaskRequirement_Connected::create({&sofa_triangles}))
 //        .addRequirements(core::TaskRequirement_DataValid::create({&d_input}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
 //        .addInputs(core::TaskInput_OnDataValidation::create({&d_input}))
