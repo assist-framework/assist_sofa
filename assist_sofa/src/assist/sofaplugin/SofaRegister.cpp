@@ -29,7 +29,7 @@ public:
     AssistDefaultLoop(sofa::core::objectmodel::BaseObject * obj)
     : SofaObjectWrapper<sofa::simulation::DefaultAnimationLoop>(obj)
     , d_signal(initSignal(&d_signal, "signal","signal test")) {
-        std::cout << "I create a FM in assist" << std::endl;
+        std::cout << "I create a FM in assist : " << this << std::endl;
     }
 
 };

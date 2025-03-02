@@ -9,28 +9,40 @@
 
 namespace assist::sofaplugin {
 
-class BaseSofaObjectWrapper : public core::BaseLinkContainer, public virtual core::LocalTask::TaskContainer, core::DataContainer {
+class BaseSofaObjectWrapper : public core::BaseLinkContainer, public core::LocalTask::TaskContainer, public core::DataContainer, public core::InternalDataOwner  {
 private:
     std::vector<std::shared_ptr<core::BaseConnectable> > m_links;
+    core::InternalDataContainer m_internalData;
 
 public:
     typedef std::shared_ptr<BaseSofaObjectWrapper> SPtr;
+    typedef std::weak_ptr<BaseSofaObjectWrapper> WPtr;
+
+    BaseSofaObjectWrapper()
+    : m_internalData(this) {}
 
     virtual ~BaseSofaObjectWrapper() {}
 
     virtual bool isValid() = 0;
 
-    virtual size_t getId() const {
-        return (size_t) this;
-    }
+    virtual size_t getId() const { return (size_t) this; }
 
-    virtual void registerConnectable(core::BaseConnectable* l) {}
+    virtual void registerConnectable(core::BaseConnectable* ) {}
 
-    virtual void unregisterConnectable(core::BaseConnectable * l) {}
+    virtual void unregisterConnectable(core::BaseConnectable * ) {}
 
-    virtual void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+    virtual void notify_connection(core::BaseConnectable * ,core::BaseConnectable * ) {}
 
-    virtual void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+    virtual void notify_disconnection(core::BaseConnectable * ,core::BaseConnectable * ) {}
+
+    virtual core::InternalDataContainer & internalData() { return m_internalData; }
+
+    virtual const std::string getClassName() const = 0;
+
+    virtual const std::string & getName() const = 0;
+
+
+
 };
 
 template<class SOFA>
@@ -42,10 +54,14 @@ public:
 
     bool isValid() { return m_sofa_ptr != NULL; }
 
-    const std::type_info & getTypeInfo() const override { return typeid(SOFA); }
+    const std::type_info & getTypeInfo() const override { return typeid(*m_sofa_ptr); }
 
     const std::string & getName() const override { return m_sofa_ptr->getName(); }
+
+    const std::string getClassName() const override { return m_sofa_ptr->getClassName(); }
+
 protected:
+
     SOFA * m_sofa_ptr;
 };
 

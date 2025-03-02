@@ -597,28 +597,19 @@ public:
         auto node = m_node.lock();
         if (!node) return NULL;
 
-        if (sofaplugin::AssistSofaContext::is_wrapped(obj.get())) {
-            m_sofa_object.erase(obj.get());
-
-            std::cout << "is wraped" << std::endl;
-            auto warp = sofaplugin::AssistSofaContext::get_wrapped(obj.get());
-
-            auto it = m_sofa_object_warp.find(obj.get());
-            if (it == m_sofa_object_warp.cend()) {
-                std::shared_ptr<SofaWarpObjectGui> gui(new SofaWarpObjectGui(warp.get()));
-                m_sofa_object_warp[obj.get()] = gui;
+        auto warp = sofaplugin::AssistSofaContext::get_wrapped(obj.get());
+        if (warp) {
+            // m_sofa_object.erase(obj.get());
+            return warp->internalData().get_or_create<BaseSofaObjectRefGui,SofaWarpObjectGui>(warp);
+        } else  {
+            auto it = m_sofa_object.find(obj.get());
+            if (it == m_sofa_object.cend()) {
+                std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));
+                m_sofa_object[obj.get()] = gui;
                 return gui;
             }
             return it->second;
         }
-
-        auto it = m_sofa_object.find(obj.get());
-        if (it == m_sofa_object.cend()) {
-            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));
-            m_sofa_object[obj.get()] = gui;
-            return gui;
-        }
-        return it->second;
     }
 
     SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {
@@ -638,7 +629,7 @@ private:
     sofaplugin::SofaRoot::WPtr m_node;
     ed::NodeId m_ID;
     std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
-    std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaWarpObjectGui> > m_sofa_object_warp;
+    // std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaWarpObjectGui> > m_sofa_object_warp;
     std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
 
 protected:
