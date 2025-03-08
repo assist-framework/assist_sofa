@@ -164,13 +164,6 @@ void SofaObjectGui::drawPins(NodeView * fw) {
 
         double pos_y_inout = ImGui::GetCursorPosY();
 
-        for (auto it = node->getParams().cbegin(); it != node->getParams().cend(); it++) {
-            core::BaseParameter::SPtr param = *it;
-
-            ParamInPin::SPtr data_link = param->internalData().get_or_create<ParamInPin, ParamInPin>(param,this);
-            float calc = data_link->draw(fw, size.x);
-            sz_in = std::max(sz_in, calc);
-        }
         for (auto it = node->getDataListInput().cbegin(); it != node->getDataListInput().cend(); it++) {
             core::BaseDataListInput::SPtr link = *it;
             // if (link->internalData().has<LinkHideIn>()) continue;
@@ -191,14 +184,6 @@ void SofaObjectGui::drawPins(NodeView * fw) {
 
         double height_in = ImGui::GetCursorPosY();
         ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0],pos_y_inout));
-
-        for (auto it = node->getParams().cbegin(); it != node->getParams().cend(); it++) {
-            core::BaseParameter::SPtr param = *it;
-
-            ParamOutPin::SPtr data_link = param->internalData().get_or_create<ParamOutPin, ParamOutPin>(param,this);
-            float calc = data_link->draw(fw, size.x);
-            sz_out = std::max(sz_out, calc);
-        }
 
         for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
             core::BaseDataLinkOut::SPtr link = *it;
@@ -248,15 +233,6 @@ void SofaObjectGui::update_links() {
     auto node = m_node.lock();
     if (!node) return;
 
-    for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-        core::BaseParameter::SPtr param = *it;
-        ParamInPin::SPtr pin_in = param->internalData().get_or_create<ParamInPin,ParamInPin>(param,this);
-        pin_in->update_links();
-
-        ParamOutPin::SPtr pin_out = param->internalData().get_or_create<ParamOutPin,ParamOutPin>(param,this);
-        pin_out->update_links();
-    }
-
     for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
         core::BaseDataLinkInOut::SPtr link = *it;
         DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link,this);
@@ -297,15 +273,6 @@ void SofaObjectGui::update_links() {
 void SofaObjectGui::getLinks(std::vector<LinkGui*> & c) {
     auto node = m_node.lock();
     if (!node) return;
-
-    for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-        core::BaseParameter::SPtr param = *it;
-        ParamInPin::SPtr pin_in = param->internalData().get_or_create<ParamInPin,ParamInPin>(param,this);
-        pin_in->getLinks(c);
-
-        ParamOutPin::SPtr pin_out = param->internalData().get_or_create<ParamOutPin,ParamOutPin>(param,this);
-        pin_out->getLinks(c);
-    }
 
     for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
         core::BaseDataLinkInOut::SPtr link = *it;

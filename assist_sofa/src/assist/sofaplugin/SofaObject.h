@@ -92,8 +92,8 @@ public:
 //            m_from_sofa = true;
         }
 
-        unregisterConnectable(&d_name);
-        unregisterConnectable(&d_printLog);
+        // unregisterConnectable(&d_name);
+        // unregisterConnectable(&d_printLog);
     }
 
     void init() {
@@ -207,7 +207,7 @@ public:
         for (auto itd=getParams().cbegin();itd!=getParams().cend();itd++) {
             auto d = (*itd);
             d->save(component);
-            d->save_connection(component);
+            // d->save_connection(component);
         }
 
         //Do input links
@@ -322,7 +322,7 @@ public:
     }
 
     core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
-        if (auto l = getParam(name).lock()) return l.get();
+        // if (auto l = getParam(name).lock()) return l.getd();
         return NULL;
     }
 

@@ -24,7 +24,7 @@ public:
     typedef std::shared_ptr<SofaRootNodeGui> SPtr;
     typedef std::weak_ptr<SofaRootNodeGui> WPtr;
 
-    Data<bool> p_expanded;
+    Params<bool> p_expanded;
 
     core::BaseNode::WPtr getNode() { return m_node; }
 
@@ -101,12 +101,6 @@ public:
 
             auto node = getNode(child[i].get());
             node->update_links();
-        }
-
-        for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-            core::BaseParameter::SPtr param = *it;
-            auto pin = param->internalData().get<NodePinGui>();
-            if (pin) pin->update_links();
         }
     }
 
@@ -504,12 +498,6 @@ public:
             auto node = getNode(child[i].get());
             node->getLinks(c);
         }
-
-        for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-            core::BaseParameter::SPtr param = *it;
-            auto pin = param->internalData().get<NodePinGui>();
-            if (pin) pin->getLinks(c);
-        }
     }
 
     void drawHeader(NodeView * fw) {
@@ -635,7 +623,7 @@ private:
 protected:
 
     SofaRootNodeGui(sofaplugin::SofaRoot::WPtr node)
-        : p_expanded(initData(&p_expanded,false,"expanded",""))
+        : p_expanded(initParams(&p_expanded,false,"expanded",""))
         , m_node(node)
         , m_ID(this)
     //    , m_resize(this)

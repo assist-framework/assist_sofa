@@ -117,13 +117,10 @@ public:
         m_node = sofa::simulation::Node::SPtr(new AssistNode(this));
         m_node->parse(&desc);
 
-        installTask("dt_changed",[this](core::TaskEvent *){ getSofaObject()->setDt(d_dt.getValue()); })
-        .addInputs(core::TaskInput_OnModification::create({&d_dt}));
+        d_dt.addCallback([this](){ getSofaObject()->setDt(d_dt.getValue()); });
+        d_name.addCallback([this](){ getSofaObject()->setName(m_node->getName()); });
 
-        installTask("name_changed",[this](core::TaskEvent *){ getSofaObject()->setName(m_node->getName()); })
-        .addInputs(core::TaskInput_OnModification::create({&d_name}));
-
-        installTask("path_changed",[this](core::TaskEvent *){
+        d_sofa_path.addCallback([this](){
             for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
                 std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue()[i]);
                 if (path.empty()) {
@@ -133,14 +130,14 @@ public:
 
                 sofa::helper::system::DataRepository.addLastPath(path);
             }
-        }).addInputs(core::TaskInput_OnModification::create({&d_sofa_path}));
+        });
 
-        installTask("filename_changed",[this](core::TaskEvent *){
+        d_filename.addCallback([this](){
             init();
             if (! d_filename.getValue().empty()) {
                 load_sofa();
             };
-        }).addInputs(core::TaskInput_OnModification::create({&d_filename}));
+        });
     }
 
     virtual ~SofaRoot() {
@@ -168,7 +165,7 @@ public:
     sofa::simulation::Node * getRoot() const { return m_node.get(); }
 
     core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
-        if (auto l = getParam(name).lock()) return l.get();
+        // if (auto l = getParam(name).lock()) return l.get();
         return NULL;
     }
 

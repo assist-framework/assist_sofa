@@ -327,7 +327,7 @@ public:
         return m_nmodifs;
     }
 
-    void copyVoidValueFromData(BaseData * data) override {
+    void copyVoidValueFromData(BaseParams * data) override {
         if (dynamic_cast<SofaParamsWrapper*>(data)) {
             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
             return; //this should be handeled by sofa
@@ -336,7 +336,7 @@ public:
         data->copyVoidValueToData(this);
     }
 
-    void copyVoidValueToData(BaseData * data) const override {
+    void copyVoidValueToData(BaseParams * data) const override {
         if (dynamic_cast<SofaParamsWrapper*>(data)) {
             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
             return; //this should be handeled by sofa
