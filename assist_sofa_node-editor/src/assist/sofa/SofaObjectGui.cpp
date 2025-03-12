@@ -123,7 +123,7 @@ void SofaObjectGui::drawPins(NodeView * fw) {
             core::BaseSignalIn::SPtr link = *it;
 
 
-            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link,this);
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link);
             float calc = data_link->draw(fw, size.x);
             sz_in = std::max(sz_in, calc);
             has_signal = true;
@@ -157,7 +157,7 @@ void SofaObjectGui::drawPins(NodeView * fw) {
     if (fw->show_data_links()) {
         for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
             core::BaseDataLinkInOut::SPtr link = *it;
-            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link,this);
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
             float calc = data_link->draw(fw,size.x);
             sz_inout = std::max(sz_inout,calc);
         }
@@ -168,7 +168,7 @@ void SofaObjectGui::drawPins(NodeView * fw) {
             core::BaseDataListInput::SPtr link = *it;
             // if (link->internalData().has<LinkHideIn>()) continue;
 
-            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link,this);
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link);
             float calc = data_link->draw(fw, size.x);
             sz_in = std::max(sz_in, calc);
         }
@@ -177,7 +177,7 @@ void SofaObjectGui::drawPins(NodeView * fw) {
             core::BaseDataLinkIn::SPtr link = *it;
             // if (link->internalData().has<LinkHideIn>()) continue;
 
-            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link,this);
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
             float calc = data_link->draw(fw,size.x);
             sz_in = std::max(sz_in,calc);
         }
@@ -189,7 +189,7 @@ void SofaObjectGui::drawPins(NodeView * fw) {
             core::BaseDataLinkOut::SPtr link = *it;
             // if (link->internalData().has<LinkHideOut>()) continue;
 
-            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link,this);
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
             float calc = data_link->draw(fw,size.x);
             sz_out = std::max(sz_out,calc);
         }
@@ -197,33 +197,6 @@ void SofaObjectGui::drawPins(NodeView * fw) {
         double height_out = ImGui::GetCursorPosY();
         ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0],std::max(height_in,height_out)));
     }
-
-    // if (fw->show_tasks()) {
-    //     ImGui::GetWindowDrawList()->AddRectFilled(
-    //         ImGui::GetCursorScreenPos(),
-    //         ImGui::GetCursorScreenPos() + ImVec2(node_param.size[0], 0),
-    //         ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
-
-    //     m_task_hovered = NULL;
-    //     for(unsigned t=0;t<node->getTasks().size();t++) {
-    //         core::LocalTask* task = node->getTasks()[t].get();
-    //         double name_size = ImGui::CalcTextSize(task->getName().c_str()).x;
-
-    //         ImGuiID id = (long) task;
-    //         ImGui::PushID(id);
-    //         bool selected = false;
-    //         ImGui::SetCursorPosX(node_param.cursor_position[0]);
-    //         ImGui::Selectable("",&selected, 0, ImVec2(name_size,0));
-    //         ImGui::SameLine();
-    //         if (ImGui::IsItemHovered()) m_task_hovered = task;
-    //         ImGui::SetCursorPosX(node_param.cursor_position[0]);
-    //         if (task->isValid())
-    //             ImGui::TextColored(ImVec4(0,250,0,255), "%s", task->getName().c_str());
-    //         else
-    //             ImGui::TextColored(ImVec4(250,0,0,255), "%s", task->getName().c_str());
-    //         ImGui::PopID();
-    //     }
-    // }
 
     double sizeX = std::max(sz_in + sz_out + 100, sz_inout + 70);
     node_param.pin_size = Vec2d(sizeX,ImGui::GetCursorPosY() - pos_y);
@@ -235,31 +208,31 @@ void SofaObjectGui::update_links() {
 
     for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
         core::BaseDataLinkInOut::SPtr link = *it;
-        DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link,this);
+        DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
         data_link->update_links();
     }
 
     for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
         core::BaseDataLinkIn::SPtr link = *it;
-        DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link,this);
+        DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
         data_link->update_links();
     }
 
     for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
         core::BaseDataLinkOut::SPtr link = *it;
-        DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link,this);
+        DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
         data_link->update_links();
     }
 
     for (auto it=node->getDataListInput().cbegin();it!=node->getDataListInput().cend();it++) {
         core::BaseDataListInput::SPtr link = *it;
-        DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link,this);
+        DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
         data_link->update_links();
     }
 
     for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
         core::BaseSignalIn::SPtr link = *it;
-        SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link,this);
+        SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
         data_link->update_links();
     }
 
@@ -276,31 +249,31 @@ void SofaObjectGui::getLinks(std::vector<LinkGui*> & c) {
 
     for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
         core::BaseDataLinkInOut::SPtr link = *it;
-        DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link,this);
+        DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
         data_link->getLinks(c);
     }
 
     for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
         core::BaseDataLinkIn::SPtr link = *it;
-        DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link,this);
+        DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
         data_link->getLinks(c);
     }
 
     for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
         core::BaseDataLinkOut::SPtr link = *it;
-        DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link,this);
+        DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
         data_link->getLinks(c);
     }
 
     for (auto it=node->getDataListInput().cbegin();it!=node->getDataListInput().cend();it++) {
         core::BaseDataListInput::SPtr link = *it;
-        DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link,this);
+        DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
         data_link->getLinks(c);
     }
 
     for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
         core::BaseSignalIn::SPtr link = *it;
-        SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link,this);
+        SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
         data_link->getLinks(c);
     }
 
