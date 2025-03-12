@@ -378,7 +378,7 @@ public:
         return NULL;
     }
 
-    void setAttribute(const std::string & name, const std::string & value) override {
+    void setAttribute(const std::string & name, const std::string & value) {
         for (auto it = getParams().cbegin(); it != getParams().cend(); it++) {
             auto data = *it;
 

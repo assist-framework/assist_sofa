@@ -42,7 +42,17 @@ public:
     void menuAction(NodeView * /*fw*/) {
     }
 
-    void drawTreeMenu(NodeView * fw) {}
+    void drawTreeMenu(NodeView * fw) {
+//        auto task = getNode().lock();
+//        if (!task) return;
+
+//        for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
+//            if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+//                draw_widget(*it);
+//                ImGui::TreePop();
+//            }
+//        }
+    }
 
     void doubleClickAction(NodeView * /*fw*/) {}
 
