@@ -127,13 +127,13 @@ public:
     void init() override {
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
         if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
-            v->initVisual();
+            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
             v->updateBuffers();
         }
         else if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
             //Needed for SurfaceXRayRenderer because it's a VisualModel and not a VisualModelImpl.
             //Should it be a VisualModelImpl instead?
-            v->initVisual();
+            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
         }
     }
 
@@ -189,7 +189,7 @@ public:
 
         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
-            v->updateVisual();
+            v->updateVisual(sofa::core::visual::VisualParams::defaultInstance());
 
             v->fwdDraw(&m_vparams);
         }
