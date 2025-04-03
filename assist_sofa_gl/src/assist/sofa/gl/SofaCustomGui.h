@@ -11,6 +11,7 @@
 #include <assist/gl/interaction/InteractionFactory.h>
 #include <assist/sofa/gl/SofaObjectDrawer.h>
 #include <assist/sofaplugin/SofaAnimate.h>
+#include <assist/sofa/widget/SofaDataWidget.h>
 
 namespace assist::sofaplugin {
 
@@ -20,9 +21,9 @@ public:
     SofaCustomGui()
     : m_height(400)
     {
-        m_clicked = std::weak_ptr<SofaObject>();
-        m_open_popup = false;
-        m_menu_displayed = false;
+//        m_clicked = std::weak_ptr<SofaObject>();
+//        m_open_popup = false;
+//        m_menu_displayed = false;
     }
 
     const char * name() const override { return "Sofa"; }
@@ -163,17 +164,17 @@ public:
         }
         ImGui::EndChildFrame();
 
-        if (m_open_popup) {
-            ImGui::OpenPopup("AddWidgetSofa");
-        }
+//        if (m_open_popup) {
+//            ImGui::OpenPopup("AddWidgetSofa");
+//        }
 
-        m_open_popup = false;
+//        m_open_popup = false;
 
-        SofaObject::SPtr sofa = m_clicked.lock();
-        if (sofa!=NULL && m_menu_displayed && ImGui::BeginPopup("AddWidgetSofa")) {
-            // visual::ActionMenuFactory::draw_as_tree(sofa);
-            ImGui::EndPopup();
-        } else m_menu_displayed = false;
+//        SofaObject::SPtr sofa = m_clicked.lock();
+//        if (sofa!=NULL && m_menu_displayed && ImGui::BeginPopup("AddWidgetSofa")) {
+//            // visual::ActionMenuFactory::draw_as_tree(sofa);
+//            ImGui::EndPopup();
+//        } else m_menu_displayed = false;
     }
 
 //    void animate() {
@@ -211,10 +212,16 @@ public:
             {
                 if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None|ImGuiSelectableFlags_AllowDoubleClick,ImVec2(width-5,ImGui::GetFontSize())))
                 {
+
+                    auto sofa_obj = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
+                    visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(sofa_obj));
+                    visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
+                    if (mw) mw->addPopupWidget(sofaw,sofa_obj->getPathName());
+
 //                    if (ImGui::GetIO().MouseClicked[1]) {
-                        m_clicked = findSofaObject(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]);
-                        m_open_popup=true;
-                        m_menu_displayed=true;
+//                        m_clicked = findSofaObject(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]);
+//                        m_open_popup=true;
+//                        m_menu_displayed=true;
 //                    }
 //                    sofa::core::objectmodel::BaseObject * sofaObject = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
 //                    if(m_viewer.find(sofaObject) == m_viewer.end())
@@ -236,18 +243,18 @@ public:
 
     }
 
-    SofaObject::SPtr findSofaObject(sofa::core::objectmodel::BaseObject * sofa) {
-        assist::core::Context::getRootContext()->allocate_fast_access<SofaObject>();
+//    SofaObject::SPtr findSofaObject(sofa::core::objectmodel::BaseObject * sofa) {
+//        assist::core::Context::getRootContext()->allocate_fast_access<SofaObject>();
 
-        auto sofa_objects = assist::core::Context::getRootContext()->getFastAccess<SofaObject>()->get();
-        for (auto it=sofa_objects.cbegin();it!=sofa_objects.cend();it++) {
-            if ((*it)->getSofaObject() == sofa) {
-                return *it;
-            }
-        }
+//        auto sofa_objects = assist::core::Context::getRootContext()->getFastAccess<SofaObject>()->get();
+//        for (auto it=sofa_objects.cbegin();it!=sofa_objects.cend();it++) {
+//            if ((*it)->getSofaObject() == sofa) {
+//                return *it;
+//            }
+//        }
 
-        return NULL;
-    }
+//        return NULL;
+//    }
 
     bool drawSofaObject(std::pair<sofa::core::objectmodel::BaseObject * const, bool> & _pair)
     {
@@ -313,8 +320,8 @@ public:
 
 private:
 //    std::unordered_map<sofa::core::objectmodel::BaseObject *, bool > m_viewer;
-    std::weak_ptr<SofaObject> m_clicked;
-    bool m_open_popup,m_menu_displayed;
+//    std::weak_ptr<SofaObject> m_clicked;
+//    bool m_open_popup,m_menu_displayed;
     float m_height,m_bottom_height;
 
 };

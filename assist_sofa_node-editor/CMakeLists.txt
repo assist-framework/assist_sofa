@@ -20,16 +20,18 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(assist_core REQUIRED)
 find_package(assist_sofa REQUIRED)
+find_package(assist_sofa_imgui REQUIRED)
 find_package(assist_node-editor REQUIRED)
 
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
-    assist_core assist_sofa assist_node-editor
+    assist_core assist_sofa assist_sofa_imgui assist_node-editor
 )
 
 assist_create_autoload(${PROJECT_NAME}
     assist_sofa
+    assist_sofa_imgui
     assist_node-editor
 )
             

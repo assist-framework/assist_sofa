@@ -21,6 +21,7 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(assist_core REQUIRED)
 find_package(assist_gl REQUIRED)
 find_package(assist_sofa REQUIRED)
+find_package(assist_sofa_imgui REQUIRED)
 find_package(assist_imgui REQUIRED)
 find_package(assist_imgui_gl REQUIRED)
 
@@ -31,7 +32,7 @@ find_package(Sofa.GL.Component.Rendering3D REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
-    assist_core assist_gl assist_sofa assist_imgui assist_imgui_gl
+    assist_core assist_gl assist_sofa assist_sofa_imgui assist_imgui assist_imgui_gl
     Sofa.DefaultType
     Sofa.Helper
     Sofa.GL
@@ -42,6 +43,7 @@ assist_create_autoload(${PROJECT_NAME}
     assist_gl
     assist_sofa
     assist_imgui
+    assist_sofa_imgui
     assist_imgui_gl
 )
             

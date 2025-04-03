@@ -8,6 +8,51 @@
 
 namespace assist::sofaplugin {
 
+//this is the call that is shown when double click on sofa component
+class SofaObjectTab : public visual::BaseWidget {
+public:
+
+    SofaObjectTab(sofa::core::objectmodel::BaseObject * w) : m_node(w) {}
+
+    bool isValid() override { return true; }
+
+    void draw(float w, float h) override {
+        ImGui::BeginTabBar("TabSofa",ImGuiTabBarFlags_Reorderable);
+//        for (auto it=m_menu.cbegin();it!=m_menu.cend();it++) {
+//            if (ImGui::BeginTabItem(it->second->name())) {
+//                it->second->draw_menu();
+//                ImGui::EndTabItem();
+//            }
+//        }
+        double sizeY = ImGui::GetContentRegionAvail().y;
+        std::cout << "SIZE Y= " << sizeY << std::endl;
+        if (ImGui::BeginTabItem("Params")) {
+            for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+                double y = ImGui::GetCursorPosY();
+                ImGui::Text((*it)->getName().c_str());
+                ImGui::PushID(ImGuiID((long) (*it)));
+
+                std::string val = (*it)->getValueString();
+                if (ImGui::InputText("##datavalue", (char *) val.c_str(),val.size())) {
+                    (*it)->read(val);
+                }
+
+                ImGui::PopID();
+                ImGui::Separator();
+            }
+            ImGui::EndTabItem();
+        }
+
+        ImGui::EndTabBar();
+    }
+
+
+
+protected:
+    sofa::core::objectmodel::BaseObject * m_node;
+};
+
+
 class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:
 

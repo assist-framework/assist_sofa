@@ -7,6 +7,7 @@
 #include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/sofa/SofaWrapperGui.h>
 #include <assist/sofaplugin/SofaFactory.h>
+#include <assist/sofa/widget/SofaDataWidget.h>
 
 namespace assist::visual {
 
@@ -67,27 +68,7 @@ public:
     void drawTreeMenu(NodeView * fw) {}
 
     void doubleClickAction(NodeView * /*fw*/) {
-        class SofaWidget : public visual::BaseWidget {
-        public:
-
-            SofaWidget(sofa::core::objectmodel::BaseObject * w) : m_node(w) {}
-
-            bool isValid() override { return true; }
-
-            void draw(float w, float h) override {
-                for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-                    if (ImGui::TreeNode((*it)->getName().c_str())) {
-
-                        ImGui::TreePop();
-                    }
-                }
-            }
-
-        protected:
-            sofa::core::objectmodel::BaseObject * m_node;
-        };
-
-        visual::BaseWidget::SPtr sofaw(new SofaWidget(m_node));
+        visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(m_node));
         visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
         if (mw) mw->addPopupWidget(sofaw,m_node->getPathName());
     }

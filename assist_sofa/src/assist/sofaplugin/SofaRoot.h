@@ -187,20 +187,20 @@ public:
 
         sofa::helper::system::DataRepository.addLastPath(scene);
         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
-#ifdef ASSIST_COMPATIBILITY
-        size_t hash_id = std::hash<std::string>{}(root->getName());
-        size_t old_id = getId();
 
-        if (hash_id != old_id) {
-            core::Context::getRootContext()->setId(this,hash_id);
-            std::cerr << "WARNING SOFA HAS A DIFFERENT ID THAT ASSIST" << std::endl;
-            core::Context::getRootContext()->compatibility_ids()[old_id] = core::Context::getRootContext()->getNode(hash_id);
-        }
-#endif
         if (root == NULL)
         {
             std::cout << "Error loadling sofa file : " << scene << std::endl;
             return;
+        }
+
+//        m_node = root;
+        while (m_node->object.size()) {
+            m_node->removeObject(m_node->object[0]);
+        }
+
+        while (m_node->child.size()) {
+            m_node->removeChild(m_node->child[0]);
         }
 
         while (root->object.size()) {

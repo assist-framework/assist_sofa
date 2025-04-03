@@ -1,5 +1,5 @@
 add_assist_plugin(assist_sofa)
-add_assist_plugin(assist_sofa_widget)
+add_assist_plugin(assist_sofa_imgui)
 add_assist_plugin(assist_sofa_gl)
 add_assist_plugin(assist_sofa_cuda)
 add_assist_plugin(assist_pylib_sofa)
