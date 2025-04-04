@@ -5,6 +5,7 @@
 #include <assist/core/model/links/Params.h>
 #include <imgui_internal.h>
 #include <assist/sofaplugin/SofaRoot.h>
+#include <assist/visual/widget/WidgetFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -12,44 +13,117 @@ namespace assist::sofaplugin {
 class SofaObjectTab : public visual::BaseWidget {
 public:
 
+
+    class SofaParamsWrapperWidget : public core::BaseParams {
+    public:
+        typedef std::shared_ptr<SofaParamsWrapperWidget> SPtr;
+
+        SofaParamsWrapperWidget(sofa::core::objectmodel::BaseData * d)
+        : m_sofa_data(d)
+        , m_internalData(this)
+        {}
+
+        virtual ~SofaParamsWrapperWidget() {}
+
+        const std::string & getHelp() const override { return m_sofa_data->getHelp(); }
+
+        const std::string & getName() const override { return m_sofa_data->getName(); }
+
+        std::string getValueString() const override { return m_sofa_data->getValueString(); }
+
+        void setValueString(const char * str) override { m_sofa_data->read(str); }
+
+        const void * getValueVoid() const override { return (const void*) m_sofa_data->getValueVoidPtr(); }
+
+        void * beginEditVoid() override { return m_sofa_data->beginEditVoidPtr(); }
+
+        long getNbModification() const override { return m_nmodifs; }
+
+        const std::type_info& getTypeInfo() const { return *m_sofa_data->getValueTypeInfo()->type_info(); }
+
+        void endEdit() override { m_sofa_data->endEditVoidPtr(); }
+
+        std::string getDefaultValueString() const override { return m_sofa_data->getDefaultValueString(); }
+
+        core::InternalDataContainer & internalData() { return m_internalData; }
+
+        void copyVoidValueFromData(BaseParams * data) override {
+            if (dynamic_cast<SofaParamsWrapper*>(data)) {
+                std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
+                return; //this should be handeled by sofa
+            }
+
+            data->copyVoidValueToData(this);
+        }
+
+        void copyVoidValueToData(BaseParams * data) const override {
+            if (dynamic_cast<SofaParamsWrapper*>(data)) {
+                std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
+                return; //this should be handeled by sofa
+            }
+
+            data->copyVoidValueFromData((core::BaseDataContainer *) this);
+        }
+
+    private:
+        sofa::core::objectmodel::BaseData * m_sofa_data;
+        core::InternalDataContainer m_internalData;
+        unsigned m_nmodifs;
+    };
+
+
     SofaObjectTab(sofa::core::objectmodel::BaseObject * w) : m_node(w) {}
 
     bool isValid() override { return true; }
 
     void draw(float w, float h) override {
-        ImGui::BeginTabBar("TabSofa",ImGuiTabBarFlags_Reorderable);
-//        for (auto it=m_menu.cbegin();it!=m_menu.cend();it++) {
-//            if (ImGui::BeginTabItem(it->second->name())) {
-//                it->second->draw_menu();
-//                ImGui::EndTabItem();
-//            }
-//        }
-        double sizeY = ImGui::GetContentRegionAvail().y;
-        std::cout << "SIZE Y= " << sizeY << std::endl;
-        if (ImGui::BeginTabItem("Params")) {
+//        ImGui::BeginTabBar("TabSofa",ImGuiTabBarFlags_Reorderable);
+
+//        double sizeY = ImGui::GetContentRegionAvail().y;
+//        std::cout << "SIZE Y= " << sizeY << std::endl;
+
+//        if (ImGui::BeginTabItem("Params")) {
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-                double y = ImGui::GetCursorPosY();
-                ImGui::Text((*it)->getName().c_str());
+//                double y = ImGui::GetCursorPosY();
                 ImGui::PushID(ImGuiID((long) (*it)));
 
-                std::string val = (*it)->getValueString();
-                if (ImGui::InputText("##datavalue", (char *) val.c_str(),val.size())) {
-                    (*it)->read(val);
+                if (ImGui::TreeNode("##Treesofa",(*it)->getName().c_str())) {
+                    auto widget = getWidget(*it);
+                    if (widget) widget->draw_widget(w,100);
+                    ImGui::TreePop();
                 }
-
                 ImGui::PopID();
                 ImGui::Separator();
             }
-            ImGui::EndTabItem();
-        }
+//            ImGui::EndTabItem();
+//        }
 
-        ImGui::EndTabBar();
+//        ImGui::EndTabBar();
     }
 
-
+    visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
+        auto it = m_wrapper.find(d);
+        if (it == m_wrapper.cend()) {
+            SofaParamsWrapperWidget::SPtr data_wrapper(new SofaParamsWrapperWidget(d));
+            m_wrapper[d] = data_wrapper;
+            auto widget = visual::WidgetFactory::getFactory()->create(data_wrapper);
+            if (widget != NULL) {
+                data_wrapper->internalData().set<BaseWidget>(widget);
+                return widget;
+            } else {
+                auto widget = BaseWidget::SPtr(new visual::GenericDataWidget(data_wrapper));
+                data_wrapper->internalData().set<BaseWidget>(widget);
+                return widget;
+            }
+        } else {
+            return it->second->internalData().get<BaseWidget>();
+        }
+        return NULL;
+    }
 
 protected:
     sofa::core::objectmodel::BaseObject * m_node;
+    std::map<sofa::core::objectmodel::BaseData *,SofaParamsWrapperWidget::SPtr> m_wrapper;
 };
 
 

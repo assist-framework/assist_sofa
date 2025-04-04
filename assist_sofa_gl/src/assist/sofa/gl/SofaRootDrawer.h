@@ -12,8 +12,8 @@
 #include <sofa/gl/DrawToolGL.h>
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/simulation/VisualVisitor.h>
-
-
+#include <sofa/simulation/UpdateContextVisitor.h>
+#include <sofa/simulation/UpdateMappingEndEvent.h>
 
 namespace assist::sofaplugin {
 
@@ -130,6 +130,12 @@ public:
         sofa::simulation::VisualInitVisitor vv(sofa::core::visual::VisualParams::defaultInstance());
         auto * sofa = getThis()->getSofaObject();
         vv.execute ( sofa );
+
+        sofa::simulation::VisualUpdateVisitor vup2( &m_vparams);
+        vup2.execute ( sofa );
+
+//        sofa::simulation::getSimulation()->initTextures(sofa);
+
 //        auto * sofa = getThis()->getSofaObject();
 //        if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
 //            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
@@ -198,6 +204,14 @@ public:
 
 //            v->fwdDraw(&m_vparams);
 //        }
+
+//        {
+
+//		}
+        //        sofa::simulation::getSimulation()->updateVisual(sofa);
+        auto * sofa = getThis()->getSofaObject();
+        sofa::simulation::UpdateVisualContextVisitor vup( &m_vparams);
+        vup.execute ( sofa );
     }
 
     void draw(gl::DisplayFlag * /*cam*/) override {
@@ -227,6 +241,12 @@ public:
 //        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
 //            v->bwdDraw(&m_vparams);
 //        }
+
+
+
+        auto * sofa = getThis()->getSofaObject();
+        sofa::simulation::VisualUpdateVisitor vup2( &m_vparams);
+        vup2.execute ( sofa );
     }
 
     static sofa::gl::DrawToolGL * getDrawTools() {
