@@ -3,8 +3,6 @@
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
-
-#include <assist/core/model/links/Params.h>
 #include <assist/core/Context.h>
 
 namespace assist::sofaplugin {
