@@ -229,6 +229,61 @@ protected:
         }
     }
 
+    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
+        return core::InitSignalOut(name,help,this);
+    }
+
+
+    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
+        return core::InitSignalIn(name,help,this);
+    }
+
+    template<class T>
+    inline core::BaseInitLink initLink(DataLinkIn<T> * /*l*/, const char * name, const char * help) {
+        return core::BaseInitLink(name,help,this);
+    }
+
+    template<class T>
+    inline core::BaseInitLink initLink(DataLinkOut<T> * /*l*/, const char * name, const char * help) {
+        return core::BaseInitLink(name,help,this);
+    }
+
+    template<class T>
+    inline core::TInitLinkVal<T> initLink(DataLinkInOut<T> * /*l*/, const T & v, const char * name, const char * help) {
+        return core::TInitLinkVal<T>(name,v,help,this);
+    }
+
+    template<class T>
+    inline core::TInitLinkRef<T> initLink(DataLinkInOut<T> * /*l*/, const char * name, const char * help) {
+        return core::TInitLinkRef<T>(name,help,this);
+    }
+
+
+    template<class T>
+    inline core::BaseInitLink initLink(DataListInput<T> * /*l*/, const char * name, const char * help) {
+        return core::BaseInitLink(name,help,this);
+    }
+
+    template<class T>
+    inline core::InitParamsValue<T> initParams(Params<T> * , const T & v, const char * name, const char * help) {
+        return core::InitParamsValue<T>(v,name,help,this);
+    }
+
+    template<class T>
+    inline core::InitParams<T> initParams(Params<T> * , const char * name, const char * help) {
+        return core::InitParams<T>(name,help,this);
+    }
+
+    template<class T>
+    inline core::InitDataOutValue<T> initDataOut(DataOut<T> * , const T & v, const char * name, const char * help) {
+        return core::InitDataOutValue<T>(v,name,help,this);
+    }
+
+    template<class T>
+    inline core::InitDataOut<T> initDataOut(DataOut<T> * , const char * name, const char * help) {
+        return core::InitDataOut<T>(name,help,this);
+    }
+
     core::BaseConnectable * getConnectable(const std::string & name, const std::string & type) {
         if (type == std::string("INPUT")) {
             if (auto l = getInputLink(name).lock()) return l.get();
@@ -257,6 +312,8 @@ template<class SOFA>
 class SofaObjectWrapper : public BaseSofaObjectWrapper {
 public:
 
+    typedef SOFA SOFA_TYPE;
+
     SofaObjectWrapper(sofa::core::objectmodel::BaseObject * obj)
     : m_sofa_ptr(dynamic_cast<SOFA*>(obj)) {}
 
@@ -267,6 +324,8 @@ public:
     const std::string & getName() const override { return m_sofa_ptr->getName(); }
 
     const std::string getClassName() const override { return m_sofa_ptr->getClassName(); }
+
+    inline SOFA * getSofa() { return m_sofa_ptr; }
 
 protected:
 

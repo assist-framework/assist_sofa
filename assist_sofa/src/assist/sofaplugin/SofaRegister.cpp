@@ -35,7 +35,7 @@ public:
 };
 
 int sofaRegClass = SofaFactory::RegisterClass()
-.add_sofa<sofa::simulation::DefaultAnimationLoop,AssistDefaultLoop>();
+.add_sofa<AssistDefaultLoop>();
 
 }
 

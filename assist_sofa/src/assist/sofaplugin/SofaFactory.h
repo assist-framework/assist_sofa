@@ -192,9 +192,9 @@ public:
         //     return std::shared_ptr<ASSIST_T>(new ASSIST_T(sofa_t));
         // }
 
-        template<class SOFA_T,class ASSIST_T>
+        template<class ASSIST_T>
         RegisterClass add_sofa() {
-            getInstance()->m_assist_wrappers[&typeid(SOFA_T)].insert(SofaAssistWrapperCreator::SPtr(new TSofaAssistWrapperCreator<SOFA_T,ASSIST_T>()));
+            getInstance()->m_assist_wrappers[&typeid(typename ASSIST_T::SOFA_TYPE)].insert(SofaAssistWrapperCreator::SPtr(new TSofaAssistWrapperCreator<typename ASSIST_T::SOFA_TYPE,ASSIST_T>()));
             return *this;
         }
 
