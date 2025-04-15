@@ -61,25 +61,11 @@ public:
     }
 
     void drawPins(NodeView * fw, double sz_x) {
-        std::vector<LinkGui*> c;
-        getLinks(c);
+        std::vector<NodePinGui*> c;
+        getPins(c);
 
         for (unsigned i=0;i<c.size();i++) {
-            LinkGui * link = c[i];
-
-            auto pinIn = link->getPinIn().lock();
-            if (pinIn == NULL) continue;
-
-            auto pinOut = link->getPinOut().lock();
-            if (pinOut == NULL) continue;
-
-            if (auto sofa = std::dynamic_pointer_cast<SofaWrapperGui>(pinIn)) {
-                sofa->draw(fw,sz_x);
-            }
-
-            if (auto sofa = std::dynamic_pointer_cast<SofaWrapperGui>(pinOut)) {
-                sofa->draw(fw,sz_x);
-            }
+            c[i]->draw(fw,sz_x);
         }
     }
 
@@ -101,6 +87,27 @@ public:
 
             auto node = getNode(child[i].get());
             node->update_links();
+        }
+    }
+
+    void getPins(std::vector<NodePinGui*> & c) {
+        sofa::simulation::Node * sofa_root = m_node;
+
+        auto &obj = sofa_root->object;
+        auto &child = sofa_root->child;
+
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            if (obj[i]->getClassName()=="RequiredPlugin") continue;
+            auto object = getObject(obj[i].get());
+            object->getPins(c);
+        }
+
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+
+            auto node = getNode(child[i].get());
+            node->getPins(c);
         }
     }
 
@@ -255,9 +262,7 @@ private:
 
     BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
         auto warp = sofaplugin::AssistSofaContext::get_wrapped(obj.get());
-        if (warp) {
-            return warp->internalData().get_or_create<BaseSofaObjectRefGui,SofaWarpObjectGui>(warp);
-        }
+        if (warp) return warp->internalData().get_or_create<BaseSofaObjectRefGui,SofaWarpObjectGui>(warp);
 
         auto it = m_sofa_object.find(obj.get());
         if (it == m_sofa_object.cend()) {

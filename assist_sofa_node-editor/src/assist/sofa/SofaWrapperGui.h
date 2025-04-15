@@ -19,6 +19,8 @@ public:
 
     virtual void update_links() = 0;
 
+    virtual void getPins(std::vector<NodePinGui*> & c) = 0;
+
 };
 
 
@@ -247,6 +249,53 @@ public:
             core::BaseSignalOut::SPtr link = *it;
             SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
             data_link->update_links();
+        }
+    }
+
+    void getPins(std::vector<NodePinGui*> & c) override {
+        auto node = m_node.lock();
+        if (!node) return;
+
+        for (auto it=node->getDataOut().cbegin();it!=node->getDataOut().cend();it++) {
+            core::BaseDataOut::SPtr link = *it;
+            DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
+            if (data_link->isConnected()) c.push_back(data_link.get());
+        }
+
+        for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
+            core::BaseDataLinkInOut::SPtr link = *it;
+            DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
+            if (data_link->isConnected()) c.push_back(data_link.get());
+        }
+
+        for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
+            core::BaseDataLinkIn::SPtr link = *it;
+            DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
+            if (data_link->isConnected()) c.push_back(data_link.get());
+        }
+
+        for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
+           core::BaseDataLinkOut::SPtr link = *it;
+            DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
+            if (data_link->isConnected()) c.push_back(data_link.get());
+        }
+
+        for (auto it=node->getDataListInput().cbegin();it!=node->getDataListInput().cend();it++) {
+            core::BaseDataListInput::SPtr link = *it;
+            DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
+            if (data_link->isConnected()) c.push_back(data_link.get());
+        }
+
+        for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
+            core::BaseSignalIn::SPtr link = *it;
+            SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
+            if (data_link->isConnected()) c.push_back(data_link.get());
+        }
+
+        for (auto it=node->getOutputSignals().cbegin();it!=node->getOutputSignals().cend();it++) {
+            core::BaseSignalOut::SPtr link = *it;
+            SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
+            if (data_link->isConnected()) c.push_back(data_link.get());
         }
     }
 

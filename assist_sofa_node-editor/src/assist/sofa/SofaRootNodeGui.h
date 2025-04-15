@@ -439,27 +439,35 @@ public:
     // }
 
     void drawPins(NodeView * fw) {
-        ContextParam & node_param = m_params[fw->getContextId()];
+        auto size = ed::GetNodeSize(getId());
 
-        std::vector<LinkGui*> c;
-        getLinks(c);
+        std::vector<NodePinGui*> c;
+        getPins(c);
 
         for (unsigned i=0;i<c.size();i++) {
-            LinkGui * link = c[i];
+            c[i]->draw(fw,size.x);
+        }
+    }
 
-            auto pinIn = link->getPinIn().lock();
-            if (pinIn == NULL) continue;
+    void getPins(std::vector<NodePinGui*> & c) {
+        sofaplugin::SofaRoot::SPtr sofa_root = m_node.lock();
+        if (!sofa_root) return;
 
-            auto pinOut = link->getPinOut().lock();
-            if (pinOut == NULL) continue;
+        auto &obj = sofa_root->getSofaObject()->object;
+        auto &child = sofa_root->getSofaObject()->child;
 
-            if (auto sofa = std::dynamic_pointer_cast<SofaWrapperGui>(pinIn)) {
-                sofa->draw(fw,node_param.size[0]);
-            }
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            if (obj[i]->getClassName()=="RequiredPlugin") continue;
+            auto object = getObject(obj[i].get());
+            object->getPins(c);
+        }
 
-            if (auto sofa = std::dynamic_pointer_cast<SofaWrapperGui>(pinOut)) {
-                sofa->draw(fw,node_param.size[0]);
-            }
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+
+            auto node = getNode(child[i].get());
+            node->getPins(c);
         }
     }
 
@@ -566,14 +574,8 @@ public:
     }
 
     BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
-//        auto node = m_node.lock();
-//        if (!node) return NULL;
-
         auto warp = sofaplugin::AssistSofaContext::get_wrapped(obj.get());
-        if (warp) {
-            // m_sofa_object.erase(obj.get());
-            return warp->internalData().get_or_create<BaseSofaObjectRefGui,SofaWarpObjectGui>(warp);
-        }
+        if (warp) return warp->internalData().get_or_create<BaseSofaObjectRefGui,SofaWarpObjectGui>(warp);
 
         auto it = m_sofa_object.find(obj.get());
         if (it == m_sofa_object.cend()) {
@@ -601,7 +603,6 @@ private:
     sofaplugin::SofaRoot::WPtr m_node;
     ed::NodeId m_ID;
     std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
-    // std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaWarpObjectGui> > m_sofa_object_warp;
     std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
 
 protected:
