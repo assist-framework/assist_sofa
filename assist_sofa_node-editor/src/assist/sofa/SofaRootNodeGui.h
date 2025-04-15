@@ -442,14 +442,14 @@ public:
         auto size = ed::GetNodeSize(getId());
 
         std::vector<NodePinGui*> c;
-        getPins(c);
+        getPins(fw,c);
 
         for (unsigned i=0;i<c.size();i++) {
-            c[i]->draw(fw,size.x);
+            c[i]->draw(fw,size.x-20);
         }
     }
 
-    void getPins(std::vector<NodePinGui*> & c) {
+    void getPins(NodeView * fw,std::vector<NodePinGui*> & c) {
         sofaplugin::SofaRoot::SPtr sofa_root = m_node.lock();
         if (!sofa_root) return;
 
@@ -460,14 +460,14 @@ public:
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getObject(obj[i].get());
-            object->getPins(c);
+            object->getPins(fw,c);
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
             auto node = getNode(child[i].get());
-            node->getPins(c);
+            node->getPins(fw,c);
         }
     }
 

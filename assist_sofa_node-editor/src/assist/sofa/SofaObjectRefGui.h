@@ -139,14 +139,14 @@ public:
         }
     }
 
-    void getPins(std::vector<NodePinGui*> & c) override {
+    void getPins(NodeView * fw,std::vector<NodePinGui*> & c) override {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::AssistSofaContext::getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
             if (data_link) {
-                if (! data_link->isConnected()) continue;
+                if (! data_link->isConnected(fw)) continue;
                 c.push_back(data_link.get());
             }
         }

@@ -62,10 +62,10 @@ public:
 
     void drawPins(NodeView * fw, double sz_x) {
         std::vector<NodePinGui*> c;
-        getPins(c);
+        getPins(fw,c);
 
         for (unsigned i=0;i<c.size();i++) {
-            c[i]->draw(fw,sz_x);
+            c[i]->draw(fw,sz_x-10);
         }
     }
 
@@ -90,7 +90,7 @@ public:
         }
     }
 
-    void getPins(std::vector<NodePinGui*> & c) {
+    void getPins(NodeView * fw,std::vector<NodePinGui*> & c) {
         sofa::simulation::Node * sofa_root = m_node;
 
         auto &obj = sofa_root->object;
@@ -100,14 +100,14 @@ public:
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getObject(obj[i].get());
-            object->getPins(c);
+            object->getPins(fw,c);
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
             auto node = getNode(child[i].get());
-            node->getPins(c);
+            node->getPins(fw,c);
         }
     }
 
