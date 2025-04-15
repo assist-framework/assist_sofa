@@ -43,10 +43,8 @@ public:
                     for (auto it = wrappers.cbegin();it!=wrappers.cend();it++) {
                         if (ImGui::MenuItem((*it)->getName().c_str())) {
                             sofaplugin::SofaAssistWrapperCreator * c = (*it).get();
-                            core::helper::Scheduler::executeLater([this,c]() {
-                                auto warp = c->create(m_node);
-                                if (warp) sofaplugin::AssistSofaContext::add_wrapper(m_node,warp);
-                            });
+                            auto warp = c->create(m_node);
+                            if (warp) sofaplugin::AssistSofaContext::add_wrapper(m_node,warp);
                         }
                     }
                     ImGui::EndMenu();
