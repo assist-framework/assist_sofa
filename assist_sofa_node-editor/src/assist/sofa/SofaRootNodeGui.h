@@ -566,22 +566,22 @@ public:
     }
 
     BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
-        auto node = m_node.lock();
-        if (!node) return NULL;
+//        auto node = m_node.lock();
+//        if (!node) return NULL;
 
         auto warp = sofaplugin::AssistSofaContext::get_wrapped(obj.get());
         if (warp) {
             // m_sofa_object.erase(obj.get());
             return warp->internalData().get_or_create<BaseSofaObjectRefGui,SofaWarpObjectGui>(warp);
-        } else  {
-            auto it = m_sofa_object.find(obj.get());
-            if (it == m_sofa_object.cend()) {
-                std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));
-                m_sofa_object[obj.get()] = gui;
-                return gui;
-            }
-            return it->second;
         }
+
+        auto it = m_sofa_object.find(obj.get());
+        if (it == m_sofa_object.cend()) {
+            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));
+            m_sofa_object[obj.get()] = gui;
+            return gui;
+        }
+        return it->second;
     }
 
     SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {

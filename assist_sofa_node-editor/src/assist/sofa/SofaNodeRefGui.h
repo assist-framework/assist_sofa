@@ -238,7 +238,7 @@ public:
 
     std::string getInternalDataName() { return std::string("SofaNodeRef"); }
 
-    inline ed::NodeId getId() const { return m_ID; }
+    ed::NodeId getId() const override { return m_ID; }
 
     bool isExpanded() const { return m_expanded; }
 
@@ -253,7 +253,12 @@ private:
     std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
     std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
 
-    SofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+        auto warp = sofaplugin::AssistSofaContext::get_wrapped(obj.get());
+        if (warp) {
+            return warp->internalData().get_or_create<BaseSofaObjectRefGui,SofaWarpObjectGui>(warp);
+        }
+
         auto it = m_sofa_object.find(obj.get());
         if (it == m_sofa_object.cend()) {
             std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));

@@ -18,6 +18,7 @@ public:
     virtual void getLinks(std::vector<LinkGui*> & c) = 0;
 
     virtual void update_links() = 0;
+
 };
 
 
@@ -58,15 +59,14 @@ public:
 
     std::string getInternalDataName() { return std::string("SofaRef"); }
 
-    inline ed::NodeId getId() const { return m_ID; }
-
+    ed::NodeId getId() const override  { return m_ID; }
 
     Vec2d getSize() {
         auto sz = ed::GetNodeSize(getId());
         return Vec2d(sz[0]-20,sz[1]);
     }
 
-    void drawHeader(NodeView * fw,double sz_x) {
+    void drawHeader(NodeView * /*fw*/,double sz_x) {
         auto n = m_node.lock();
         if (!n) return;
 

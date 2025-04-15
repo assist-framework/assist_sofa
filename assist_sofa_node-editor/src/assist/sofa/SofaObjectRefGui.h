@@ -73,8 +73,7 @@ public:
 
     std::string getInternalDataName() { return std::string("SofaRef"); }
 
-    inline ed::NodeId getId() const { return m_ID; }
-
+    ed::NodeId getId() const override { return m_ID; }
 
     Vec2d getSize() {
         auto sz = ed::GetNodeSize(getId());
