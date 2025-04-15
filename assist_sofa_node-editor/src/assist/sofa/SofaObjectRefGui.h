@@ -80,14 +80,10 @@ public:
 
     Vec2d getSize() {
         auto sz = ed::GetNodeSize(getId());
-        return Vec2d(sz[0]-20,sz[1]);
-        // std::string taskType = std::string("SOFA<") +
-        //                        m_node->getClassName()
-        //                        + std::string(">")
-        //     ;
+         std::string taskType = m_node->getClassName();
 
-        // auto name_size = ImGui::CalcTextSize(m_node->getName().c_str());
-        // auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
+         auto name_size = ImGui::CalcTextSize(m_node->getName().c_str());
+         auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
 
         // double sz_y = name_size.y+class_template_size.y+25;
         // for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
@@ -95,15 +91,11 @@ public:
         // }
 
 
-        // return Vec2d(std::max(name_size.x,class_template_size.x+15),
-        //              sz_y);
+         return Vec2d(std::max(name_size.x,class_template_size.x+15),sz.y);
     }
 
-    void drawHeader(NodeView * fw,double sz_x) {
-        std::string taskType = std::string("SOFA<") +
-                               m_node->getClassName()
-                               + std::string(">")
-            ;
+    void drawHeader(NodeView * /*fw*/,double sz_x) {
+        std::string taskType = m_node->getClassName();
 
         double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
         double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
@@ -118,7 +110,10 @@ public:
 
         ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - class_template_size * 0.5,
                                    posc[1] + 15));
+
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
         ImGui::TextUnformatted(taskType.c_str());
+        ImGui::PopStyleColor();
 
         ImGui::Spacing();
         ImGui::GetWindowDrawList()->AddRectFilled(

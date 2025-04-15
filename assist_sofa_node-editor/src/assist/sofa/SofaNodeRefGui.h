@@ -25,11 +25,7 @@ public:
     virtual ~SofaNodeRefGui() { }
 
     void drawHeader(NodeView * /*fw*/,double sz_x) {
-        std::string taskType = std::string("SOFA<") +
-                               m_node->getClassName()
-                               + std::string(">")
-            ;
-
+        std::string taskType = m_node->getClassName();
         ImVec2 posc = ImGui::GetCursorPos();
 
         ImGui::PushID(&m_expanded);
@@ -52,7 +48,10 @@ public:
 
         ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - class_template_size * 0.5,
                                    posc[1] + 15));
+
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
         ImGui::TextUnformatted(taskType.c_str());
+        ImGui::PopStyleColor();
 
         // ImGui::Spacing();
         // ImGui::GetWindowDrawList()->AddRectFilled(
@@ -129,7 +128,8 @@ public:
     Vec2d getSize() {
         auto sz = ed::GetNodeSize(getId());
 
-        double sz_x = sz[0]-20;
+        auto name_size = ImGui::CalcTextSize(m_node->getName().c_str());
+        double sz_x = name_size.x-20;
         double sz_y = sz[1];
 
         if (isExpanded()) {

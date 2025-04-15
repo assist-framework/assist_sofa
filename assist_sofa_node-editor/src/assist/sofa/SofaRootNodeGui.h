@@ -250,6 +250,9 @@ public:
     void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) {}
 
     void draw(NodeView * fw) {
+        sofaplugin::SofaRoot::SPtr node = m_node.lock();
+        if (!node) return;
+
         Vec4f c(1.0,0.3,0.0,1.0);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, c[3]);
@@ -262,10 +265,12 @@ public:
         ImVec2 posc = ImGui::GetCursorPos();
         node_param.cursor_position = Vec2d(posc.x,posc.y);
 
-        if (isExpanded())
-            ImGui::Dummy(ImVec2(node_param.size[0],node_param.header_size[1]-20));
+        auto child_size = getChildSize(node,fw);
 
-        drawHeader(fw);
+        if (isExpanded())
+            ImGui::Dummy(ImVec2(child_size[0],0));
+
+        drawHeader(node,fw);
 
         m_minimum_size = Vec2d(std::max(node_param.header_size[0],node_param.pin_size[0]),
                                node_param.header_size[1]+node_param.pin_size[1]);
@@ -283,23 +288,23 @@ public:
         ed::PopStyleColor();
 
         if (isExpanded()) {
-            draw_resize(fw);
+            draw_resize(fw,child_size);
 
-            show_nodes(fw);
+            show_nodes(node,fw,child_size);
             // if (! ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
             //     fit_size_to_childs(fw);
         }
     }
 
-    void draw_resize(NodeView * fw) {
-        Vec2d size = getSize(fw->getContextId());
+    void draw_resize(NodeView * fw, Vec2d child_size) {
+//        Vec2d size = getSize(fw->getContextId());
 
         ContextParam & node_param = m_params[fw->getContextId()];
 
         auto pos = getPosition(fw->getContextId());
         ImVec2 posHeader(pos[0],pos[1] + node_param.header_size[1] - 5);
-        double w = (float) size[0] + 15;
-        double h = (float) size[1] - node_param.header_size[1] + 10;
+        double w = (float) child_size[0] + 15;
+        double h = (float) child_size[1] - node_param.header_size[1] + 10;
         ImVec2 size_resize(w ,h );
 
         auto drawList  = ImGui::GetWindowDrawList();
@@ -309,18 +314,11 @@ public:
         drawList->AddRect(posHeader,posHeader + size_resize,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,5);
     }
 
-    void show_nodes(NodeView * fw) {
+    Vec2d getChildSize(sofaplugin::SofaRoot::SPtr node,NodeView * fw) {
         ContextParam & node_param = m_params[fw->getContextId()];
-
-        sofaplugin::SofaRoot::SPtr node = m_node.lock();
-        if (!node) return;
-
         sofa::simulation::Node * sofa_root = node->getSofaObject();
 
-        auto pos = node_param.position;
-        auto size = node_param.size;
-
-        double sz_x = size[0];
+        double sz_x = 0;
         double sz_y = node_param.header_size[1];
 
         auto &obj = sofa_root->object;
@@ -342,53 +340,34 @@ public:
             sz_x = std::max(sz[0]+10,sz_x);
             sz_y += sz[1];
         }
+        return Vec2d(sz_x,sz_y);
+    }
 
+    void show_nodes(sofaplugin::SofaRoot::SPtr node,NodeView * fw, Vec2d child_size) {
+        ContextParam & node_param = m_params[fw->getContextId()];
         double y = node_param.header_size[1];
+        auto pos = getPosition(fw->getContextId());
+
+        sofa::simulation::Node * sofa_root = node->getSofaObject();
+        auto &obj = sofa_root->object;
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getObject(obj[i].get());
             auto sz = object->getSize();
-            object->draw(fw,pos[0]+5,pos[1]+y,sz_x);
+            object->draw(fw,pos[0]+5,pos[1]+y,child_size[0]);
             y += sz[1];
         }
 
+        auto &child = sofa_root->child;
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
             auto node = getNode(child[i].get());
             auto sz = node->getSize();
-            node->draw(fw,pos[0]+5,pos[1]+y,sz_x);
+            node->draw(fw,pos[0]+5,pos[1]+y,child_size[0]);
             y += sz[1];
         }
-
-        node_param.size = Vec2d(sz_x,sz_y);
-
-        // ContextParam & node_param = m_params[fw->getContextId()];
-        // for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {
-        //     auto gui = NodeGuiFactory::create(*it);
-        //     if (gui==NULL) continue;
-
-        //     if (!gui->hasParam(fw->getContextId())) {
-        //         //Automatic created nodes !
-        //         gui->setPosition(fw->getContextId(),Vec2d(node_param.position[0]+10,
-        //                                                    node_param.position[1]+node_param.header_size[1]+10));
-
-        //     }
-
-        //     if (fw->getContextId().empty() || gui->isInContext(fw->getContextId())) {
-        //         auto pos = gui->getPosition(fw->getContextId());
-        //         if (pos[0] < node_param.position[0]) gui->setPositionX(fw->getContextId(),node_param.position[0]+10);
-        //         if (pos[1] < node_param.position[1] + node_param.header_size[1]) gui->setPositionY(fw->getContextId(),node_param.position[1] + node_param.header_size[1]);
-
-        //         ed::PushStyleColor(ed::StyleColor_NodeBorder, ImVec4(0,255,0,255));
-        //         gui->draw(fw);
-        //         ed::PopStyleColor();
-        //         ed::SetNodeZPosition(gui->getId(),25555);
-        //     }
-        // }
-
-
     }
 
     ed::NodeId can_group(const std::string & cid, ax::NodeEditor::NodeId id,  NodeView * fw) {
@@ -508,10 +487,7 @@ public:
         }
     }
 
-    void drawHeader(NodeView * fw) {
-        auto node = m_node.lock();
-        if (!node) return;
-
+    void drawHeader(sofaplugin::SofaRoot::SPtr node,NodeView * fw) {
         ////    auto size = ed::GetNodeSize(getId());
 
         ContextParam & node_param = m_params[fw->getContextId()];
