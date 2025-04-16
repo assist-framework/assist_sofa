@@ -146,7 +146,7 @@ public:
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
             if (data_link) {
-                if (! data_link->isConnected(fw)) continue;
+                if (! fw->isConnected(data_link.get())) continue;
                 c.push_back(data_link.get());
             }
         }
