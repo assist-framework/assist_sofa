@@ -1,6 +1,5 @@
 #pragma once
 
-#include <assist/sofaplugin/SofaObject.h>
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/drawing/NodeTaskGui.h>
 #include <assist/visual/NodeView.h>

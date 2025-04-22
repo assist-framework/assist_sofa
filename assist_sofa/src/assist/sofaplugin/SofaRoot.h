@@ -10,7 +10,6 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/vector.h>
 
-#include <assist/sofaplugin/SofaObject.h>
 #include <assist/core/type/FileName.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>
@@ -47,7 +46,7 @@ public:
 };
 
 
-class SofaRoot : public core::BaseNode, public virtual core::LocalTask::TaskContainer {
+class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public virtual core::LocalTask::TaskContainer {
 public:
 
     typedef std::shared_ptr<SofaRoot> SPtr;
@@ -159,17 +158,31 @@ public:
         return core::InitSignalOut(name,help,this);
     }
 
-    const std::string & getName() const override { return d_name.getValue(); }
+    const std::string & getName() const override {
+        return getSofaObject()->getName();
+    }
 
     sofa::simulation::Node * getRoot() const { return m_node.get(); }
+
+    void registerConnectable(core::BaseConnectable* l) {}
+
+    void unregisterConnectable(core::BaseConnectable * l) {}
+
+    void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+
+    void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+
+    core::ConnectableIterator::SPtr getConnectableIterator() {
+        return core::ConnectableIterator::SPtr(new core::ConnectableIterator({}));
+    }
 
     core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
         // if (auto l = getParam(name).lock()) return l.get();
         return NULL;
     }
 
-    void save_object(core::helper::TreeElement::SPtr node) override {
-    }
+//    void save_object(core::helper::TreeElement::SPtr node) override {
+//    }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -214,17 +227,17 @@ public:
     }
 
     inline void load_sofa_root(core::helper::TreeElement::SPtr c) {
-        if (c->Attribute("id")) {
-            size_t id;
-            c->getAttribute("id",id);
-            auto node = core::Context::getRootContext()->getNode(id).lock();
-            if (auto sofa = std::dynamic_pointer_cast<SofaObject>(node)) {
-                sofa->load_object(c);
-                return;
-            }
-        }
+//        if (c->Attribute("id")) {
+//            size_t id;
+//            c->getAttribute("id",id);
+//            auto node = core::Context::getRootContext()->getNode(id).lock();
+//            if (auto sofa = std::dynamic_pointer_cast<SofaObject>(node)) {
+//                sofa->load_object(c);
+//                return;
+//            }
+//        }
 
-        core::Context::getRootContext()->load_treeElement(c);
+//        core::Context::getRootContext()->load_treeElement(c);
     }
 
     sofa::simulation::Node * getSofaObject() const { return m_node.get(); }
@@ -259,7 +272,7 @@ public:
     }
 
 
-    void load_object(core::helper::TreeElement::SPtr node) override {
+    void load_object(core::helper::TreeElement::SPtr node) {
         m_loaded = node;
         for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
             if (it->first == "classname") continue;

@@ -230,14 +230,14 @@ public:
     void findFF() {
         if (m_mouse_forcefield) return;
 
-        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-            if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
-                if (MouseForceField * mouse = dynamic_cast<MouseForceField*>(sofa->getSofaObject())) {
-                    m_mouse_forcefield = mouse;
-                    return;
-                }
-            }
-        }
+//        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+//            if (SofaObject::SPtr sofa = std::dynamic_pointer_cast<SofaObject>(*it)) {
+//                if (MouseForceField * mouse = dynamic_cast<MouseForceField*>(sofa->getSofaObject())) {
+//                    m_mouse_forcefield = mouse;
+//                    return;
+//                }
+//            }
+//        }
 
         m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>();
     }

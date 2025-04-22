@@ -3,7 +3,7 @@
 
 namespace assist::sofaplugin {
 
-int SofaSpringInteractionClass = gl::InteractionFactory::RegisterClass()
-.add<SofaSpringInteraction>();
+//int SofaSpringInteractionClass = gl::InteractionFactory::RegisterClass()
+//.add<SofaSpringInteraction>();
 
 }

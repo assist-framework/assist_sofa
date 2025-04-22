@@ -41,11 +41,11 @@ public:
     void save_pin_export(core::helper::TreeElement::SPtr e) {
     }
 
-    size_t getNodeId() {
-        auto node = m_node.lock();
-        if (!node) return 0;
-        return node->getId();
-    }
+//    size_t getNodeId() {
+//        auto node = m_node.lock();
+//        if (!node) return 0;
+//        return node->getId();
+//    }
 
     // size_t getGroupId() {
     //     auto node = m_node.lock();

@@ -177,25 +177,25 @@ private :
 };
 
 
-class SofaSpringInteraction : public gl::BaseInteraction, public SofaObject {
+class SofaSpringInteraction : public gl::BaseInteraction, public core::BaseNode {
 private:
     MouseForceField * m_mouse_forcefield;
 
 public:
 
-    SofaSpringInteraction()
-    : SofaObject(initSofa()){}
+//    SofaSpringInteraction()
+//    : SofaObject(initSofa()){}
 
-    MouseForceField * initSofa() {
-        m_mouse_forcefield = new MouseForceField();
-        return m_mouse_forcefield;
-    }
+//    MouseForceField * initSofa() {
+//        m_mouse_forcefield = new MouseForceField();
+//        return m_mouse_forcefield;
+//    }
 
     std::string getClassName() const { return "SofaSpring"; }
 
     const std::vector<std::shared_ptr<core::BaseParams> > & getInteractionParams() const { return getParams(); }
 
-    size_t getInteractionId() const { return getId(); }
+//    size_t getInteractionId() const { return getId(); }
 
     void mouseLeftPressed(int x, int y) override {
         auto root = getRoot();

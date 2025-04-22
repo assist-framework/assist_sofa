@@ -14,7 +14,6 @@
 
 #include <assist/core/ObjectFactory.h>
 #include <assist/sofaplugin/SofaFactory.h>
-#include <assist/sofaplugin/SofaObject.h>
 #include <sofa/component/animationloop/FreeMotionAnimationLoop.h>
 #include <sofa/simulation/DefaultAnimationLoop.h>
 

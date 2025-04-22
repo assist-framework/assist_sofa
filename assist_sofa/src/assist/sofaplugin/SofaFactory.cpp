@@ -1,8 +1,6 @@
 #include <assist/sofaplugin/SofaFactory.h>
-#include <assist/sofaplugin/SofaObject.h>
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/core/objectmodel/BaseObjectDescription.h>
-#include <sofa/core/ObjectFactory.h>
 
 namespace assist::sofaplugin {
 

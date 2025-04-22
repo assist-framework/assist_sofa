@@ -359,20 +359,20 @@ public:
 
     sofa::core::objectmodel::BaseData * getData() { return m_sofa_data; }
 
-    void save_connection(core::helper::TreeElement::SPtr parent) {
-        if (m_link_in_assist) {
-            core::helper::TreeElement::SPtr connection = core::helper::TreeElement::create("Connection");
-            if (doSaveConnection(connection, this, "src", "INPUT") && doSaveConnection(connection, m_link_in_assist->getAssistData(), "dst", "OUTPUT"))
-                parent->insertEndChild(connection);
-        }
+//    void save_connection(core::helper::TreeElement::SPtr parent) {
+//        if (m_link_in_assist) {
+//            core::helper::TreeElement::SPtr connection = core::helper::TreeElement::create("Connection");
+//            if (doSaveConnection(connection, this, "src", "INPUT") && doSaveConnection(connection, m_link_in_assist->getAssistData(), "dst", "OUTPUT"))
+//                parent->insertEndChild(connection);
+//        }
 
-        for (auto it=m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
-            core::helper::TreeElement::SPtr connection = core::helper::TreeElement::create("Connection");
-            if (doSaveConnection(connection, this, "src", "OUTPUT") && doSaveConnection(connection, it->first, "dst", "INPUT")) {
-                parent->insertEndChild(connection);
-            }
-        }
-    }
+//        for (auto it=m_link_out_assist.cbegin();it!=m_link_out_assist.cend();it++) {
+//            core::helper::TreeElement::SPtr connection = core::helper::TreeElement::create("Connection");
+//            if (doSaveConnection(connection, this, "src", "OUTPUT") && doSaveConnection(connection, it->first, "dst", "INPUT")) {
+//                parent->insertEndChild(connection);
+//            }
+//        }
+//    }
 
     std::string getDefaultValueString() const override { return ""; }
 

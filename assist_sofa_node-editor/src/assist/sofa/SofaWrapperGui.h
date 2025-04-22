@@ -2,7 +2,6 @@
 
 #include <assist/visual/drawing/PinGui.h>
 #include <assist/sofaplugin/SofaDataWrapper.h>
-#include <assist/sofaplugin/SofaObject.h>
 
 namespace assist::visual {
 
