@@ -38,8 +38,8 @@ public:
 
     inline ed::NodeId getId() const { return m_ID; }
 
-    void save_pin_export(core::helper::TreeElement::SPtr e) {
-    }
+//    void save_pin_export(core::helper::TreeElement::SPtr e) {
+//    }
 
 //    size_t getNodeId() {
 //        auto node = m_node.lock();

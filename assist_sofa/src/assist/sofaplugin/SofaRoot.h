@@ -110,7 +110,7 @@ public:
     , d_accessor(initDataOut(&d_accessor,SofaRootAccessor(this), "root","Override dt in sofa"))
     , d_signal(initSignal(&d_signal, "step","Root accessor"))
     , d_visitor(initSignal(&d_visitor,"sofa_visitor","Signal Visitor"))
-    , m_loaded(NULL) {
+    {
         sofa::core::objectmodel::BaseObjectDescription desc;
         m_node = sofa::simulation::Node::SPtr(new AssistNode(this));
         m_node->parse(&desc);
@@ -226,69 +226,9 @@ public:
         m_loaded_filename = scene;
     }
 
-    inline void load_sofa_root(core::helper::TreeElement::SPtr c) {
-//        if (c->Attribute("id")) {
-//            size_t id;
-//            c->getAttribute("id",id);
-//            auto node = core::Context::getRootContext()->getNode(id).lock();
-//            if (auto sofa = std::dynamic_pointer_cast<SofaObject>(node)) {
-//                sofa->load_object(c);
-//                return;
-//            }
-//        }
-
-//        core::Context::getRootContext()->load_treeElement(c);
-    }
 
     sofa::simulation::Node * getSofaObject() const { return m_node.get(); }
 
-    core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) {
-        if (m_loaded == NULL) return NULL;
-
-        for (unsigned i=0;i<m_loaded->childs().size();i++) {
-            if (m_loaded->childs()[i]->Value() == obj->getClassName()) {
-                if (m_loaded->childs()[i]->Attribute("name") &&
-                    m_loaded->childs()[i]->Attribute("name") != obj->getName()) continue;
-
-                return m_loaded->childs()[i];
-            }
-        }
-
-        return NULL;
-    }
-
-    core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode * node) {
-        if (m_loaded == NULL) return NULL;
-
-        for (unsigned i=0;i<m_loaded->childs().size();i++) {
-            if (m_loaded->childs()[i]->Value() == "Node") {
-                if (m_loaded->childs()[i]->Attribute("name") &&
-                    m_loaded->childs()[i]->Attribute("name") != node->getName()) continue;
-
-                return m_loaded->childs()[i];
-            }
-        }
-        return NULL;
-    }
-
-
-    void load_object(core::helper::TreeElement::SPtr node) {
-        m_loaded = node;
-        for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
-            if (it->first == "classname") continue;
-            else if (it->first == "template") continue;
-            else if (it->first == "id") continue;
-            else setAttribute(it->first,it->second);
-        }
-
-        if (! d_filename.getValue().empty()) {
-            load_sofa();
-        };
-
-        for (unsigned i=0;i<node->childs().size();i++) {
-            load_sofa_root(node->childs()[i]);
-        }
-    }
 
     void init() override {
         sofa::simulation::node::initRoot(getSofaObject());
@@ -316,7 +256,7 @@ public:
 private:
     std::string m_loaded_filename;
     sofa::simulation::Node::SPtr m_node;
-    core::helper::TreeElement::SPtr m_loaded;
+
 };
 
 }

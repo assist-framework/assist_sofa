@@ -162,7 +162,7 @@ public:
     }
 
     Vec4f getColor(NodeView * fw) {
-        if (getId() == fw->getGroupingGroup()) return Vec4f(0,255,0,255);
+//        if (getId() == fw->getGroupingGroup()) return Vec4f(0,255,0,255);
 
         // if (!getTag().empty()) {
         //     auto node_editor = core::Context::getRootContext()->internalData().get_or_create<NodeEditor>();
