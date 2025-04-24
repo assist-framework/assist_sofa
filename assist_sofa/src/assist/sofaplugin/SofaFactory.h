@@ -14,9 +14,6 @@
 
 namespace assist::sofaplugin {
 
-class SofaObject;
-class SofaNode;
-
 class SofaEntry {
 public:
     SofaEntry(sofa::core::ObjectFactory::Creator::SPtr creator,const std::string & c,const std::string & t);
