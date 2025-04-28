@@ -175,7 +175,7 @@ private :
     double m_min_dist;
 };
 
-class MouseSofaInteraction : public core::InternalDataContainer::InternalData {
+class MouseSofaInteraction : public core::InternalData {
 public:
 
     MouseSofaInteraction()

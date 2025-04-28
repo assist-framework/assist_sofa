@@ -18,7 +18,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaDisplayFlag : public core::InternalDataContainer::InternalData {
+class SofaDisplayFlag : public core::InternalData {
 public:
 
     typedef std::shared_ptr<SofaDisplayFlag> SPtr;

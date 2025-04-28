@@ -5,7 +5,7 @@
 
 namespace assist::visual {
 
-class BaseSofaObjectRefGui : public NodeActionGui, public core::InternalDataContainer::InternalData {
+class BaseSofaObjectRefGui : public NodeActionGui, public core::InternalData {
 public:
     typedef std::shared_ptr<BaseSofaObjectRefGui> SPtr;
     typedef std::weak_ptr<BaseSofaObjectRefGui> WPtr;

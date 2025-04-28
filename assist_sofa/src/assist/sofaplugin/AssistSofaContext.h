@@ -309,8 +309,7 @@ protected:
     SOFA * m_sofa_ptr;
 };
 
-
-class AssistSofaContext : public core::InternalDataContainer::InternalData {
+class AssistSofaContext : public core::InternalData {
 public:
 
     typedef std::shared_ptr<AssistSofaContext> SPtr;
