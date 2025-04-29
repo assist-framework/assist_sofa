@@ -14,6 +14,8 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/sofaplugin/SofaFactory.h>
 #include <assist/sofaplugin/SofaRoot.h>
+#include <sofa/helper/system/PluginManager.h>
+#include <sofa/simulation/RequiredPlugin.h>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x
@@ -175,6 +177,14 @@ static void initPlugin(void) {
 //#endif
 
 //    return 0;
+
+    auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
+    sofa::simulation::RequiredPlugin * p = plugin.get();
+    std::vector<std::string> vec;
+    vec.push_back(std::string("Sofa.Component"));
+    p->d_pluginName.setValue(vec);
+    p->loadPlugin();
+//    requiredplugin("assist.core");
 }
 
 }
