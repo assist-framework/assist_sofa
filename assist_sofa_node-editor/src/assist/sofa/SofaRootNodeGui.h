@@ -263,7 +263,7 @@ public:
 
         ed::BeginNode(getId());
         ImVec2 posc = ImGui::GetCursorPos();
-        node_param.cursor_position = Vec2d(posc.x,posc.y);
+        m_cursor_position = Vec2d(posc.x,posc.y);
 
         auto child_size = getChildSize(node,fw);
 
@@ -272,8 +272,8 @@ public:
 
         drawHeader(node,fw);
 
-        m_minimum_size = Vec2d(std::max(node_param.header_size[0],node_param.pin_size[0]),
-                               node_param.header_size[1]+node_param.pin_size[1]);
+        m_minimum_size = Vec2d(std::max(m_header_size[0],m_pin_size[0]),
+                               m_header_size[1]+m_pin_size[1]);
 
         if (! isExpanded())
             drawPins(fw);
@@ -302,9 +302,9 @@ public:
         ContextParam & node_param = m_params[fw->getContextId()];
 
         auto pos = getPosition(fw->getContextId());
-        ImVec2 posHeader(pos[0],pos[1] + node_param.header_size[1] - 5);
+        ImVec2 posHeader(pos[0],pos[1] + m_header_size[1] - 5);
         double w = (float) child_size[0] + 15;
-        double h = (float) child_size[1] - node_param.header_size[1] + 10;
+        double h = (float) child_size[1] - m_header_size[1] + 10;
         ImVec2 size_resize(w ,h );
 
         auto drawList  = ImGui::GetWindowDrawList();
@@ -319,7 +319,7 @@ public:
         sofa::simulation::Node * sofa_root = node->getSofaObject();
 
         double sz_x = 0;
-        double sz_y = node_param.header_size[1];
+        double sz_y = m_header_size[1];
 
         auto &obj = sofa_root->object;
         for (unsigned i=0;i<obj.size();i++) {
@@ -345,7 +345,7 @@ public:
 
     void show_nodes(sofaplugin::SofaRoot::SPtr node,NodeView * fw, Vec2d child_size) {
         ContextParam & node_param = m_params[fw->getContextId()];
-        double y = node_param.header_size[1];
+        double y = m_header_size[1];
         auto pos = getPosition(fw->getContextId());
 
         sofa::simulation::Node * sofa_root = node->getSofaObject();
@@ -499,14 +499,14 @@ public:
         ////    auto size = ed::GetNodeSize(getId());
 
         ContextParam & node_param = m_params[fw->getContextId()];
-        std::string taskType = std::string("Group");
+        std::string taskType = std::string("SofaRoot");
 
         double name_size = ImGui::CalcTextSize(node->getName().c_str()).x;
         double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
 
-        ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0],
-                                   node_param.cursor_position[1]));
+        ImGui::SetCursorPos(ImVec2(m_cursor_position[0],
+                                   m_cursor_position[1]));
 
         //    ImGui::PushItemWidth(ImGui::CalcTextSize(node->getName().c_str()).x);
         //    if (ImGui::TreeNodeEx(node->getName().c_str())) {
@@ -529,8 +529,8 @@ public:
 
         ImGui::TextUnformatted(node->getName().c_str());
 
-        ImGui::SetCursorPos(ImVec2(node_param.cursor_position[0],
-                                   node_param.cursor_position[1]+15));
+        ImGui::SetCursorPos(ImVec2(m_cursor_position[0],
+                                   m_cursor_position[1]+15));
         ImGui::TextUnformatted(taskType.c_str());
 
         float sx = std::max(name_size,class_template_size);
@@ -569,8 +569,8 @@ public:
         float s_out = ImGui::GetCursorPos().y;
         float size_pins = std::max(s_in,s_out);
 
-        node_param.header_size = Vec2d(std::max(sx,sz_in + sz_out + 20),
-                                       size_pins - node_param.cursor_position[1]+20);
+        m_header_size = Vec2d(std::max(sx,sz_in + sz_out + 20),
+                              size_pins - m_cursor_position[1]+20);
     }
 
     BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {

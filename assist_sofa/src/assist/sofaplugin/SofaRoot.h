@@ -176,14 +176,6 @@ public:
         return core::ConnectableIterator::SPtr(new core::ConnectableIterator({}));
     }
 
-    core::BaseConnectable * getConnectable(const std::string & name, const std::string & /*type*/) override {
-        // if (auto l = getParam(name).lock()) return l.get();
-        return NULL;
-    }
-
-//    void save_object(core::helper::TreeElement::SPtr node) override {
-//    }
-
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void load_sofa() {
