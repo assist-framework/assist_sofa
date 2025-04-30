@@ -34,8 +34,7 @@ public:
     }
 
     void init() override {
-
-        auto sofa = getGLRenderingFrame()->getDisplayFlag().get_or_create<SofaDisplayFlag>();
+        auto sofa = getGLViewer()->getDisplayFlag().get_or_create<SofaDisplayFlag>();
         sofa->setFlag("showAll",true);
         sofa->setFlag("showVisual",true);
         sofa->setFlag("showVisualModels",true);
@@ -130,7 +129,7 @@ public:
     }
 
     void drawDisplayFlags() {
-        auto flags = getGLRenderingFrame()->getDisplayFlag();
+        auto flags = getGLViewer()->getDisplayFlag();
         auto sofa_flag = flags.get_or_create<SofaDisplayFlag>().get();
 
         updateFlags(sofa_flag,"showAll");
