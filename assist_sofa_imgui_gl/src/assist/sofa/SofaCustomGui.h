@@ -22,10 +22,16 @@ public:
 
     SofaCustomGui()
     : m_height(400)
+    , m_menuWidth(200)
     {
 //        m_clicked = std::weak_ptr<SofaObject>();
 //        m_open_popup = false;
 //        m_menu_displayed = false;
+        m_local_camera = gl::CameraFactory::create("AbsoluteCamera");
+        m_local_camera->resetCamera();
+
+        m_rendering.setCamera(m_local_camera.get());
+
         init();
     }
 
@@ -33,12 +39,11 @@ public:
         core::helper::Scheduler::removeScheduler(this);
     }
 
-    void init() {
-
-        auto & sofa = m_display;
-        sofa.setFlag("showAll",true);
-        sofa.setFlag("showVisual",true);
-        sofa.setFlag("showVisualModels",true);
+    void init() {        
+        auto sofa = m_rendering.getDisplayFlag().get_or_create<SofaDisplayFlag>();
+        sofa->setFlag("showAll",true);
+        sofa->setFlag("showVisual",true);
+        sofa->setFlag("showVisualModels",true);
 
 //        showAll = true;
 //        showVisual = true;
@@ -118,18 +123,19 @@ public:
         ImGui::EndChild();
     }
 
-    inline void updateFlags(SofaDisplayFlag & flag, const char * str) {
-        ImGui::PushID(&flag);
+    inline void updateFlags(SofaDisplayFlag * flag, const char * str) {
+        ImGui::PushID(flag);
 
-        bool f = flag.getFlag(str);
+        bool f = flag->getFlag(str);
         if (ImGui::Checkbox(str,&f)) {
-            flag.setFlag(str,f);
+            flag->setFlag(str,f);
         }
         ImGui::PopID();
     }
 
     void drawDisplayFlags() {
-        auto & sofa_flag = m_display;
+        auto flags = m_rendering.getDisplayFlag();
+        auto sofa_flag = flags.get_or_create<SofaDisplayFlag>().get();
 
         updateFlags(sofa_flag,"showAll");
         updateFlags(sofa_flag,"showVisual");
@@ -289,13 +295,54 @@ public:
         // float rightPaneWidth = ImGui::GetWindowWidth()-100-m_menuWidth;
         // visual::Splitter("##Splitter", true, 4.0f, &m_menuWidth, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
-        // draw_menu();
 
         // ImGui::SameLine();
 
-        m_rendering.resizeViewport(ImGui::GetWindowSize());
+        float rightPaneWidth = ImGui::GetContentRegionAvail().x-100-m_menuWidth;
+        visual::Splitter("##Splitter", true, 4.0f, &m_menuWidth, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
-        m_rendering.draw();
+        if (m_menuWidth>MINIMUM_SPLITTER_WIDTH) {
+            ImGui::BeginChild("Selection", ImVec2(m_menuWidth, 0), false);
+            draw_menu();
+            ImGui::EndChild();
+            ImGui::SameLine();
+        }
+
+        auto topLeft = ImGui::GetCursorScreenPos();
+        auto sz = ImGui::GetContentRegionAvail();
+        ImGui::BeginChild("OpenGL", ImVec2(sz.x, 0), false);
+        m_rendering.draw(sz.x,sz.y);
+        ImGui::EndChild();
+
+        handleMouseEvents(topLeft,ImGui::GetMousePos());
+    }
+
+    void handleMouseEvents(const ImVec2 & topLeft,const ImVec2 & mouse_pos) {
+        //        auto mouse_pos = ImGui::GetMousePos();
+
+        if (mouse_pos.x<topLeft.x) return;
+        if (mouse_pos.y<topLeft.y) return;
+
+        //Capture mouse event for GL camera settings
+        // ImGui::SetItemUsingMouseWheel();
+        ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
+
+        if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            m_rendering.mouseLeftPressed(mouse_pos.x,mouse_pos.y);
+        } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+            m_rendering.mouseRightPressed(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
+            m_rendering.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
+            m_rendering.mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+            m_rendering.mouseLeftReleased();
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+            m_rendering.mouseRightReleased();
+        }
+
+        float MW = ImGui::GetIO().MouseWheel;
+        if(MW != 0.0) m_rendering.wheelEvent(ImGui::GetIO().MouseWheel);
     }
 
 
@@ -306,7 +353,10 @@ private:
     float m_height,m_bottom_height;
     float m_menuWidth;
     gl::GLRenderingFrame m_rendering;
-    SofaDisplayFlag m_display;
+
+    std::shared_ptr<gl::BaseCamera> m_local_camera; //in cast the camera was created by the factory --> keep the pointer
+    std::shared_ptr<gl::BaseInteraction> m_local_interaction; //in cast the camera was created by the factory
+
 };
 
 }
