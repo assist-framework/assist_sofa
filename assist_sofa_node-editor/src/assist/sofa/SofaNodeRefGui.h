@@ -260,9 +260,6 @@ private:
     std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
 
     BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
-        auto warp = sofaplugin::AssistSofaContext::get_wrapped(obj.get());
-        if (warp) return warp->internalData().get_or_create<BaseSofaObjectRefGui,SofaWarpObjectGui>(warp);
-
         auto it = m_sofa_object.find(obj.get());
         if (it == m_sofa_object.cend()) {
             std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));

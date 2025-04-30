@@ -36,20 +36,6 @@ public:
             ImGui::Text("%s",m_node->getName().c_str());
             ImGui::Separator();
 
-            auto & wrappers = sofaplugin::SofaFactory::getWrapper(m_node);
-            if (wrappers.cbegin() != wrappers.cend()) {
-                if (ImGui::BeginMenu("Warp")) {
-                    for (auto it = wrappers.cbegin();it!=wrappers.cend();it++) {
-                        if (ImGui::MenuItem((*it)->getName().c_str())) {
-                            sofaplugin::SofaAssistWrapperCreator * c = (*it).get();
-                            auto warp = c->create(m_node);
-                            if (warp) sofaplugin::AssistSofaContext::add_wrapper(m_node,warp);
-                        }
-                    }
-                    ImGui::EndMenu();
-                }
-            }
-
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
                 bool exported = sofaplugin::AssistSofaContext::is_exported(*it);
                 if (ImGui::Checkbox((*it)->getName().c_str(), &exported)) {

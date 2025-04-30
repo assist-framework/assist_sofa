@@ -29,7 +29,7 @@ public:
     typedef std::shared_ptr<SofaWarpObjectGui> SPtr;
     typedef std::weak_ptr<SofaWarpObjectGui> WPtr;
 
-    SofaWarpObjectGui(sofaplugin::BaseSofaObjectWrapper::WPtr node)
+    SofaWarpObjectGui(sofaplugin::SofaObject::WPtr node)
     : m_ID(this)
     , m_node(node)
     {}
@@ -71,8 +71,8 @@ public:
         auto n = m_node.lock();
         if (!n) return;
 
-        std::string taskType = std::string("Warp-SOFA<") +
-                               n->getClassName()
+        std::string taskType = std::string("Warp-SOFA<")
+                               + n->getClassName()
                                + std::string(">")
             ;
 
@@ -376,7 +376,7 @@ public:
 
 private:
     ed::NodeId m_ID;
-    sofaplugin::BaseSofaObjectWrapper::WPtr m_node;
+    sofaplugin::SofaObject::WPtr m_node;
 };
 
 class SofaWrapperGui : public NodePinGui {
