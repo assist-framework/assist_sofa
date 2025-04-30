@@ -31,7 +31,7 @@ public:
         m_local_camera = gl::CameraFactory::create("AbsoluteCamera");
         m_local_camera->resetCamera();
 
-        // m_local_interaction = SofaSpringInteraction::SPtr(new SofaSpringInteraction());
+        m_local_interaction = SofaSpringInteraction::SPtr(new SofaSpringInteraction());
 
         m_rendering.setCamera(m_local_camera.get());
         // m_rendering.setInteraction(m_local_interaction.get());

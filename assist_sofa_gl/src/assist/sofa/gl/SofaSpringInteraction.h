@@ -185,9 +185,8 @@ public:
     Params<double> d_stiffness;
 
     SofaSpringInteraction()
-    : d_stiffness(initParams(&d_stiffness,"stiffness","Striffness of the strping")){
-        // m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>();
-    }
+    : d_stiffness(initParams(&d_stiffness,1.0,"stiffness","Striffness of the strping"))
+    , m_mouse_forcefield(NULL) {}
 
     std::string getClassName() const { return "SofaSpring"; }
 
@@ -267,6 +266,7 @@ private:
 
     void removeFromSofa() {
         getForceField()->removeFromSofa();
+        m_mouse_forcefield = NULL;
     }
 
     void add_picking_to_sofa() {
@@ -288,13 +288,15 @@ private:
         return getForceField()->hasPickedState();
     }
 
-    MouseForceField * getForceField() {
-        return &m_mouse_forcefield;
+    MouseForceField::SPtr getForceField() {
+        if (m_mouse_forcefield == NULL) {
+            m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>();
+        }
+        return m_mouse_forcefield;
     }
 
 private:
-    MouseForceField m_mouse_forcefield;
-
+    MouseForceField::SPtr m_mouse_forcefield;
 };
 
 }
