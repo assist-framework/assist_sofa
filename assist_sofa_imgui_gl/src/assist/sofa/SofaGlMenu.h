@@ -7,7 +7,7 @@
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLMenu.h>
 #include <assist/sofaplugin/SofaRoot.h>
-#include <assist/gl/GLRenderingFrame.h>
+#include <assist/gl/OpenGlViewer.h>
 #include <assist/gl/interaction/InteractionFactory.h>
 #include <assist/sofa/gl/SofaObjectDrawer.h>
 #include <assist/sofaplugin/SofaAnimate.h>

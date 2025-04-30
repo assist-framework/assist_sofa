@@ -13,6 +13,7 @@
 #include <assist/sofaplugin/SofaAnimate.h>
 #include <assist/sofa/widget/SofaDataWidget.h>
 #include <assist/sofa/SofaDisplayFlag.h>
+#include <assist/gl/GLRenderingFrame.h>
 
 namespace assist::sofaplugin {
 
@@ -285,7 +286,16 @@ public:
     }
 
     void draw(visual::MainWindow *) {
-        draw_menu();
+        // float rightPaneWidth = ImGui::GetWindowWidth()-100-m_menuWidth;
+        // visual::Splitter("##Splitter", true, 4.0f, &m_menuWidth, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+
+        // draw_menu();
+
+        // ImGui::SameLine();
+
+        m_rendering.resizeViewport(ImGui::GetWindowSize());
+
+        m_rendering.draw();
     }
 
 
@@ -294,7 +304,8 @@ private:
 //    std::weak_ptr<SofaObject> m_clicked;
 //    bool m_open_popup,m_menu_displayed;
     float m_height,m_bottom_height;
-
+    float m_menuWidth;
+    gl::GLRenderingFrame m_rendering;
     SofaDisplayFlag m_display;
 };
 
