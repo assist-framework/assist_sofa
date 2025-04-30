@@ -152,6 +152,10 @@ public:
         addFlag(NO_SAVE);
     }
 
+    const std::string getPath() const override {
+        return m_sofa_data->getLinkPath();
+    }
+
     virtual ~SofaParamsWrapper() {
 //        m_sofa_data->delOutput(this);
     }

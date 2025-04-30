@@ -96,7 +96,7 @@ public:
         bool m_init;
     };
 
-   Params<core::Filename> d_filename;
+    Params<core::Filename> d_filename;
     Params<std::vector<std::string> > d_sofa_path;
     Params<double > d_dt;
     DataOut<SofaRootAccessor > d_accessor;
@@ -130,12 +130,18 @@ public:
             }
         });
 
-       d_filename.addCallback([this](){
-           init();
-           if (! d_filename.getValue().empty()) {
+        d_filename.addCallback([this](){
+            init();
+            if (! d_filename.getValue().empty()) {
                load_sofa();
-           };
-       });
+            };
+        });
+
+        d_name.addCallback([this](){
+            getSofaObject()->setName(core::BaseNode::getName());
+        });
+
+        getSofaObject()->setName(core::BaseNode::getName());
     }
 
     virtual ~SofaRoot() {
@@ -159,7 +165,7 @@ public:
     }
 
     const std::string & getName() const override {
-        return getSofaObject()->getName();
+        return core::BaseNode::getName();
     }
 
     sofa::simulation::Node * getRoot() const { return m_node.get(); }

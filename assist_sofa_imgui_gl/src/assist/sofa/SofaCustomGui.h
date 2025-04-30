@@ -14,6 +14,7 @@
 #include <assist/sofa/widget/SofaDataWidget.h>
 #include <assist/sofa/SofaDisplayFlag.h>
 #include <assist/gl/GLRenderingFrame.h>
+#include <assist/sofa/gl/SofaSpringInteraction.h>
 
 namespace assist::sofaplugin {
 
@@ -30,7 +31,10 @@ public:
         m_local_camera = gl::CameraFactory::create("AbsoluteCamera");
         m_local_camera->resetCamera();
 
+        // m_local_interaction = SofaSpringInteraction::SPtr(new SofaSpringInteraction());
+
         m_rendering.setCamera(m_local_camera.get());
+        // m_rendering.setInteraction(m_local_interaction.get());
 
         init();
     }

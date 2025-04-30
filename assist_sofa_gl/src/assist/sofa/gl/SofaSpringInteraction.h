@@ -180,16 +180,13 @@ private :
 
 
 class SofaSpringInteraction : public gl::BaseInteraction, core::ParamsContainer {
-private:
-    MouseForceField::SPtr m_mouse_forcefield;
-
 public:
 
     Params<double> d_stiffness;
 
     SofaSpringInteraction()
     : d_stiffness(initParams(&d_stiffness,"stiffness","Striffness of the strping")){
-        m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>();
+        // m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>();
     }
 
     std::string getClassName() const { return "SofaSpring"; }
@@ -199,7 +196,7 @@ public:
     size_t getInteractionId() const { return (long) this; }
 
     void mouseLeftPressed(int x, int y) override {
-        m_mouse_forcefield->setStiffness(d_stiffness.getValue());
+        getForceField()->setStiffness(d_stiffness.getValue());
 
         auto root = getRoot();
         if(root) {
@@ -249,13 +246,13 @@ public:
 
         double obj_x = 0, obj_y = 0, obj_z = 0;
         gluUnProject(0, 0, 0, viewmatrix.data(), projmatrix.data(), viewport,
-                    &m_mouse_forcefield->m_picked_origin[0],
-                    &m_mouse_forcefield->m_picked_origin[1],
-                    &m_mouse_forcefield->m_picked_origin[2]);
+                    &getForceField()->m_picked_origin[0],
+                    &getForceField()->m_picked_origin[1],
+                    &getForceField()->m_picked_origin[2]);
         gluUnProject(mouse_x, viewport[3]-mouse_y, 1, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
 
-        m_mouse_forcefield->m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_mouse_forcefield->m_picked_origin;
-        m_mouse_forcefield->m_picked_dir.normalize();
+        getForceField()->m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - getForceField()->m_picked_origin;
+        getForceField()->m_picked_dir.normalize();
     }
 
 private:
@@ -269,18 +266,18 @@ private:
     }
 
     void removeFromSofa() {
-        m_mouse_forcefield->removeFromSofa();
+        getForceField()->removeFromSofa();
     }
 
     void add_picking_to_sofa() {
         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
-                PickingVisitor v(m_mouse_forcefield->m_picked_origin,
-                                 m_mouse_forcefield->m_picked_dir);
+                PickingVisitor v(getForceField()->m_picked_origin,
+                                 getForceField()->m_picked_dir);
                 v.execute(root->getRoot());
 
                 if (v.getPickedState() != NULL) {
-                    m_mouse_forcefield->addToSofa(v.getPickedState(),v.getPickedIndex());
+                    getForceField()->addToSofa(v.getPickedState(),v.getPickedIndex());
                     return;
                 }
             }
@@ -288,8 +285,15 @@ private:
     }
 
     bool hasPickedState() {
-        return m_mouse_forcefield->hasPickedState();
+        return getForceField()->hasPickedState();
     }
+
+    MouseForceField * getForceField() {
+        return &m_mouse_forcefield;
+    }
+
+private:
+    MouseForceField m_mouse_forcefield;
 
 };
 

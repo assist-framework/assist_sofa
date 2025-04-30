@@ -63,7 +63,6 @@ public:
     void draw_menu() override {
         ImGui::BeginChild("Animation", ImVec2(0, 85),true);
 
-
         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
                 sofa::simulation::Node * node = root->getRoot();
