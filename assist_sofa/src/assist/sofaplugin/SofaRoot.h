@@ -185,43 +185,43 @@ public:
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void load_sofa() {
-       if (d_filename.getValue().empty()) return;
+        if (d_filename.getValue().empty()) return;
 
-       std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
-       if (scene.empty()) {
+        std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
+        if (scene.empty()) {
            std::cout << "Cannot load scene " << d_filename.getValue() << scene << std::endl;
            return;
-       }
+        }
 
-       if (m_loaded_filename == scene) return; //already initialized
+        if (m_loaded_filename == scene) return; //already initialized
 
-       sofa::helper::system::DataRepository.addLastPath(scene);
-       sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
+        sofa::helper::system::DataRepository.addLastPath(scene);
+        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
 
-       if (root == NULL)
-       {
+        if (root == NULL)
+        {
            std::cout << "Error loadling sofa file : " << scene << std::endl;
            return;
-       }
+        }
 
     //        m_node = root;
-       while (m_node->object.size()) {
+        while (m_node->object.size()) {
            m_node->removeObject(m_node->object[0]);
-       }
+        }
 
-       while (m_node->child.size()) {
+        while (m_node->child.size()) {
            m_node->removeChild(m_node->child[0]);
-       }
+        }
 
-       while (root->object.size()) {
+        while (root->object.size()) {
            m_node->moveObject(root->object[0]);
-       }
+        }
 
-       while (root->child.size()) {
+        while (root->child.size()) {
            m_node->moveChild(root->child[0]);
-       }
+        }
 
-       m_loaded_filename = scene;
+        m_loaded_filename = scene;
     }
 
 
