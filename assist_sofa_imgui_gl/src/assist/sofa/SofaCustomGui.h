@@ -298,19 +298,19 @@ public:
 
         // ImGui::SameLine();
 
-        float rightPaneWidth = ImGui::GetContentRegionAvail().x-100-m_menuWidth;
+        float rightPaneWidth = ImGui::GetContentRegionAvail().x-m_menuWidth;
         visual::Splitter("##Splitter", true, 4.0f, &m_menuWidth, &rightPaneWidth, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
+        ImGui::BeginChild("Selection", ImVec2(m_menuWidth, 0), false);
         if (m_menuWidth>MINIMUM_SPLITTER_WIDTH) {
-            ImGui::BeginChild("Selection", ImVec2(m_menuWidth, 0), false);
             draw_menu();
-            ImGui::EndChild();
-            ImGui::SameLine();
         }
+        ImGui::EndChild();
+        ImGui::SameLine();
 
         auto topLeft = ImGui::GetCursorScreenPos();
         auto sz = ImGui::GetContentRegionAvail();
-        ImGui::BeginChild("OpenGL", ImVec2(sz.x, 0), false);
+        ImGui::BeginChild("OpenGL", ImVec2(rightPaneWidth, 0), false);
         m_rendering.draw(sz.x,sz.y);
         ImGui::EndChild();
 
