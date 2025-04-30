@@ -23,10 +23,8 @@ class MouseForceField : public sofa::core::behavior::BaseForceField {
 public:
     SOFA_CLASS(MouseForceField,sofa::core::behavior::BaseForceField);
 
-    sofa::core::objectmodel::Data<double> d_stiffness;
-
     MouseForceField()
-    : d_stiffness(initData(&d_stiffness, 100.0, "stiffness", "stiffness of the sptring"))
+    : sofa::core::behavior::BaseForceField()
     , m_state(NULL) {
         setName("MouseForceField");
     }
@@ -38,9 +36,9 @@ public:
 
         sofa::type::Vec3d force = m_picked_origin + m_picked_dir * dot(particle-m_picked_origin,m_picked_dir) - particle;
 
-        m_force[m_indice*m_state->getDerivDimension() + 0] = force[0] * d_stiffness.getValue();
-        m_force[m_indice*m_state->getDerivDimension() + 1] = force[1] * d_stiffness.getValue();
-        m_force[m_indice*m_state->getDerivDimension() + 2] = force[2] * d_stiffness.getValue();
+        m_force[m_indice*m_state->getDerivDimension() + 0] = force[0] * m_stiffness;
+        m_force[m_indice*m_state->getDerivDimension() + 1] = force[1] * m_stiffness;
+        m_force[m_indice*m_state->getDerivDimension() + 2] = force[2] * m_stiffness;
 
         m_state->addFromBuffer(fId.getId(m_state),m_force.data(),m_force.size());
     }
@@ -110,10 +108,14 @@ public:
     sofa::type::Vec3d m_picked_origin;
     sofa::type::Vec3d m_picked_dir;
 
+    void setStiffness(double d) {
+        m_stiffness = d;
+    }
+
 private:
     int m_indice;
     std::vector<double> m_force;
-//    std::vector<double> m_dforce;
+    double m_stiffness;
 
     sofa::core::behavior::BaseMechanicalState * m_state;
 };
@@ -177,27 +179,28 @@ private :
 };
 
 
-class SofaSpringInteraction : public gl::BaseInteraction, public core::BaseNode {
+class SofaSpringInteraction : public gl::BaseInteraction, core::ParamsContainer {
 private:
-    MouseForceField * m_mouse_forcefield;
+    MouseForceField::SPtr m_mouse_forcefield;
 
 public:
 
-//    SofaSpringInteraction()
-//    : SofaObject(initSofa()){}
+    Params<double> d_stiffness;
 
-//    MouseForceField * initSofa() {
-//        m_mouse_forcefield = new MouseForceField();
-//        return m_mouse_forcefield;
-//    }
+    SofaSpringInteraction()
+    : d_stiffness(initParams(&d_stiffness,"stiffness","Striffness of the strping")){
+        m_mouse_forcefield = sofa::core::objectmodel::New<MouseForceField>();
+    }
 
     std::string getClassName() const { return "SofaSpring"; }
 
     const std::vector<std::shared_ptr<core::BaseParams> > & getInteractionParams() const { return getParams(); }
 
-//    size_t getInteractionId() const { return getId(); }
+    size_t getInteractionId() const { return (long) this; }
 
     void mouseLeftPressed(int x, int y) override {
+        m_mouse_forcefield->setStiffness(d_stiffness.getValue());
+
         auto root = getRoot();
         if(root) {
             update_picking_org(x, y);
@@ -244,34 +247,18 @@ public:
         glGetDoublev(GL_MODELVIEW_MATRIX, viewmatrix.data());
         glGetIntegerv( GL_VIEWPORT, viewport );
 
-//        std::cout << "==============" << std::endl;
-//        std::cout << "POS=" << camera_pos << std::endl;
-//        for (unsigned i=0;i<4;i++) {
-//            for (unsigned j=0;j<4;j++) {
-//                std::cout << viewmatrix[i][j] << " ";
-//            }
-//            std::cout << std::endl;
-//        }
-
-//        std::cout << "VIEW AMT=" << viewmatrix << std::endl;
-//        auto imat = viewmatrix.inverted();
-
-//        std::cout << "VIEW = " << viewmatrix << std::endl;
-//        std::cout << "PROJ = " << projmatrix << std::endl;
-//        std::cout << "VP = " << viewport[2] << " " << viewport[3] << std::endl;
-
         double obj_x = 0, obj_y = 0, obj_z = 0;
-        gluUnProject(0, 0, 0, viewmatrix.data(), projmatrix.data(), viewport, &m_mouse_forcefield->m_picked_origin[0], &m_mouse_forcefield->m_picked_origin[1], &m_mouse_forcefield->m_picked_origin[2]);
+        gluUnProject(0, 0, 0, viewmatrix.data(), projmatrix.data(), viewport,
+                    &m_mouse_forcefield->m_picked_origin[0],
+                    &m_mouse_forcefield->m_picked_origin[1],
+                    &m_mouse_forcefield->m_picked_origin[2]);
         gluUnProject(mouse_x, viewport[3]-mouse_y, 1, viewmatrix.data(), projmatrix.data(), viewport, &obj_x, &obj_y, &obj_z);
 
-//        m_mouse_forcefield->m_picked_origin = sofa::type::Vec3d(imat[3][0],imat[3][1],imat[3][2]);
         m_mouse_forcefield->m_picked_dir = sofa::type::Vec3d(obj_x, obj_y, obj_z) - m_mouse_forcefield->m_picked_origin;
         m_mouse_forcefield->m_picked_dir.normalize();
-
-//        std::cout << "ORG = " << m_mouse_forcefield->m_picked_origin << " dir = " << m_mouse_forcefield->m_picked_dir << std::endl;
     }
-private:
 
+private:
     SofaRoot::SPtr getRoot() {
         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
             if (SofaRoot::SPtr root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
@@ -281,11 +268,8 @@ private:
         return NULL;
     }
 
-
-
     void removeFromSofa() {
         m_mouse_forcefield->removeFromSofa();
-//        m_mouse_forcefield = NULL;
     }
 
     void add_picking_to_sofa() {

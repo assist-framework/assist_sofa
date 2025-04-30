@@ -12,13 +12,14 @@
 #include <assist/sofa/gl/SofaObjectDrawer.h>
 #include <assist/sofaplugin/SofaAnimate.h>
 #include <assist/sofa/widget/SofaDataWidget.h>
+#include <assist/sofa/SofaDisplayFlag.h>
 
 namespace assist::sofaplugin {
 
-class SofaCustomGui : public gl::BaseMenuGL {
+class SofaGlMenu : public gl::BaseMenuGL {
 public:
 
-    SofaCustomGui()
+    SofaGlMenu()
     : m_height(400)
     {
 //        m_clicked = std::weak_ptr<SofaObject>();
@@ -28,7 +29,7 @@ public:
 
     const char * name() const override { return "Sofa"; }
 
-    virtual ~SofaCustomGui() {
+    virtual ~SofaGlMenu() {
         core::helper::Scheduler::removeScheduler(this);
     }
 
