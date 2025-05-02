@@ -9,12 +9,16 @@ namespace assist::sofaplugin {
 
 class BaseAssistSofaObject : public virtual sofa::core::objectmodel::Base, public core::BaseLinkContainer, public core::LocalTask::TaskContainer, public core::ParamsContainer, public core::InternalDataOwner  {
 protected:
-    std::vector<std::shared_ptr<core::BaseDataOut> > m_data_out;
-    std::vector<std::shared_ptr<core::BaseDataLinkIn> > m_links_input;
-    std::vector<std::shared_ptr<core::BaseDataLinkOut> > m_links_output;
-    std::vector<std::shared_ptr<core::BaseDataLinkInOut> > m_links_inoutput;
-    std::vector<std::shared_ptr<core::BaseDataListInput> > m_links_listinput;
-    std::vector<std::shared_ptr<core::BaseSignalIn> > m_links_signal_in;
+
+    std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> m_exported_data;
+
+    std::set<std::shared_ptr<sofaplugin::SofaParamsWrapper> > m_wrap_sofa_data;
+    std::vector<core::BaseDataOut::SPtr > m_data_out;
+    std::vector<core::BaseDataLinkIn::SPtr > m_links_input;
+    std::vector<core::BaseDataLinkOut::SPtr > m_links_output;
+    std::vector<core::BaseDataLinkInOut::SPtr > m_links_inoutput;
+    std::vector<core::BaseDataListInput::SPtr > m_links_listinput;
+    std::vector<core::BaseSignalIn::SPtr > m_links_signal_in;
 
     core::InternalDataContainer m_internalData;
 
@@ -73,6 +77,18 @@ public:
         return m_exported_data;
     }
 
+    core::ConnectableIterator::SPtr getConnectableIterator() {
+        return core::ConnectableIterator::SPtr(new core::ConnectableIterator({core::ConnectableIterator::create_container(m_wrap_sofa_data),
+                                                                              core::ConnectableIterator::create_container(m_data_out),
+                                                                              core::ConnectableIterator::create_container(m_links_input),
+                                                                              core::ConnectableIterator::create_container(m_links_output),
+                                                                              core::ConnectableIterator::create_container(m_links_inoutput),
+                                                                              core::ConnectableIterator::create_container(m_links_listinput),
+                                                                              core::ConnectableIterator::create_container(m_links_signal_in)}));
+
+    }
+
+
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     virtual void notify_connection(core::BaseConnectable * ,core::BaseConnectable * ) {}
@@ -81,7 +97,7 @@ public:
 
     virtual core::InternalDataContainer & internalData() { return m_internalData; }
 
-    const std::vector<std::shared_ptr<core::BaseDataOut>> & getDataOut() const { return m_data_out; }
+    const std::vector<core::BaseDataOut::SPtr> & getDataOut() const { return m_data_out; }
 
     const std::vector<std::shared_ptr<core::BaseDataLinkIn>> & getInputLinks() const { return m_links_input; }
 
@@ -321,8 +337,6 @@ protected:
             }
         }
     }
-
-    std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> m_exported_data;
 };
 
 class SofaObject : public virtual BaseAssistSofaObject, public virtual sofa::core::objectmodel::BaseObject {
@@ -356,13 +370,13 @@ public:
     typedef typename SOFA_TYPE::SPtr SPtr;
     typedef AssistSofaObject<SOFA_TYPE> AssistSofa;
 
-    sofa::core::objectmodel::BaseObject * getSofa() override { return reinterpret_cast<SOFA_TYPE *>(this); }
+    sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
 
-    const std::string & getName() const { return reinterpret_cast<const SOFA_TYPE *>(this)->getName(); }
+    const std::string & getName() const override { return SOFA_TYPE::getName(); }
 
-    std::string getClassName() const { return reinterpret_cast<const SOFA_TYPE *>(this)->getClassName(); }
+    std::string getClassName() const override { return SOFA_TYPE::getClassName(); }
 
-    std::string getPathName() const override { return reinterpret_cast<const SOFA_TYPE *>(this)->getPathName(); }
+    std::string getPathName() const override { return SOFA_TYPE::getPathName(); }
 
     inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
         return core::InitSignalOut(name,help,this);

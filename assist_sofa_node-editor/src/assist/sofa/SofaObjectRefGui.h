@@ -10,7 +10,7 @@
 
 namespace assist::visual {
 
-class SofaObjectRefGui : public BaseSofaObjectRefGui {
+class SofaObjectRefGui : public NodeActionGui, public core::InternalData {
     friend class NodeGuiFactory;
 
 public:
@@ -112,6 +112,100 @@ public:
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui, SofaWrapperGui>(wrapper);
             data_link->draw(fw, sz_x);
         }
+
+        ImVec2 posc = ImGui::GetCursorPos();
+        Vec2d cursor_position = Vec2d(posc.x,posc.y);
+
+        float sz_in = 0;
+        float sz_out = 0;
+        float sz_inout = 0;
+
+        double pos_y = ImGui::GetCursorPosY();
+        if (fw->show_signals()) {
+            bool has_signal = false;
+
+            for (auto it = m_node->getInputSignals().cbegin(); it != m_node->getInputSignals().cend(); it++) {
+                core::BaseSignalIn::SPtr link = *it;
+
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link);
+                float calc = data_link->draw(fw, sz_x);
+                sz_in = std::max(sz_in, calc);
+                has_signal = true;
+            }
+
+            double pos_y_signal = ImGui::GetCursorPosY();
+            ImGui::SetCursorPos(ImVec2(cursor_position[0],pos_y));
+
+            for (auto it=m_node->getOutputSignals().cbegin();it!=m_node->getOutputSignals().cend();it++) {
+                core::BaseSignalOut::SPtr link = *it;
+
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
+                float calc = data_link->draw(fw,sz_x);
+                sz_out = std::max(sz_out,calc);
+                has_signal = true;
+            }
+
+            double y_signal_out = ImGui::GetCursorPosY();
+            ImGui::SetCursorPos(ImVec2(cursor_position[0],std::max(pos_y_signal,y_signal_out)));
+            if (has_signal) {
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImGui::GetCursorScreenPos(),
+                    ImGui::GetCursorScreenPos() + ImVec2(sz_x, 0),
+                    ImColor(100, 100, 100), ImGui::GetTextLineHeight() * 0.1f);
+
+                ImGui::Spacing();
+            }
+        }
+
+        if (fw->show_data_links()) {
+            for (auto it=m_node->getInOutputLinks().cbegin();it!=m_node->getInOutputLinks().cend();it++) {
+                core::BaseDataLinkInOut::SPtr link = *it;
+
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
+                float calc = data_link->draw(fw,sz_x);
+                sz_inout = std::max(sz_inout,calc);
+            }
+
+            double pos_y_inout = ImGui::GetCursorPosY();
+
+            for (auto it = m_node->getDataListInput().cbegin(); it != m_node->getDataListInput().cend(); it++) {
+                core::BaseDataListInput::SPtr link = *it;
+
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link);
+                float calc = data_link->draw(fw, sz_x);
+                sz_in = std::max(sz_in, calc);
+            }
+
+            for (auto it=m_node->getInputLinks().cbegin();it!=m_node->getInputLinks().cend();it++) {
+                core::BaseDataLinkIn::SPtr link = *it;
+
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
+                float calc = data_link->draw(fw,sz_x);
+                sz_in = std::max(sz_in,calc);
+            }
+
+            double height_in = ImGui::GetCursorPosY();
+            ImGui::SetCursorPos(ImVec2(cursor_position[0],pos_y_inout));
+
+            for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
+                core::BaseDataOut::SPtr link = *it;
+
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
+                float calc = data_link->draw(fw,sz_x);
+                sz_out = std::max(sz_out,calc);
+            }
+
+            for (auto it=m_node->getOutputLinks().cbegin();it!=m_node->getOutputLinks().cend();it++) {
+                core::BaseDataLinkOut::SPtr link = *it;
+
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
+                float calc = data_link->draw(fw,sz_x);
+                sz_out = std::max(sz_out,calc);
+            }
+
+            double height_out = ImGui::GetCursorPosY();
+            ImGui::SetCursorPos(ImVec2(cursor_position[0],std::max(height_in,height_out)));
+        }
     }
 
     void update_links() {
@@ -124,7 +218,7 @@ public:
         }
     }
 
-    void getPins(NodeView * fw,std::vector<NodePinGui*> & c) override {
+    void getPins(NodeView * fw,std::vector<NodePinGui*> & c) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = m_node->getWrapper(*it).lock();
             if( wrapper==NULL) continue;

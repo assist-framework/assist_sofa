@@ -248,7 +248,7 @@ private:
     sofaplugin::AssistNode::SPtr m_node;
     bool m_expanded;
 
-    BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    SofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
         auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
         return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
