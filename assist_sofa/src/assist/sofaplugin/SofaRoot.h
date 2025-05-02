@@ -29,7 +29,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaRoot : public core::BaseNode, public AssistNode {
+class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::BaseSignalHandler  {
 public:
 
     typedef std::shared_ptr<SofaRoot> SPtr;
@@ -72,6 +72,10 @@ public:
     , d_signal(initSignal(&d_signal, "step","Root accessor"))
     , d_visitor(initSignal(&d_visitor,"sofa_visitor","Signal Visitor"))
     {
+//        sofa::core::objectmodel::BaseObjectDescription desc;
+        m_node = AssistNode::SPtr(new AssistNode());
+//        m_node->parse(&desc);
+
 //        d_dt.addCallback([this](){ getSofaObject()->setDt(d_dt.getValue()); });
 //        d_name.addCallback([this](){ getSofaObject()->setName(m_node->getName()); });
 
@@ -112,22 +116,33 @@ public:
         //     onBeginRemoveChild(m_node.get(),child[i].get());
         // }
 
-        while (object.size()) { removeObject(object[0]); }
-        while (child.size()) { removeChild(child[0]); }
+        while (m_node->object.size()) { m_node->removeObject(m_node->object[0]); }
+        while (m_node->child.size()) { m_node->removeChild(m_node->child[0]); }
     }
 
-
-    std::string getClassName() const override {
-        return sofa::simulation::graph::DAGNode::getName();
+    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
+        return core::InitSignalIn(name,help,this);
     }
 
-    const std::string & getName() const override {
-        return sofa::simulation::graph::DAGNode::getName();
+    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
+        return core::InitSignalOut(name,help,this);
     }
 
-    void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) override {
+    const std::string & getName() const { return m_node->getName(); }
+
+    sofa::simulation::Node * getSofaObject() { return m_node.get(); }
+
+    std::string getClassName() {
+        return getSofaObject()->getClassName();
+    }
+
+    const std::string & getName() {
+        return getSofaObject()->getName();
+    }
+
+    void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-        sofa::simulation::graph::DAGNode::doExecuteVisitor(action,precomputedOrder);
+        m_node->executeVisitor(action,precomputedOrder);
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
     }
 
@@ -152,10 +167,10 @@ public:
         }
 
     //        m_node = root;
-        while (object.size()) { removeObject(object[0]); }
-        while (child.size()) { removeChild(child[0]); }
-        while (root->object.size()) { moveObject(root->object[0]); }
-        while (root->child.size()) { moveChild(root->child[0]); }
+        while (m_node->object.size()) { m_node->removeObject(m_node->object[0]); }
+        while (m_node->child.size()) { m_node->removeChild(m_node->child[0]); }
+        while (root->object.size()) { m_node->moveObject(root->object[0]); }
+        while (root->child.size()) { m_node->moveChild(root->child[0]); }
 
         m_loaded_filename = scene;
     }
@@ -168,6 +183,18 @@ public:
         d_accessor.beginEdit().setInitialise(true);
         d_accessor.endEdit();
     }
+
+    virtual void unregisterOutputSignal(core::BaseSignalOut * s) {}
+
+    virtual void registerOutputSignal(core::BaseSignalOut * s) {}
+
+    void registerConnectable(core::BaseConnectable* l) {}
+
+    void unregisterConnectable(core::BaseConnectable * l) {}
+
+    void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+
+    void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
 
     core::ConnectableIterator::SPtr getConnectableIterator() {
         return core::ConnectableIterator::SPtr(new core::ConnectableIterator({}));
@@ -190,7 +217,7 @@ public:
 
 private:
     std::string m_loaded_filename;
-
+    sofaplugin::AssistNode::SPtr m_node;
 };
 
 }

@@ -37,10 +37,10 @@ public:
             ImGui::Separator();
 
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-                bool exported = sofaplugin::AssistSofaContext::is_exported(*it);
+                bool exported = m_node->is_exported(*it);
                 if (ImGui::Checkbox((*it)->getName().c_str(), &exported)) {
-                    if (exported) sofaplugin::AssistSofaContext::export_wrapper(*it);
-                    else sofaplugin::AssistSofaContext::delete_wrapper(*it);
+                    if (exported) m_node->export_wrapper(*it);
+                    else m_node->delete_wrapper(*it);
                 }
             }
 
@@ -106,7 +106,7 @@ public:
 
     void drawPins(NodeView * fw,double sz_x) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::AssistSofaContext::getWrapper(*it).lock();
+            auto wrapper = m_node->getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui, SofaWrapperGui>(wrapper);
@@ -116,7 +116,7 @@ public:
 
     void update_links() {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::AssistSofaContext::getWrapper(*it).lock();
+            auto wrapper = m_node->getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
@@ -126,7 +126,7 @@ public:
 
     void getPins(NodeView * fw,std::vector<NodePinGui*> & c) override {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::AssistSofaContext::getWrapper(*it).lock();
+            auto wrapper = m_node->getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
@@ -139,7 +139,7 @@ public:
 
     void getLinks(std::vector<LinkGui*> & c) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::AssistSofaContext::getWrapper(*it).lock();
+            auto wrapper = m_node->getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();

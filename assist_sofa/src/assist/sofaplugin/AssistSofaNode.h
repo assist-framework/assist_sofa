@@ -27,13 +27,11 @@ public:
 };
 
 
-class AssistNode : public sofa::simulation::graph::DAGNode, public core::BaseLinkContainer, public core::BaseSignalHandler, public core::InternalDataOwner   {
-private:
-    core::InternalDataContainer m_internalData;
-
+class AssistNode : public sofa::simulation::graph::DAGNode, public core::InternalDataOwner   {
 public:
 
     typedef boost::intrusive_ptr<AssistNode> SPtr;
+//    typedef sofa::simulation::graph::DAGNode::SPtr SPtr;
 
     AssistNode()
     : m_internalData(this) {}
@@ -50,25 +48,30 @@ public:
 
     virtual sofa::simulation::Node * getSofaObject() { return this; }
 
-    void unregisterOutputSignal(core::BaseSignalOut * s) override {}
+    virtual const std::type_info& getTypeInfo() const { return typeid(*this); }
 
-    void registerOutputSignal(core::BaseSignalOut * s) override {}
+//    void unregisterOutputSignal(core::BaseSignalOut * s) override {}
 
-    void registerConnectable(core::BaseConnectable* l) override {}
+//    void registerOutputSignal(core::BaseSignalOut * s) override {}
 
-    void unregisterConnectable(core::BaseConnectable * l) override {}
+//    void registerConnectable(core::BaseConnectable* l) override {}
 
-    void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+//    void unregisterConnectable(core::BaseConnectable * l) override {}
 
-    void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+//    void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
 
-    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
-        return core::InitSignalIn(name,help,this);
-    }
+//    void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
 
-    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
-        return core::InitSignalOut(name,help,this);
-    }
+//    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
+//        return core::InitSignalIn(name,help,this);
+//    }
+
+//    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
+//        return core::InitSignalOut(name,help,this);
+//    }
+
+private:
+    core::InternalDataContainer m_internalData;
 
 };
 

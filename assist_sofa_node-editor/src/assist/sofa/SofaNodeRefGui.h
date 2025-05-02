@@ -7,7 +7,7 @@
 
 namespace assist::visual {
 
-class SofaNodeRefGui : public NodeActionGui {
+class SofaNodeRefGui : public NodeActionGui, public core::InternalData {
     friend class NodeGuiFactory;
 
 public:
