@@ -12,61 +12,27 @@
 
 #include <assist/core/type/FileName.h>
 #include <sofa/core/ExecParams.h>
-#include <sofa/simulation/UpdateLinksVisitor.h>
 #include <assist/sofaplugin/AssistSofaContext.h>
 #include <sofa/simulation/graph/DAGNode.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/simulation/graph/DAGSimulation.h>
 #include <sofa/simulation/common/init.h>
 #include <sofa/simulation/Node.h>
 #include <sofa/simulation/graph/init.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/core/objectmodel/BaseNode.h>
-#include <sofa/simulation/graph/DAGNode.h>
 #include <assist/core/model/InternalData.h>
 #include <sofa/simulation/MutationListener.h>
+#include <assist/sofaplugin/AssistSofaNode.h>
 
 namespace assist::sofaplugin {
 
-class SofaVisitorEvent : public core::TaskEvent {
-public:
-    typedef enum {
-        EVENT_START,
-        EVENT_END
-    } SOFA_TYPE;
-
-    SofaVisitorEvent(sofa::simulation::Visitor* action,SOFA_TYPE type)
-    : m_action(action)
-    , m_type(type) {}
-
-    sofa::simulation::Visitor* m_action;
-    SOFA_TYPE m_type;
-};
-
-
-class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public virtual core::LocalTask::TaskContainer {
+class SofaRoot : public core::BaseNode, public virtual core::LocalTask::TaskContainer {
 public:
 
     typedef std::shared_ptr<SofaRoot> SPtr;
     typedef std::weak_ptr<SofaRoot> WPtr;
-
-
-    class AssistNode : public sofa::simulation::graph::DAGNode {
-      public:
-
-        AssistNode(SofaRoot * r) : m_root(r) {}
-
-        void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) override {
-            m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-            sofa::simulation::graph::DAGNode::doExecuteVisitor(action,precomputedOrder);
-            m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
-        }
-
-    private:
-        SofaRoot * m_root;
-    };
 
     class SofaRootAccessor {
     public:

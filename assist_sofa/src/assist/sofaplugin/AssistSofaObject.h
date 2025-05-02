@@ -6,7 +6,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaObject : public core::BaseLinkContainer, public core::LocalTask::TaskContainer, public core::ParamsContainer, public core::InternalDataOwner  {
+class BaseAssistSofaObject : public core::BaseLinkContainer, public core::LocalTask::TaskContainer, public core::ParamsContainer, public core::InternalDataOwner  {
 protected:
     std::vector<std::shared_ptr<core::BaseDataOut> > m_data_out;
     std::vector<std::shared_ptr<core::BaseDataLinkIn> > m_links_input;
@@ -18,19 +18,22 @@ protected:
     core::InternalDataContainer m_internalData;
 
 public:
-    typedef std::shared_ptr<SofaObject> SPtr;
-    typedef std::weak_ptr<SofaObject> WPtr;
 
-    SofaObject()
-    : m_internalData(this) {}
+    typedef std::weak_ptr<BaseAssistSofaObject> WPtr;
 
-    virtual ~SofaObject() {}
+    BaseAssistSofaObject()
+    : m_internalData(this)
+    {}
 
-    inline const std::string getClassName() const {
-        return core::helper::NameDecoder::decodeClassName(getTypeInfo());
-    }
+    virtual ~BaseAssistSofaObject() {}
 
-    virtual const std::string & getName() const = 0;
+    static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseObject::SPtr obj);
+
+    virtual sofa::core::objectmodel::BaseObject * getSofa() const = 0;
+
+    inline const std::string & getName() const { return getSofa()->getName(); }
+
+    inline std::string getClassName() const { return getSofa()->getClassName(); }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -280,21 +283,52 @@ protected:
     inline core::InitDataOut<T> initDataOut(DataOut<T> * , const char * name, const char * help) {
         return core::InitDataOut<T>(name,help,this);
     }
-
 };
 
+class SofaObject : public BaseAssistSofaObject, public sofa::core::objectmodel::BaseObject {
+public:
+
+    SOFA_CLASS(SofaObject,sofa::core::objectmodel::BaseObject);
+
+    SofaObject(sofa::core::objectmodel::BaseObject * obj)
+    : m_sofa_object(obj) {
+        obj->addSlave(this);
+    }
+
+    sofa::core::objectmodel::BaseObject * getSofa() const override {
+        return m_sofa_object;
+    }
+
+private:
+    sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
+};
+
+
 template<class SOFA_TYPE>
-class AssistSofaObject : public SofaObject, public SOFA_TYPE {
+class AssistSofaObject : public BaseAssistSofaObject, public SOFA_TYPE {
 public:
 
     typedef typename SOFA_TYPE::SPtr SPtr;
 
-    const std::string & getName() const override {
-        return this->SOFA_TYPE::getName();
+    sofa::core::objectmodel::BaseObject * getSofa() const override {
+        return (sofa::core::objectmodel::BaseObject *) this;
     }
-
 };
 
+
+inline BaseAssistSofaObject::SPtr BaseAssistSofaObject::toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaObject>(obj);
+    if (res) return res;
+
+    for (auto it=obj->getSlaves().cbegin();it!=obj->getSlaves().cend();it++) {
+        if (auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaObject>(*it)) {
+            return res;
+        }
+    }
+
+    BaseAssistSofaObject::SPtr assist_id(new SofaObject(obj.get()));
+    return assist_id;
+}
 
 }
 

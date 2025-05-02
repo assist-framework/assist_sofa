@@ -574,33 +574,20 @@ public:
     }
 
     BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
-        auto it = m_sofa_object.find(obj.get());
-        if (it == m_sofa_object.cend()) {
-            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));
-            m_sofa_object[obj.get()] = gui;
-            return gui;
-        }
-        return it->second;
+        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
+        return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist.get());
     }
 
     SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {
-        auto node = m_node.lock();
-        if (!node) return NULL;
-
-        auto it = m_sofa_nodes.find(obj.get());
-        if (it == m_sofa_nodes.cend()) {
-            std::shared_ptr<SofaNodeRefGui> gui(new SofaNodeRefGui(obj.get()));
-            m_sofa_nodes[obj.get()] = gui;
-            return gui;
-        }
-        return it->second;
+        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
+        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
     }
 
 private:
     sofaplugin::SofaRoot::WPtr m_node;
     ed::NodeId m_ID;
-    std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
-    std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
+    // std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
+    // std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
 
 protected:
 

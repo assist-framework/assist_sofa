@@ -18,7 +18,7 @@ public:
     typedef std::shared_ptr<SofaObjectRefGui> SPtr;
     typedef std::weak_ptr<SofaObjectRefGui> WPtr;
 
-    SofaObjectRefGui(sofa::core::objectmodel::BaseObject * node)
+    SofaObjectRefGui(sofaplugin::AssistSofaObject * node)
     : m_ID(this)
     , m_node(node)
     {}
