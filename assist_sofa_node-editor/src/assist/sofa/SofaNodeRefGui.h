@@ -15,7 +15,7 @@ public:
     typedef std::shared_ptr<SofaNodeRefGui> SPtr;
     typedef std::weak_ptr<SofaNodeRefGui> WPtr;
 
-    SofaNodeRefGui(sofa::simulation::Node * node)
+    SofaNodeRefGui(sofaplugin::AssistNode::SPtr node)
     : m_ID(this)
     , m_node(node)
     , m_expanded(false)
@@ -69,10 +69,8 @@ public:
     }
 
     void update_links() {
-        sofa::simulation::Node * sofa_root = m_node;
-
-        auto &obj = sofa_root->object;
-        auto &child = sofa_root->child;
+        auto &obj = m_node->object;
+        auto &child = m_node->child;
 
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
@@ -90,10 +88,8 @@ public:
     }
 
     void getPins(NodeView * fw,std::vector<NodePinGui*> & c) {
-        sofa::simulation::Node * sofa_root = m_node;
-
-        auto &obj = sofa_root->object;
-        auto &child = sofa_root->child;
+        auto &obj = m_node->object;
+        auto &child = m_node->child;
 
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
@@ -111,10 +107,8 @@ public:
     }
 
     void getLinks(std::vector<LinkGui*> & c) {
-        sofa::simulation::Node * sofa_root = m_node;
-
-        auto &obj = sofa_root->object;
-        auto &child = sofa_root->child;
+        auto &obj = m_node->object;
+        auto &child = m_node->child;
 
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
@@ -139,8 +133,7 @@ public:
         double sz_y = sz[1];
 
         if (isExpanded()) {
-            sofa::simulation::Node * sofa_root = m_node;
-            auto &obj = sofa_root->object;
+            auto &obj = m_node->object;
             for (unsigned i=0;i<obj.size();i++) {
                 if (obj[i] == NULL) continue;
                 if (obj[i]->getClassName()=="RequiredPlugin") continue;
@@ -150,7 +143,7 @@ public:
                 sz_x = std::max(sz[0]+16,sz_x);
                 sz_y += sz[1];
             }
-            auto &child = sofa_root->child;
+            auto &child = m_node->child;
             for (unsigned i=0;i<child.size();i++) {
                 if (child[i] == NULL) continue;
 
@@ -194,10 +187,8 @@ public:
         ImVec2 posHeader = ImVec2(x,y+50);
 
         if (isExpanded()) {
-            sofa::simulation::Node * sofa_root = m_node;
-
-            auto &obj = sofa_root->object;
-            auto &child = sofa_root->child;
+            auto &obj = m_node->object;
+            auto &child = m_node->child;
 
             double pos_y=0;
             for (unsigned i=0;i<obj.size();i++) {
@@ -254,29 +245,20 @@ public:
 
 private:
     ed::NodeId m_ID;
-    sofa::simulation::Node * m_node;
+    sofaplugin::AssistNode::SPtr m_node;
     bool m_expanded;
-    std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
-    std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
 
     BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
-        auto it = m_sofa_object.find(obj.get());
-        if (it == m_sofa_object.cend()) {
-            std::shared_ptr<SofaObjectRefGui> gui(new SofaObjectRefGui(obj.get()));
-            m_sofa_object[obj.get()] = gui;
-            return gui;
-        }
-        return it->second;
+        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
+        return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
 
     SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {
-        auto it = m_sofa_nodes.find(obj.get());
-        if (it == m_sofa_nodes.cend()) {
-            std::shared_ptr<SofaNodeRefGui> gui(new SofaNodeRefGui(obj.get()));
-            m_sofa_nodes[obj.get()] = gui;
-            return gui;
-        }
-        return it->second;
+        sofaplugin::AssistNode::SPtr sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
+        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
+
+//        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
+//        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
     }
 
 };

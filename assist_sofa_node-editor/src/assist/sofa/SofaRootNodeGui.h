@@ -575,12 +575,15 @@ public:
 
     BaseSofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
         auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
-        return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist.get());
+        return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
 
     SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {
-        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
-        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
+        auto sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
+        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
+
+//        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
+//        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
     }
 
 private:

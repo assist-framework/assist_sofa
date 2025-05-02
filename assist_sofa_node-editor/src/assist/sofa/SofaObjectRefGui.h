@@ -18,7 +18,7 @@ public:
     typedef std::shared_ptr<SofaObjectRefGui> SPtr;
     typedef std::weak_ptr<SofaObjectRefGui> WPtr;
 
-    SofaObjectRefGui(sofaplugin::AssistSofaObject * node)
+    SofaObjectRefGui(sofaplugin::BaseAssistSofaObject::SPtr node)
     : m_ID(this)
     , m_node(node)
     {}
@@ -62,10 +62,10 @@ public:
 
     Vec2d getSize() {
         auto sz = ed::GetNodeSize(getId());
-         std::string taskType = m_node->getClassName();
+        std::string taskType = m_node->getClassName();
 
-         auto name_size = ImGui::CalcTextSize(m_node->getName().c_str());
-         auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
+        auto name_size = ImGui::CalcTextSize(m_node->getName().c_str());
+        auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
 
         // double sz_y = name_size.y+class_template_size.y+25;
         // for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
@@ -186,7 +186,7 @@ public:
 
 private:
     ed::NodeId m_ID;
-    sofa::core::objectmodel::BaseObject * m_node;
+    sofaplugin::BaseAssistSofaObject::SPtr m_node;
 };
 
 

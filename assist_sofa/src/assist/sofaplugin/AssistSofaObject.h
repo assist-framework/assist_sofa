@@ -3,10 +3,11 @@
 #include <sofa/core/objectmodel/BaseData.h>
 #include <assist/sofaplugin/SofaDataWrapper.h>
 #include <assist/core/Context.h>
+#include <boost/intrusive_ptr.hpp>
 
 namespace assist::sofaplugin {
 
-class BaseAssistSofaObject : public core::BaseLinkContainer, public core::LocalTask::TaskContainer, public core::ParamsContainer, public core::InternalDataOwner  {
+class BaseAssistSofaObject : public virtual sofa::core::objectmodel::Base, public core::BaseLinkContainer, public core::LocalTask::TaskContainer, public core::ParamsContainer, public core::InternalDataOwner  {
 protected:
     std::vector<std::shared_ptr<core::BaseDataOut> > m_data_out;
     std::vector<std::shared_ptr<core::BaseDataLinkIn> > m_links_input;
@@ -19,7 +20,12 @@ protected:
 
 public:
 
-    typedef std::weak_ptr<BaseAssistSofaObject> WPtr;
+//    typedef sofa::core::objectmodel::Base::SPtr SPtr;
+    typedef boost::intrusive_ptr<BaseAssistSofaObject> SPtr;
+
+//    typedef boost::intrusive_ptr<BaseAssistSofaObject> SPtr;
+//    typedef std::shared_ptr<BaseAssistSofaObject> SPtr;
+//    typedef std::weak_ptr<BaseAssistSofaObject> WPtr;
 
     BaseAssistSofaObject()
     : m_internalData(this)
@@ -27,13 +33,17 @@ public:
 
     virtual ~BaseAssistSofaObject() {}
 
-    static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseObject::SPtr obj);
+    static inline SPtr toAssist(sofa::core::objectmodel::BaseObject::SPtr obj);
 
-    virtual sofa::core::objectmodel::BaseObject * getSofa() const = 0;
+    virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
 
-    inline const std::string & getName() const { return getSofa()->getName(); }
+    virtual const std::string & getName() const = 0;
 
-    inline std::string getClassName() const { return getSofa()->getClassName(); }
+    virtual std::string getClassName() const = 0;
+
+    virtual std::string getPathName() const = 0;
+
+    virtual sofa::type::vector<sofa::core::objectmodel::BaseData*> getDataFields() { return getSofa()->getDataFields(); }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -73,6 +83,61 @@ public:
         else if (auto c = dynamic_cast<core::BaseSignalIn*>(l)) unregisterInputSignal(c);
         else if (auto c = dynamic_cast<core::BaseDataListInput*>(l)) unregisterListInput(c);
     }
+
+//    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
+//        return core::InitSignalOut(name,help,this);
+//    }
+
+
+//    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
+//        return core::InitSignalIn(name,help,this);
+//    }
+
+//    template<class T>
+//    inline core::BaseInitLink initLink(DataLinkIn<T> * /*l*/, const char * name, const char * help) {
+//        return core::BaseInitLink(name,help,this);
+//    }
+
+//    template<class T>
+//    inline core::BaseInitLink initLink(DataLinkOut<T> * /*l*/, const char * name, const char * help) {
+//        return core::BaseInitLink(name,help,this);
+//    }
+
+//    template<class T>
+//    inline core::TInitLinkVal<T> initLink(DataLinkInOut<T> * /*l*/, const T & v, const char * name, const char * help) {
+//        return core::TInitLinkVal<T>(name,v,help,this);
+//    }
+
+//    template<class T>
+//    inline core::TInitLinkRef<T> initLink(DataLinkInOut<T> * /*l*/, const char * name, const char * help) {
+//        return core::TInitLinkRef<T>(name,help,this);
+//    }
+
+
+//    template<class T>
+//    inline core::BaseInitLink initLink(DataListInput<T> * /*l*/, const char * name, const char * help) {
+//        return core::BaseInitLink(name,help,this);
+//    }
+
+//    template<class T>
+//    inline core::InitParamsValue<T> initParams(Params<T> * , const T & v, const char * name, const char * help) {
+//        return core::InitParamsValue<T>(v,name,help,this);
+//    }
+
+//    template<class T>
+//    inline core::InitParams<T> initParams(Params<T> * , const char * name, const char * help) {
+//        return core::InitParams<T>(name,help,this);
+//    }
+
+//    template<class T>
+//    inline core::InitDataOutValue<T> initDataOut(DataOut<T> * , const T & v, const char * name, const char * help) {
+//        return core::InitDataOutValue<T>(v,name,help,this);
+//    }
+
+//    template<class T>
+//    inline core::InitDataOut<T> initDataOut(DataOut<T> * , const char * name, const char * help) {
+//        return core::InitDataOut<T>(name,help,this);
+//    }
 
 protected:
     template<class T>
@@ -228,14 +293,57 @@ protected:
             }
         }
     }
+};
+
+class SofaObject : public virtual BaseAssistSofaObject, public virtual sofa::core::objectmodel::BaseObject {
+public:
+
+    SOFA_CLASS(SofaObject,sofa::core::objectmodel::BaseObject);
+
+    SofaObject(sofa::core::objectmodel::BaseObject * obj)
+    : BaseAssistSofaObject()
+    , m_sofa_object(obj) {
+        obj->addSlave(this);
+    }
+
+    sofa::core::objectmodel::BaseObject * getSofa() override { return m_sofa_object; }
+
+    const std::string & getName() const { return m_sofa_object->getName(); }
+
+    std::string getClassName() const { return m_sofa_object->getClassName(); }
+
+    std::string getPathName() const override { return m_sofa_object->getPathName(); }
+
+private:
+    sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
+};
+
+
+template<class SOFA_TYPE>
+class AssistSofaObject : public BaseAssistSofaObject, public SOFA_TYPE {
+public:
+
+    typedef typename SOFA_TYPE::SPtr SPtr;
+    typedef AssistSofaObject<SOFA_TYPE> AssistSofa;
+
+    sofa::core::objectmodel::BaseObject * getSofa() override { return reinterpret_cast<SOFA_TYPE *>(this); }
+
+    const std::string & getName() const { return reinterpret_cast<const SOFA_TYPE *>(this)->getName(); }
+
+    std::string getClassName() const { return reinterpret_cast<const SOFA_TYPE *>(this)->getClassName(); }
+
+    std::string getPathName() const override { return reinterpret_cast<const SOFA_TYPE *>(this)->getPathName(); }
 
     inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
         return core::InitSignalOut(name,help,this);
     }
 
-
     inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
         return core::InitSignalIn(name,help,this);
+    }
+
+    inline sofa::core::BaseLink::BaseInitLink initLink(const char * name, const char * help) {
+        return SOFA_TYPE::initlink(name,help);
     }
 
     template<class T>
@@ -282,36 +390,6 @@ protected:
     template<class T>
     inline core::InitDataOut<T> initDataOut(DataOut<T> * , const char * name, const char * help) {
         return core::InitDataOut<T>(name,help,this);
-    }
-};
-
-class SofaObject : public BaseAssistSofaObject, public sofa::core::objectmodel::BaseObject {
-public:
-
-    SOFA_CLASS(SofaObject,sofa::core::objectmodel::BaseObject);
-
-    SofaObject(sofa::core::objectmodel::BaseObject * obj)
-    : m_sofa_object(obj) {
-        obj->addSlave(this);
-    }
-
-    sofa::core::objectmodel::BaseObject * getSofa() const override {
-        return m_sofa_object;
-    }
-
-private:
-    sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
-};
-
-
-template<class SOFA_TYPE>
-class AssistSofaObject : public BaseAssistSofaObject, public SOFA_TYPE {
-public:
-
-    typedef typename SOFA_TYPE::SPtr SPtr;
-
-    sofa::core::objectmodel::BaseObject * getSofa() const override {
-        return (sofa::core::objectmodel::BaseObject *) this;
     }
 };
 

@@ -70,8 +70,7 @@ public:
         unsigned m_nmodifs;
     };
 
-
-    SofaObjectTab(sofa::core::objectmodel::BaseObject * w) : m_node(w) {}
+    SofaObjectTab(sofaplugin::BaseAssistSofaObject::SPtr w) : m_node(w) {}
 
     bool isValid() override { return true; }
 
@@ -121,7 +120,7 @@ public:
     }
 
 protected:
-    sofa::core::objectmodel::BaseObject * m_node;
+    sofaplugin::BaseAssistSofaObject::SPtr m_node;
     std::map<sofa::core::objectmodel::BaseData *,SofaParamsWrapperWidget::SPtr> m_wrapper;
 };
 

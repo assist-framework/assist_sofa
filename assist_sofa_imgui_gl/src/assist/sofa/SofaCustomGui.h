@@ -75,7 +75,7 @@ public:
 
         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
-                sofa::simulation::Node * node = root->getRoot();
+                sofa::simulation::Node * node = root->getSofaObject();
                 if (core::helper::Scheduler::hasSchedulingData(node)) {
                     auto data = assist::core::helper::Scheduler::getSchedulingData(node);
 
@@ -222,7 +222,7 @@ public:
                 if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None|ImGuiSelectableFlags_AllowDoubleClick,ImVec2(width-5,ImGui::GetFontSize())))
                 {
 
-                    auto sofa_obj = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
+                    auto sofa_obj = sofaplugin::BaseAssistSofaObject::toAssist(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]);
                     visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(sofa_obj));
                     visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
                     if (mw) mw->addPopupWidget(sofaw,sofa_obj->getPathName());

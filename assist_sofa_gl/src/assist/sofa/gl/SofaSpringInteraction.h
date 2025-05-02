@@ -274,7 +274,7 @@ private:
             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
                 PickingVisitor v(getForceField()->m_picked_origin,
                                  getForceField()->m_picked_dir);
-                v.execute(root->getRoot());
+                v.execute(root->getSofaObject());
 
                 if (v.getPickedState() != NULL) {
                     getForceField()->addToSofa(v.getPickedState(),v.getPickedIndex());

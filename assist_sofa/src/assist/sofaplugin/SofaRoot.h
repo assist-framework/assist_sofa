@@ -25,10 +25,11 @@
 #include <assist/core/model/InternalData.h>
 #include <sofa/simulation/MutationListener.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
+#include <sofa/simulation/Simulation.h>
 
 namespace assist::sofaplugin {
 
-class SofaRoot : public core::BaseNode, public virtual core::LocalTask::TaskContainer {
+class SofaRoot : public core::BaseNode, public AssistNode {
 public:
 
     typedef std::shared_ptr<SofaRoot> SPtr;
@@ -41,21 +42,15 @@ public:
         : m_root(r)
         , m_init(false){}
 
-        sofa::simulation::Node * getRoot() const { return m_root->getRoot(); }
+        sofa::simulation::Node * getRoot() const { return m_root->getSofaObject(); }
 
         inline friend std::ostream& operator<< (std::ostream& out, const SofaRootAccessor& /*t*/) { return out; }
 
         inline friend std::istream& operator>>(std::istream& in, SofaRootAccessor& /*t*/) { return in; }
 
-        friend inline bool operator<<(const core::DataEvent_Validity & /*dv*/,const SofaRootAccessor & val) {
-            return val.m_init;
+        friend inline bool operator<<(const core::DataEvent_Validity & /*dv*/,const SofaRootAccessor & val) { return val.m_init; }
 
-        }
-
-        void setInitialise(bool b)
-        {
-            m_init = b;
-        }
+        void setInitialise(bool b) { m_init = b; }
 
     private:
         SofaRoot * m_root;
@@ -64,7 +59,7 @@ public:
 
     Params<core::Filename> d_filename;
     Params<std::vector<std::string> > d_sofa_path;
-    Params<double > d_dt;
+//    Params<double > d_dt;
     DataOut<SofaRootAccessor > d_accessor;
     SignalIn<TaskEvent_Any> d_signal;
     SignalOut<SofaVisitorEvent> d_visitor;
@@ -72,17 +67,13 @@ public:
     SofaRoot()
     : d_filename(initParams(&d_filename,"filename","filename to scn sofa"))
     , d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
-    , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
+//    , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
     , d_accessor(initDataOut(&d_accessor,SofaRootAccessor(this), "root","Override dt in sofa"))
     , d_signal(initSignal(&d_signal, "step","Root accessor"))
     , d_visitor(initSignal(&d_visitor,"sofa_visitor","Signal Visitor"))
     {
-        sofa::core::objectmodel::BaseObjectDescription desc;
-        m_node = sofa::simulation::Node::SPtr(new AssistNode(this));
-        m_node->parse(&desc);
-
-        d_dt.addCallback([this](){ getSofaObject()->setDt(d_dt.getValue()); });
-        d_name.addCallback([this](){ getSofaObject()->setName(m_node->getName()); });
+//        d_dt.addCallback([this](){ getSofaObject()->setDt(d_dt.getValue()); });
+//        d_name.addCallback([this](){ getSofaObject()->setName(m_node->getName()); });
 
         d_sofa_path.addCallback([this](){
             for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
@@ -120,35 +111,25 @@ public:
         // for (unsigned i=0;i<child.size();i++) {
         //     onBeginRemoveChild(m_node.get(),child[i].get());
         // }
+
+        while (object.size()) { removeObject(object[0]); }
+        while (child.size()) { removeChild(child[0]); }
     }
 
-    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
-        return core::InitSignalIn(name,help,this);
-    }
 
-    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
-        return core::InitSignalOut(name,help,this);
+    std::string getClassName() const override {
+        return sofa::simulation::graph::DAGNode::getName();
     }
 
     const std::string & getName() const override {
-        return core::BaseNode::getName();
+        return sofa::simulation::graph::DAGNode::getName();
     }
 
-    sofa::simulation::Node * getRoot() const { return m_node.get(); }
-
-    void registerConnectable(core::BaseConnectable* l) {}
-
-    void unregisterConnectable(core::BaseConnectable * l) {}
-
-    void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
-
-    void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
-
-    core::ConnectableIterator::SPtr getConnectableIterator() {
-        return core::ConnectableIterator::SPtr(new core::ConnectableIterator({}));
+    void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) override {
+        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+        sofa::simulation::graph::DAGNode::doExecuteVisitor(action,precomputedOrder);
+        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
     }
-
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void load_sofa() {
         if (d_filename.getValue().empty()) return;
@@ -171,27 +152,15 @@ public:
         }
 
     //        m_node = root;
-        while (m_node->object.size()) {
-           m_node->removeObject(m_node->object[0]);
-        }
-
-        while (m_node->child.size()) {
-           m_node->removeChild(m_node->child[0]);
-        }
-
-        while (root->object.size()) {
-           m_node->moveObject(root->object[0]);
-        }
-
-        while (root->child.size()) {
-           m_node->moveChild(root->child[0]);
-        }
+        while (object.size()) { removeObject(object[0]); }
+        while (child.size()) { removeChild(child[0]); }
+        while (root->object.size()) { moveObject(root->object[0]); }
+        while (root->child.size()) { moveChild(root->child[0]); }
 
         m_loaded_filename = scene;
     }
 
-
-    sofa::simulation::Node * getSofaObject() const { return m_node.get(); }
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void init() override {
         sofa::simulation::node::initRoot(getSofaObject());
@@ -200,6 +169,9 @@ public:
         d_accessor.endEdit();
     }
 
+    core::ConnectableIterator::SPtr getConnectableIterator() {
+        return core::ConnectableIterator::SPtr(new core::ConnectableIterator({}));
+    }
 
     void animate() {
         if (core::helper::Scheduler::hasSchedulingData(this)) return;
@@ -218,7 +190,6 @@ public:
 
 private:
     std::string m_loaded_filename;
-    sofa::simulation::Node::SPtr m_node;
 
 };
 

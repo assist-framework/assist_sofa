@@ -27,19 +27,49 @@ public:
 };
 
 
-class AssistNode : public sofa::simulation::graph::DAGNode, public core::BaseLinkContainer {
+class AssistNode : public sofa::simulation::graph::DAGNode, public core::BaseLinkContainer, public core::BaseSignalHandler, public core::InternalDataOwner   {
+private:
+    core::InternalDataContainer m_internalData;
+
 public:
 
-    AssistNode(SofaRoot * r) : m_root(r) {}
+    typedef boost::intrusive_ptr<AssistNode> SPtr;
 
-    void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) override {
-        m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-        sofa::simulation::graph::DAGNode::doExecuteVisitor(action,precomputedOrder);
-        m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+    AssistNode()
+    : m_internalData(this) {}
+
+    core::InternalDataContainer & internalData() override { return m_internalData; }
+
+//    void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) override {
+//        m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+//        sofa::simulation::graph::DAGNode::doExecuteVisitor(action,precomputedOrder);
+//        m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+//    }
+
+    const std::string & getName() const { return sofa::simulation::graph::DAGNode::getName(); }
+
+    virtual sofa::simulation::Node * getSofaObject() { return this; }
+
+    void unregisterOutputSignal(core::BaseSignalOut * s) override {}
+
+    void registerOutputSignal(core::BaseSignalOut * s) override {}
+
+    void registerConnectable(core::BaseConnectable* l) override {}
+
+    void unregisterConnectable(core::BaseConnectable * l) override {}
+
+    void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+
+    void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
+
+    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
+        return core::InitSignalIn(name,help,this);
     }
 
-private:
-    SofaRoot * m_root;
+    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
+        return core::InitSignalOut(name,help,this);
+    }
+
 };
 
 }
