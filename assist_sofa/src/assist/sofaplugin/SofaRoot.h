@@ -12,7 +12,6 @@
 
 #include <assist/core/type/FileName.h>
 #include <sofa/core/ExecParams.h>
-#include <assist/sofaplugin/AssistSofaContext.h>
 #include <sofa/simulation/graph/DAGNode.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/core/objectmodel/BaseObject.h>
@@ -63,6 +62,7 @@ public:
     DataOut<SofaRootAccessor > d_accessor;
     SignalIn<TaskEvent_Any> d_signal;
     SignalOut<SofaVisitorEvent> d_visitor;
+    sofa::core::objectmodel::DataCallback c_callback;
 
     SofaRoot()
     : d_filename(initParams(&d_filename,"filename","filename to scn sofa"))
@@ -98,11 +98,21 @@ public:
             };
         });
 
+//        getSofaObject()->setName(core::BaseNode::getName());
+
         d_name.addCallback([this](){
-            getSofaObject()->setName(core::BaseNode::getName());
+            if (this->getName() != m_node->getName()) {
+                this->getSofaObject()->setName(this->getName());
+            }
         });
 
-        getSofaObject()->setName(core::BaseNode::getName());
+        c_callback.addInput({&m_node->name});
+        c_callback.addCallback([this](){
+            if (this->getName() != this->getSofaObject()->getName()) {
+                this->setName(this->getSofaObject()->getName());
+            }
+        });
+
     }
 
     virtual ~SofaRoot() {
@@ -128,7 +138,10 @@ public:
         return core::InitSignalOut(name,help,this);
     }
 
-    const std::string & getName() const { return m_node->getName(); }
+    const std::string & getName() const override {
+        return BaseNode::getName();
+//        return m_node->getName();
+    }
 
     sofa::simulation::Node * getSofaObject() { return m_node.get(); }
 
@@ -136,9 +149,9 @@ public:
         return getSofaObject()->getClassName();
     }
 
-    const std::string & getName() {
-        return getSofaObject()->getName();
-    }
+//    const std::string & getName() override {
+//        return BaseNode::getName();
+//    }
 
     void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);

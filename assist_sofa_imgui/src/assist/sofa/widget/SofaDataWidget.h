@@ -5,6 +5,7 @@
 #include <imgui_internal.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/visual/widget/WidgetFactory.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::sofaplugin {
 

@@ -153,7 +153,9 @@ public:
     }
 
     const std::string getPath() const override {
-        return m_sofa_data->getLinkPath();
+        return std::string("@") + m_sofa_data->getOwner()->toBaseObject()->getContext()->getName() + "." +
+//                m_sofa_data->getOwner()->getPathName();
+                m_sofa_data->getLinkPath();
     }
 
     virtual ~SofaParamsWrapper() {

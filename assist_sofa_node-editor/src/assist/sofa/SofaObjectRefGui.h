@@ -3,7 +3,6 @@
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/drawing/NodeTaskGui.h>
 #include <assist/visual/NodeView.h>
-#include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/sofa/SofaWrapperGui.h>
 #include <assist/sofaplugin/SofaFactory.h>
 #include <assist/sofa/widget/SofaDataWidget.h>
@@ -21,7 +20,10 @@ public:
     SofaObjectRefGui(sofaplugin::BaseAssistSofaObject::SPtr node)
     : m_ID(this)
     , m_node(node)
-    {}
+    {
+        hide_pin(&m_node->signal_connection);
+        hide_pin(&m_node->signal_disconnection);
+    }
 
     virtual ~SofaObjectRefGui() { }
 
@@ -100,17 +102,19 @@ public:
         ImGui::Spacing();
         ImGui::GetWindowDrawList()->AddRectFilled(
             ImGui::GetCursorScreenPos(),
-            ImGui::GetCursorScreenPos() + ImVec2(sz_x-20, 0),
+            ImGui::GetCursorScreenPos() + ImVec2(sz_x-10, 0),
             ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
     }
 
     void drawPins(NodeView * fw,double sz_x) {
+        double left_pos = sz_x - 10;
+
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = m_node->getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui, SofaWrapperGui>(wrapper);
-            data_link->draw(fw, sz_x);
+            data_link->draw(fw, left_pos);
         }
 
         ImVec2 posc = ImGui::GetCursorPos();
@@ -120,15 +124,17 @@ public:
         float sz_out = 0;
         float sz_inout = 0;
 
+
         double pos_y = ImGui::GetCursorPosY();
         if (fw->show_signals()) {
             bool has_signal = false;
 
             for (auto it = m_node->getInputSignals().cbegin(); it != m_node->getInputSignals().cend(); it++) {
                 core::BaseSignalIn::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link);
-                float calc = data_link->draw(fw, sz_x);
+                float calc = data_link->draw(fw, left_pos);
                 sz_in = std::max(sz_in, calc);
                 has_signal = true;
             }
@@ -138,9 +144,10 @@ public:
 
             for (auto it=m_node->getOutputSignals().cbegin();it!=m_node->getOutputSignals().cend();it++) {
                 core::BaseSignalOut::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
-                float calc = data_link->draw(fw,sz_x);
+                float calc = data_link->draw(fw,left_pos);
                 sz_out = std::max(sz_out,calc);
                 has_signal = true;
             }
@@ -160,9 +167,10 @@ public:
         if (fw->show_data_links()) {
             for (auto it=m_node->getInOutputLinks().cbegin();it!=m_node->getInOutputLinks().cend();it++) {
                 core::BaseDataLinkInOut::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
-                float calc = data_link->draw(fw,sz_x);
+                float calc = data_link->draw(fw,left_pos);
                 sz_inout = std::max(sz_inout,calc);
             }
 
@@ -170,17 +178,19 @@ public:
 
             for (auto it = m_node->getDataListInput().cbegin(); it != m_node->getDataListInput().cend(); it++) {
                 core::BaseDataListInput::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link);
-                float calc = data_link->draw(fw, sz_x);
+                float calc = data_link->draw(fw, left_pos);
                 sz_in = std::max(sz_in, calc);
             }
 
             for (auto it=m_node->getInputLinks().cbegin();it!=m_node->getInputLinks().cend();it++) {
                 core::BaseDataLinkIn::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
-                float calc = data_link->draw(fw,sz_x);
+                float calc = data_link->draw(fw,left_pos);
                 sz_in = std::max(sz_in,calc);
             }
 
@@ -189,17 +199,19 @@ public:
 
             for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
                 core::BaseDataOut::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
-                float calc = data_link->draw(fw,sz_x);
+                float calc = data_link->draw(fw,left_pos);
                 sz_out = std::max(sz_out,calc);
             }
 
             for (auto it=m_node->getOutputLinks().cbegin();it!=m_node->getOutputLinks().cend();it++) {
                 core::BaseDataLinkOut::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
-                float calc = data_link->draw(fw,sz_x);
+                float calc = data_link->draw(fw,left_pos);
                 sz_out = std::max(sz_out,calc);
             }
 
@@ -278,9 +290,16 @@ public:
         ed::PopStyleColor();
     }
 
+    void export_pin(core::BaseConnectable* c) { m_export.erase(c); }
+
+    void hide_pin(core::BaseConnectable* c) { m_export.insert(c); }
+
+    bool is_hidden(core::BaseConnectable* c) { return m_export.find(c) == m_export.cend(); }
+
 private:
     ed::NodeId m_ID;
     sofaplugin::BaseAssistSofaObject::SPtr m_node;
+    std::set<core::BaseConnectable*> m_export;
 };
 
 
