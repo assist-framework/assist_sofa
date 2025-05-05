@@ -230,7 +230,11 @@ public:
 
     void doubleClickAction(NodeView * /*fw*/) {}
 
-    void drawTreeMenu(NodeView * fw) {}
+    void drawTreeMenu(NodeView * fw) {
+        if (ImGui::TreeNodeEx(m_node->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+            ImGui::TreePop();
+        }
+    }
 
     std::string getInternalDataName() { return std::string("SofaNodeRef"); }
 

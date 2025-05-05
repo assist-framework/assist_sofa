@@ -50,7 +50,73 @@ public:
         }
     }
 
-    void drawTreeMenu(NodeView * fw) {}
+    void drawTreeMenu(NodeView * fw) {
+        if (ImGui::TreeNodeEx(m_node->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+
+            auto data_widget = m_node->internalData().get_or_create<sofaplugin::SofaDataWidget>(m_node);
+
+            for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+//                ImGui::PushID(ImGuiID((long) (*it)));
+                ImGuiID id = (size_t) (long) (*it);
+
+                ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+                bool show_widget = false;
+                ImGui::PushItemWidth(10);
+                if (ImGui::TreeNodeEx("",0)) {
+                    show_widget = true;
+                }
+                ImGui::PopItemWidth();
+                ImGui::SameLine();
+
+//                if (m_node->hasSavedValueFlag(core::BaseParameter::NO_SAVE)) {
+//                    if (params->hasFlag(core::BaseParameter::SAVE_XML))
+//                        ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
+//                    else
+//                        ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
+//                } else {
+                    ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
+//                }
+
+                if (ImGui::Button((*it)->getName().c_str())) {
+
+                }
+
+                ImGui::PopStyleColor() ;
+
+                ImGui::Separator();
+
+                if (show_widget) {
+//                if (ImGui::TreeNode("##Treesofa","%s",(*it)->getName().c_str())) {
+                    auto widget = data_widget->getWidget(*it);
+                    if (widget) widget->draw_widget(0,100);
+
+                    ImGui::TreePop(); // for the hidden tree push above
+                }
+
+
+                ImGui::EndChild();
+//                ImGui::PopID();
+
+            }
+
+            ImGui::Separator();
+            ImGui::PushID(ImGuiID((long) m_node.get()+1));
+//            if (ImGui::TreeNode("Sofa Links")) {
+            if (ImGui::TreeNodeEx("Sofa Links",ImGuiTreeNodeFlags_DefaultOpen)) {
+                for (auto it=m_node->getLinks().cbegin();it!=m_node->getLinks().cend();it++) {
+                    ImGui::Text("%s: %s",(*it)->getName().c_str(),(*it)->getValueString().c_str());
+                }
+                ImGui::TreePop(); // for the hidden tree push above
+            }
+            ImGui::PopID();
+
+            if (m_node->getParams().size()) {
+                ImGui::Separator();
+            }
+
+            ImGui::TreePop();
+        }
+    }
 
     void doubleClickAction(NodeView * /*fw*/) {
         visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(m_node));

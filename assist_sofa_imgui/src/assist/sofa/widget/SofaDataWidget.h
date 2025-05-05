@@ -9,10 +9,11 @@
 
 namespace assist::sofaplugin {
 
-//this is the call that is shown when double click on sofa component
-class SofaObjectTab : public visual::BaseWidget {
+class SofaDataWidget : public core::InternalData {
 public:
 
+    SofaDataWidget(sofaplugin::BaseAssistSofaObject::SPtr n)
+    : m_node(n) {}
 
     class SofaParamsWrapperWidget : public core::BaseParams {
     public:
@@ -71,34 +72,6 @@ public:
         unsigned m_nmodifs;
     };
 
-    SofaObjectTab(sofaplugin::BaseAssistSofaObject::SPtr w) : m_node(w) {}
-
-    bool isValid() override { return true; }
-
-    void draw(float w, float h) override {
-//        ImGui::BeginTabBar("TabSofa",ImGuiTabBarFlags_Reorderable);
-
-//        double sizeY = ImGui::GetContentRegionAvail().y;
-//        std::cout << "SIZE Y= " << sizeY << std::endl;
-
-//        if (ImGui::BeginTabItem("Params")) {
-            for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-//                double y = ImGui::GetCursorPosY();
-                ImGui::PushID(ImGuiID((long) (*it)));
-
-                if (ImGui::TreeNode("##Treesofa",(*it)->getName().c_str())) {
-                    auto widget = getWidget(*it);
-                    if (widget) widget->draw_widget(w,100);
-                    ImGui::TreePop();
-                }
-                ImGui::PopID();
-                ImGui::Separator();
-            }
-//            ImGui::EndTabItem();
-//        }
-
-//        ImGui::EndTabBar();
-    }
 
     visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
         auto it = m_wrapper.find(d);
@@ -107,15 +80,15 @@ public:
             m_wrapper[d] = data_wrapper;
             auto widget = visual::WidgetFactory::getFactory()->create(data_wrapper);
             if (widget != NULL) {
-                data_wrapper->internalData().set<BaseWidget>(widget);
+                data_wrapper->internalData().set<visual::BaseWidget>(widget);
                 return widget;
             } else {
-                auto widget = BaseWidget::SPtr(new visual::GenericDataWidget(data_wrapper));
-                data_wrapper->internalData().set<BaseWidget>(widget);
+                auto widget = visual::BaseWidget::SPtr(new visual::GenericDataWidget(data_wrapper));
+                data_wrapper->internalData().set<visual::BaseWidget>(widget);
                 return widget;
             }
         } else {
-            return it->second->internalData().get<BaseWidget>();
+            return it->second->internalData().get<visual::BaseWidget>();
         }
         return NULL;
     }
@@ -123,6 +96,45 @@ public:
 protected:
     sofaplugin::BaseAssistSofaObject::SPtr m_node;
     std::map<sofa::core::objectmodel::BaseData *,SofaParamsWrapperWidget::SPtr> m_wrapper;
+};
+
+//this is the call that is shown when double click on sofa component
+class SofaObjectTab : public visual::BaseWidget {
+public:
+
+    SofaObjectTab(sofaplugin::BaseAssistSofaObject::SPtr w) : m_node(w) {}
+
+    bool isValid() override { return true; }
+
+    void draw(float w, float /*h*/) override {
+//        ImGui::BeginTabBar("TabSofa",ImGuiTabBarFlags_Reorderable);
+
+//        double sizeY = ImGui::GetContentRegionAvail().y;
+//        std::cout << "SIZE Y= " << sizeY << std::endl;
+
+//        if (ImGui::BeginTabItem("Params")) {
+        auto data_widget = m_node->internalData().get_or_create<SofaDataWidget>(m_node);
+
+        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+            ImGui::PushID(ImGuiID((long) (*it)));
+
+            if (ImGui::TreeNode("##Treesofa","%s",(*it)->getName().c_str())) {
+                auto widget = data_widget->getWidget(*it);
+                if (widget) widget->draw_widget(w,100);
+                ImGui::TreePop();
+            }
+            ImGui::PopID();
+            ImGui::Separator();
+        }
+//            ImGui::EndTabItem();
+//        }
+
+//        ImGui::EndTabBar();
+    }
+
+
+protected:
+    sofaplugin::BaseAssistSofaObject::SPtr m_node;
 };
 
 
