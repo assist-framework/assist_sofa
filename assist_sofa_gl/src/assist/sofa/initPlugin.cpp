@@ -14,6 +14,7 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/GLContext.h>
+#include <sofa/simulation/RequiredPlugin.h>
 
 namespace assist::sofaplugin {
 
@@ -25,6 +26,14 @@ static void initPlugin(void) {
 
     vparams->drawTool() = &m_drawTools;
     vparams->setSupported(sofa::core::visual::API_OpenGL);
+
+    auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
+    sofa::simulation::RequiredPlugin * p = plugin.get();
+    std::vector<std::string> vec;
+    vec.push_back(std::string("Sofa.GL.Component.Rendering3D"));
+    p->d_pluginName.setValue(vec);
+    p->loadPlugin();
+
 
 }
 

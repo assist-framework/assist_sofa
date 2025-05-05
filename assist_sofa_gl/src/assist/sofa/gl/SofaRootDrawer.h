@@ -8,7 +8,7 @@
 #include <assist/gl/camera/BaseCamera.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/core/visual/VisualModel.h>
-#include <sofa/component/visual/VisualModelImpl.h>
+#include <sofa/simulation/RequiredPlugin.h>
 #include <sofa/gl/DrawToolGL.h>
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/simulation/VisualVisitor.h>
