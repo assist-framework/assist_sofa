@@ -70,6 +70,21 @@ public:
 //        return core::InitSignalOut(name,help,this);
 //    }
 
+    void doAddChild(sofa::core::objectmodel::BaseNode::SPtr base_node) override {
+        auto node = sofa::core::objectmodel::SPtr_dynamic_cast<sofa::simulation::Node>(base_node);
+
+        if (! sofa::core::objectmodel::SPtr_dynamic_cast<AssistNode>(node)) {
+            auto new_node = AssistNode::SPtr(new AssistNode());
+
+            while (node->object.size()) { new_node->moveObject(node->object[0]); }
+            while (node->child.size()) { new_node->moveChild(node->child[0]); }
+
+            sofa::simulation::graph::DAGNode::doAddChild(new_node);
+        } else {
+            sofa::simulation::graph::DAGNode::doAddChild(node);
+        }
+    }
+
 private:
     core::InternalDataContainer m_internalData;
 
