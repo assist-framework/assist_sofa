@@ -153,7 +153,7 @@ public:
     }
 
     const std::string getPath() const override {
-        return std::string("@") + m_sofa_data->getOwner()->toBaseObject()->getContext()->getName() + "." +
+        return BaseConnectable::linkStr() + m_sofa_data->getOwner()->toBaseObject()->getContext()->getName() + "." +
 //                m_sofa_data->getOwner()->getPathName();
                 m_sofa_data->getLinkPath();
     }
@@ -381,6 +381,8 @@ public:
 //    }
 
     std::string getDefaultValueString() const override { return ""; }
+
+    BaseAssistSofaInput::SPtr getLinkIn() { return m_link_in_assist; }
 
 private:
     sofa::core::objectmodel::BaseData * m_sofa_data;
