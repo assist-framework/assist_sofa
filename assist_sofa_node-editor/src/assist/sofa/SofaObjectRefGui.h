@@ -362,6 +362,8 @@ public:
 
     bool is_hidden(core::BaseConnectable* c) { return m_export.find(c) == m_export.cend(); }
 
+    sofaplugin::BaseAssistSofaObject::SPtr getNode() { return m_node; }
+
 private:
     ed::NodeId m_ID;
     sofaplugin::BaseAssistSofaObject::SPtr m_node;

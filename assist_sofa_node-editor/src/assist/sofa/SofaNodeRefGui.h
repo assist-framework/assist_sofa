@@ -14,10 +14,12 @@ public:
     typedef std::shared_ptr<SofaNodeRefGui> SPtr;
     typedef std::weak_ptr<SofaNodeRefGui> WPtr;
 
+    Params<bool> d_expanded;
+
     SofaNodeRefGui(sofaplugin::AssistNode::SPtr node)
-    : m_ID(this)
+    : d_expanded(initParams(&d_expanded,false, "expand","Expand node gui"))
+    , m_ID(this)
     , m_node(node)
-    , m_expanded(false)
     {}
 
     virtual ~SofaNodeRefGui() { }
@@ -26,7 +28,7 @@ public:
         std::string taskType = m_node->getClassName();
         ImVec2 posc = ImGui::GetCursorPos();
 
-        ImGui::PushID(&m_expanded);
+        ImGui::PushID(&d_expanded.getValue());
         if (isExpanded()) {
             if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Down)) group();
         } else {
@@ -74,14 +76,14 @@ public:
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getObject(obj[i].get());
+            auto object = getGuiObject(obj[i].get());
             object->update_links();
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
-            auto node = getNode(child[i].get());
+            auto node = getGuiNode(child[i].get());
             node->update_links();
         }
     }
@@ -93,14 +95,14 @@ public:
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getObject(obj[i].get());
+            auto object = getGuiObject(obj[i].get());
             object->getPins(fw,c);
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
-            auto node = getNode(child[i].get());
+            auto node = getGuiNode(child[i].get());
             node->getPins(fw,c);
         }
     }
@@ -112,14 +114,14 @@ public:
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getObject(obj[i].get());
+            auto object = getGuiObject(obj[i].get());
             object->getLinks(c);
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
-            auto node = getNode(child[i].get());
+            auto node = getGuiNode(child[i].get());
             node->getLinks(c);
         }
     }
@@ -137,7 +139,7 @@ public:
                 if (obj[i] == NULL) continue;
                 if (obj[i]->getClassName()=="RequiredPlugin") continue;
 
-                auto object = getObject(obj[i].get());
+                auto object = getGuiObject(obj[i].get());
                 auto sz = object->getSize();
                 sz_x = std::max(sz[0]+16,sz_x);
                 sz_y += sz[1];
@@ -146,7 +148,7 @@ public:
             for (unsigned i=0;i<child.size();i++) {
                 if (child[i] == NULL) continue;
 
-                auto node = getNode(child[i].get());
+                auto node = getGuiNode(child[i].get());
                 auto sz = node->getSize();
                 sz_x = std::max(sz[0]+16,sz_x);
                 sz_y += sz[1];
@@ -193,7 +195,7 @@ public:
             for (unsigned i=0;i<obj.size();i++) {
                 if (obj[i] == NULL) continue;
                 if (obj[i]->getClassName()=="RequiredPlugin") continue;
-                auto object = getObject(obj[i].get());
+                auto object = getGuiObject(obj[i].get());
                 auto sz = object->getSize();
                 object->draw(fw,x+15,posHeader[1]+pos_y,sz_x-15);
                 ed::SetNodeZPosition(object->getId(),0);
@@ -203,7 +205,7 @@ public:
             for (unsigned i=0;i<child.size();i++) {
                 if (child[i] == NULL) continue;
 
-                auto node = getNode(child[i].get());
+                auto node = getGuiNode(child[i].get());
                 auto sz = node->getSize();
                 node->draw(fw,x+15,posHeader[1]+pos_y,sz_x-15);
                 ed::SetNodeZPosition(node->getId(),0);
@@ -240,29 +242,31 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    bool isExpanded() const { return m_expanded; }
+    bool isExpanded() const { return d_expanded.getValue(); }
 
-    void group() { m_expanded = false; }
+    void group() { d_expanded.setValue(false); }
 
-    void expand() { m_expanded = true; }
+    void expand() { d_expanded.setValue(true); }
 
-private:
-    ed::NodeId m_ID;
-    sofaplugin::AssistNode::SPtr m_node;
-    bool m_expanded;
+    sofaplugin::AssistNode::SPtr getNode() { return m_node; }
 
-    SofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
         auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
         return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
 
-    SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {
+    SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) {
         sofaplugin::AssistNode::SPtr sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
         return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
 
 //        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
 //        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
     }
+
+private:
+    ed::NodeId m_ID;
+    sofaplugin::AssistNode::SPtr m_node;
+
 
 };
 

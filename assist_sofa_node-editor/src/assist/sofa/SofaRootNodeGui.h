@@ -12,11 +12,6 @@
 namespace assist::visual {
 
 class SofaRootNodeGui : public BaseNodeGui {
-// public:
-
-    // SofaRootNodeGui(sofaplugin::SofaRoot::SPtr node)
-    // : GroupNodeGui(node) {}
-
     friend class NodeGuiFactory;
 
 public:
@@ -26,9 +21,7 @@ public:
 
     Params<bool> p_expanded;
 
-    core::BaseNode::WPtr getNode() { return m_node; }
-
-    std::string getInternalDataName() { return std::string("GroupNodeGui"); }
+    sofaplugin::SofaRoot::WPtr getNode() { return m_node; }
 
     bool isExpanded() const { return p_expanded.getValue(); }
 
@@ -38,23 +31,7 @@ public:
 
     inline ed::NodeId getId() const { return m_ID; }
 
-//    void save_pin_export(core::helper::TreeElement::SPtr e) {
-//    }
-
-//    size_t getNodeId() {
-//        auto node = m_node.lock();
-//        if (!node) return 0;
-//        return node->getId();
-//    }
-
-    // size_t getGroupId() {
-    //     auto node = m_node.lock();
-    //     if (!node) return 0;
-    //     return node->getGroupId();
-    // }
-
     void renderWidget(int ,NodeView * ) override {}
-
 
     void menuAction(NodeView * /*fw*/) {
         auto node = m_node.lock();
@@ -91,7 +68,7 @@ public:
             if (obj[i]==NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
 
-            auto object = getObject(obj[i].get());
+            auto object = getGuiObject(obj[i].get());
             object->update_links();
         }
 
@@ -99,7 +76,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
-            auto node = getNode(child[i].get());
+            auto node = getGuiNode(child[i].get());
             node->update_links();
         }
     }
@@ -107,9 +84,6 @@ public:
     void doubleClickAction(NodeView * /*fw*/) {
        if (isExpanded()) group();
        else expand();
-        // auto backend = core::Context::getRootContext()->internalData().get_or_create<visual::Backend>();
-        // BaseWidget::SPtr widget(new WidgetNodeConfig(getNode()));
-        // backend->getActiveWindow()->addPopupWidget(widget,getNode().lock()->getName());
     }
 
     void resizeAction(NodeView * /*fw*/) {
@@ -329,7 +303,7 @@ public:
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
 
-            auto object = getObject(obj[i].get());
+            auto object = getGuiObject(obj[i].get());
             auto sz = object->getSize();
             sz_x = std::max(sz[0]+10,sz_x);
             sz_y += sz[1];
@@ -338,7 +312,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
-            auto node = getNode(child[i].get());
+            auto node = getGuiNode(child[i].get());
             auto sz = node->getSize();
             sz_x = std::max(sz[0]+10,sz_x);
             sz_y += sz[1];
@@ -356,7 +330,7 @@ public:
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getObject(obj[i].get());
+            auto object = getGuiObject(obj[i].get());
             auto sz = object->getSize();
             object->draw(fw,pos[0]+5,pos[1]+y,child_size[0]);
             y += sz[1];
@@ -366,7 +340,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
-            auto node = getNode(child[i].get());
+            auto node = getGuiNode(child[i].get());
             auto sz = node->getSize();
             node->draw(fw,pos[0]+5,pos[1]+y,child_size[0]);
             y += sz[1];
@@ -462,14 +436,14 @@ public:
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getObject(obj[i].get());
+            auto object = getGuiObject(obj[i].get());
             object->getPins(fw,c);
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
-            auto node = getNode(child[i].get());
+            auto node = getGuiNode(child[i].get());
             node->getPins(fw,c);
         }
     }
@@ -485,7 +459,7 @@ public:
             if (obj[i]==NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
 
-            auto object = getObject(obj[i].get());
+            auto object = getGuiObject(obj[i].get());
             object->getLinks(c);
         }
 
@@ -493,7 +467,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
-            auto node = getNode(child[i].get());
+            auto node = getGuiNode(child[i].get());
             node->getLinks(c);
         }
     }
@@ -576,12 +550,12 @@ public:
                               size_pins - m_cursor_position[1]+20);
     }
 
-    SofaObjectRefGui::SPtr getObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
         auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
         return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
 
-    SofaNodeRefGui::SPtr getNode(sofa::simulation::Node::SPtr obj) {
+    SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) {
         auto sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
         return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
 
