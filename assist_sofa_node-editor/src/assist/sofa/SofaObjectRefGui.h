@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/visual/drawing/BaseNodeGui.h>
-#include <assist/visual/drawing/NodeTaskGui.h>
+#include <assist/visual/drawing/TaskNodeGui.h>
 #include <assist/visual/NodeView.h>
 #include <assist/sofa/SofaWrapperGui.h>
 #include <assist/sofaplugin/SofaFactory.h>

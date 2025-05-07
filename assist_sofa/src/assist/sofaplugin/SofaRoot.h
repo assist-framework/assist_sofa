@@ -25,6 +25,7 @@
 #include <sofa/simulation/MutationListener.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
 #include <sofa/simulation/Simulation.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::sofaplugin {
 
@@ -212,6 +213,25 @@ public:
     core::ConnectableIterator::SPtr getConnectableIterator() {
         return core::ConnectableIterator::SPtr(new core::ConnectableIterator({}));
     }
+
+    virtual core::BaseConnectable * getConnectable(const std::string & name) {
+        sofa::core::objectmodel::BaseData * data;
+        if (m_node->findDataLinkDest(data,name,NULL)) {
+            sofa::core::objectmodel::BaseObject * owner = data->getOwner()->toBaseObject();
+            if (! owner) {
+                std::cerr << "The sofadata is nos owned by a BaseObject" << std::endl;
+                return NULL;
+            }
+            auto assist = BaseAssistSofaObject::toAssist(owner);
+            if (! assist) {
+                std::cerr << "Cannot create assist Object" << std::endl;
+                return NULL;
+            }
+            return assist->export_wrapper(data).get();
+        }
+        return NULL;
+    }
+
 
     void animate() {
         if (core::helper::Scheduler::hasSchedulingData(this)) return;

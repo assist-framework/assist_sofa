@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/visual/drawing/BaseNodeGui.h>
-#include <assist/visual/drawing/NodeTaskGui.h>
+#include <assist/visual/drawing/TaskNodeGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
 
 namespace assist::visual {
