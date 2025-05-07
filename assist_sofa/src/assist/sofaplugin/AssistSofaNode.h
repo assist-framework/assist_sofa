@@ -83,6 +83,12 @@ public:
             while (node->object.size()) { new_node->moveObject(node->object[0]); }
             while (node->child.size()) { new_node->moveChild(node->child[0]); }
 
+            sofa::core::objectmodel::BaseObjectDescription desc;
+            for (auto it=node->getDataFields().cbegin();it!=node->getDataFields().cend();it++) {
+                desc.setAttribute((*it)->getName(),(*it)->getValueString());
+            }
+
+            new_node->parse(&desc);
             sofa::simulation::graph::DAGNode::doAddChild(new_node);
         } else {
             sofa::simulation::graph::DAGNode::doAddChild(node);
