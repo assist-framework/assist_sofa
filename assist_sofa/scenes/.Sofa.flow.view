@@ -2,7 +2,7 @@
 <Node>
     <Backend>
         <GlfwBackend>
-            <ExternalWindow frequency="25" h="720" id="103253467947800 103253472105440 103253531250544" name="Assist blueprint" w="1280" x="320" y="181" />
+            <Window frequency="25" h="720" id="103253467947800" name="Assist blueprint" w="1280" x="320" y="181" />
         </GlfwBackend>
     </Backend>
     <NodeEditor>
@@ -99,7 +99,7 @@
         <GLRenderingFrame id="103253472105440" name="GLRenderingFrame103253472105440">
             <GLMenu width="200" />
         </GLRenderingFrame>
-        <NodeView id="103253531250544" name="NodeView103253531250544" viewLocation="0 0 0 0">
+        <NodeView id="103253531250544" name="NodeView103253531250544" viewLocation="0 0 0 0" window="103253467947800">
             <MenuNodeView width="200" />
         </NodeView>
     </CustomGui>

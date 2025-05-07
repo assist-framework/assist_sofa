@@ -57,7 +57,7 @@ public:
         bool m_init;
     };
 
-    Params<core::Filename> d_filename;
+//    Params<core::Filename> d_filename;
     Params<std::vector<std::string> > d_sofa_path;
 //    Params<double > d_dt;
     DataOut<SofaRootAccessor > d_accessor;
@@ -66,8 +66,8 @@ public:
     sofa::core::objectmodel::DataCallback c_callback;
 
     SofaRoot()
-    : d_filename(initParams(&d_filename,"filename","filename to scn sofa"))
-    , d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
+//    : d_filename(initParams(&d_filename,"filename","filename to scn sofa"))
+    : d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
 //    , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
     , d_accessor(initDataOut(&d_accessor,SofaRootAccessor(this), "root","Override dt in sofa"))
     , d_signal(initSignal(&d_signal, "step","Root accessor"))
@@ -92,12 +92,12 @@ public:
             }
         });
 
-        d_filename.addCallback([this](){
-            init();
-            if (! d_filename.getValue().empty()) {
-               load_sofa();
-            };
-        });
+//        d_filename.addCallback([this](){
+//            init();
+//            if (! d_filename.getValue().empty()) {
+//               load_sofa();
+//            };
+//        });
 
 //        getSofaObject()->setName(core::BaseNode::getName());
 
@@ -160,34 +160,7 @@ public:
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
     }
 
-    void load_sofa() {
-        if (d_filename.getValue().empty()) return;
 
-        std::string scene = assist::core::helper::FileRepository::getFullPath(d_filename.getValue());
-        if (scene.empty()) {
-           std::cout << "Cannot load scene " << d_filename.getValue() << scene << std::endl;
-           return;
-        }
-
-        if (m_loaded_filename == scene) return; //already initialized
-
-        sofa::helper::system::DataRepository.addLastPath(scene);
-        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
-
-        if (root == NULL)
-        {
-           std::cout << "Error loadling sofa file : " << scene << std::endl;
-           return;
-        }
-
-    //        m_node = root;
-        while (m_node->object.size()) { m_node->removeObject(m_node->object[0]); }
-        while (m_node->child.size()) { m_node->removeChild(m_node->child[0]); }
-        while (root->object.size()) { m_node->moveObject(root->object[0]); }
-        while (root->child.size()) { m_node->moveChild(root->child[0]); }
-
-        m_loaded_filename = scene;
-    }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 

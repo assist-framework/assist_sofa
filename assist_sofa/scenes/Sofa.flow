@@ -1,8 +1,26 @@
 <?xml version="1.0" ?>
 <Node>
-    <RequiredPlugin plugin="assist_sofa" />
+    <RequiredPlugin plugin="CollisionAlgorithm" />
+    <RequiredPlugin plugin="ConstraintGeometry" />
+    <RequiredPlugin plugin="NeedleConstraint" />
+    <RequiredPlugin plugin="RegistrationConstraint" />
+    <RequiredPlugin plugin="SofaCUDA" />
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_node-editor" />
-
-    <SofaRoot filename="Sofa.scn" id="6142509188972423790" name="SofaRoot3" />
+    <RequiredPlugin plugin="assist_sofa" />
+    <RequiredPlugin plugin="assist_utils" />
+    
+    <DataNode classname="bool" id="104205704511904" name="bool27" value="1" />
+    <SofaRoot filename="Sofa.scn" id="6142509188972423790" name="SofaRoot3">
+        <DefaultVisualManagerLoop id="17908158406528368870">
+            <Connection dst_id="104205704699392" dst_pin="bool26" dst_type="OUTPUT" src_id="17908158406528368870" src_pin="printLog" src_type="INPUT" />
+            <Connection dst_id="104205704685440" dst_pin="bool28" dst_type="INPUT" src_id="17908158406528368870" src_pin="printLog" src_type="OUTPUT" />
+        </DefaultVisualManagerLoop>
+    </SofaRoot>
+    <DataNode classname="bool" id="104205704685440" name="bool28" value="0" />
+    <DataNode classname="bool" id="104205704699392" name="bool26" value="0" />
+    <NotEngine id="104205704859584" name="NotEngine29" namespace="assist::utils">
+        <Connection dst_id="104205704685440" dst_pin="bool28" dst_type="OUTPUT" src_id="104205704859584" src_pin="input" src_type="INPUT" />
+        <Connection dst_id="104205704511904" dst_pin="bool27" dst_type="INPUT" src_id="104205704859584" src_pin="output" src_type="OUTPUT" />
+    </NotEngine>
 </Node>
