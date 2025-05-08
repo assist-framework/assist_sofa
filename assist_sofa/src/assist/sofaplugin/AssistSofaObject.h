@@ -84,7 +84,8 @@ public:
                                                                               core::ConnectableIterator::create_container(m_links_output),
                                                                               core::ConnectableIterator::create_container(m_links_inoutput),
                                                                               core::ConnectableIterator::create_container(m_links_listinput),
-                                                                              core::ConnectableIterator::create_container(m_links_signal_in)}));
+                                                                              core::ConnectableIterator::create_container(m_links_signal_in),
+                                                                              core::ConnectableIterator::create_container(m_signals)}));
 
     }
 
