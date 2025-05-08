@@ -24,12 +24,7 @@ protected:
 
 public:
 
-//    typedef sofa::core::objectmodel::Base::SPtr SPtr;
     typedef boost::intrusive_ptr<BaseAssistSofaObject> SPtr;
-
-//    typedef boost::intrusive_ptr<BaseAssistSofaObject> SPtr;
-//    typedef std::shared_ptr<BaseAssistSofaObject> SPtr;
-//    typedef std::weak_ptr<BaseAssistSofaObject> WPtr;
 
     BaseAssistSofaObject()
     : m_internalData(this)
