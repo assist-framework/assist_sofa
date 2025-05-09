@@ -45,7 +45,6 @@ public:
 
     DataLinkIn<VisualTriangles> sofa_triangles;
     DataOut<assistVisualTriangles> assist_triangles;
-    DataOut<assistVisualTriangles> assist_triangles;
 
 
     Params<bool> d_trigger;
