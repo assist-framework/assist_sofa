@@ -73,18 +73,18 @@ namespace assist::sofaplugin {
 //        }
 //    }
 
-//    void init() override {
-//        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
-//        if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
-//            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
-//            v->updateBuffers();
-//        }
-//        else if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
-//            //Needed for SurfaceXRayRenderer because it's a VisualModel and not a VisualModelImpl.
-//            //Should it be a VisualModelImpl instead?
-//            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
-//        }
-//    }
+    // void init() override {
+    //     sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
+    //     if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
+    //         v->initVisual();
+    //         v->updateBuffers();
+    //     }
+    //     else if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+    //         //Needed for SurfaceXRayRenderer because it's a VisualModel and not a VisualModelImpl.
+    //         //Should it be a VisualModelImpl instead?
+    //         v->initVisual();
+    //     }
+    // }
 
 //    void preDraw(gl::DisplayFlag * flag) override {
 ////        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
@@ -136,9 +136,9 @@ namespace assist::sofaplugin {
 
 //        gl::VisualModel<SofaObject >::preDraw(flag);
 
-//        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
-//        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
-//            v->updateVisual(sofa::core::visual::VisualParams::defaultInstance());
+        // sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
+        // if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+        //     v->updateVisual();
 
 //            v->fwdDraw(&m_vparams);
 //        }

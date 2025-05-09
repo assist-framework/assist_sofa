@@ -45,6 +45,7 @@ public:
 
     DataLinkIn<VisualTriangles> sofa_triangles;
     DataOut<assistVisualTriangles> assist_triangles;
+    DataOut<assistVisualTriangles> assist_triangles;
 
 
     Params<bool> d_trigger;
@@ -61,6 +62,7 @@ public:
 
          d_trigger.addCallback([this](){execute(NULL);});
         installTask("Arrays Vectors Conv", std::bind(&ArraysVectorsConv::execute,this,std::placeholders::_1))
+        .addRequirements(core::TaskRequirement_Connected::create({&sofa_triangles}))
         .addRequirements(core::TaskRequirement_Connected::create({&sofa_triangles}))
 //        .addRequirements(core::TaskRequirement_DataValid::create({&d_input}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
