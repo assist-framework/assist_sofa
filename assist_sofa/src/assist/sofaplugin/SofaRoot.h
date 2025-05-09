@@ -136,6 +136,8 @@ public:
 //        return m_node->getName();
     }
 
+    void unregisterConnectable(core::BaseConnectable * )  {}
+
     sofa::simulation::Node * getSofaObject() { return m_node.get(); }
 
     std::string getClassName() {
