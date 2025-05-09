@@ -29,7 +29,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::BaseSignalHandler  {
+class SofaRoot : public core::BaseNode, public core::BaseLinkContainer  {
 public:
 
     typedef std::shared_ptr<SofaRoot> SPtr;
@@ -131,14 +131,6 @@ public:
         while (m_node->child.size()) { m_node->removeChild(m_node->child[0]); }
     }
 
-    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
-        return core::InitSignalIn(name,help,this);
-    }
-
-    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
-        return core::InitSignalOut(name,help,this);
-    }
-
     const std::string & getName() const override {
         return BaseNode::getName();
 //        return m_node->getName();
@@ -173,21 +165,9 @@ public:
         d_accessor.endEdit();
     }
 
-    virtual void unregisterOutputSignal(core::BaseSignalOut * s) {}
-
-    virtual void registerOutputSignal(core::BaseSignalOut * s) {}
-
-    void registerConnectable(core::BaseConnectable* l) {}
-
-    void unregisterConnectable(core::BaseConnectable * l) {}
-
     void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
 
     void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
-
-    core::ConnectableIterator::SPtr getConnectableIterator() {
-        return core::ConnectableIterator::SPtr(new core::ConnectableIterator({}));
-    }
 
     virtual core::BaseConnectable * getConnectable(const std::string & name) {
         sofa::core::objectmodel::BaseData * data;

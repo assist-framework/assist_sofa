@@ -20,10 +20,7 @@ public:
     SofaObjectRefGui(sofaplugin::BaseAssistSofaObject::SPtr node)
     : m_ID(this)
     , m_node(node)
-    {
-        hide_pin(&m_node->signal_connection);
-        hide_pin(&m_node->signal_disconnection);
-    }
+    {}
 
     virtual ~SofaObjectRefGui() { }
 
