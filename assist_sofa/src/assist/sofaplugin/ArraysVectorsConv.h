@@ -111,4 +111,67 @@ public:
         
 };
 
+class SofaAssistVecConv : public core::TaskNode {
+    public:
+        using SofaVec3d = sofa::type::Vec<3, double>;
+        using AssistVec3d = assist::core::Vec<3, double>;
+    
+        using SofaVector = sofa::type::vector<SofaVec3d>;
+        using AssistVector = std::vector<AssistVec3d>;
+    
+        DataLinkIn<SofaVector> sofa_vectors;
+        DataOut<AssistVector> assist_vectors;
+    
+        Params<bool> d_trigger;
+    
+        /*!
+         * \fn SofaAssistVecConv()
+         * \brief Scheduler constructor
+         */
+        SofaAssistVecConv()
+            : sofa_vectors(initLink(&sofa_vectors, "sofa_vectors", "link vector of the sofa Vec3d")),
+              assist_vectors(initDataOut(&assist_vectors, "assist_vectors", "send the converted vector of Assist Vec3d")),
+              d_trigger(initParams(&d_trigger, "trigger", "Number of ms elapsed between updates")) {
+    
+            d_trigger.addCallback([this]() { execute(NULL); });
+    
+            installTask("Sofa to Assist Vec Conversion", std::bind(&SofaAssistVecConv::execute, this, std::placeholders::_1))
+                .addRequirements(core::TaskRequirement_Connected::create({&sofa_vectors}))
+                .addInputs(core::TaskInput_OnTaskValidation::create())
+                .addInputs(core::TaskInput_OnModification::create({&sofa_vectors}));
+        }
+    
+        virtual ~SofaAssistVecConv() {}
+    
+        void execute(core::TaskEvent* ev) {
+            std::cout << "TASK FOR SofaAssistVecConv EXECUTED" << std::endl;
+    
+            // Convert SofaVector to AssistVector
+            auto convertedVector = convertToAssistVector(sofa_vectors.getValue());
+    
+            assist_vectors.setValue(convertedVector);
+    
+            std::cout << "Converted vector size: " << assist_vectors.getValue().size() << std::endl;
+        }
+    
+    private:
+        AssistVec3d convertSofaVecToAssistVec(const SofaVec3d& sofaVec) {
+            AssistVec3d assistVec;
+            std::copy(sofaVec.begin(), sofaVec.end(), assistVec.begin());
+            return assistVec;
+        }
+    
+        AssistVector convertToAssistVector(const SofaVector& sofaVector) {
+            AssistVector assistVector;
+            assistVector.reserve(sofaVector.size());
+    
+            for (const auto& sofaVec : sofaVector) {
+                assistVector.push_back(convertSofaVecToAssistVec(sofaVec));
+            }
+    
+            return assistVector;
+        }
+    };
+    
+
 }
