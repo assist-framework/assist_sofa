@@ -12,7 +12,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public core::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
@@ -34,7 +34,7 @@ public:
             m_input->del_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
         }
 
-        void notify_deleted(ConnectableDeleteNotifier *) override {
+        void notify_deleted(BaseConnectable *) override {
             m_owner->delInput();
         }
 
@@ -99,7 +99,7 @@ public:
     }
 
     virtual ~SofaParamsWrapper() {
-//        m_sofa_data->delOutput(this);
+        notify_delete_to_listeners();
     }
 
     void doDelOutput(DDGNode* n) override {
@@ -204,7 +204,7 @@ public:
     //nothing to do sofa do not see output on assist
     bool hasOutput() const override { return false; }
 
-    void notify_deleted(ConnectableDeleteNotifier * l) override {
+    void notify_deleted(BaseConnectable * l) override {
         BaseDataContainer * data = dynamic_cast<BaseDataContainer * >(l);
         if (data == NULL) return;
 
@@ -300,10 +300,6 @@ private:
     unsigned m_nmodifs;
     core::LocalTask m_task_update;
     BaseAssistSofaInput::SPtr m_link_in_assist;
-
-    void disconnect() {
-        delInput();
-    }
 };
 
 

@@ -88,8 +88,6 @@ public:
         obj->addSlave(this);
     }
 
-    void unregisterConnectable(core::BaseConnectable * )  {}
-
     sofa::core::objectmodel::BaseObject * getSofa() override { return m_sofa_object; }
 
     const std::string & getName() const { return m_sofa_object->getName(); }
@@ -109,8 +107,6 @@ public:
 
     typedef typename SOFA_TYPE::SPtr SPtr;
     typedef AssistSofaObject<SOFA_TYPE> AssistSofa;
-
-    void unregisterConnectable(core::BaseConnectable * )  {}
 
     sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
 
