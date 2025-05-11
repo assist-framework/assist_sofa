@@ -106,7 +106,7 @@ public:
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
         m_link_in_assist= NULL;
         delInput();
-        delOutput();
+        delOutput(NULL);
     }
 
     //if its exactly the same type we will create a wrapper in sofa to link the data
@@ -163,6 +163,7 @@ public:
         auto l = dynamic_cast<core::BaseDataContainer*>(c);
         if (l == NULL) return;
         l->addInput(this);
+        c->addListner(this);
     }
 
     void addInput(BaseConnectable * c) override {
@@ -189,7 +190,9 @@ public:
     }
 
     //nothing to do sofa do not see output on assist
-    void delOutput(BaseConnectable *  = NULL) override {}
+    void delOutput(BaseConnectable * c) override {
+        c->delListner(this);
+    }
 
     void getInputs(std::vector<BaseConnectable *> & c) const override {
         BaseConnectable * linked = getInLinked();
