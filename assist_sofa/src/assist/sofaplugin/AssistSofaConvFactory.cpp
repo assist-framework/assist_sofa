@@ -1,0 +1,22 @@
+#include <assist/sofaplugin/AssistSofaConvFactory.h>
+#include <assist/core/ObjectFactory.h>
+#include <assist/core/type/Vec.h>
+#include <sofa/type/Vec.h>
+#include <sofa/type/vector.h>
+
+namespace assist::sofaplugin {
+
+
+AssistSofaConvFactory * AssistSofaConvFactory::getFactory() {
+    static AssistSofaConvFactory * s_factory = NULL;
+    if (s_factory == NULL) s_factory = new AssistSofaConvFactory();
+    return s_factory;
+}
+
+int reg = AssistSofaConvFactory::Register()
+.add<assist::Vec3d,sofa::type::Vec3d>()
+.add<std::vector<assist::Vec3d>,sofa::type::vector<sofa::type::Vec3d> >()
+
+;
+
+}

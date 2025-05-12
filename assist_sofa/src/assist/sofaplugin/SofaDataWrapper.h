@@ -9,8 +9,10 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/factory/TypeConvFactory.h>
 #include <assist/sofaplugin/AssistSofaTypes.h>
+#include <assist/sofaplugin/AssistSofaConvFactory.h>
 
 namespace assist::sofaplugin {
+
 
 class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
 public:
@@ -87,6 +89,7 @@ public:
     , m_nmodifs(0)
     , m_task_update(this,"update_sofa_data",[this](core::TaskEvent*) { update_from_assist(); })
     , m_link_in_assist(NULL)
+    , m_force_cast(NULL)
     {
         m_sofa_data->addOutput(this);
         addFlag(NO_SAVE);
@@ -114,8 +117,7 @@ public:
     bool canAddInput(BaseConnectable * c) override {
         auto l = dynamic_cast<core::BaseDataContainer*>(c);
         if (l == NULL) return false;
-        return l->getTypeInfo() == getTypeInfo() ||
-               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());;
+        return core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
     }
 
     //
@@ -126,7 +128,7 @@ public:
 //        return l->getTypeInfo() == getTypeInfo() ||
 //               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
 
-        return l->getTypeInfo() == getTypeInfo();
+        return AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo());
     }
 
     void update_from_assist() {
@@ -162,8 +164,13 @@ public:
     void addOutput(BaseConnectable * c) override {
         auto l = dynamic_cast<core::BaseDataContainer*>(c);
         if (l == NULL) return;
-        l->addInput(this);
-        c->addListner(this);
+
+        if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
+            m_force_cast=&l->getTypeInfo();
+            l->addInput(this);
+            m_force_cast=NULL;
+            // c->addListner(this);
+        }
     }
 
     void addInput(BaseConnectable * c) override {
@@ -191,7 +198,7 @@ public:
 
     //nothing to do sofa do not see output on assist
     void delOutput(BaseConnectable * c) override {
-        c->delListner(this);
+        // c->delListner(this);
     }
 
     void getInputs(std::vector<BaseConnectable *> & c) const override {
@@ -282,6 +289,7 @@ public:
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
     const std::type_info& getTypeInfo() const {
+        if (m_force_cast) return *m_force_cast;
         return *m_sofa_data->getValueTypeInfo()->type_info();
     }
 
@@ -303,6 +311,7 @@ private:
     unsigned m_nmodifs;
     core::LocalTask m_task_update;
     BaseAssistSofaInput::SPtr m_link_in_assist;
+    const std::type_info * m_force_cast;
 };
 
 
