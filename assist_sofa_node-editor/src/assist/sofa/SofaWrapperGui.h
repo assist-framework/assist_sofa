@@ -370,26 +370,22 @@ public:
     , m_pin_out(this)
     {}
 
-    float draw(NodeView * fw,unsigned sz,FladPinGui flag) override {
+    float draw(NodeView * fw,unsigned sz) override {
         auto owner = m_owner.lock();
         if(!owner) return 0.0;
 
         double calc = ImGui::CalcTextSize(owner->getName().c_str()).x;
         float posX = ImGui::GetCursorPosX();
 
-        if (showPinIn(flag)) {
-            m_pin_in.draw(fw);
-            ImGui::SameLine(0);
-        }
+        m_pin_in.draw(fw);
+        ImGui::SameLine(0);
 
         ImGui::SetCursorPosX(posX + (sz - calc) * 0.5);
         ImGui::Text("%s",owner->getName().c_str());
         ImGui::SameLine(0);
 
-        if (showPinOut(flag)) {
-            ImGui::SetCursorPosX(posX + sz - 35);
-            m_pin_out.draw(fw);
-        }
+        ImGui::SetCursorPosX(posX + sz - 35);
+        m_pin_out.draw(fw);
 
         return calc;
     }
@@ -401,6 +397,10 @@ public:
     ed::PinId getInPinId() override { return m_pin_in.getId(); }
 
     ed::PinId getOutPinId() override { return m_pin_out.getId(); }
+
+    GuiPinData * getPinDataIn() override { return &m_pin_in; }
+
+    GuiPinData * getPinDataOut() override { return &m_pin_out; }
 
 private:
     sofaplugin::SofaParamsWrapper::WPtr m_owner;

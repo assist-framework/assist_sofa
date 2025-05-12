@@ -347,62 +347,6 @@ public:
         }
     }
 
-    ed::NodeId can_group(const std::string & cid, ax::NodeEditor::NodeId id,  NodeView * fw) {
-#ifdef NOGROUP
-        if (! isInContext(cid)) return 0;
-        if (getId() == id) return 0;
-
-        ContextParam & node_param = m_params[cid];
-        const Vec2d & g_pos = node_param.position;
-        const Vec2d & g_size = node_param.size;
-        const Vec2d & h_size = node_param.header_size;
-
-        auto pos = ed::ScreenToCanvas(ImGui::GetMousePos());
-
-        if (!isExpanded()) {
-            if (pos[0]<g_pos[0]) return 0;
-            if (pos[0]>g_pos[0]+h_size[0]) return 0;
-            if (pos[1]<g_pos[1]) return 0;
-            if (pos[1]>g_pos[1]+h_size[1]) return 0;
-
-            return getId();
-        } else {
-            if (pos[0]<g_pos[0]) return 0;
-            if (pos[0]>g_pos[0]+g_size[0]) return 0;
-            if (pos[1]<g_pos[1]) return 0;
-            if (pos[1]>g_pos[1]+g_size[1]) return 0;
-        }
-
-        //We can group ... now we search in the sub groups
-        //    for (auto it=core::Context::getRootContext()->getGroups().cbegin();it!=core::Context::getRootContext()->getGroups().cend();it++) {
-        //        auto group_gui = (*it)->internalData().get_or_create<BaseNodeGui,GroupNodeGui>(*it);
-        //        if (group_gui==NULL) continue;
-        //        if (group_gui.get() == this) continue;
-        //        if (group_gui->getGroupId() != getNodeId()) continue;
-
-        //        ed::NodeId internal_group = group_gui->can_group(cid, id, fw);
-        //        if (internal_group) return internal_group;
-
-        //    }
-
-        auto grouped = core::Context::getRootContext()->getGroupedNodes(getNodeId());
-        //We can group ... now we search in the sub groups
-        for (auto it=grouped.cbegin();it!=grouped.cend();it++) {
-            auto group = std::dynamic_pointer_cast<core::GroupNode>(*it);
-            if (!group) continue;
-
-            auto group_gui = (*it)->internalData().get<BaseNodeGui,SofaRootNodeGui>();
-            if (group_gui==NULL) continue;
-            if (group_gui.get() == this) continue;
-
-            ed::NodeId internal_group = group_gui->can_group(cid, id, fw);
-            if (internal_group) return internal_group;
-        }
-#endif
-
-        return getId();
-    }
-
     // void get_internal_nodes(size_t  nodeid, std::set<core::BaseNode::SPtr> & nodes) {
     //     std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(nodeid);
 
