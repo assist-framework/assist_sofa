@@ -117,7 +117,8 @@ public:
     bool canAddInput(BaseConnectable * c) override {
         auto l = dynamic_cast<core::BaseDataContainer*>(c);
         if (l == NULL) return false;
-        return core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
+        return l->getTypeInfo() == getTypeInfo() ||
+               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
     }
 
     //
