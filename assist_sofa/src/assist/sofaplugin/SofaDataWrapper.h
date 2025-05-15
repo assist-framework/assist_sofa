@@ -96,7 +96,7 @@ public:
     }
 
      const std::string getOwnerName() const override {
-         return m_sofa_data->getOwner()->getPathName();
+         return m_sofa_data->getOwner()->toBaseObject()->getContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
      }
 
     virtual ~SofaParamsWrapper() {
