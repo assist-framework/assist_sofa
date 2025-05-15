@@ -95,11 +95,11 @@ public:
         addFlag(NO_SAVE);
     }
 
-    const std::string getPath() const override {
-        return BaseConnectable::linkStr() + m_sofa_data->getOwner()->toBaseObject()->getContext()->getName() + "." +
-//               m_sofa_data->getOwner()->getPathName() + "." + m_sofa_data->getName();
-                m_sofa_data->getLinkPath();
-    }
+//     const std::string getPath() const override {
+//         return BaseConnectable::linkStr() + m_sofa_data->getOwner()->toBaseObject()->getContext()->getName() + "." +
+// //               m_sofa_data->getOwner()->getPathName() + "." + m_sofa_data->getName();
+//                 m_sofa_data->getLinkPath();
+//     }
 
     virtual ~SofaParamsWrapper() {
         notify_delete_to_listeners();
