@@ -95,8 +95,8 @@ public:
         addFlag(NO_SAVE);
     }
 
-     const std::string getOwnerName() const override {
-         return m_sofa_data->getOwner()->toBaseObject()->getContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
+     const std::string getOwnerPath() const override {
+         return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
      }
 
     virtual ~SofaParamsWrapper() {

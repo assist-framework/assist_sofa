@@ -35,6 +35,8 @@ public:
 
     virtual std::string getPathName() const = 0;
 
+    virtual core::BaseConnectable * getConnectable(const std::string & data_name) = 0;
+
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
 
     bool is_exported(sofa::core::objectmodel::BaseData* d) {
@@ -90,11 +92,23 @@ public:
 
     sofa::core::objectmodel::BaseObject * getSofa() override { return m_sofa_object; }
 
+    const std::string getPath() const override {
+        return m_sofa_object->getContext()->getRootContext()->getName() + "." + m_sofa_object->getPathName();
+    }
+
     const std::string & getName() const { return m_sofa_object->getName(); }
 
     std::string getClassName() const { return m_sofa_object->getClassName(); }
 
     std::string getPathName() const override { return m_sofa_object->getPathName(); }
+
+    core::BaseConnectable* getConnectable(const std::string & data_name) override {
+        auto it = m_sofa_object->getDataAliases().find(data_name);
+        if (it != m_sofa_object->getDataAliases().cend()) return export_wrapper(it->second).get();
+
+        std::cerr << "Cannot find data " << data_name << " in " << m_sofa_object->getName() << std::endl;
+        return NULL;
+    }
 
 private:
     sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
@@ -111,6 +125,26 @@ public:
     sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
 
     const std::string & getName() const override { return SOFA_TYPE::getName(); }
+
+    const std::string getPath() const override {
+        return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
+    }
+
+    core::BaseConnectable* getConnectable(const std::string & data_name) override {
+        auto it_sofa = getDataAliases().find(data_name);
+        if (it_sofa != getDataAliases().cend()) return export_wrapper(it_sofa->second).get();
+
+        auto it = getConnectableIterator();
+        while (!it->end()) {
+            core::BaseConnectable * pin = it->get();
+            if (pin->getName() == data_name) return pin;
+            it->next();
+        }
+
+        std::cerr << "Cannot find data " << data_name << " in " << getName() << std::endl;
+        return NULL;
+
+    }
 
     std::string getClassName() const override { return SOFA_TYPE::getClassName(); }
 

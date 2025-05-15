@@ -136,6 +136,8 @@ public:
 //        return m_node->getName();
     }
 
+    const std::string getPath() const override { return getName(); }
+
     sofa::simulation::Node * getSofaObject() { return m_node.get(); }
 
     std::string getClassName() {
@@ -164,8 +166,6 @@ public:
         sofa::simulation::node::initTextures(getSofaObject());
         sofa::simulation::node::init(getSofaObject());
 
-        std::cout << "INITIALIZE" << std::endl;
-
         d_accessor.beginEdit().setInitialise(true);
         d_accessor.endEdit();
     }
@@ -174,20 +174,28 @@ public:
 
     void notify_disconnection(core::BaseConnectable * /*src*/,core::BaseConnectable * /*dst*/) {}
 
-    virtual core::BaseConnectable * getConnectable(const std::string & name) {
-        sofa::core::objectmodel::BaseData * data;
-        if (m_node->findDataLinkDest(data,name,NULL)) {
-            sofa::core::objectmodel::BaseObject * owner = data->getOwner()->toBaseObject();
-            if (! owner) {
-                std::cerr << "The sofadata is nos owned by a BaseObject" << std::endl;
-                return NULL;
-            }
+    virtual core::BaseConnectable * getConnectable(const std::string & path) {
+
+        auto n = path.find('.');
+        if (n==path.npos) {
+            std::cerr << "Cannot load sofa connection to data without '.' ==>" << path << std::endl;
+            return NULL;
+        }
+
+        std::string obj_path = std::string("@") + path.substr(0,n);;
+        std::cout << "OBJECT PATH=[" << obj_path << "]" << std::endl;
+        sofa::core::objectmodel::BaseObject * owner;
+        if (m_node->findLinkDest(owner,obj_path,NULL)) {
             auto assist = BaseAssistSofaObject::toAssist(owner);
             if (! assist) {
                 std::cerr << "Cannot create assist Object" << std::endl;
                 return NULL;
             }
-            return assist->export_wrapper(data).get();
+
+            std::string data = path.substr(n+1);
+            return assist->getConnectable(data);
+        } else {
+            std::cerr << "Cannot find object with path " << obj_path << std::endl;
         }
         return NULL;
     }
