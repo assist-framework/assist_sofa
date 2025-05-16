@@ -119,8 +119,10 @@ template<class SOFA_TYPE>
 class AssistSofaObject : public BaseAssistSofaObject, public core::TaskContainer, public SOFA_TYPE {
 public:
 
-    typedef typename SOFA_TYPE::SPtr SPtr;
-    typedef AssistSofaObject<SOFA_TYPE> AssistSofa;
+//    typedef typename SOFA_TYPE::SPtr SPtr;
+    typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;
+
+    SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistSofaObject,SOFA_TYPE),SOFA_TYPE);
 
     sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
 
@@ -156,10 +158,6 @@ public:
 
     inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
         return core::InitSignalIn(name,help,this);
-    }
-
-    inline sofa::core::BaseLink::BaseInitLink initLink(const char * name, const char * help) {
-        return SOFA_TYPE::initlink(name,help);
     }
 
     template<class T>

@@ -160,11 +160,11 @@ public:
 
     void init() override {
         sofa::simulation::node::initRoot(getSofaObject());
-        getSofaObject()->init(sofa::core::execparams::defaultInstance());
-        getSofaObject()->initialize();
-        sofa::simulation::node::initRoot(getSofaObject());
-        sofa::simulation::node::initTextures(getSofaObject());
-        sofa::simulation::node::init(getSofaObject());
+//        getSofaObject()->init(sofa::core::execparams::defaultInstance());
+//        getSofaObject()->initialize();
+//        sofa::simulation::node::initRoot(getSofaObject());
+//        sofa::simulation::node::initTextures(getSofaObject());
+//        sofa::simulation::node::init(getSofaObject());
 
         d_accessor.beginEdit().setInitialise(true);
         d_accessor.endEdit();
@@ -175,7 +175,6 @@ public:
     void notify_disconnection(core::BaseConnectable * /*src*/,core::BaseConnectable * /*dst*/) {}
 
     virtual core::BaseConnectable * getConnectable(const std::string & path) {
-
         auto n = path.find('.');
         if (n==path.npos) {
             std::cerr << "Cannot load sofa connection to data without '.' ==>" << path << std::endl;
@@ -183,7 +182,7 @@ public:
         }
 
         std::string obj_path = std::string("@") + path.substr(0,n);;
-        std::cout << "OBJECT PATH=[" << obj_path << "]" << std::endl;
+//        std::cout << "OBJECT PATH=[" << obj_path << "]" << std::endl;
         sofa::core::objectmodel::BaseObject * owner;
         if (m_node->findLinkDest(owner,obj_path,NULL)) {
             auto assist = BaseAssistSofaObject::toAssist(owner);
