@@ -75,24 +75,20 @@ public:
 
         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
-                sofa::simulation::Node * node = root->getSofaObject();
-                if (core::helper::Scheduler::hasSchedulingData(node)) {
-                    auto data = assist::core::helper::Scheduler::getSchedulingData(node);
-
+//                sofa::simulation::Node * node = root->getSofaObject();
+                if (root->d_accessor.getValue().isAnimated()) {
                     if (ImGui::Button("Stop")) {
-                        core::helper::Scheduler::removeScheduler(node);
+                        root->d_accessor.getValue().stop();
                     }
                     ImGui::SameLine();
-                    ImGui::Text("Sofa FPS = %u",data->m_fps);
+                    ImGui::Text("Sofa FPS = %u",root->d_accessor.getValue().getFPS());
                 } else {
                     if (ImGui::Button("Animate")) {
-                        core::helper::Scheduler::addScheduler(node, "SofaAnimate", [node](){
-                            sofa::simulation::node::animate(node,node->getDt());
-                        }, 0);
+                        root->d_accessor.getValue().animate(0);
                     }
                     ImGui::SameLine();
                     if (ImGui::Button("Step")) {
-                        sofa::simulation::node::animate(node,node->getDt());
+                        root->d_accessor.getValue().step();
                     }
                 }
 //                ImGui::SameLine();
