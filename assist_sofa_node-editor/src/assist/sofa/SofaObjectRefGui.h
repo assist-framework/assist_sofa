@@ -255,6 +255,48 @@ public:
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
             if (data_link) data_link->update_links();
         }
+
+        for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
+            core::BaseDataOut::SPtr link = *it;
+            DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
+            data_link->update_links();
+        }
+
+        for (auto it=m_node->getInOutputLinks().cbegin();it!=m_node->getInOutputLinks().cend();it++) {
+            core::BaseDataLinkInOut::SPtr link = *it;
+            DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
+            data_link->update_links();
+        }
+
+        for (auto it=m_node->getInputLinks().cbegin();it!=m_node->getInputLinks().cend();it++) {
+            core::BaseDataLinkIn::SPtr link = *it;
+            DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
+            data_link->update_links();
+        }
+
+        for (auto it=m_node->getOutputLinks().cbegin();it!=m_node->getOutputLinks().cend();it++) {
+            core::BaseDataLinkOut::SPtr link = *it;
+            DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
+            data_link->update_links();
+        }
+
+        for (auto it=m_node->getDataListInput().cbegin();it!=m_node->getDataListInput().cend();it++) {
+            core::BaseDataListInput::SPtr link = *it;
+            DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
+            data_link->update_links();
+        }
+
+        for (auto it=m_node->getInputSignals().cbegin();it!=m_node->getInputSignals().cend();it++) {
+            core::BaseSignalIn::SPtr link = *it;
+            SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
+            data_link->update_links();
+        }
+
+        for (auto it=m_node->getOutputSignals().cbegin();it!=m_node->getOutputSignals().cend();it++) {
+            core::BaseSignalOut::SPtr link = *it;
+            SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
+            data_link->update_links();
+        }
     }
 
     void getPins(NodeView * fw,std::vector<GuiPinData *> & in,std::vector<GuiPinData *> & out) {
@@ -354,6 +396,48 @@ public:
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
             if (data_link) data_link->getLinks(c);
+        }
+
+        for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
+            core::BaseDataOut::SPtr link = *it;
+            DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
+            data_link->getLinks(c);
+        }
+
+        for (auto it=m_node->getInOutputLinks().cbegin();it!=m_node->getInOutputLinks().cend();it++) {
+            core::BaseDataLinkInOut::SPtr link = *it;
+            DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
+            data_link->getLinks(c);
+        }
+
+        for (auto it=m_node->getInputLinks().cbegin();it!=m_node->getInputLinks().cend();it++) {
+            core::BaseDataLinkIn::SPtr link = *it;
+            DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
+            data_link->getLinks(c);
+        }
+
+        for (auto it=m_node->getOutputLinks().cbegin();it!=m_node->getOutputLinks().cend();it++) {
+            core::BaseDataLinkOut::SPtr link = *it;
+            DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
+            data_link->getLinks(c);
+        }
+
+        for (auto it=m_node->getDataListInput().cbegin();it!=m_node->getDataListInput().cend();it++) {
+            core::BaseDataListInput::SPtr link = *it;
+            DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
+            data_link->getLinks(c);
+        }
+
+        for (auto it=m_node->getInputSignals().cbegin();it!=m_node->getInputSignals().cend();it++) {
+            core::BaseSignalIn::SPtr link = *it;
+            SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
+            data_link->getLinks(c);
+        }
+
+        for (auto it=m_node->getOutputSignals().cbegin();it!=m_node->getOutputSignals().cend();it++) {
+            core::BaseSignalOut::SPtr link = *it;
+            SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
+            data_link->getLinks(c);
         }
     }
 
