@@ -195,12 +195,17 @@ public:
         else fw->try_group_or_ungroup(getId());
     }
 
-    void drawTreeMenu(NodeView * fw) {
-        auto task = getNode().lock();
-        if (!task) return;
+    void drawTreeMenu(NodeView * /*fw*/) {
+        auto root = getNode().lock();
+        if (!root) return;
 
+        auto data_widget = root->internalData().get_or_create<sofaplugin::SofaDataWidget>();
         if (ImGui::TreeNodeEx(getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
-            for (auto it=task->getParams().cbegin();it!=task->getParams().cend();it++) {
+            for (auto it=root->getSofaObject()->getDataFields().cbegin();it!=root->getSofaObject()->getDataFields().cend();it++) {
+                data_widget->draw_sofa(*it);
+            }
+
+            for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) {
                 if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
                     draw_widget(*it);
                     ImGui::TreePop();
@@ -497,11 +502,15 @@ public:
         auto p = ImGui::GetCursorPos();
         for (unsigned i=0;i<in.size();i++) {
             in[i]->draw(fw,0);
+            ImGui::SameLine();
+            ImGui::Text("%s",in[i]->getOwner()->getName().c_str());
         }
 
         ImGui::SetCursorPosY(p.y);
         for (unsigned i=0;i<out.size();i++) {
             ImGui::SetCursorPosX(p.x+sz_x-30);
+//            ImGui::SameLine();
+//            ImGui::Text("%s",in[i]->getOwner()->getName().c_str());
             out[i]->draw(fw,0);
         }
     }
@@ -552,10 +561,7 @@ public:
         }
     }
 
-    void drawHeader(sofaplugin::SofaRoot::SPtr node,NodeView * fw) {
-        ////    auto size = ed::GetNodeSize(getId());
-
-        ContextParam & node_param = m_params[fw->getContextId()];
+    void drawHeader(sofaplugin::SofaRoot::SPtr node,NodeView * /*fw*/) {
         std::string taskType = std::string("SofaRoot");
 
         double name_size = ImGui::CalcTextSize(node->getName().c_str()).x;

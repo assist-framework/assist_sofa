@@ -370,6 +370,8 @@ public:
     , m_pin_out(this)
     {}
 
+    const std::string & getName() override { return m_owner.lock()->getName(); }
+
     float draw(NodeView * fw,unsigned sz) override {
         auto owner = m_owner.lock();
         if(!owner) return 0.0;

@@ -9,69 +9,108 @@
 
 namespace assist::sofaplugin {
 
+class SofaParamsWrapperWidget : public core::BaseParams {
+public:
+    typedef std::shared_ptr<SofaParamsWrapperWidget> SPtr;
+
+    SofaParamsWrapperWidget(sofa::core::objectmodel::BaseData * d)
+    : m_sofa_data(d)
+    , m_internalData(this)
+    {}
+
+    virtual ~SofaParamsWrapperWidget() {}
+
+    const std::string & getHelp() const override { return m_sofa_data->getHelp(); }
+
+    const std::string & getName() const override { return m_sofa_data->getName(); }
+
+    std::string getValueString() const override { return m_sofa_data->getValueString(); }
+
+    void setValueString(const char * str) override { m_sofa_data->read(str); }
+
+    const void * getValueVoid() const override { return (const void*) m_sofa_data->getValueVoidPtr(); }
+
+    void * beginEditVoid() override { return m_sofa_data->beginEditVoidPtr(); }
+
+    long getNbModification() const override { return m_nmodifs; }
+
+    const std::type_info& getTypeInfo() const { return *m_sofa_data->getValueTypeInfo()->type_info(); }
+
+    void endEdit() override { m_sofa_data->endEditVoidPtr(); }
+
+    std::string getDefaultValueString() const override { return m_sofa_data->getDefaultValueString(); }
+
+    core::InternalDataContainer & internalData() { return m_internalData; }
+
+    void copyVoidValueFromData(BaseParams * data) override {
+        if (dynamic_cast<SofaParamsWrapper*>(data)) {
+            std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
+            return; //this should be handeled by sofa
+        }
+
+        data->copyVoidValueToData(this);
+    }
+
+    void copyVoidValueToData(BaseParams * data) const override {
+        if (dynamic_cast<SofaParamsWrapper*>(data)) {
+            std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
+            return; //this should be handeled by sofa
+        }
+
+        data->copyVoidValueFromData((core::BaseDataContainer *) this);
+    }
+
+private:
+    sofa::core::objectmodel::BaseData * m_sofa_data;
+    core::InternalDataContainer m_internalData;
+    unsigned m_nmodifs;
+};
+
 class SofaDataWidget : public core::InternalData {
 public:
 
-    SofaDataWidget(sofaplugin::BaseAssistSofaObject::SPtr n)
-    : m_node(n) {}
+    void draw_sofa(sofa::core::objectmodel::BaseData * d) {
+        ImGuiID id = (size_t) (long) d;
 
-    class SofaParamsWrapperWidget : public core::BaseParams {
-    public:
-        typedef std::shared_ptr<SofaParamsWrapperWidget> SPtr;
+//        //height at last draw
+//        double height = 0;
+//        auto it_h = m_wrapper_height.find(d);
+//        if (it_h != m_wrapper_height.cend()) height = it_h->second;
 
-        SofaParamsWrapperWidget(sofa::core::objectmodel::BaseData * d)
-        : m_sofa_data(d)
-        , m_internalData(this)
-        {}
+        ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
+        auto p = ImGui::GetCursorPosY();
+        bool show_widget = false;
+        ImGui::PushItemWidth(10);
+        if (ImGui::TreeNodeEx("",0)) {
+            show_widget = true;
+        }
+        ImGui::PopItemWidth();
+        ImGui::SameLine();
 
-        virtual ~SofaParamsWrapperWidget() {}
+        ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
 
-        const std::string & getHelp() const override { return m_sofa_data->getHelp(); }
+        if (ImGui::Button(d->getName().c_str())) {
 
-        const std::string & getName() const override { return m_sofa_data->getName(); }
-
-        std::string getValueString() const override { return m_sofa_data->getValueString(); }
-
-        void setValueString(const char * str) override { m_sofa_data->read(str); }
-
-        const void * getValueVoid() const override { return (const void*) m_sofa_data->getValueVoidPtr(); }
-
-        void * beginEditVoid() override { return m_sofa_data->beginEditVoidPtr(); }
-
-        long getNbModification() const override { return m_nmodifs; }
-
-        const std::type_info& getTypeInfo() const { return *m_sofa_data->getValueTypeInfo()->type_info(); }
-
-        void endEdit() override { m_sofa_data->endEditVoidPtr(); }
-
-        std::string getDefaultValueString() const override { return m_sofa_data->getDefaultValueString(); }
-
-        core::InternalDataContainer & internalData() { return m_internalData; }
-
-        void copyVoidValueFromData(BaseParams * data) override {
-            if (dynamic_cast<SofaParamsWrapper*>(data)) {
-                std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
-                return; //this should be handeled by sofa
-            }
-
-            data->copyVoidValueToData(this);
         }
 
-        void copyVoidValueToData(BaseParams * data) const override {
-            if (dynamic_cast<SofaParamsWrapper*>(data)) {
-                std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
-                return; //this should be handeled by sofa
+        ImGui::PopStyleColor() ;
+
+        ImGui::Separator();
+
+        if (show_widget) {
+            auto widget = getWidget(d);
+            if (widget) {
+
+                widget->draw_widget(0,0);
+//                m_wrapper_height[d] = ImGui::GetCursorPosY()-p;
             }
 
-            data->copyVoidValueFromData((core::BaseDataContainer *) this);
+            ImGui::TreePop(); // for the hidden tree push above
         }
 
-    private:
-        sofa::core::objectmodel::BaseData * m_sofa_data;
-        core::InternalDataContainer m_internalData;
-        unsigned m_nmodifs;
-    };
 
+        ImGui::EndChild();
+    }
 
     visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
         auto it = m_wrapper.find(d);
@@ -94,15 +133,15 @@ public:
     }
 
 protected:
-    sofaplugin::BaseAssistSofaObject::SPtr m_node;
     std::map<sofa::core::objectmodel::BaseData *,SofaParamsWrapperWidget::SPtr> m_wrapper;
+//    std::map<sofa::core::objectmodel::BaseData *,unsigned> m_wrapper_height;
 };
 
 //this is the call that is shown when double click on sofa component
 class SofaObjectTab : public visual::BaseWidget {
 public:
 
-    SofaObjectTab(sofaplugin::BaseAssistSofaObject::SPtr w) : m_node(w) {}
+    SofaObjectTab(sofaplugin::BaseAssistSofaObject * w) : m_node(w) {}
 
     bool isValid() override { return true; }
 
@@ -113,18 +152,19 @@ public:
 //        std::cout << "SIZE Y= " << sizeY << std::endl;
 
 //        if (ImGui::BeginTabItem("Params")) {
-        auto data_widget = m_node->internalData().get_or_create<SofaDataWidget>(m_node);
+        auto data_widget = m_node->internalData().get_or_create<SofaDataWidget>();
 
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            ImGui::PushID(ImGuiID((long) (*it)));
+//            ImGui::PushID(ImGuiID((long) (*it)));
 
-            if (ImGui::TreeNode("##Treesofa","%s",(*it)->getName().c_str())) {
-                auto widget = data_widget->getWidget(*it);
-                if (widget) widget->draw_widget(w,100);
-                ImGui::TreePop();
-            }
-            ImGui::PopID();
-            ImGui::Separator();
+//            if (ImGui::TreeNode("##Treesofa","%s",(*it)->getName().c_str())) {
+//                auto widget = data_widget->getWidget(*it);
+//                if (widget) widget->draw_widget(w,100);
+//                ImGui::TreePop();
+//            }
+//            ImGui::PopID();
+            data_widget->draw_sofa(*it);
+//            ImGui::Separator();
         }
 //            ImGui::EndTabItem();
 //        }
@@ -134,7 +174,7 @@ public:
 
 
 protected:
-    sofaplugin::BaseAssistSofaObject::SPtr m_node;
+    sofaplugin::BaseAssistSofaObject * m_node;
 };
 
 
@@ -281,7 +321,7 @@ public:
     SofaVecDataTypeWidget(core::Base::SPtr d)
     : assist::visual::TBaseWidgetData<VecDataTypes>(d) {}
 
-    void draw(float width, float height) override {
+    void draw(float /*width*/, float height) override {
         const VecDataTypes * data = this->getValue();
         if(data == NULL) return;
 
@@ -300,72 +340,69 @@ public:
 
         const auto & vec_data = (*data);
         if (vec_data.empty()) return;
-        if (width<5) return;
-        if (height<5) return;
 
+//        float column_width = (ImGui::GetContentRegionAvail().x-15)/C;
+//        if (column_width<10) return;
 
-        float column_width = (width-15)/C;
-        if (column_width<10) return;
-
-        ImGui::BeginTable((char*) this, C,
-                          ImGuiTableFlags_SizingFixedSame |
+        if (ImGui::BeginTable((char*) this, C,
+                          ImGuiTableFlags_SizingStretchSame |
                           ImGuiTableFlags_NoClip |
 //                          ImGuiTableFlags_ScrollX |
                           ImGuiTableFlags_BordersInnerH |
                           ImGuiTableFlags_BordersOuterH |
                           ImGuiTableFlags_BordersInnerV |
-                          ImGuiTableFlags_BordersOuterV,
-                          ImVec2(width,height-15));
+                          ImGuiTableFlags_BordersOuterV)) {
 
-        for (unsigned i = 0; i < data->size(); ++i) {
-            ImGui::TableNextRow();
+            for (unsigned i = 0; i < data->size(); ++i) {
+                ImGui::TableNextRow();
 
-            for (unsigned j = 0; j < C; ++j) {
-                ImGui::TableSetColumnIndex(j);
+                for (unsigned j = 0; j < C; ++j) {
+                    ImGui::TableSetColumnIndex(j);
 
-                ImGui::PushID(&vec_data[i][j]);
-                ImGui::PushItemWidth(column_width);
+                    ImGui::PushID(&vec_data[i][j]);
+//                    ImGui::PushItemWidth(column_width);
 
-                if(std::is_same_v<double,T>) {
-                    double v = vec_data[i][j];
-                    if (ImGui::InputDouble("##v", (double *) &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = this->beginEdit()) {
-                            (*d)[i][j] = v;
-                            this->endEdit();
+                    if(std::is_same_v<double,T>) {
+                        double v = vec_data[i][j];
+                        if (ImGui::InputDouble("##v", (double *) &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
+                            if (auto d = this->beginEdit()) {
+                                (*d)[i][j] = v;
+                                this->endEdit();
+                            }
+                        }
+                    } else if(std::is_same_v<float,T>) {
+                        float v = vec_data[i][j];
+                        if(ImGui::InputFloat("##v", (float*)  &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
+                            if (auto d = this->beginEdit()) {
+                                (*d)[i][j] = v;
+                                this->endEdit();
+                            }
+                        }
+                    } else if(std::is_same_v<int,T> ) {
+                        int v = vec_data[i][j];
+                        if(ImGui::InputInt("##v", (int*) &v,0,0,ImGuiInputTextFlags_EnterReturnsTrue)) {
+                            if (auto d = this->beginEdit()) {
+                                (*d)[i][j] = v;
+                                this->endEdit();
+                            }
+                        }
+                    } else if(std::is_same_v<unsigned,T> ) {
+                        unsigned v = vec_data[i][j];
+                        if(ImGui::InputScalar("##v", ImGuiDataType_U32, &v, NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue)) {
+                            if (auto d = this->beginEdit()) {
+                                (*d)[i][j] = v;
+                                this->endEdit();
+                            }
                         }
                     }
-                } else if(std::is_same_v<float,T>) {
-                    float v = vec_data[i][j];
-                    if(ImGui::InputFloat("##v", (float*)  &v,0.0,0.0,"%.6f",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = this->beginEdit()) {
-                            (*d)[i][j] = v;
-                            this->endEdit();
-                        }
-                    }
-                } else if(std::is_same_v<int,T> ) {
-                    int v = vec_data[i][j];
-                    if(ImGui::InputInt("##v", (int*) &v,0,0,ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = this->beginEdit()) {
-                            (*d)[i][j] = v;
-                            this->endEdit();
-                        }
-                    }
-                } else if(std::is_same_v<unsigned,T> ) {
-                    unsigned v = vec_data[i][j];
-                    if(ImGui::InputScalar("##v", ImGuiDataType_U32, &v, NULL, NULL, "%u",ImGuiInputTextFlags_EnterReturnsTrue)) {
-                        if (auto d = this->beginEdit()) {
-                            (*d)[i][j] = v;
-                            this->endEdit();
-                        }
-                    }
+
+//                    ImGui::PopItemWidth();
+                    ImGui::PopID();
                 }
-
-                ImGui::PopItemWidth();
-                ImGui::PopID();
             }
-        }
 
-        ImGui::EndTable();
+            ImGui::EndTable();
+        }
     }
 
 };

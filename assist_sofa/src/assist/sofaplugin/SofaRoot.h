@@ -200,13 +200,7 @@ public:
 
     void notify_disconnection(core::BaseConnectable * /*src*/,core::BaseConnectable * /*dst*/) {}
 
-    virtual core::BaseConnectable * getConnectable(const std::string & path) {
-        auto n = path.find('.');
-        if (n==path.npos) {
-            std::cerr << "Cannot load sofa connection to data without '.' ==>" << path << std::endl;
-            return NULL;
-        }
-
+    virtual core::BaseConnectable * getSofaConnectable(const std::string & path,unsigned n) {
         std::string obj_path = std::string("@") + path.substr(0,n);;
 //        std::cout << "OBJECT PATH=[" << obj_path << "]" << std::endl;
         sofa::core::objectmodel::BaseObject * owner;
@@ -223,6 +217,23 @@ public:
             std::cerr << "Cannot find object with path " << obj_path << std::endl;
         }
         return NULL;
+    }
+
+    virtual core::BaseConnectable * getAssistConnectable(const std::string & name) {
+        auto it = getConnectableIterator();
+        while (!it->end()) {
+            core::BaseConnectable * pin = it->get();
+            if (pin->getName() == name) return pin;
+            it->next();
+        }
+        return NULL;
+    }
+
+
+    virtual core::BaseConnectable * getConnectable(const std::string & path) {
+        auto n = path.find('.');
+        if (n==path.npos) return getAssistConnectable(path);
+        else return getSofaConnectable(path,n);
     }
 
 private:

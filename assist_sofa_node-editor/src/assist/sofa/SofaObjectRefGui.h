@@ -20,7 +20,12 @@ public:
     SofaObjectRefGui(sofaplugin::BaseAssistSofaObject::SPtr node)
     : m_ID(this)
     , m_node(node)
-    {}
+    {
+        if (core::TaskContainer * t = dynamic_cast<core::TaskContainer*>(m_node.get())) {
+            hide_pin(&t->signal_connection);
+            hide_pin(&t->signal_disconnection);
+        }
+    }
 
     virtual ~SofaObjectRefGui() { }
 
@@ -50,50 +55,9 @@ public:
     void drawTreeMenu(NodeView * fw) {
         if (ImGui::TreeNodeEx(m_node->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
 
-            auto data_widget = m_node->internalData().get_or_create<sofaplugin::SofaDataWidget>(m_node);
-
+            auto data_widget = m_node->internalData().get_or_create<sofaplugin::SofaDataWidget>();
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-//                ImGui::PushID(ImGuiID((long) (*it)));
-                ImGuiID id = (size_t) (long) (*it);
-
-                ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
-                bool show_widget = false;
-                ImGui::PushItemWidth(10);
-                if (ImGui::TreeNodeEx("",0)) {
-                    show_widget = true;
-                }
-                ImGui::PopItemWidth();
-                ImGui::SameLine();
-
-//                if (m_node->hasSavedValueFlag(core::BaseParameter::NO_SAVE)) {
-//                    if (params->hasFlag(core::BaseParameter::SAVE_XML))
-//                        ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
-//                    else
-//                        ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
-//                } else {
-                    ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
-//                }
-
-                if (ImGui::Button((*it)->getName().c_str())) {
-
-                }
-
-                ImGui::PopStyleColor() ;
-
-                ImGui::Separator();
-
-                if (show_widget) {
-//                if (ImGui::TreeNode("##Treesofa","%s",(*it)->getName().c_str())) {
-                    auto widget = data_widget->getWidget(*it);
-                    if (widget) widget->draw_widget(0,100);
-
-                    ImGui::TreePop(); // for the hidden tree push above
-                }
-
-
-                ImGui::EndChild();
-//                ImGui::PopID();
-
+                data_widget->draw_sofa(*it);
             }
 
             ImGui::Separator();
@@ -116,7 +80,7 @@ public:
     }
 
     void doubleClickAction(NodeView * /*fw*/) {
-        visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(m_node));
+        visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(m_node.get()));
         visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
         if (mw) mw->addPopupWidget(sofaw,m_node->getPathName());
     }
@@ -299,6 +263,83 @@ public:
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui,SofaWrapperGui>(wrapper);
+            if (data_link) {
+                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
+                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
+            }
+        }
+
+        for (auto it = m_node->getInputSignals().cbegin(); it != m_node->getInputSignals().cend(); it++) {
+            core::BaseSignalIn::SPtr link = *it;
+            if (! is_hidden(link.get())) continue;
+
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link);
+            if (data_link) {
+                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
+                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
+            }
+        }
+
+        for (auto it=m_node->getOutputSignals().cbegin();it!=m_node->getOutputSignals().cend();it++) {
+            core::BaseSignalOut::SPtr link = *it;
+            if (! is_hidden(link.get())) continue;
+
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
+            if (data_link) {
+                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
+                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
+            }
+        }
+
+        for (auto it=m_node->getInOutputLinks().cbegin();it!=m_node->getInOutputLinks().cend();it++) {
+            core::BaseDataLinkInOut::SPtr link = *it;
+            if (! is_hidden(link.get())) continue;
+
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
+            if (data_link) {
+                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
+                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
+            }
+        }
+
+        for (auto it = m_node->getDataListInput().cbegin(); it != m_node->getDataListInput().cend(); it++) {
+            core::BaseDataListInput::SPtr link = *it;
+            if (! is_hidden(link.get())) continue;
+
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link);
+            if (data_link) {
+                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
+                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
+            }
+        }
+
+        for (auto it=m_node->getInputLinks().cbegin();it!=m_node->getInputLinks().cend();it++) {
+            core::BaseDataLinkIn::SPtr link = *it;
+            if (! is_hidden(link.get())) continue;
+
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
+            if (data_link) {
+                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
+                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
+            }
+        }
+
+        for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
+            core::BaseDataOut::SPtr link = *it;
+            if (! is_hidden(link.get())) continue;
+
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
+            if (data_link) {
+                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
+                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
+            }
+        }
+
+        for (auto it=m_node->getOutputLinks().cbegin();it!=m_node->getOutputLinks().cend();it++) {
+            core::BaseDataLinkOut::SPtr link = *it;
+            if (! is_hidden(link.get())) continue;
+
+            NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
             if (data_link) {
                 if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
                 if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());

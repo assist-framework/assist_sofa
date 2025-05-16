@@ -213,7 +213,7 @@ public:
                 {
 
                     auto sofa_obj = sofaplugin::BaseAssistSofaObject::toAssist(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]);
-                    visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(sofa_obj));
+                    visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(sofa_obj.get()));
                     visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
                     if (mw) mw->addPopupWidget(sofaw,sofa_obj->getPathName());
 
