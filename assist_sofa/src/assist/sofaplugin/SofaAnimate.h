@@ -41,4 +41,31 @@ public:
 
 };
 
+
+class SofaStep : public core::TaskNode {
+public:
+
+    SignalIn<TaskEvent_Any> d_signal;
+    DataLinkOut<sofaplugin::SofaRootAccessor> d_simulation;
+    Params<unsigned int> d_nbSteps;
+
+    SofaStep()
+    : d_signal(initSignal(&d_signal, "signal","Simulation data"))
+    , d_simulation(initLink(&d_simulation, "root","Simulation data"))
+    , d_nbSteps(initParams(&d_nbSteps, (unsigned) 1, "steps","Number of performed simulation steps"))
+    {
+        installTask("execute", std::bind(&SofaStep::execute,this,std::placeholders::_1))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
+        .addInputs(core::TaskInput_OnSignal::create({&d_signal}))
+        ;
+    }
+
+    void execute(core::TaskEvent *) {
+        for (unsigned i=0;i<d_nbSteps.getValue();i++)
+            d_simulation.getValue().step();
+    }
+
+};
+
+
 }

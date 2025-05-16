@@ -78,7 +78,7 @@ public:
 //        if (it_h != m_wrapper_height.cend()) height = it_h->second;
 
         ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
-        auto p = ImGui::GetCursorPosY();
+
         bool show_widget = false;
         ImGui::PushItemWidth(10);
         if (ImGui::TreeNodeEx("",0)) {

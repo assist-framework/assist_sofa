@@ -140,6 +140,9 @@ public:
             }
         });
 
+        //Add scene path in search path of sofa
+        auto path = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
+        sofa::helper::system::DataRepository.addLastPath(path);
     }
 
     virtual ~SofaRoot() {
