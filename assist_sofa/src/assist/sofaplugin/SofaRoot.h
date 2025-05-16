@@ -87,7 +87,7 @@ public:
 
     Params<std::vector<std::string> > d_sofa_path;
     DataLinkInOut<SofaRootAccessor > d_accessor;
-    SignalIn<TaskEvent_Any> d_signal;
+//    SignalIn<TaskEvent_Any> d_signal;
     SignalOut<SofaVisitorEvent> d_visitor;
     sofa::core::objectmodel::DataCallback c_callback;
 
@@ -96,7 +96,7 @@ public:
     , d_sofa_path(initParams(&d_sofa_path,"sofa_path","External path to search for sofa data"))
 //    , d_dt(initParams(&d_dt,"dt","Override dt in sofa"))
     , d_accessor(initLink(&d_accessor,SofaRootAccessor(m_node.get()), "root", "Override dt in sofa"))
-    , d_signal(initSignal(&d_signal, "step","Root accessor"))
+//    , d_signal(initSignal(&d_signal, "step","Root accessor"))
     , d_visitor(initSignal(&d_visitor,"sofa_visitor","Signal Visitor"))
     {
 //        sofa::core::objectmodel::BaseObjectDescription desc;

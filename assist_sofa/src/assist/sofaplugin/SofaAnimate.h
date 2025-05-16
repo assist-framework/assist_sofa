@@ -16,15 +16,13 @@ public:
 
     SignalIn<TaskEvent_Any> d_signal;
     DataLinkOut<SofaRootAccessor> d_simulation;
-    DataOut<unsigned int> d_nbSteps;
+    Params<unsigned int> d_nbSteps;
 
     SofaAnimate()
     : d_signal(initSignal(&d_signal, "signal","Simulation data"))
     , d_simulation(initLink(&d_simulation, "root","Simulation data"))
-    , d_nbSteps(initDataOut(&d_nbSteps, "steps","Number of performed simulation steps"))
+    , d_nbSteps(initParams(&d_nbSteps, "steps","Number of performed simulation steps"))
     {
-        d_nbSteps.addFlag(core::BaseParams::NO_SAVE);
-
         installTask("execute", std::bind(&SofaAnimate::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
         .addInputs(core::TaskInput_OnSignal::create({&d_signal}))

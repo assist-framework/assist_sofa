@@ -293,15 +293,15 @@ public:
         }
     }
 
-    void getPins(NodeView * fw,std::vector<NodePinGui*> & c) {
+    void getPins(NodeView * fw,std::vector<GuiPinData *> & in,std::vector<GuiPinData *> & out) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = m_node->getWrapper(*it).lock();
             if( wrapper==NULL) continue;
 
-            NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
+            NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui,SofaWrapperGui>(wrapper);
             if (data_link) {
-                if (! fw->isConnected(data_link.get())) continue;
-                c.push_back(data_link.get());
+                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
+                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
             }
         }
     }

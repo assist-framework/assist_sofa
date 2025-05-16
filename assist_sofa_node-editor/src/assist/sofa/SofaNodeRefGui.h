@@ -61,11 +61,19 @@ public:
     }
 
     void drawPins(NodeView * fw, double sz_x) {
-        std::vector<NodePinGui*> c;
-        getPins(fw,c);
+        std::vector<GuiPinData*> in;
+        std::vector<GuiPinData*> out;
+        getPins(fw,in,out);
 
-        for (unsigned i=0;i<c.size();i++) {
-            c[i]->draw(fw,sz_x-10);
+        auto p = ImGui::GetCursorPos();
+        for (unsigned i=0;i<in.size();i++) {
+            in[i]->draw(fw,0);
+        }
+
+        ImGui::SetCursorPosY(p.y);
+        for (unsigned i=0;i<out.size();i++) {
+            ImGui::SetCursorPosX(p.x+sz_x-35);
+            out[i]->draw(fw,0);
         }
     }
 
@@ -88,7 +96,7 @@ public:
         }
     }
 
-    void getPins(NodeView * fw,std::vector<NodePinGui*> & c) {
+    void getPins(NodeView * fw,std::vector<GuiPinData *> & in,std::vector<GuiPinData *> & out) {
         auto &obj = m_node->object;
         auto &child = m_node->child;
 
@@ -96,14 +104,14 @@ public:
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getGuiObject(obj[i].get());
-            object->getPins(fw,c);
+            object->getPins(fw,in,out);
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
             auto node = getGuiNode(child[i].get());
-            node->getPins(fw,c);
+            node->getPins(fw,in,out);
         }
     }
 

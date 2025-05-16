@@ -384,7 +384,7 @@ public:
         ImGui::Text("%s",owner->getName().c_str());
         ImGui::SameLine(0);
 
-        ImGui::SetCursorPosX(posX + sz - 35);
+        ImGui::SetCursorPosX(posX + sz - 25);
         m_pin_out.draw(fw);
 
         return calc;
@@ -393,10 +393,6 @@ public:
     core::BaseConnectable::WPtr getBaseConnectable(PinType ) override { return m_owner; }
 
     const std::type_info & getTypeInfo() const override { return m_owner.lock()->getTypeInfo(); }
-
-    ed::PinId getInPinId() override { return m_pin_in.getId(); }
-
-    ed::PinId getOutPinId() override { return m_pin_out.getId(); }
 
     GuiPinData * getPinDataIn() override { return &m_pin_in; }
 
