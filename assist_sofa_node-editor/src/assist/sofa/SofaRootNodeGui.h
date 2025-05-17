@@ -297,7 +297,7 @@ public:
         drawRootPins(fw,m_minimum_size[0]);
 
         if (! isExpanded())
-            drawExternalPins(fw,m_minimum_size[0]);
+            drawExternalPins(fw);
 
         ed::EndNode();
         ImGui::PopStyleVar();
@@ -515,13 +515,13 @@ public:
         m_header_size[1] = m_cursor_position[1] - ImGui::GetCursorPosY();
     }
 
-    void drawExternalPins(NodeView * fw,double sz_x) {
+    void drawExternalPins(NodeView * fw) {
 //        auto size = ed::GetNodeSize(getId());
 
         //            if (has_signal) {
         ImGui::GetWindowDrawList()->AddRectFilled(
             ImGui::GetCursorScreenPos(),
-            ImGui::GetCursorScreenPos() + ImVec2(sz_x, 0),
+            ImGui::GetCursorScreenPos() + ImVec2(m_minimum_size[0], 0),
             ImColor(100, 100, 100), ImGui::GetTextLineHeight() * 0.1f);
 
         ImGui::Spacing();
@@ -538,7 +538,7 @@ public:
             double name_size = ImGui::CalcTextSize(in[i]->getOwner()->getName().c_str()).x;
             sz_in = std::max(sz_in,name_size);
 
-            in[i]->draw(fw,0);
+            in[i]->draw(fw,true);
             ImGui::SameLine();
             ImGui::Text("%s",in[i]->getOwner()->getName().c_str());
         }
@@ -548,10 +548,10 @@ public:
             double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName().c_str()).x;
             sz_out = std::max(sz_out,name_size);
 
-            ImGui::SetCursorPosX(p.x+sz_x-name_size-40);
+            ImGui::SetCursorPosX(p.x+m_minimum_size[0]-name_size-40);
             ImGui::Text("%s",out[i]->getOwner()->getName().c_str());
             ImGui::SameLine();
-            out[i]->draw(fw,0);
+            out[i]->draw(fw,true);
         }
 
         m_header_size[0] = std::max(m_header_size[0],sz_in+100+sz_out);

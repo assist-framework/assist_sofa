@@ -61,18 +61,30 @@ public:
     }
 
     void drawPins(NodeView * fw, double sz_x) {
-        std::vector<GuiPinData*> in;
-        std::vector<GuiPinData*> out;
+        std::vector<GuiPinData *> in;
+        std::vector<GuiPinData *> out;
         getPins(fw,in,out);
 
+        double sz_in=0;
+        double sz_out=0;
         auto p = ImGui::GetCursorPos();
         for (unsigned i=0;i<in.size();i++) {
+            double name_size = ImGui::CalcTextSize(in[i]->getOwner()->getName().c_str()).x;
+            sz_in = std::max(sz_in,name_size);
+
             in[i]->draw(fw,0);
+            ImGui::SameLine();
+            ImGui::Text("%s",in[i]->getOwner()->getName().c_str());
         }
 
         ImGui::SetCursorPosY(p.y);
         for (unsigned i=0;i<out.size();i++) {
-            ImGui::SetCursorPosX(p.x+sz_x-35);
+            double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName().c_str()).x;
+            sz_out = std::max(sz_out,name_size);
+
+            ImGui::SetCursorPosX(p.x+sz_x-name_size-40);
+            ImGui::Text("%s",out[i]->getOwner()->getName().c_str());
+            ImGui::SameLine();
             out[i]->draw(fw,0);
         }
     }
@@ -184,6 +196,11 @@ public:
 
         drawHeader(fw,sz_x);
         ImGui::Dummy(ImVec2(sz_x-10,0));
+
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            ImGui::GetCursorScreenPos(),
+            ImGui::GetCursorScreenPos() + ImVec2(sz_x, 0),
+            ImColor(100, 100, 100), ImGui::GetTextLineHeight() * 0.1f);
 
         if (!isExpanded())
             drawPins(fw,sz_x);
