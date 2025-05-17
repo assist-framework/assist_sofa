@@ -277,7 +277,7 @@ public:
         sofaplugin::SofaRoot::SPtr node = m_node.lock();
         if (!node) return;
 
-        Vec4f c(1.0,0.3,0.0,1.0);// = fw->getColor(getId());
+        Vec4f c(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, c[3]);
 
@@ -548,7 +548,7 @@ public:
             double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName().c_str()).x;
             sz_out = std::max(sz_out,name_size);
 
-            ImGui::SetCursorPosX(p.x+sz_x-name_size-30);
+            ImGui::SetCursorPosX(p.x+sz_x-name_size-40);
             ImGui::Text("%s",out[i]->getOwner()->getName().c_str());
             ImGui::SameLine();
             out[i]->draw(fw,0);

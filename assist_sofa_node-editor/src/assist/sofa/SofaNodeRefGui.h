@@ -171,7 +171,7 @@ public:
 
         // Vec2d size = getSize();
 
-        Vec4f c(1.0,0.3,0.0,1.0);// = fw->getColor(getId());
+        Vec4f c(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
 
