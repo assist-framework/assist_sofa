@@ -117,7 +117,7 @@ public:
                     return;
                 }
 
-                std::cout << "SET PATH = " << path+"/." << std::endl;
+                std::cout << "SET DIERECTORY = " << path << std::endl;
                 sofa::helper::system::SetDirectory chdir (path);
                 sofa::helper::system::DataRepository.addLastPath(path);
             // }
@@ -145,8 +145,8 @@ public:
             }
         });
 
-        std::cout << "SCENE PATH="  << assist::core::helper::FileRepository::getScenePath() << std::endl;
-        sofa::helper::system::SetDirectory chdir (assist::core::helper::FileRepository::getScenePath());
+        // std::cout << "SCENE PATH="  << assist::core::helper::FileRepository::getScenePath() << std::endl;
+        // sofa::helper::system::SetDirectory chdir (assist::core::helper::FileRepository::getScenePath());
         //Add scene path in search path of sofa
         auto path = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
         sofa::helper::system::DataRepository.addLastPath(path);
