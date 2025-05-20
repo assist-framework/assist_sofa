@@ -27,6 +27,9 @@
 #include <sofa/simulation/Simulation.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 
+#include <sofa/helper/system/SetDirectory.h>
+#include <sofa/helper/system/Locale.h>
+
 namespace assist::sofaplugin {
 
 class SofaRootAccessor {
@@ -85,7 +88,7 @@ public:
     typedef std::shared_ptr<SofaRoot> SPtr;
     typedef std::weak_ptr<SofaRoot> WPtr;
 
-    Params<std::vector<std::string> > d_sofa_path;
+    Params<std::string> d_sofa_path;
     DataLinkInOut<SofaRootAccessor > d_accessor;
 //    SignalIn<TaskEvent_Any> d_signal;
     SignalOut<SofaVisitorEvent> d_visitor;
@@ -107,15 +110,17 @@ public:
 //        d_name.addCallback([this](){ getSofaObject()->setName(m_node->getName()); });
 
         d_sofa_path.addCallback([this](){
-            for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
-                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue()[i]);
+            // for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
+                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue());
                 if (path.empty()) {
-                    std::cout << "Cannot load scene " << d_sofa_path.getValue()[i] << std::endl;
-                    continue;
+                    // std::cout << "Cannot load scene " << d_sofa_path.getValue()[i] << std::endl;
+                    return;
                 }
 
+                std::cout << "SET PATH = " << path+"/." << std::endl;
+                sofa::helper::system::SetDirectory chdir (path);
                 sofa::helper::system::DataRepository.addLastPath(path);
-            }
+            // }
         });
 
 //        d_filename.addCallback([this](){
@@ -140,9 +145,15 @@ public:
             }
         });
 
+        std::cout << "SCENE PATH="  << assist::core::helper::FileRepository::getScenePath() << std::endl;
+        sofa::helper::system::SetDirectory chdir (assist::core::helper::FileRepository::getScenePath());
         //Add scene path in search path of sofa
         auto path = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
         sofa::helper::system::DataRepository.addLastPath(path);
+        // sofa::helper::system::SetDirectory chdir ( assist::core::helper::FileRepository::getScenePath() );
+        // std::cout << "SET PATH = " << path+"/." << std::endl;
+
+        // sofa::helper::system::TemporaryLocale locale(LC_NUMERIC, "C");
     }
 
     virtual ~SofaRoot() {

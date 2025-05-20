@@ -29,11 +29,11 @@ public:
 
     void expand() { p_expanded.setValue(true); }
 
-    inline ed::NodeId getId() const { return m_ID; }
+    inline ed::NodeId getId() const override { return m_ID; }
 
     void renderWidget(int ,NodeView * ) override {}
 
-    void menuAction(NodeView * /*fw*/) {
+    void menuAction(NodeView * /*fw*/) override {
         auto node = m_node.lock();
         if (!node) return;
 
@@ -57,7 +57,7 @@ public:
         }
     }
 
-    void update_links() {
+    void update_links() override {
         sofaplugin::SofaRoot::SPtr node = m_node.lock();
         if (!node) return;
 
@@ -123,12 +123,12 @@ public:
         }
     }
 
-    void doubleClickAction(NodeView * /*fw*/) {
+    void doubleClickAction(NodeView * /*fw*/) override {
        if (isExpanded()) group();
        else expand();
     }
 
-    void resizeAction(NodeView * /*fw*/) {
+    void resizeAction(NodeView * /*fw*/) override {
         //    ImGuiIO& io = ImGui::GetIO();
 
         //    auto it=m_params.find(fw->getContextId());
@@ -204,7 +204,7 @@ public:
     //     //    if (maxsz[1]>node_param.size[1]-node_param.header_size[1]) node_param.size[1] = maxsz[1]+node_param.header_size[1]+30;
     // }
 
-    void translate(const std::string & cid,const Vec2d & t) {
+    void translate(const std::string & cid,const Vec2d & t) override {
         auto node = m_node.lock();
         if (!node) return;
 
@@ -226,7 +226,7 @@ public:
         // }
     }
 
-    void dragAction(NodeView * fw) {
+    void dragAction(NodeView * fw) override {
         auto prev_pos = getPosition(fw->getContextId());
         auto pos = ed::GetNodePosition(getId());
 
@@ -237,7 +237,7 @@ public:
         else fw->try_group_or_ungroup(getId());
     }
 
-    void drawTreeMenu(NodeView * /*fw*/) {
+    void drawTreeMenu(NodeView * /*fw*/) override {
         auto root = getNode().lock();
         if (!root) return;
 
@@ -257,23 +257,23 @@ public:
         }
     }
 
-    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) {
+    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override  {
 
     }
 
-    const std::string &getName() {
+    const std::string &getName() override{
         return m_node.lock()->getName();
     }
 
-    void deleteNode() {
+    void deleteNode() override {
 
     }
 
-    core::BaseNode::SPtr duplicate(NodeView * ) {}
+    core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
 
-    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) {}
+    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) override {}
 
-    void draw(NodeView * fw) {
+    void draw(NodeView * fw) override {
         sofaplugin::SofaRoot::SPtr node = m_node.lock();
         if (!node) return;
 
@@ -427,7 +427,7 @@ public:
 
         double pos_y = ImGui::GetCursorPosY();
         if (fw->show_signals()) {
-            bool has_signal = false;
+            // bool has_signal = false;
 
             for (auto it = sofa_root->getInputSignals().cbegin(); it != sofa_root->getInputSignals().cend(); it++) {
                 core::BaseSignalIn::SPtr link = *it;
@@ -436,7 +436,7 @@ public:
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link);
                 float calc = data_link->draw(fw, left_pos);
                 sz_in = std::max(sz_in, calc);
-                has_signal = true;
+                // has_signal = true;
             }
 
             double pos_y_signal = ImGui::GetCursorPosY();
@@ -449,7 +449,7 @@ public:
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
                 float calc = data_link->draw(fw,left_pos);
                 sz_out = std::max(sz_out,calc);
-                has_signal = true;
+                // has_signal = true;
             }
 
             double y_signal_out = ImGui::GetCursorPosY();
@@ -580,7 +580,7 @@ public:
         }
     }
 
-    void getLinks(std::vector<LinkGui*> & c) {
+    void getLinks(std::vector<LinkGui*> & c) override {
         sofaplugin::SofaRoot::SPtr node = m_node.lock();
         if (!node) return;
 
