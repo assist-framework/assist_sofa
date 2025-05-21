@@ -3,6 +3,7 @@
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/drawing/TaskNodeGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
+#include <assist/sofaplugin/AssistSofaNode.h>
 
 namespace assist::visual {
 

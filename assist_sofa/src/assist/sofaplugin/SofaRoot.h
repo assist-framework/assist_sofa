@@ -109,19 +109,26 @@ public:
 //        d_dt.addCallback([this](){ getSofaObject()->setDt(d_dt.getValue()); });
 //        d_name.addCallback([this](){ getSofaObject()->setName(m_node->getName()); });
 
-        d_sofa_path.addCallback([this](){
-            // for (unsigned i=0;i<d_sofa_path.getValue().size();i++) {
-                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue());
-                if (path.empty()) {
-                    // std::cout << "Cannot load scene " << d_sofa_path.getValue()[i] << std::endl;
-                    return;
-                }
+//        d_sofa_path.addCallback([this](){
+//                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue());
 
-                std::cout << "SET DIERECTORY = " << path << std::endl;
-                sofa::helper::system::SetDirectory chdir (path);
-                sofa::helper::system::DataRepository.addLastPath(path);
-            // }
-        });
+//                if (! assist::core::helper::FileRepository::exists(path)) {
+//                    std::cerr << "Cannot set sofa path to " << d_sofa_path.getValue() << std::endl;
+//                    return;
+//                }
+
+//                if (assist::core::helper::FileRepository::isDirectory(path)) {
+//                    std::cout << "IS DIRECTORY " << path+"/" << std::endl;
+//                    sofa::helper::system::SetDirectory p(path+"/");
+//                    sofa::helper::system::DataRepository.addLastPath(path+"/");
+//                    std::cout << "POPO : " << sofa::helper::system::SetDirectory::GetCurrentDir() << std::endl;
+//                } else {
+//                    auto parent = assist::core::helper::FileRepository::getParentDirectory(path);
+//                    std::cout << "IS FILE PARENT " << path+"/" << std::endl;
+//                    sofa::helper::system::SetDirectory p(parent+"/");
+//                    sofa::helper::system::DataRepository.addLastPath(parent+"/");
+//                }
+//        });
 
 //        d_filename.addCallback([this](){
 //            init();
@@ -148,12 +155,13 @@ public:
         // std::cout << "SCENE PATH="  << assist::core::helper::FileRepository::getScenePath() << std::endl;
         // sofa::helper::system::SetDirectory chdir (assist::core::helper::FileRepository::getScenePath());
         //Add scene path in search path of sofa
-        auto path = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
-        sofa::helper::system::DataRepository.addLastPath(path);
+//        auto path = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
+//        sofa::helper::system::DataRepository.addLastPath(path);
         // sofa::helper::system::SetDirectory chdir ( assist::core::helper::FileRepository::getScenePath() );
         // std::cout << "SET PATH = " << path+"/." << std::endl;
 
         // sofa::helper::system::TemporaryLocale locale(LC_NUMERIC, "C");
+//        sofa::helper::system::SetDirectory set("/home/hadrien/travail/forge.icube.unistra.fr/sofa/sperry/scenes/Demos/Full-Simu/Shared-Control_FIX_IIWA/Flow");
     }
 
     virtual ~SofaRoot() {

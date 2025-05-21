@@ -3,7 +3,6 @@
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/core/model/nodes/DataNode.h>
 #include <imgui_internal.h>
-#include <assist/sofaplugin/SofaRoot.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 
