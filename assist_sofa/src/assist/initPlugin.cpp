@@ -119,23 +119,23 @@ static void initPlugin(void) {
 
 #ifdef SOFA_SOURCE_DIR
     std::string source_dir = QUOTE(SOFA_SOURCE_DIR);
-    std::cout << "SOURCE DIR IS = " << source_dir << std::endl;
+    std::cout << "SOFA SOURCE DIR IS = " << source_dir << std::endl;
     if (!source_dir.empty()) {
         sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(source_dir));
         sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(source_dir+"/share/"));
     }
 #endif
 
-    sofa::simulation::graph::init();
+//    sofa::simulation::graph::init();
 //    sofa::component::initSofaBase();
 
 //    sofa::helper::BackTrace::autodump();
 
-    if (sofa::simulation::getSimulation() == NULL) {
-        static std::shared_ptr<sofa::simulation::graph::DAGSimulation> the_simu = std::make_shared<sofa::simulation::graph::DAGSimulation>();
+//    if (sofa::simulation::getSimulation() == NULL) {
+//        static std::shared_ptr<sofa::simulation::graph::DAGSimulation> the_simu = std::make_shared<sofa::simulation::graph::DAGSimulation>();
 //        sofa::simulation::setSimulation(new sofa::simulation::graph::DAGSimulation());
         //this was disable because of sofa change. I hope i won't crash
-    }
+//    }
 
 
 //    sofa::helper::curRecordsThread = NULL;
