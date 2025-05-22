@@ -66,6 +66,7 @@ private:
     unsigned m_nmodifs;
 };
 
+
 class SofaDataWidget : public core::InternalData {
 public:
 
@@ -87,19 +88,38 @@ public:
         ImGui::PopItemWidth();
         ImGui::SameLine();
 
-        auto assist = sofaplugin::toAssist(d)->internalData().get<core::SaveStatus>();
+        auto assist = sofaplugin::toAssist(d);
+        auto save = assist->internalData().get<core::SaveStatus>();
+        if(save == NULL) save = assist->internalData().create<core::SaveStatus,core::DefaultLoadedSaveStatus>();
 
-        if (assist == NULL) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,255,255)) ;
-        else if (assist->getMode() == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
-        else if (assist->getMode() == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
-        else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
+//        unsigned mode;
+//        auto it = m_mode.find(d);
+//        if (it == m_mode.cend()) {
+//            if (save) {
+//                m_mode[d] = 2;
+//                mode=0;
+//            } else {
+//                m_mode[d] = 0;
+//                mode=0;
+//            }
+//        } else mode = it->second;
+//        if (mode == 0) m_mode[d] = 1;
+//                    if (mode == 1) {
+//                        if (save) m_mode[d] = 2;
+//                        else m_mode[d] = 0;
+//                    } else m_mode[d] = 0
+
+
+        if (save->mode() == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
+        else if (save->mode() == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
+        else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
 
         if (ImGui::Button(d->getName().c_str())) {
-            if (assist)
-                assist->changeMode();
+            save->change_mode();
         }
 
         ImGui::PopStyleColor() ;
+
 
         ImGui::Separator();
 
@@ -140,6 +160,7 @@ public:
 
 protected:
     std::map<sofa::core::objectmodel::BaseData *,SofaParamsWrapperWidget::SPtr> m_wrapper;
+    std::map<sofa::core::objectmodel::BaseData *,unsigned> m_mode;
 };
 
 //this is the call that is shown when double click on sofa component
