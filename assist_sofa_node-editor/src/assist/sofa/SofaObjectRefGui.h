@@ -41,10 +41,11 @@ public:
             ImGui::Separator();
 
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-                bool exported = m_node->is_exported(*it);
+                auto c = sofaplugin::toAssist(*it).get();
+                bool exported = m_show_sofa.contains(c);
                 if (ImGui::Checkbox((*it)->getName().c_str(), &exported)) {
-                    if (exported) m_node->export_wrapper(*it);
-                    else m_node->delete_wrapper(*it);
+                    if (exported) m_show_sofa.insert(c);
+                    else m_show_sofa.erase(c);
                 }
             }
 
@@ -137,8 +138,9 @@ public:
         double left_pos = sz_x - 10;
 
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = m_node->getWrapper(*it).lock();
+            auto wrapper = sofaplugin::toAssist(*it);
             if( wrapper==NULL) continue;
+            if (! m_show_sofa.contains(wrapper.get())) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui, SofaWrapperGui>(wrapper);
             data_link->draw(fw, left_pos);
@@ -249,7 +251,7 @@ public:
 
     void update_links() {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = m_node->getWrapper(*it).lock();
+            auto wrapper = sofaplugin::toAssist(*it);
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
@@ -301,7 +303,7 @@ public:
 
     void getPins(NodeView * fw,std::vector<GuiPinData *> & in,std::vector<GuiPinData *> & out) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = m_node->getWrapper(*it).lock();
+            auto wrapper = sofaplugin::toAssist(*it);
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui,SofaWrapperGui>(wrapper);
@@ -391,7 +393,7 @@ public:
 
     void getLinks(std::vector<LinkGui*> & c) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = m_node->getWrapper(*it).lock();
+            auto wrapper = sofaplugin::toAssist(*it);
             if( wrapper==NULL) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get<NodePinGui>();
@@ -478,18 +480,19 @@ public:
         ed::PopStyleColor();
     }
 
-    void export_pin(core::BaseConnectable* c) { m_export.erase(c); }
+    void export_pin(core::BaseConnectable* c) { m_hidden_assist.erase(c); }
 
-    void hide_pin(core::BaseConnectable* c) { m_export.insert(c); }
+    void hide_pin(core::BaseConnectable* c) { m_hidden_assist.insert(c); }
 
-    bool is_hidden(core::BaseConnectable* c) { return m_export.find(c) == m_export.cend(); }
+    bool is_hidden(core::BaseConnectable* c) { return m_hidden_assist.find(c) == m_hidden_assist.cend(); }
 
     sofaplugin::BaseAssistSofaObject::SPtr getNode() { return m_node; }
 
 private:
     ed::NodeId m_ID;
     sofaplugin::BaseAssistSofaObject::SPtr m_node;
-    std::set<core::BaseConnectable*> m_export;
+    std::set<core::BaseConnectable*> m_hidden_assist;
+    std::set<sofaplugin::SofaParamsWrapper*> m_show_sofa;
 };
 
 

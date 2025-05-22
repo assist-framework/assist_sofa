@@ -29,6 +29,7 @@
 
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/helper/system/Locale.h>
+#include <assist/sofaplugin/AssistSofaTypes.h>
 
 namespace assist::sofaplugin {
 
@@ -227,7 +228,7 @@ public:
 //        std::cout << "OBJECT PATH=[" << obj_path << "]" << std::endl;
         sofa::core::objectmodel::BaseObject * owner;
         if (m_node->findLinkDest(owner,obj_path,NULL)) {
-            auto assist = BaseAssistSofaObject::toAssist(owner);
+            auto assist = toAssist(owner);
             if (! assist) {
                 std::cerr << "Cannot create assist Object" << std::endl;
                 return NULL;

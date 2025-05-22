@@ -4,6 +4,7 @@
 #include <assist/visual/drawing/TaskNodeGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::visual {
 
@@ -277,7 +278,7 @@ public:
     sofaplugin::AssistNode::SPtr getNode() { return m_node; }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
-        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
+        auto sofa_assist = sofaplugin::toAssist(obj);
         return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
 

@@ -9,10 +9,6 @@ namespace assist::sofaplugin {
 
 class BaseAssistSofaObject : public virtual sofa::core::objectmodel::Base, public core::BaseLinkContainer, public core::ParamsContainer, public core::InternalDataOwner  {
 protected:
-
-    std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> m_exported_data;
-
-    std::set<std::shared_ptr<sofaplugin::SofaParamsWrapper> > m_wrap_sofa_data;
     core::InternalDataContainer m_internalData;
 
 public:
@@ -25,8 +21,6 @@ public:
 
     virtual ~BaseAssistSofaObject() {}
 
-    static inline SPtr toAssist(sofa::core::objectmodel::BaseObject::SPtr obj);
-
     virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
 
     virtual const std::string & getName() const = 0;
@@ -38,35 +32,6 @@ public:
     virtual core::BaseConnectable * getConnectable(const std::string & data_name) = 0;
 
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
-
-    bool is_exported(sofa::core::objectmodel::BaseData* d) {
-        return m_exported_data.find(d) != m_exported_data.cend();
-    }
-
-    SofaParamsWrapper::SPtr export_wrapper(sofa::core::objectmodel::BaseData* d) {
-        auto it = m_exported_data.find(d);
-        if (it == m_exported_data.cend()) {
-            auto res = sofaplugin::SofaParamsWrapper::SPtr(new sofaplugin::SofaParamsWrapper(d));
-            m_exported_data[d] = res;
-            return res;
-        }
-        return it->second;
-    }
-
-    void delete_wrapper(sofa::core::objectmodel::BaseData* d) {
-        m_exported_data.erase(d);
-    }
-
-    SofaParamsWrapper::WPtr getWrapper(sofa::core::objectmodel::BaseData* d) {
-        auto it = m_exported_data.find(d);
-        if (it == m_exported_data.cend()) return SofaParamsWrapper::WPtr();
-        return it->second;
-    }
-
-    const std::map<sofa::core::objectmodel::BaseData*,sofaplugin::SofaParamsWrapper::SPtr> & getWrapperMap() {
-        return m_exported_data;
-    }
-
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -99,7 +64,9 @@ public:
 
     core::BaseConnectable* getConnectable(const std::string & data_name) override {
         auto it = m_sofa_object->getDataAliases().find(data_name);
-        if (it != m_sofa_object->getDataAliases().cend()) return export_wrapper(it->second).get();
+        if (it != m_sofa_object->getDataAliases().cend()) {
+            return toAssist(it->second).get();
+        }
 
         std::cerr << "Cannot find data " << data_name << " in " << m_sofa_object->getName() << std::endl;
         return NULL;
@@ -133,7 +100,9 @@ public:
 
     core::BaseConnectable* getConnectable(const std::string & data_name) override {
         auto it_sofa = getDataAliases().find(data_name);
-        if (it_sofa != getDataAliases().cend()) return export_wrapper(it_sofa->second).get();
+        if (it_sofa != getDataAliases().cend()) {
+            return toAssist(it_sofa->second).get();
+        }
 
         auto it = getConnectableIterator();
         while (!it->end()) {
@@ -214,8 +183,7 @@ public:
     }
 };
 
-
-inline BaseAssistSofaObject::SPtr BaseAssistSofaObject::toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
+static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
     auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaObject>(obj);
     if (res) return res;
 
@@ -226,6 +194,20 @@ inline BaseAssistSofaObject::SPtr BaseAssistSofaObject::toAssist(sofa::core::obj
     }
 
     BaseAssistSofaObject::SPtr assist_id(new SofaObject(obj.get()));
+    return assist_id;
+}
+
+static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseObject * obj) {
+    auto res = dynamic_cast<BaseAssistSofaObject *>(obj);
+    if (res) return res;
+
+    for (auto it=obj->getSlaves().cbegin();it!=obj->getSlaves().cend();it++) {
+        if (auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaObject>(*it)) {
+            return res;
+        }
+    }
+
+    BaseAssistSofaObject::SPtr assist_id(new SofaObject(obj));
     return assist_id;
 }
 

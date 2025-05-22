@@ -3,6 +3,8 @@
 /* Contains SOFA to Assist and Assist to SOFA conversions for TypeConv */
 
 #include <assist/core/factory/TypeConvFactory.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/sofaplugin/SofaDataWrapper.h>
 
 namespace assist::sofaplugin {
 

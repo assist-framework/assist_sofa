@@ -696,7 +696,7 @@ public:
     }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
-        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
+        auto sofa_assist = sofaplugin::toAssist(obj);
         return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
 

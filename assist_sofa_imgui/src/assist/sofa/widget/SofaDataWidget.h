@@ -5,6 +5,7 @@
 #include <imgui_internal.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/core/model/internaldata/InternalDataSaveStatus.h>
 
 namespace assist::sofaplugin {
 
@@ -86,10 +87,16 @@ public:
         ImGui::PopItemWidth();
         ImGui::SameLine();
 
-        ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
+        auto assist = sofaplugin::toAssist(d)->internalData().get<core::SaveStatus>();
+
+        if (assist == NULL) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,255,255)) ;
+        else if (assist->getMode() == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
+        else if (assist->getMode() == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
+        else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
 
         if (ImGui::Button(d->getName().c_str())) {
-
+            if (assist)
+                assist->changeMode();
         }
 
         ImGui::PopStyleColor() ;
@@ -133,7 +140,6 @@ public:
 
 protected:
     std::map<sofa::core::objectmodel::BaseData *,SofaParamsWrapperWidget::SPtr> m_wrapper;
-//    std::map<sofa::core::objectmodel::BaseData *,unsigned> m_wrapper_height;
 };
 
 //this is the call that is shown when double click on sofa component

@@ -8,11 +8,9 @@
 #include <assist/core/model/TaskEvent.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/factory/TypeConvFactory.h>
-#include <assist/sofaplugin/AssistSofaTypes.h>
 #include <assist/sofaplugin/AssistSofaConvFactory.h>
 
 namespace assist::sofaplugin {
-
 
 class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
 public:
@@ -93,6 +91,7 @@ public:
     {
         m_sofa_data->addOutput(this);
         addFlag(NO_SAVE);
+        m_shared = SPtr(this);
     }
 
      const std::string getOwnerPath() const override {
@@ -102,6 +101,13 @@ public:
     virtual ~SofaParamsWrapper() {
         notify_delete_to_listeners();
     }
+
+     void doDelInput(DDGNode* n) override {
+         sofa::core::objectmodel::DDGNode::doDelInput(n);
+         std::cerr << "THE DATA MAY BE DELETED" << std::endl;
+         m_shared = NULL;
+     }
+
 
     void doDelOutput(DDGNode* n) override {
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
@@ -304,6 +310,8 @@ public:
 
     BaseAssistSofaInput::SPtr getLinkIn() { return m_link_in_assist; }
 
+    SPtr getShared() { return m_shared; }
+
 private:
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
@@ -311,106 +319,19 @@ private:
     core::LocalTask m_task_update;
     BaseAssistSofaInput::SPtr m_link_in_assist;
     const std::type_info * m_force_cast;
+    SPtr m_shared;
 };
 
 
+static inline SofaParamsWrapper::SPtr toAssist(sofa::core::objectmodel::BaseData * data) {
+    for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
+        if (auto res = dynamic_cast<SofaParamsWrapper*>(*it)) {
+            return res->getShared();
+        }
+    }
 
-
-
-//class SofaLinkWrapper : public core::BaseDataLinkIn {
-//public:
-
-//    typedef std::shared_ptr<SofaLinkWrapper> SPtr;
-
-//    SofaLinkWrapper(core::TaskNode * c,sofa::core::objectmodel::BaseLink * d)
-//    : core::BaseDataLinkIn(core::BaseLink::InitLink(d->getName(),d->getHelp(),c))
-//    , m_sofa_link(d)
-//    , m_internalData(this) {
-//        addFlag(NO_SAVE);
-//    }
-
-//    virtual ~SofaLinkWrapper() {}
-
-//    const std::string & getHelp() const override {
-//        return m_sofa_link->getHelp();
-//    }
-
-////    void add_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
-////        core::BaseDataContainer::add_task_on_event(info,i,t);
-////    }
-
-////    void del_task_on_event(const std::type_info & info, core::Base * i,core::LocalTask* t) override {
-////        core::BaseDataContainer::del_task_on_event(info,i,t);
-////    }
-
-//    const std::string & getName() const override {
-//        return m_sofa_link->getName();
-//    }
-
-////    std::string getValueString() const override {
-////        return m_sofa_link->getValueString();
-////    }
-
-////    void setValueString(const char * str) override { m_local_string = str;}
-
-////    const void * getValueVoid() const override { return &m_local_string; }
-
-////    void * beginEditVoid() override { return &m_local_string; }
-
-////    long getNbModification() const override { return 0; }
-
-//    core::InternalDataContainer & internalData() override { return m_internalData; }
-
-//    const std::type_info& getTypeInfo() const {
-//        return typeid(SofaLinkWrapper);
-//    }
-
-////    void endEdit() override {}
-
-//    sofa::core::objectmodel::BaseLink * getLink() { return m_sofa_link; }
-
-//    bool canAddInput(BaseConnectable * ) override { return false;}
-
-//    bool canAddOutput(BaseConnectable * ) override { return false;}
-
-//    void getInputs(std::vector<BaseConnectable *> & ) const override {}
-
-//    void getOutputs(std::vector<BaseConnectable *> & ) const override {}
-
-//    bool hasInput() const override { return false; }
-
-//    bool hasOutput() const override { return false; }
-
-//    void addInput(BaseConnectable * ) override {}
-
-//    void addOutput(BaseConnectable * ) override {}
-
-//    void delInput(BaseConnectable * ) override {}
-
-//    void delOutput(BaseConnectable * ) override {}
-
-////    void copyVoidValueFromData(core::BaseDataContainer * ) override {}
-
-////    void copyVoidValueToData(core::BaseDataContainer * ) const override {}
-
-//    void addDataOutput(core::BaseDataContainer * ) override {}
-
-//    void addDataInput(core::BaseDataContainer * ) override {}
-
-//    void delDataOutput(core::BaseDataContainer * ) override {}
-
-//    void delDataInput(core::BaseDataContainer * ) override {}
-
-//    void getDataInputs(std::vector<core::BaseDataContainer *> &) const override {}
-
-//    void getDataOutputs(std::vector<core::BaseDataContainer *> &) const override {}
-
-//    core::BaseDataContainer * getLinked() const override { return NULL; }
-
-//private:
-//    sofa::core::objectmodel::BaseLink * m_sofa_link;
-//    core::InternalDataContainer m_internalData;
-//    std::string m_local_string;
-//};
+    SofaParamsWrapper * assist_id = new SofaParamsWrapper(data);
+    return assist_id->getShared();
+}
 
 }

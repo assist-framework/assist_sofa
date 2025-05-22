@@ -212,7 +212,7 @@ public:
                 if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None|ImGuiSelectableFlags_AllowDoubleClick,ImVec2(width-5,ImGui::GetFontSize())))
                 {
 
-                    auto sofa_obj = sofaplugin::BaseAssistSofaObject::toAssist(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]);
+                    auto sofa_obj = sofaplugin::toAssist(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]);
                     visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(sofa_obj.get()));
                     visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
                     if (mw) mw->addPopupWidget(sofaw,sofa_obj->getPathName());
