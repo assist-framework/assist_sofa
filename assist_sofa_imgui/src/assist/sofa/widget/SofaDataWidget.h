@@ -84,18 +84,10 @@ public:
         ImGui::SameLine();
 
         auto assist = sofaplugin::toAssist(d);
-        auto save = assist->internalData().get<visual::SaveStatus>();
-        if(save == NULL) save = assist->internalData().create<visual::SaveStatus,visual::DefaultLoadedSaveStatus>();
+        auto save = std::dynamic_pointer_cast<visual::VisualSaveStatus>(assist->internalData().get<core::SaveStatus>());
+        if (save==NULL)  save=assist->internalData().create<core::SaveStatus,visual::DefaultLoadedSaveStatus>(0);
 
-        if (save->mode() == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
-        else if (save->mode() == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
-        else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
-
-        if (ImGui::Button(d->getName().c_str())) {
-            save->change_mode();
-        }
-
-        ImGui::PopStyleColor() ;
+        save->draw(d->getName().c_str());
 
         ImGui::Separator();
 
