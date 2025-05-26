@@ -305,6 +305,7 @@ public:
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::toAssist(*it);
             if( wrapper==NULL) continue;
+            if (! m_show_sofa.contains(wrapper.get())) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui,SofaWrapperGui>(wrapper);
             if (data_link) {

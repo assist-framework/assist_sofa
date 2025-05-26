@@ -68,7 +68,7 @@ public:
     }
 
     void stop() const {
-        core::helper::Scheduler::removeScheduler(this);
+        core::helper::Scheduler::removeScheduler(m_root);
     }
 
     double getFPS() const {
