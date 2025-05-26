@@ -35,8 +35,29 @@ public:
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
-     virtual core::InternalDataContainer & internalData() { return m_internalData; }
+    virtual core::InternalDataContainer & internalData() { return m_internalData; }
 
+    sofa::core::objectmodel::BaseData * findSofaData(const std::string & name) {
+        auto it = getSofa()->getDataAliases().find(name);
+        if (it!=getSofa()->getDataAliases().cend()) return it->second;
+
+        auto & data = getSofa()->getDataFields();
+        for (auto it = data.cbegin();it!=data.cend();it++) {
+            if ((*it)->getName() == name) return *it;
+        }
+        return NULL;
+    }
+
+    sofa::core::objectmodel::BaseLink * findSofaLink(const std::string & name) {
+        auto it = getSofa()->getLinkAliases().find(name);
+        if (it!=getSofa()->getLinkAliases().cend()) return it->second;
+
+        auto & data = getSofa()->getLinks();
+        for (auto it = data.cbegin();it!=data.cend();it++) {
+            if ((*it)->getName() == name) return *it;
+        }
+        return NULL;
+    }
 };
 
 class SofaObject : public virtual BaseAssistSofaObject, public virtual sofa::core::objectmodel::BaseObject {

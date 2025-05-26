@@ -91,13 +91,16 @@ public:
 
         ImGui::Separator();
 
+        if (d->getParent() != NULL) {
+            ImGui::SameLine();
+            ImGui::Text("%s",d->getParent()->getLinkPath().c_str());
+        }
+
         if (show_widget) {
             auto widget = getWidget(d);
             if (widget) widget->draw_widget(0,0);
-
             ImGui::TreePop(); // for the hidden tree push above
         }
-
 
         ImGui::EndChild();
     }
