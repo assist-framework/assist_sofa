@@ -56,13 +56,23 @@ macro(add_sofa)
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Compat)
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Component.Compat)
 
-    set(ASSIST_EXPORT_CALLBACK "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
+    get_property(PREV_CALLBACK GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK)
+    set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "sofa_export_package")
+
+    # set(ASSIST_EXPORT_CALLBACK "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
+
+    set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "${PREV_CALLBACK}")
 endmacro()
 
 macro(add_sofa_plugin)
-    set(ASSIST_EXPORT_CALLBACK "sofa_plugin_export_package" CACHE INTERNAL "") ##Function for exporting new package
+    get_property(PREV_CALLBACK GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK)
+    set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "sofa_plugin_export_package")
+
+    # set(ASSIST_EXPORT_CALLBACK "sofa_plugin_export_package" CACHE INTERNAL "") ##Function for exporting new package
     add_subdirectory(${ARGN})
+
+    set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "${PREV_CALLBACK}")
 endmacro(add_sofa_plugin)
 
 file(GLOB SOFA_FILES  "${CMAKE_BINARY_DIR}/lib/cmake/*.cmake")
