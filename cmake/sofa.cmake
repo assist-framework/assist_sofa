@@ -46,20 +46,12 @@ macro(add_sofa)
     list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/Sofa/framework/Config/cmake/Modules)
     set(metis_FIND_VERSION_EXACT FALSE)
 
-
-#    set(Sofa.GUI_EXPORT_FUNC "" CACHE INTERNAL "")
-#    set(cxxopts_EXPORT_FUNC "" CACHE INTERNAL "")
-
-    # set(SOFA_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib" CACHE INTERNAL "")
-    # set(SOFA_SOURCE_DIR ${PLUGIN_PATH} CACHE INTERNAL "")
-
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Compat)
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Component.Compat)
 
     get_property(PREV_CALLBACK GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK)
     set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "sofa_export_package")
 
-    # set(ASSIST_EXPORT_CALLBACK "sofa_export_package" CACHE INTERNAL "") ##Function for exporting new package
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
 
     set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "${PREV_CALLBACK}")
@@ -69,7 +61,6 @@ macro(add_sofa_plugin)
     get_property(PREV_CALLBACK GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK)
     set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "sofa_plugin_export_package")
 
-    # set(ASSIST_EXPORT_CALLBACK "sofa_plugin_export_package" CACHE INTERNAL "") ##Function for exporting new package
     add_subdirectory(${ARGN})
 
     set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "${PREV_CALLBACK}")

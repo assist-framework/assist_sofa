@@ -202,7 +202,7 @@ public:
     }
 
     //nothing to do sofa do not see output on assist
-    void delOutput(BaseConnectable * c) override {
+    void delOutput(BaseConnectable * ) override {
         // c->delListner(this);
     }
 
@@ -293,7 +293,7 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
-    const std::type_info& getTypeInfo() const {
+    const std::type_info& getTypeInfo() const override {
         if (m_force_cast) return *m_force_cast;
         return *m_sofa_data->getValueTypeInfo()->type_info();
     }
