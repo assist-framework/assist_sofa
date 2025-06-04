@@ -140,7 +140,7 @@ public:
 
 //        getSofaObject()->setName(core::BaseNode::getName());
 
-        d_name.addCallback([this](){
+        d_name.addCallback(this,[this](){
             if (this->getName() != m_node->getName()) {
                 this->getSofaObject()->setName(this->getName());
             }
