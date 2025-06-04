@@ -144,7 +144,7 @@ namespace assist::sofaplugin {
 //        }
 //    }
 
-//    void draw(gl::DisplayFlag * /*cam*/) override {
+//    void draw(const gl::DisplayFlag * /*cam*/) override {
 //        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
 
 //        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {

@@ -12,7 +12,6 @@
 #include <assist/sofa/gl/SofaObjectDrawer.h>
 #include <assist/sofaplugin/SofaAnimate.h>
 #include <assist/sofa/widget/SofaDataWidget.h>
-#include <assist/sofa/SofaDisplayFlag.h>
 
 namespace assist::sofaplugin {
 
@@ -34,10 +33,10 @@ public:
     }
 
     void init() override {
-        auto sofa = getGLViewer()->getDisplayFlag().get_or_create<SofaDisplayFlag>();
-        sofa->setFlag("showAll",true);
-        sofa->setFlag("showVisual",true);
-        sofa->setFlag("showVisualModels",true);
+        auto & sofa = getGLViewer()->getFrame()->d_display_flags.beginEdit();
+        sofa.setFlag("showAll",true);
+        sofa.setFlag("showVisual",true);
+        sofa.setFlag("showVisualModels",true);
 
 //        showAll = true;
 //        showVisual = true;
@@ -58,6 +57,8 @@ public:
 //        showAdvancedRendering = false;
 //        showWireFrame = false;
 //        showNormals = false;
+
+        getGLViewer()->getFrame()->d_display_flags.endEdit();
     }
 
     void draw_menu() override {
@@ -117,38 +118,39 @@ public:
         ImGui::EndChild();
     }
 
-    inline void updateFlags(SofaDisplayFlag * flag, const char * str) {
-        ImGui::PushID(flag);
+    inline void updateFlags(gl::DisplayFlag & flag, const char * str) {
+        ImGui::PushID(&flag);
 
-        bool f = flag->getFlag(str);
+        bool f = flag.getFlag(str);
         if (ImGui::Checkbox(str,&f)) {
-            flag->setFlag(str,f);
+            flag.setFlag(str,f);
         }
         ImGui::PopID();
     }
 
     void drawDisplayFlags() {
-        auto flags = getGLViewer()->getDisplayFlag();
-        auto sofa_flag = flags.get_or_create<SofaDisplayFlag>().get();
+        auto & flags = getGLViewer()->getFrame()->d_display_flags.beginEdit();
 
-        updateFlags(sofa_flag,"showAll");
-        updateFlags(sofa_flag,"showVisual");
-        updateFlags(sofa_flag,"showVisualModels");
-        updateFlags(sofa_flag,"showBehavior");
-        updateFlags(sofa_flag,"showBehaviorModels");
-        updateFlags(sofa_flag,"showForceFields");
-        updateFlags(sofa_flag,"showInteractionForceFields");
-        updateFlags(sofa_flag,"showCollision");
-        updateFlags(sofa_flag,"showCollisionModels");
-        updateFlags(sofa_flag,"showBoundingCollisionModels");
-        updateFlags(sofa_flag,"showDetectionOutputs");
-        updateFlags(sofa_flag,"showMapping");
-        updateFlags(sofa_flag,"showMappings");
-        updateFlags(sofa_flag,"showMechanicalMappings");
-        updateFlags(sofa_flag,"showOptions");
-        updateFlags(sofa_flag,"showAdvancedRendering");
-        updateFlags(sofa_flag,"showWireFrame");
-        updateFlags(sofa_flag,"showNormals");
+        updateFlags(flags,"showAll");
+        updateFlags(flags,"showVisual");
+        updateFlags(flags,"showVisualModels");
+        updateFlags(flags,"showBehavior");
+        updateFlags(flags,"showBehaviorModels");
+        updateFlags(flags,"showForceFields");
+        updateFlags(flags,"showInteractionForceFields");
+        updateFlags(flags,"showCollision");
+        updateFlags(flags,"showCollisionModels");
+        updateFlags(flags,"showBoundingCollisionModels");
+        updateFlags(flags,"showDetectionOutputs");
+        updateFlags(flags,"showMapping");
+        updateFlags(flags,"showMappings");
+        updateFlags(flags,"showMechanicalMappings");
+        updateFlags(flags,"showOptions");
+        updateFlags(flags,"showAdvancedRendering");
+        updateFlags(flags,"showWireFrame");
+        updateFlags(flags,"showNormals");
+
+        getGLViewer()->getFrame()->d_display_flags.endEdit();
     }
 
     void drawSofaGUI() {
