@@ -14,7 +14,7 @@
 
 
 
-    <SofaRoot name="SofaRoot0" sofa_path="/home/hadrien/travail/forge.icube.unistra.fr/hcourtecuisse/redactioncourte/Plugin/hadrienPlugin/scenes/">
+    <SofaRoot name="SofaRoot0">
         <FreeMotionAnimationLoop />
         <GenericConstraintSolver maxIt="100" tolerance="1e-5" />
         <GenericConstraintCorrection linearSolver="@DeformArmadillo1/warpingsolver" />
@@ -40,7 +40,7 @@
                 <TriangleSetTopologyModifier name="Modifier" />
                 <Tetra2TriangleTopologicalMapping flipNormals="false" input="@../Container" output="@Container" />
                 <MechanicalObject name="ms" template="CudaVec3f" />
-                <CudaVisualModel computeNormals="true" diffuse="0.0 1.0 0.0 1.0" ambient="0.1 0 0 1" template="CudaVec3f" useVBO="true" />
+                <CudaVisualModel ambient="0.1 0 0 1" computeNormals="true" diffuse="0.0 1.0 0.0 1.0" name="VM" template="CudaVec3f" useVBO="true" />
                 <IdentityMapping isMechanical="true" mapForces="false" mapMasses="false" />
             </Node>
         </Node>

@@ -9,7 +9,7 @@
         <Node name="SofaRoot0" position="0 0" size="0 0" />
     </NodeEditor>
     <CustomGui>
-        <CustomGuiContext name="BaseCustomGUI_110322565728112" window="0" />
+        <CustomGuiContext name="BaseCustomGUI_101517350426480" window="0" />
         <NodeView name="NodeView_108068963508592" viewLocation="-139.705 -49.3141 392.295 296.686" />
         <OpenGlViewer camera_dynamic="AbsoluteCamera" name="OpenGlViewer_110322632464912" window="108068956389936">
             <GLRenderingFrame display_flag="showAll showVisual showVisualModels ">
