@@ -1,0 +1,24 @@
+<?xml version="2.0" ?>
+<View>
+    <Backend>
+        <GlfwBackend>
+            <Window frequency="25" h="720" id="108068956389936" name="assist_gui" w="1280" x="2270" y="236" />
+        </GlfwBackend>
+    </Backend>
+    <NodeEditor>
+        <Node name="SofaRoot0" position="0 0" size="0 0" />
+    </NodeEditor>
+    <CustomGui>
+        <CustomGuiContext name="BaseCustomGUI_110322565728112" window="0" />
+        <NodeView name="NodeView_108068963508592" viewLocation="-139.705 -49.3141 392.295 296.686" />
+        <OpenGlViewer camera_dynamic="AbsoluteCamera" name="OpenGlViewer_110322632464912" window="108068956389936">
+            <GLRenderingFrame display_flag="showAll showVisual showVisualModels ">
+                <Camera orientation="-0.017976 -0.99309 -0.114245 -0.0199231" position="-1.33098 5.38203 -58.5192" />
+            </GLRenderingFrame>
+            <GLMenu />
+        </OpenGlViewer>
+    </CustomGui>
+    <GLContext>
+        <SofaRoot name="SofaRoot0" show="1" />
+    </GLContext>
+</View>
