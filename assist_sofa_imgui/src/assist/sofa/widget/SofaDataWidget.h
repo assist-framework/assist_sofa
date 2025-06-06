@@ -5,7 +5,7 @@
 #include <imgui_internal.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
-#include <assist/visual/internaldata/InternalDataSaveStatus.h>
+#include <assist/visual/Utils.h>
 
 namespace assist::sofaplugin {
 
@@ -84,10 +84,15 @@ public:
         ImGui::SameLine();
 
         auto assist = sofaplugin::toAssist(d);
-        auto save = std::dynamic_pointer_cast<visual::VisualSaveStatus>(assist->internalData().get<core::SaveStatus>());
-        if (save==NULL)  save=assist->internalData().create<core::SaveStatus,visual::DefaultLoadedSaveStatus>(0);
 
-        save->draw(d->getName().c_str());
+        auto save = assist->internalData().get<core::SaveStatus>();
+        if (save == NULL)  {
+            if (ImGui::Button(d->getName().c_str())) {
+                assist->internalData().create<core::SaveStatus,core::DefaultSaveStatus>();
+            }
+        } else {
+            visual::save_status_controller(d->getName().c_str(),save.get());
+        }
 
         ImGui::Separator();
 
