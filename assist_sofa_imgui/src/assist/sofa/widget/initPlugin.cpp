@@ -17,7 +17,7 @@ public:
         auto sofa_root = core::Context::getRootContext()->getFastAccess<sofaplugin::SofaRoot>();
         for (auto it= sofa_root->cbegin();it!=sofa_root->cend();it++) {
             auto root = (*it);
-            if (ImGui::BeginMenu(root->getName().c_str())) {
+            if (ImGui::BeginMenu(root->getName())) {
 
                 if (root->d_accessor.getValue().isAnimated()) {
                     if (ImGui::MenuItem("Stop")) {

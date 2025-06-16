@@ -180,7 +180,7 @@ public:
         while (m_node->child.size()) { m_node->removeChild(m_node->child[0]); }
     }
 
-    const std::string & getName() const override {
+    const char * getName() const override {
         return BaseNode::getName();
 //        return m_node->getName();
     }

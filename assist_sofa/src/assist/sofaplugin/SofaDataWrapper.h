@@ -81,11 +81,11 @@ public:
     };
 
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
-    : core::BaseLink(core::BaseInitLink(d->getName(),d->getHelp(),NULL))
+    : core::BaseLink(core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
-    , m_task_update(this,"update_sofa_data",[this](core::TaskEvent*) { update_from_assist(); })
+    , m_task_update(this,"update_sofa_data","Update task from sofa data to assist",[this](core::TaskEvent*) { update_from_assist(); })
     , m_link_in_assist(NULL)
     , m_force_cast(NULL)
     {
@@ -228,8 +228,8 @@ public:
 
     bool isValid() const override { return true; }
 
-    const std::string & getHelp() const override {
-        return m_sofa_data->getHelp();
+    const char * getHelp() const override {
+        return m_sofa_data->getHelp().c_str();
     }
 
     /// Notify links that the DGNode has been modified
@@ -247,8 +247,8 @@ public:
         core::BaseDataContainer::del_task_on_event(info,i,t);
     }
 
-    const std::string & getName() const override {
-        return m_sofa_data->getName();
+    const char * getName() const override {
+        return m_sofa_data->getName().c_str();
     }
 
     std::string getValueString() const override {

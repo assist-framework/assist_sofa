@@ -71,21 +71,21 @@ public:
         double sz_out=0;
         auto p = ImGui::GetCursorPos();
         for (unsigned i=0;i<in.size();i++) {
-            double name_size = ImGui::CalcTextSize(in[i]->getOwner()->getName().c_str()).x;
+            double name_size = ImGui::CalcTextSize(in[i]->getOwner()->getName()).x;
             sz_in = std::max(sz_in,name_size);
 
             in[i]->draw(fw,0);
             ImGui::SameLine();
-            ImGui::Text("%s",in[i]->getOwner()->getName().c_str());
+            ImGui::Text("%s",in[i]->getOwner()->getName());
         }
 
         ImGui::SetCursorPosY(p.y);
         for (unsigned i=0;i<out.size();i++) {
-            double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName().c_str()).x;
+            double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName()).x;
             sz_out = std::max(sz_out,name_size);
 
             ImGui::SetCursorPosX(p.x+sz_x-name_size-40);
-            ImGui::Text("%s",out[i]->getOwner()->getName().c_str());
+            ImGui::Text("%s",out[i]->getOwner()->getName());
             ImGui::SameLine();
             out[i]->draw(fw,0);
         }
@@ -251,15 +251,15 @@ public:
         }
     }
 
-    void dragAction(NodeView * /*fw*/) {}
+    void dragAction(NodeView * /*fw*/) override {}
 
-    void resizeAction(NodeView * /*fw*/) {}
+    void resizeAction(NodeView * /*fw*/) override {}
 
-    void menuAction(NodeView * /*fw*/) {}
+    void menuAction(NodeView * /*fw*/) override {}
 
-    void doubleClickAction(NodeView * /*fw*/) {}
+    void doubleClickAction(NodeView * /*fw*/) override {}
 
-    void drawTreeMenu(NodeView * fw) {
+    void drawTreeMenu(NodeView * fw) override {
         if (ImGui::TreeNodeEx(m_node->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
             ImGui::TreePop();
         }

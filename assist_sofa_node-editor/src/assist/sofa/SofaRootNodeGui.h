@@ -38,7 +38,7 @@ public:
         if (!node) return;
 
         if (ImGui::BeginPopup("Node Menu")) {
-            ImGui::Text("%s",node->getName().c_str());
+            ImGui::Text("%s",node->getName());
             ImGui::Separator();
 
             // ActionMenuFactory::draw_as_tree(m_node);
@@ -242,13 +242,13 @@ public:
         if (!root) return;
 
         auto data_widget = root->internalData().get_or_create<sofaplugin::SofaDataWidget>();
-        if (ImGui::TreeNodeEx(getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+        if (ImGui::TreeNodeEx(getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
             for (auto it=root->getSofaObject()->getDataFields().cbegin();it!=root->getSofaObject()->getDataFields().cend();it++) {
                 data_widget->draw_sofa(*it);
             }
 
             for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) {
-                if (ImGui::TreeNodeEx((*it)->getName().c_str())) {
+                if (ImGui::TreeNodeEx((*it)->getName())) {
                     draw_widget(*it);
                     ImGui::TreePop();
                 }
@@ -261,7 +261,7 @@ public:
 
     }
 
-    const std::string &getName() override{
+    const char * getName() override{
         return m_node.lock()->getName();
     }
 
@@ -535,21 +535,21 @@ public:
         double sz_out=0;
         auto p = ImGui::GetCursorPos();
         for (unsigned i=0;i<in.size();i++) {
-            double name_size = ImGui::CalcTextSize(in[i]->getOwner()->getName().c_str()).x;
+            double name_size = ImGui::CalcTextSize(in[i]->getOwner()->getName()).x;
             sz_in = std::max(sz_in,name_size);
 
             in[i]->draw(fw,true);
             ImGui::SameLine();
-            ImGui::Text("%s",in[i]->getOwner()->getName().c_str());
+            ImGui::Text("%s",in[i]->getOwner()->getName());
         }
 
         ImGui::SetCursorPosY(p.y);
         for (unsigned i=0;i<out.size();i++) {
-            double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName().c_str()).x;
+            double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName()).x;
             sz_out = std::max(sz_out,name_size);
 
             ImGui::SetCursorPosX(p.x+m_minimum_size[0]-name_size-40);
-            ImGui::Text("%s",out[i]->getOwner()->getName().c_str());
+            ImGui::Text("%s",out[i]->getOwner()->getName());
             ImGui::SameLine();
             out[i]->draw(fw,true);
         }
@@ -649,7 +649,7 @@ public:
     void drawHeader(sofaplugin::SofaRoot::SPtr node,NodeView * /*fw*/) {
         std::string taskType = std::string("SofaRoot");
 
-        double name_size = ImGui::CalcTextSize(node->getName().c_str()).x;
+        double name_size = ImGui::CalcTextSize(node->getName()).x;
         double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
 
@@ -675,7 +675,7 @@ public:
 
         ImGui::SameLine();
 
-        ImGui::TextUnformatted(node->getName().c_str());
+        ImGui::TextUnformatted(node->getName());
 
         ImGui::SetCursorPos(ImVec2(m_cursor_position[0],
                                    m_cursor_position[1]+15));

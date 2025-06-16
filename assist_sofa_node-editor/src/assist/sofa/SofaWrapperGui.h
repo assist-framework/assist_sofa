@@ -14,20 +14,20 @@ public:
     , m_pin_out(this)
     {}
 
-    const std::string & getName() override { return m_owner.lock()->getName(); }
+    const char * getName() override { return m_owner.lock()->getName(); }
 
     float draw(NodeView * fw,unsigned sz) override {
         auto owner = m_owner.lock();
         if(!owner) return 0.0;
 
-        double calc = ImGui::CalcTextSize(owner->getName().c_str()).x;
+        double calc = ImGui::CalcTextSize(owner->getName()).x;
         float posX = ImGui::GetCursorPosX();
 
         m_pin_in.draw(fw);
         ImGui::SameLine(0);
 
         ImGui::SetCursorPosX(posX + (sz - calc) * 0.5);
-        ImGui::Text("%s",owner->getName().c_str());
+        ImGui::Text("%s",owner->getName());
         ImGui::SameLine(0);
 
         ImGui::SetCursorPosX(posX + sz - 25);

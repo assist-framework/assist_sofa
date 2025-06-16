@@ -29,15 +29,15 @@ public:
 
     virtual ~SofaObjectRefGui() { }
 
-    void dragAction(NodeView * /*fw*/) {}
+    void dragAction(NodeView * /*fw*/) override {}
 
-    void resizeAction(NodeView * /*fw*/) {
+    void resizeAction(NodeView * /*fw*/) override {
         // std::cout << m_node->getName() << " menu action " << std::endl;
     }
 
-    void menuAction(NodeView * /*fw*/) {
+    void menuAction(NodeView * /*fw*/) override {
         if (ImGui::BeginPopup("Node Menu")) {
-            ImGui::Text("%s",m_node->getName().c_str());
+            ImGui::Text("%s",m_node->getName());
             ImGui::Separator();
 
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
@@ -53,8 +53,8 @@ public:
         }
     }
 
-    void drawTreeMenu(NodeView * fw) {
-        if (ImGui::TreeNodeEx(m_node->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+    void drawTreeMenu(NodeView * /*fw*/) override {
+        if (ImGui::TreeNodeEx(m_node->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
 
             auto data_widget = m_node->internalData().get_or_create<sofaplugin::SofaDataWidget>();
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
@@ -80,7 +80,7 @@ public:
         }
     }
 
-    void doubleClickAction(NodeView * /*fw*/) {
+    void doubleClickAction(NodeView * /*fw*/) override {
         visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(m_node.get()));
         visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
         if (mw) mw->addPopupWidget(sofaw,m_node->getPathName());
@@ -94,7 +94,7 @@ public:
         auto sz = ed::GetNodeSize(getId());
         std::string taskType = m_node->getClassName();
 
-        auto name_size = ImGui::CalcTextSize(m_node->getName().c_str());
+        auto name_size = ImGui::CalcTextSize(m_node->getName());
         auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
 
         // double sz_y = name_size.y+class_template_size.y+25;
@@ -109,7 +109,7 @@ public:
     void drawHeader(NodeView * /*fw*/,double sz_x) {
         std::string taskType = m_node->getClassName();
 
-        double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
+        double name_size = ImGui::CalcTextSize(m_node->getName()).x;
         double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
         // double size_x = std::max(name_size,class_template_size);
@@ -118,7 +118,7 @@ public:
         ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - name_size * 0.5,
                                    posc[1]));
 
-        ImGui::TextUnformatted(m_node->getName().c_str());
+        ImGui::TextUnformatted(m_node->getName());
 
         ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - class_template_size * 0.5,
                                    posc[1] + 15));

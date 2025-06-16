@@ -23,11 +23,11 @@ public:
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
 
-    virtual const std::string & getName() const = 0;
+    virtual const char * getName() const override = 0;
 
-    virtual std::string getClassName() const = 0;
+    virtual std::string getClassName() const override = 0;
 
-    virtual std::string getPathName() const = 0;
+    virtual std::string getPathName() const override = 0;
 
     virtual core::BaseConnectable * getConnectable(const std::string & data_name) = 0;
 
@@ -35,7 +35,7 @@ public:
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
-    virtual core::InternalDataContainer & internalData() { return m_internalData; }
+    virtual core::InternalDataContainer & internalData() override { return m_internalData; }
 
     sofa::core::objectmodel::BaseData * findSofaData(const std::string & name) {
         auto it = getSofa()->getDataAliases().find(name);
@@ -77,9 +77,9 @@ public:
         return m_sofa_object->getContext()->getRootContext()->getName() + "." + m_sofa_object->getPathName();
     }
 
-    const std::string & getName() const { return m_sofa_object->getName(); }
+    const char * getName() const override { return m_sofa_object->getName().c_str(); }
 
-    std::string getClassName() const { return m_sofa_object->getClassName(); }
+    std::string getClassName() const override { return m_sofa_object->getClassName(); }
 
     std::string getPathName() const override { return m_sofa_object->getPathName(); }
 
@@ -93,9 +93,9 @@ public:
         return NULL;
     }
 
-    virtual void notify_connection(core::BaseConnectable * ,core::BaseConnectable * ) {}
+    virtual void notify_connection(core::BaseConnectable * ,core::BaseConnectable * ) override {}
 
-    virtual void notify_disconnection(core::BaseConnectable * ,core::BaseConnectable * ) {}
+    virtual void notify_disconnection(core::BaseConnectable * ,core::BaseConnectable * ) override {}
 
 private:
     sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
@@ -113,7 +113,7 @@ public:
 
     sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
 
-    const std::string & getName() const override { return SOFA_TYPE::getName(); }
+    const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
     const std::string getPath() const override {
         return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
