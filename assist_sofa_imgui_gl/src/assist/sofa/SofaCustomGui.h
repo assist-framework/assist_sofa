@@ -82,7 +82,7 @@ public:
                         root->d_accessor.getValue().stop();
                     }
                     ImGui::SameLine();
-                    ImGui::Text("Sofa FPS = %u",root->d_accessor.getValue().getFPS());
+                    ImGui::Text("Sofa FPS = %d",root->d_accessor.getValue().getFPS());
                 } else {
                     if (ImGui::Button("Animate")) {
                         root->d_accessor.getValue().animate(0);

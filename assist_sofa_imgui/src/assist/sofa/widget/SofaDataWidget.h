@@ -137,7 +137,7 @@ public:
 
     bool isValid() override { return true; }
 
-    void draw(float w, float /*h*/) override {
+    void draw(float /*w*/, float /*h*/) override {
         auto data_widget = m_node->internalData().get_or_create<SofaDataWidget>();
 
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
