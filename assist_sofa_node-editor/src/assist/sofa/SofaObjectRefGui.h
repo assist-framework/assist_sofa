@@ -205,7 +205,7 @@ public:
 
             double pos_y_inout = ImGui::GetCursorPosY();
 
-            for (auto it = m_node->getDataListInput().cbegin(); it != m_node->getDataListInput().cend(); it++) {
+            for (auto it = m_node->getDataListInputs().cbegin(); it != m_node->getDataListInputs().cend(); it++) {
                 core::BaseDataListInput::SPtr link = *it;
                 if (! is_hidden(link.get())) continue;
 
@@ -226,7 +226,7 @@ public:
             double height_in = ImGui::GetCursorPosY();
             ImGui::SetCursorPos(ImVec2(cursor_position[0],pos_y_inout));
 
-            for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
+            for (auto it=m_node->getDataOuts().cbegin();it!=m_node->getDataOuts().cend();it++) {
                 core::BaseDataOut::SPtr link = *it;
                 if (! is_hidden(link.get())) continue;
 
@@ -258,7 +258,7 @@ public:
             if (data_link) data_link->update_links();
         }
 
-        for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
+        for (auto it=m_node->getDataOuts().cbegin();it!=m_node->getDataOuts().cend();it++) {
             core::BaseDataOut::SPtr link = *it;
             DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
             data_link->update_links();
@@ -282,7 +282,7 @@ public:
             data_link->update_links();
         }
 
-        for (auto it=m_node->getDataListInput().cbegin();it!=m_node->getDataListInput().cend();it++) {
+        for (auto it=m_node->getDataListInputs().cbegin();it!=m_node->getDataListInputs().cend();it++) {
             core::BaseDataListInput::SPtr link = *it;
             DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
             data_link->update_links();
@@ -347,7 +347,7 @@ public:
             }
         }
 
-        for (auto it = m_node->getDataListInput().cbegin(); it != m_node->getDataListInput().cend(); it++) {
+        for (auto it = m_node->getDataListInputs().cbegin(); it != m_node->getDataListInputs().cend(); it++) {
             core::BaseDataListInput::SPtr link = *it;
             if (! is_hidden(link.get())) continue;
 
@@ -369,7 +369,7 @@ public:
             }
         }
 
-        for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
+        for (auto it=m_node->getDataOuts().cbegin();it!=m_node->getDataOuts().cend();it++) {
             core::BaseDataOut::SPtr link = *it;
             if (! is_hidden(link.get())) continue;
 
@@ -401,7 +401,7 @@ public:
             if (data_link) data_link->getLinks(c);
         }
 
-        for (auto it=m_node->getDataOut().cbegin();it!=m_node->getDataOut().cend();it++) {
+        for (auto it=m_node->getDataOuts().cbegin();it!=m_node->getDataOuts().cend();it++) {
             core::BaseDataOut::SPtr link = *it;
             DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
             data_link->getLinks(c);
@@ -425,7 +425,7 @@ public:
             data_link->getLinks(c);
         }
 
-        for (auto it=m_node->getDataListInput().cbegin();it!=m_node->getDataListInput().cend();it++) {
+        for (auto it=m_node->getDataListInputs().cbegin();it!=m_node->getDataListInputs().cend();it++) {
             core::BaseDataListInput::SPtr link = *it;
             DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
             data_link->getLinks(c);
