@@ -11,18 +11,7 @@
 namespace assist::xml {
 
 bool load(sofaplugin::AssistNode * node,TreeElement::SPtr parent) {
-    sofa::core::objectmodel::BaseObjectDescription desc;
-    for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-        desc.setAttribute(it->first,it->second);
-    }
-
-    node->parse(&desc);
     node->internalData().create<LoadedSofaValue>(parent);
-
-    for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
-        load_sofa_object(node,*it);
-    }
-
     return true;
 }
 

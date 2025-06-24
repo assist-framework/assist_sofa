@@ -27,7 +27,7 @@ private:
     TreeElement::SPtr m_saved;
 };
 
-bool is_link_in_sofa(sofa::simulation::Node* root, const std::string& key, const std::string& path) {
+bool is_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
     if (key == "src") return true;
 
     std::string objectPath = path; // contient tout, y compris @
@@ -50,13 +50,17 @@ bool is_link_in_sofa(sofa::simulation::Node* root, const std::string& key, const
 
     // Chercher l’objet avec le path complet (y compris @ et sous-paths)
     sofa::core::objectmodel::BaseObject* dest = nullptr;
+
     if (!root->findLinkDest(dest, objectPath.c_str(), nullptr)) {
+//        std::cerr << "ROOT PATH : " << root->getPathName() << std::endl;
+//        std::cerr << "NO OBJECT : " << objectPath << std::endl;
         return false;
     }
 
     // S’il y a un champ data à vérifier
     if (!data.empty()) {
         if (!dest->findData(data)) {
+//            std::cerr << "NO DATA : " << objectPath << " " <<  objectPath << std::endl;
             return false;
         }
     }
@@ -70,9 +74,19 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
 
     if (parent->Value() == "Node") {
         auto new_node = sofaplugin::AssistNode::SPtr(new sofaplugin::AssistNode());
+        sofa::core::objectmodel::BaseObjectDescription desc;
+        for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+            desc.setAttribute(it->first,it->second);
+        }
+        new_node->parse(&desc);
+
         root->addChild(new_node);
 
         xml::XMLFactory::load(new_node.get(),parent);
+
+        for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
+            load_sofa_object(new_node.get(),*it);
+        }
     } else {
         sofa::core::objectmodel::BaseObjectDescription desc_create;
         desc_create.setAttribute("type",parent->Value());
@@ -86,6 +100,7 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
                 link_in_assist.push_back(std::pair<std::string,std::string>(it->first,it->second));
             } else if (it->second.size() && it->second[0] == '@') {
                 if (is_link_in_sofa(root,it->first,it->second)) desc_create.setAttribute(it->first,it->second);
+//                else if (is_link_in_sofa(root->getRootContext(),it->first,it->second)) desc_create.setAttribute(it->first,it->second);
                 else link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
             } else desc_create.setAttribute(it->first,it->second);
         }
@@ -101,7 +116,7 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
                 if (auto link = object->findLink(link_in_sofa[l].first))  {
                     ConnectionLoading::add(SofaLinkLoading::SPtr(new SofaLinkLoading(link,link_in_sofa[l].second)));
                 } else if (auto data = object->findData(link_in_sofa[l].first))  {
-                    ConnectionLoading::add(SofaDataLoading::SPtr(new SofaDataLoading(data,link_in_sofa[l].second)));
+                    ConnectionLoading::add(SofaDataLoading::SPtr(new SofaDataLoading(object.get(),data,link_in_sofa[l].second)));
                 } else {
                     std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_sofa[l].first << "=\"" << link_in_sofa[l].second << "\"" << std::endl;
                 }

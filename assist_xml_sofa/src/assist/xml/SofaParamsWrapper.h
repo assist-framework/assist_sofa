@@ -93,8 +93,9 @@ public:
 
     typedef std::shared_ptr<SofaDataLoading> SPtr;
 
-    SofaDataLoading(sofa::core::objectmodel::BaseData * data,const std::string & val)
-    : m_data(data)
+    SofaDataLoading(sofa::core::objectmodel::BaseObject * owner,sofa::core::objectmodel::BaseData * data,const std::string & val)
+    : m_owner(owner)
+    , m_data(data)
     , m_link_path(val)
     {}
 
@@ -103,12 +104,30 @@ public:
     }
 
     bool load() {
-        if (! m_data->read(m_link_path.c_str())) return false;
-        m_data->update();
+        auto lastDot = m_link_path.find_last_of('.');
+        if (lastDot == std::string::npos) return false;
+
+        std::string objectPath = m_link_path.substr(0, lastDot);
+        std::string dataPath = m_link_path.substr(lastDot + 1);
+
+        sofa::core::objectmodel::BaseObject* dest = nullptr;
+        if (!m_owner->findLinkDest(dest, objectPath.c_str(), nullptr)) {
+//            std::cerr << "Cannot find dest object " << objectPath << std::endl;
+            return false;
+        }
+
+        sofa::core::objectmodel::BaseData * data = dest->findData(dataPath);
+        if (data == NULL) {
+//            std::cerr << "Cannot find dest data " << dataPath << std::endl;
+            return false;
+        }
+
+        m_data->setParent(data);
         return true;
     }
 
 private:
+   sofa::core::objectmodel::BaseObject * m_owner;
    sofa::core::objectmodel::BaseData * m_data;
    std::string m_link_path;
 };
