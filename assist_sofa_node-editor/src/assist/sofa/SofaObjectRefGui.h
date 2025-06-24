@@ -25,6 +25,24 @@ public:
             hide_pin(&t->signal_connection);
             hide_pin(&t->signal_disconnection);
         }
+
+
+        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+            sofaplugin::SofaParamsWrapper::SPtr c = sofaplugin::toAssist(*it);
+
+            std::vector<core::BaseConnectable*> connected;
+            c->getInputs(connected);
+            c->getOutputs(connected);
+
+            unsigned sz = 0;
+            for (unsigned i=0;i<connected.size();i++) {
+                if (dynamic_cast<sofaplugin::SofaParamsWrapper*>(connected[i])) continue;
+                sz++;
+            }
+
+            //if sz is !=0 we have at leas one connection with assist ==> we export the pin !
+            if (sz != 0) m_show_sofa.insert(c.get());
+        }
     }
 
     virtual ~SofaObjectRefGui() { }
