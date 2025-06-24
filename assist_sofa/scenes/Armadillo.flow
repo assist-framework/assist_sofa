@@ -11,10 +11,8 @@
     <RequiredPlugin plugin="assist_node-editor" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_xml" />
-    <RequiredPlugin plugin="Sofa.GL.Component.Shader" />
     
     <SofaRoot name="SofaRoot0">
-        <PositionalLight name="light2" color="0.2 0.2 0.2 1.0" attenuation="0" position="0 0 0" shadowsEnabled="false" />
         <FreeMotionAnimationLoop />
         <GenericConstraintSolver maxIt="100" tolerance="1e-5" />
         <GenericConstraintCorrection linearSolver="@DeformArmadillo1/warpingsolver" />

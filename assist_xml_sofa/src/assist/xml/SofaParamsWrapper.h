@@ -67,22 +67,49 @@ public:
 
     typedef std::shared_ptr<SofaLinkLoading> SPtr;
 
-    SofaLinkLoading(sofa::core::objectmodel::BaseLink * l, const std::string & path)
-    : m_link(l)
-    , m_link_path(path)
+    SofaLinkLoading(sofa::core::objectmodel::BaseLink * link,const std::string & val)
+    : m_link(link)
+    , m_link_path(val)
     {}
 
     std::string toString() {
-        return m_link->getOwner()->getName() + "." + m_link->getName() + " : " + m_link_path;
+        return m_link->getName() + "=" + m_link_path;
     }
 
     bool load() {
-        m_link->read(m_link_path.c_str());
-        return m_link->updateLinks();
+        if (! m_link->read(m_link_path.c_str())) return false;
+        m_link->updateLinks();
+        return true;
     }
 
 private:
    sofa::core::objectmodel::BaseLink * m_link;
+   std::string m_link_path;
+};
+
+
+class SofaDataLoading : public BaseConnectionLoading {
+public:
+
+    typedef std::shared_ptr<SofaDataLoading> SPtr;
+
+    SofaDataLoading(sofa::core::objectmodel::BaseData * data,const std::string & val)
+    : m_data(data)
+    , m_link_path(val)
+    {}
+
+    std::string toString() {
+        return m_data->getName() + "=" + m_link_path;
+    }
+
+    bool load() {
+        if (! m_data->read(m_link_path.c_str())) return false;
+        m_data->update();
+        return true;
+    }
+
+private:
+   sofa::core::objectmodel::BaseData * m_data;
    std::string m_link_path;
 };
 

@@ -34,8 +34,8 @@ endmacro(sofa_export_package)
 
 macro(sofa_plugin_export_package)
     sofa_export_package(${ARGV0} ${ARGV1})
-#    assist_create_autoload(${ARGV0} PLUGIN_LINK)
-#    make_plugin_autoload(${ARGV0})
+    assist_create_autoload(${ARGV0} PLUGIN_LINK)
+    make_plugin_autoload(${ARGV0})
 endmacro(sofa_plugin_export_package)
 
 macro(add_sofa)
