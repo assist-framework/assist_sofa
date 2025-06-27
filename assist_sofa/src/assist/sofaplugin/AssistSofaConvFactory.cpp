@@ -3,6 +3,8 @@
 #include <assist/core/type/Vec.h>
 #include <sofa/type/Vec.h>
 #include <sofa/type/vector.h>
+#include <sofa/defaulttype/RigidTypes.h>
+#include <assist/core/type/RigidTypes.h>
 
 namespace assist::sofaplugin {
 
@@ -16,6 +18,7 @@ AssistSofaConvFactory * AssistSofaConvFactory::getFactory() {
 int reg = AssistSofaConvFactory::Register()
 .add<assist::Vec3d,sofa::type::Vec3d>()
 .add<std::vector<assist::Vec3d>,sofa::type::vector<sofa::type::Vec3d> >()
+.add<std::vector<assist::Rigid3d>,sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> >()
 
 ;
 

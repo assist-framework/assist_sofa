@@ -170,7 +170,7 @@ public:
         auto l = dynamic_cast<core::BaseDataContainer*>(c);
         if (l == NULL) return;
 
-        if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
+        if (AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo())) {
             m_force_cast=&l->getTypeInfo();
             l->addInput(this);
             m_force_cast=NULL;
