@@ -26,17 +26,20 @@ public:
             hide_pin(&t->signal_disconnection);
         }
 
-
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             sofaplugin::SofaParamsWrapper::SPtr c = sofaplugin::toAssist(*it);
 
-            std::vector<core::BaseConnectable*> connected;
-            c->getInputs(connected);
-            c->getOutputs(connected);
+
+            auto & input = c->core::BaseConnectable::getInputs();
+            auto & output = c->core::BaseConnectable::getOutputs();
 
             unsigned sz = 0;
-            for (unsigned i=0;i<connected.size();i++) {
-                if (dynamic_cast<sofaplugin::SofaParamsWrapper*>(connected[i])) continue;
+            for (auto it=input.cbegin();it!=input.cend();it++) {
+                if (dynamic_cast<sofaplugin::SofaParamsWrapper*>(*it)) continue;
+                sz++;
+            }
+            for (auto it=output.cbegin();it!=output.cend();it++) {
+                if (dynamic_cast<sofaplugin::SofaParamsWrapper*>(*it)) continue;
                 sz++;
             }
 

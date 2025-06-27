@@ -194,25 +194,26 @@ public:
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
             m_link_in_assist->update();
         }
+
+        BaseConnectable::doAddInput(c);
+        c->doAddOutput(this);
     }
 
-    void delInput(BaseConnectable * = NULL) override {
+    void delInput(BaseConnectable * c = NULL) override {
         m_sofa_data->parentData.unSet();
-        if (m_link_in_assist) m_link_in_assist = NULL;
+        if (m_link_in_assist) {
+
+            BaseConnectable::doDelInput(c);
+            c->doDelOutput(this);
+
+            m_link_in_assist = NULL;
+        }
     }
 
     //nothing to do sofa do not see output on assist
     void delOutput(BaseConnectable * ) override {
         // c->delListner(this);
     }
-
-    void getInputs(std::vector<BaseConnectable *> & c) const override {
-        BaseConnectable * linked = getInLinked();
-        if (linked) c.push_back(linked);
-    }
-
-    //nothing to do sofa do not see output on assist
-    void getOutputs(std::vector<BaseConnectable *> & ) const override {}
 
     bool hasInput() const override { return getInLinked(); }
 
