@@ -28,8 +28,10 @@ public:
 
     void drawHeader(NodeView * /*fw*/,double sz_x) {
         std::string taskType = m_node->getClassName();
-        ImVec2 posc = ImGui::GetCursorPos();
+        double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
+        double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
+        double posx = ImGui::GetCursorPosX();
         ImGui::PushID(&d_expanded.getValue());
         if (isExpanded()) {
             if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Down)) group();
@@ -39,27 +41,15 @@ public:
         ImGui::PopID();
         ImGui::SameLine();
 
-        double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
-        double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
         // double size_x = std::max(name_size,class_template_size);
-        ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - name_size * 0.5,
-                                   posc[1]));
-
+        ImGui::SetCursorPosX(posx + (sz_x - name_size) * 0.5);
         ImGui::TextUnformatted(m_node->getName().c_str());
 
-        ImGui::SetCursorPos(ImVec2(posc[0] + sz_x * 0.5 - class_template_size * 0.5,
-                                   posc[1] + 15));
-
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
+        ImGui::SetCursorPosX(posx + (sz_x - class_template_size) * 0.5);
         ImGui::TextUnformatted(taskType.c_str());
         ImGui::PopStyleColor();
-
-        // ImGui::Spacing();
-        // ImGui::GetWindowDrawList()->AddRectFilled(
-        //     ImGui::GetCursorScreenPos(),
-        //     ImGui::GetCursorScreenPos() + ImVec2(size_x, 0),
-        //     ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
     }
 
     void drawPins(NodeView * fw, double sz_x) {
@@ -67,27 +57,34 @@ public:
         std::vector<GuiPinData *> out;
         getPins(fw,in,out);
 
-        double sz_in=0;
-        double sz_out=0;
+        if (in.empty() && out.empty()) return;
+
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            ImGui::GetCursorScreenPos(),
+            ImGui::GetCursorScreenPos() + ImVec2(sz_x-10, 0),
+            ImColor(100, 100, 100), ImGui::GetTextLineHeight() * 0.1f);
+
+        float sz_in=0;
+        float sz_out=0;
         auto p = ImGui::GetCursorPos();
         for (unsigned i=0;i<in.size();i++) {
-            double name_size = ImGui::CalcTextSize(in[i]->getOwner()->getName()).x;
-            sz_in = std::max(sz_in,name_size);
+            float pin_x = p.x;
 
-            in[i]->draw(fw,0);
-            ImGui::SameLine();
-            ImGui::Text("%s",in[i]->getOwner()->getName());
+            ImGui::SetCursorPosX(pin_x);
+            in[i]->draw(fw,0);ImGui::SameLine();ImGui::Text("%s",in[i]->getOwner()->getName());
+
+            sz_in = std::max(sz_in,ImGui::GetCursorPosX()-pin_x);
         }
 
         ImGui::SetCursorPosY(p.y);
         for (unsigned i=0;i<out.size();i++) {
-            double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName()).x;
-            sz_out = std::max(sz_out,name_size);
+            float name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName()).x;
+            float pin_x = p.x+sz_x-name_size-40;
 
-            ImGui::SetCursorPosX(p.x+sz_x-name_size-40);
-            ImGui::Text("%s",out[i]->getOwner()->getName());
-            ImGui::SameLine();
-            out[i]->draw(fw,0);
+            ImGui::SetCursorPosX(pin_x);
+            ImGui::Text("%s",out[i]->getOwner()->getName());ImGui::SameLine();out[i]->draw(fw,0);
+
+            sz_out = std::max(sz_out,ImGui::GetCursorPosX()-pin_x);
         }
     }
 
@@ -181,38 +178,25 @@ public:
     }
 
     void draw(NodeView * fw, double x, double y,double sz_x) {
-        // ContextParam & node_param = m_params[fw->getContextId()];
-
-        // Vec2d size = getSize();
-
         Vec4f c(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
 
         ed::BeginNode(m_ID);
-
         ed::SetNodePosition(getId(), ImVec2(x,y));
-        // node_param.cursor_position = Vec2d(posc.x,posc.y);
-        // ImGui::Dummy(ImVec2(node_param.size[0],node_param.size[1]));
-
 
         drawHeader(fw,sz_x);
-        ImGui::Dummy(ImVec2(sz_x-10,0));
-
-        ImGui::GetWindowDrawList()->AddRectFilled(
-            ImGui::GetCursorScreenPos(),
-            ImGui::GetCursorScreenPos() + ImVec2(sz_x, 0),
-            ImColor(100, 100, 100), ImGui::GetTextLineHeight() * 0.1f);
 
         if (!isExpanded())
             drawPins(fw,sz_x);
 
+        ImGui::Dummy(ImVec2(sz_x-10,0));
         ed::EndNode();
 
         ImGui::PopStyleVar();
         ed::PopStyleColor();
 
-        ImVec2 posHeader = ImVec2(x,y+50);
+        ImVec2 posHeader = ImVec2(x,y+ed::GetNodeSize(getId()).y);
 
         if (isExpanded()) {
             auto &obj = m_node->object;

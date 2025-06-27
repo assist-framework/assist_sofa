@@ -276,30 +276,26 @@ public:
     void draw(NodeView * fw) override {
         sofaplugin::SofaRoot::SPtr node = m_node.lock();
         if (!node) return;
+        ContextParam & node_param = m_params[fw->getContextId()];
+
 
         Vec4f c(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, c[3]);
 
-        ContextParam & node_param = m_params[fw->getContextId()];
-
-        ed::SetNodePosition(getId(), ImVec2(node_param.position[0],node_param.position[1]));
 
         ed::BeginNode(getId());
-        ImVec2 posc = ImGui::GetCursorPos();
-        m_cursor_position = Vec2d(posc.x,posc.y);
-
-        // if (! isExpanded())
-        ImGui::Dummy(ImVec2(m_minimum_size[0],m_minimum_size[1]-25));
-        ImGui::SetCursorPos(ImVec2(m_cursor_position[0],m_cursor_position[1]));
+        ed::SetNodePosition(getId(), ImVec2(node_param.position[0],node_param.position[1]));
 
         drawHeader(node,fw);
-        drawRootPins(fw,m_minimum_size[0]);
+        drawRootPins(fw,node,m_minimum_size[0]);
 
         if (! isExpanded())
             drawExternalPins(fw);
 
+        ImGui::Dummy(ImVec2(0,0));
         ed::EndNode();
+
         ImGui::PopStyleVar();
         ed::PopStyleColor();
 
@@ -309,8 +305,6 @@ public:
             show_nodes(node,fw,child_size);
 
             m_header_size[0] = std::max(m_header_size[0],child_size[0]);
-            // if (! ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
-            //     fit_size_to_childs(fw);
         }
 
         m_minimum_size = m_header_size;
@@ -318,12 +312,12 @@ public:
 
     void draw_resize(NodeView * fw, Vec2d child_size) {
         ContextParam & node_param = m_params[fw->getContextId()];
-        ImVec2 pos(node_param.position[0],node_param.position[1]);
+        ImVec2 pos(node_param.position[0],node_param.position[1] + ed::GetNodeSize(getId()).y);
 
-        ImVec2 posHeader = pos;//(m_cursor_position[0],m_cursor_position[1]+m_header_size[1]);
+        ImVec2 posHeader = pos;
 
-        double w = (float) child_size[0]+15;
-        double h = (float) child_size[1] - m_header_size[1] + 25;
+        double w = (float) child_size[0] + 15;
+        double h = (float) child_size[1] + 10;
         ImVec2 size_resize(w ,h );
 
         auto drawList  = ImGui::GetWindowDrawList();
@@ -364,9 +358,7 @@ public:
 
     void show_nodes(sofaplugin::SofaRoot::SPtr node,NodeView * fw, Vec2d child_size) {
         ContextParam & node_param = m_params[fw->getContextId()];
-        ImVec2 pos(node_param.position[0],node_param.position[1]-m_header_size[1]+20);
-
-        // ImGui::SetCursorPos(ImVec2(m_cursor_position[0],m_cursor_position[1]));
+        ImVec2 pos(node_param.position[0],node_param.position[1] + ed::GetNodeSize(getId()).y + 5);
 
         double y = 0;//-m_header_size[1]-50;
 
@@ -392,31 +384,10 @@ public:
         }
     }
 
-    // void get_internal_nodes(size_t  nodeid, std::set<core::BaseNode::SPtr> & nodes) {
-    //     std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(nodeid);
-
-    //     for (auto it = model_grouped_nodes.cbegin();it != model_grouped_nodes.cend();it++) {
-    //         nodes.insert((*it));
-
-    //         if (std::dynamic_pointer_cast<core::GroupNode>(*it)) {
-    //             get_internal_nodes((*it)->getId(), nodes);
-    //         }
-    //     }
-    // }
-
-
-    void drawRootPins(NodeView * fw,double sz_x) {
-        sofaplugin::SofaRoot::SPtr sofa_root = m_node.lock();
-        if (!sofa_root) return;
-
-        double left_pos = sz_x - 10;
-
-        ImVec2 posc = ImGui::GetCursorPos();
-        Vec2d cursor_position = Vec2d(posc.x,posc.y);
-
+    void drawRootPins(NodeView * fw,sofaplugin::SofaRoot::SPtr sofa_root,double sz_x) {
         float sz_in = 0;
         float sz_out = 0;
-        float sz_inout = 0;
+        float sz_inout = m_header_size[0];
 
         ImGui::GetWindowDrawList()->AddRectFilled(
             ImGui::GetCursorScreenPos(),
@@ -425,56 +396,37 @@ public:
 
         ImGui::Spacing();
 
-        double pos_y = ImGui::GetCursorPosY();
-        if (fw->show_signals()) {
-            // bool has_signal = false;
-
-            for (auto it = sofa_root->getInputSignals().cbegin(); it != sofa_root->getInputSignals().cend(); it++) {
-                core::BaseSignalIn::SPtr link = *it;
-                if (! is_hidden(link.get())) continue;
-
-                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link);
-                float calc = data_link->draw(fw, left_pos);
-                sz_in = std::max(sz_in, calc);
-                // has_signal = true;
-            }
-
-            double pos_y_signal = ImGui::GetCursorPosY();
-            ImGui::SetCursorPos(ImVec2(cursor_position[0],pos_y));
-
-            for (auto it=sofa_root->getOutputSignals().cbegin();it!=sofa_root->getOutputSignals().cend();it++) {
-                core::BaseSignalOut::SPtr link = *it;
-                if (! is_hidden(link.get())) continue;
-
-                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
-                float calc = data_link->draw(fw,left_pos);
-                sz_out = std::max(sz_out,calc);
-                // has_signal = true;
-            }
-
-            double y_signal_out = ImGui::GetCursorPosY();
-            ImGui::SetCursorPos(ImVec2(cursor_position[0],std::max(pos_y_signal,y_signal_out)));
-
-        }
-
+        ///INOUT
         if (fw->show_data_links()) {
             for (auto it=sofa_root->getInOutputLinks().cbegin();it!=sofa_root->getInOutputLinks().cend();it++) {
                 core::BaseDataLinkInOut::SPtr link = *it;
                 if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
-                float calc = data_link->draw(fw,left_pos);
+                float calc = data_link->draw(fw,sz_x);
                 sz_inout = std::max(sz_inout,calc);
             }
+        }
 
-            double pos_y_inout = ImGui::GetCursorPosY();
+        double pos_y_inout = ImGui::GetCursorPosY();
 
+        ///INPUT
+        if (fw->show_signals()) {
+            for (auto it = sofa_root->getInputSignals().cbegin(); it != sofa_root->getInputSignals().cend(); it++) {
+                core::BaseSignalIn::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
+
+                float sz = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link)->draw(fw, sz_x);
+                sz_in = std::max(sz_in,sz);
+            }
+        }
+        if (fw->show_data_links()) {
             for (auto it = sofa_root->getDataListInputs().cbegin(); it != sofa_root->getDataListInputs().cend(); it++) {
                 core::BaseDataListInput::SPtr link = *it;
                 if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link);
-                float calc = data_link->draw(fw, left_pos);
+                float calc = data_link->draw(fw, sz_x);
                 sz_in = std::max(sz_in, calc);
             }
 
@@ -483,19 +435,29 @@ public:
                 if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
-                float calc = data_link->draw(fw,left_pos);
+                float calc = data_link->draw(fw,sz_x);
                 sz_in = std::max(sz_in,calc);
             }
+        }
 
-            double height_in = ImGui::GetCursorPosY();
-            ImGui::SetCursorPos(ImVec2(cursor_position[0],pos_y_inout));
+        ///OUTPUT
+        ImGui::SetCursorPosY(pos_y_inout);
+        if (fw->show_signals()) {
+            for (auto it=sofa_root->getOutputSignals().cbegin();it!=sofa_root->getOutputSignals().cend();it++) {
+                core::BaseSignalOut::SPtr link = *it;
+                if (! is_hidden(link.get())) continue;
 
+                float sz = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link)->draw(fw,sz_x);
+                sz_out = std::max(sz_out,sz);
+            }
+        }
+        if (fw->show_data_links()) {
             for (auto it=sofa_root->getDataOuts().cbegin();it!=sofa_root->getDataOuts().cend();it++) {
                 core::BaseDataOut::SPtr link = *it;
                 if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
-                float calc = data_link->draw(fw,left_pos);
+                float calc = data_link->draw(fw,sz_x);
                 sz_out = std::max(sz_out,calc);
             }
 
@@ -504,58 +466,52 @@ public:
                 if (! is_hidden(link.get())) continue;
 
                 NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
-                float calc = data_link->draw(fw,left_pos);
+                float calc = data_link->draw(fw,sz_x);
                 sz_out = std::max(sz_out,calc);
             }
-
-            double height_out = ImGui::GetCursorPosY();
-            ImGui::SetCursorPos(ImVec2(cursor_position[0],std::max(height_in,height_out)));
         }
 
-        m_header_size[1] = m_cursor_position[1] - ImGui::GetCursorPosY();
+        m_header_size[0] = std::max(sz_in+sz_out,sz_inout);
     }
 
     void drawExternalPins(NodeView * fw) {
-//        auto size = ed::GetNodeSize(getId());
-
-        //            if (has_signal) {
         ImGui::GetWindowDrawList()->AddRectFilled(
             ImGui::GetCursorScreenPos(),
             ImGui::GetCursorScreenPos() + ImVec2(m_minimum_size[0], 0),
             ImColor(100, 100, 100), ImGui::GetTextLineHeight() * 0.1f);
 
         ImGui::Spacing();
-        //            }
 
         std::vector<GuiPinData *> in;
         std::vector<GuiPinData *> out;
         getPins(fw,in,out);
 
-        double sz_in=0;
-        double sz_out=0;
+        double sz_x_in=0;
+        double sz_x_out=0;
         auto p = ImGui::GetCursorPos();
         for (unsigned i=0;i<in.size();i++) {
             double name_size = ImGui::CalcTextSize(in[i]->getOwner()->getName()).x;
-            sz_in = std::max(sz_in,name_size);
+            sz_x_in = std::max(sz_x_in,name_size);
 
             in[i]->draw(fw,true);
             ImGui::SameLine();
             ImGui::Text("%s",in[i]->getOwner()->getName());
         }
+        float sz_y = ImGui::GetCursorPosY() - p.y;
 
         ImGui::SetCursorPosY(p.y);
         for (unsigned i=0;i<out.size();i++) {
             double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName()).x;
-            sz_out = std::max(sz_out,name_size);
+            sz_x_out = std::max(sz_x_out,name_size);
 
-            ImGui::SetCursorPosX(p.x+m_minimum_size[0]-name_size-40);
+            ImGui::SetCursorPosX(p.x+m_minimum_size[0]-name_size-30);
             ImGui::Text("%s",out[i]->getOwner()->getName());
             ImGui::SameLine();
             out[i]->draw(fw,true);
         }
+        sz_y = std::max(sz_y,ImGui::GetCursorPosY() - p.y);
 
-        m_header_size[0] = std::max(m_header_size[0],sz_in+100+sz_out);
-        m_header_size[1] += m_cursor_position[1] - ImGui::GetCursorPosY();
+        m_header_size[0] = std::max(m_header_size[0],sz_x_in+sz_x_out+10);
     }
 
     void getPins(NodeView * fw,std::vector<GuiPinData *> & in,std::vector<GuiPinData *> & out) {
@@ -652,19 +608,7 @@ public:
         double name_size = ImGui::CalcTextSize(node->getName()).x;
         double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
-
-        ImGui::SetCursorPos(ImVec2(m_cursor_position[0],
-                                   m_cursor_position[1]));
-
-        //    ImGui::PushItemWidth(ImGui::CalcTextSize(node->getName().c_str()).x);
-        //    if (ImGui::TreeNodeEx(node->getName().c_str())) {
-        //        expand();
-        //        ImGui::TreePop();
-        //    } else {
-        //        group();
-        //    }
-        //    ImGui::PopItemWidth();
-
+        const ImVec2 & p = ImGui::GetCursorPos();
         ImGui::PushID(&p_expanded);
         if (isExpanded()) {
             if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Down)) group();
@@ -672,27 +616,18 @@ public:
             if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Right)) expand();
         }
         ImGui::PopID();
-
         ImGui::SameLine();
 
+        ImGui::SetCursorPosX(p.x + (m_minimum_size[0] - name_size) * 0.5);
         ImGui::TextUnformatted(node->getName());
 
-        ImGui::SetCursorPos(ImVec2(m_cursor_position[0],
-                                   m_cursor_position[1]+15));
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (m_minimum_size[0] - class_template_size) * 0.5);
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
+        ImGui::SetCursorPosX(p.x + (m_minimum_size[0] - class_template_size) * 0.5);
         ImGui::TextUnformatted(taskType.c_str());
+        ImGui::PopStyleColor();
 
-
-        // if (!isExpanded()) {
-        // ImGui::Spacing();
-        // ImGui::GetWindowDrawList()->AddRectFilled(
-        //     ImGui::GetCursorScreenPos(),
-        //     ImGui::GetCursorScreenPos() + ImVec2(m_minimum_size[0]-10, 0),
-        //     ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
-        // // }
-
-        float sx = std::max(name_size,class_template_size);
-        m_header_size = Vec2d(sx,ImGui::GetCursorPosY() - m_cursor_position[1]);
+        m_header_size = Vec2d(std::max(name_size,class_template_size),
+                              ImGui::GetCursorPosY() - p.y);
     }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
@@ -703,17 +638,11 @@ public:
     SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) {
         auto sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
         return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
-
-//        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
-//        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
     }
 
 private:
     sofaplugin::SofaRoot::WPtr m_node;
     ed::NodeId m_ID;
-    // std::map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<SofaObjectRefGui> > m_sofa_object;
-    // std::map<sofa::simulation::Node *,std::shared_ptr<SofaNodeRefGui> > m_sofa_nodes;
-
 protected:
 
     SofaRootNodeGui(sofaplugin::SofaRoot::WPtr node)
