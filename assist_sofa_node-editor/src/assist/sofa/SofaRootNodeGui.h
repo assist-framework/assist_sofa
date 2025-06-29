@@ -232,9 +232,9 @@ public:
 
         translate(fw->getContextId(), Vec2d(pos.x,pos.y) - prev_pos);
 
-        ImGuiIO& io = ImGui::GetIO();
-        if (io.MouseReleased[ImGuiMouseButton_Left]) fw->do_group_or_ungroup(getId());
-        else fw->try_group_or_ungroup(getId());
+        // ImGuiIO& io = ImGui::GetIO();
+        // if (io.MouseReleased[ImGuiMouseButton_Left]) fw->do_group_or_ungroup(getId());
+        // else fw->try_group_or_ungroup(getId());
     }
 
     void drawTreeMenu(NodeView * /*fw*/) override {
