@@ -122,7 +122,6 @@ public:
 //                    std::cout << "IS DIRECTORY " << path+"/" << std::endl;
 //                    sofa::helper::system::SetDirectory p(path+"/");
 //                    sofa::helper::system::DataRepository.addLastPath(path+"/");
-//                    std::cout << "POPO : " << sofa::helper::system::SetDirectory::GetCurrentDir() << std::endl;
 //                } else {
 //                    auto parent = assist::core::helper::FileRepository::getParentDirectory(path);
 //                    std::cout << "IS FILE PARENT " << path+"/" << std::endl;
