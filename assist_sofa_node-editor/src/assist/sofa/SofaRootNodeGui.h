@@ -510,7 +510,7 @@ public:
             double name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName()).x;
             sz_x_out = std::max(sz_x_out,name_size);
 
-            ImGui::SetCursorPosX(p.x+m_header_size[0]-name_size-30);
+            ImGui::SetCursorPosX(p.x+node_param.size[0]-name_size-30);
             ImGui::Text("%s",out[i]->getOwner()->getName());
             ImGui::SameLine();
             out[i]->draw(fw,true);
