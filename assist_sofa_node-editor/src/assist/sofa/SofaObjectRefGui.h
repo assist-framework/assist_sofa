@@ -47,9 +47,6 @@ public:
             if (sz != 0) m_show_sofa.insert(c.get());
         }
 
-        sz_in = 0;
-        sz_out = 0;
-        sz_inout = 0;
         m_has_pin = false;
     }
 
@@ -116,21 +113,7 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    Vec2d getSize() {
-        auto sz = ed::GetNodeSize(getId());
-        std::string taskType = m_node->getClassName();
-
-        auto name_size = ImGui::CalcTextSize(m_node->getName());
-        auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
-
-        float sz_x = std::max(name_size.x,class_template_size.x+15);
-        sz_x = std::max(sz_x,sz_in + sz_out + 10);
-        sz_x = std::max(sz_x,sz_inout);
-
-        return Vec2d(sz_x,sz.y);
-    }
-
-    void drawHeader(NodeView * /*fw*/,double sz_x) {
+    float drawHeader(NodeView * /*fw*/,double sz_x) {
         std::string taskType = m_node->getClassName();
 
         double name_size = ImGui::CalcTextSize(m_node->getName()).x;
@@ -146,12 +129,14 @@ public:
         ImGui::SetCursorPosX(posc[0] + sz_x * 0.5 - class_template_size * 0.5);
         ImGui::TextUnformatted(taskType.c_str());
         ImGui::PopStyleColor();
+
+        return std::max(name_size,class_template_size);
     }
 
-    void drawPins(NodeView * fw,double sz_x) {
-        sz_in = 0;
-        sz_out = 0;
-        sz_inout = 0;
+    float drawPins(NodeView * fw,double sz_x) {
+        float sz_in = 0;
+        float sz_out = 0;
+        float sz_inout = 0;
 
         if (m_has_pin) {
             ImGui::Spacing();
@@ -257,6 +242,8 @@ public:
                 m_has_pin = true;
             }
         }
+
+        return std::max(sz_inout,sz_in + sz_out + 10);
     }
 
     void update_links() {
@@ -466,26 +453,42 @@ public:
         return fw->get_task_color();
     }
 
-    void draw(NodeView * fw, double x, double y,double sz_x) {
-        // ContextParam & node_param = m_params[fw->getContextId()];
+    //    Vec2d getSize() {
+    //        auto sz = ed::GetNodeSize(getId());
+    //        std::string taskType = m_node->getClassName();
 
-        //    auto alpha = fw->p_alpha.getValue();
+    //        auto name_size = ImGui::CalcTextSize(m_node->getName());
+    //        auto class_template_size = ImGui::CalcTextSize(taskType.c_str());
+
+    //        float sz_x = std::max(name_size.x,class_template_size.x+15);
+    //        sz_x = std::max(sz_x,sz_in + sz_out + 10);
+    //        sz_x = std::max(sz_x,sz_inout);
+
+    //        return Vec2d(sz_x,sz.y);
+    //    }
+
+    Vec2d draw_in_sofa(NodeView * fw, double x, double y, double sz_x) {
         Vec4f c = getColor(fw);
 
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, c[3]);
 
         ed::BeginNode(m_ID);
-
         ed::SetNodePosition(getId(), ImVec2(x,y));
-        drawHeader(fw,sz_x);
-        drawPins(fw,sz_x-10);
+        ed::SetNodeZPosition(getId(),0);
+
+        float header_sz = drawHeader(fw,sz_x);
+        float pin_sz = drawPins(fw,sz_x-10);
+
         ImGui::Dummy(ImVec2(sz_x-10,0));
 
         ed::EndNode();
 
         ImGui::PopStyleVar();
         ed::PopStyleColor();
+
+        return Vec2d(std::max(header_sz,pin_sz),
+                     ed::GetNodeSize(getId()).y);
     }
 
     void export_pin(core::BaseConnectable* c) { m_hidden_assist.erase(c); }
@@ -501,9 +504,6 @@ private:
     sofaplugin::BaseAssistSofaObject::SPtr m_node;
     std::set<core::BaseConnectable*> m_hidden_assist;
     std::set<sofaplugin::SofaParamsWrapper*> m_show_sofa;
-    float sz_in;
-    float sz_out;
-    float sz_inout;
     bool m_has_pin;
 };
 
