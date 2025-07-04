@@ -20,6 +20,7 @@ public:
     SofaObjectRefGui(sofaplugin::BaseAssistSofaObject::SPtr node)
     : m_ID(this)
     , m_node(node)
+    , m_external_pins(node->getSofa()->getPathName().c_str())
     {
         if (core::TaskContainer * t = dynamic_cast<core::TaskContainer*>(m_node.get())) {
             hide_pin(&t->signal_connection);
@@ -298,17 +299,30 @@ public:
         }
     }
 
-    void getPins(NodeView * fw,std::vector<GuiPinData *> & in,std::vector<GuiPinData *> & out) {
+    float drawExternalPins(NodeView * fw, double sz_x) {
+        buildExternalPins();
+        if (m_external_pins.empty()) return 0.0;
+
+        ImGui::GetWindowDrawList()->AddRectFilled(
+                ImGui::GetCursorScreenPos(),
+                ImGui::GetCursorScreenPos() + ImVec2(sz_x, 0),
+                ImColor(250, 250, 250), ImGui::GetTextLineHeight() * 0.25f);
+
+        return m_external_pins.draw(fw,sz_x);
+    }
+
+    void buildExternalPins() {
+        m_external_pins.setName(m_node->getPathName().c_str());
+
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::toAssist(*it);
             if( wrapper==NULL) continue;
             if (! m_show_sofa.contains(wrapper.get())) continue;
 
             NodePinGui::SPtr data_link = wrapper->internalData().get_or_create<NodePinGui,SofaWrapperGui>(wrapper);
-            if (data_link) {
-                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
-                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
-            }
+            if (! data_link) continue;
+            if (data_link->getInputLinks().size()) m_external_pins.addPinInput(data_link.get());
+            if (data_link->getOutputLinks().size()) m_external_pins.addPinOut(data_link.get());
         }
 
         for (auto it = m_node->getInputSignals().cbegin(); it != m_node->getInputSignals().cend(); it++) {
@@ -316,10 +330,9 @@ public:
             if (! is_hidden(link.get())) continue;
 
             NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link);
-            if (data_link) {
-                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
-                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
-            }
+            if (! data_link) continue;
+            if (data_link->getInputLinks().size()) m_external_pins.addPinInput(data_link.get());
+            if (data_link->getOutputLinks().size()) m_external_pins.addPinOut(data_link.get());
         }
 
         for (auto it=m_node->getOutputSignals().cbegin();it!=m_node->getOutputSignals().cend();it++) {
@@ -327,10 +340,9 @@ public:
             if (! is_hidden(link.get())) continue;
 
             NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
-            if (data_link) {
-                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
-                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
-            }
+            if (! data_link) continue;
+            if (data_link->getInputLinks().size()) m_external_pins.addPinInput(data_link.get());
+            if (data_link->getOutputLinks().size()) m_external_pins.addPinOut(data_link.get());
         }
 
         for (auto it=m_node->getInOutputLinks().cbegin();it!=m_node->getInOutputLinks().cend();it++) {
@@ -338,10 +350,9 @@ public:
             if (! is_hidden(link.get())) continue;
 
             NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
-            if (data_link) {
-                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
-                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
-            }
+            if (! data_link) continue;
+            if (data_link->getInputLinks().size()) m_external_pins.addPinInput(data_link.get());
+            if (data_link->getOutputLinks().size()) m_external_pins.addPinOut(data_link.get());
         }
 
         for (auto it = m_node->getDataListInputs().cbegin(); it != m_node->getDataListInputs().cend(); it++) {
@@ -349,10 +360,9 @@ public:
             if (! is_hidden(link.get())) continue;
 
             NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link);
-            if (data_link) {
-                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
-                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
-            }
+            if (! data_link) continue;
+            if (data_link->getInputLinks().size()) m_external_pins.addPinInput(data_link.get());
+            if (data_link->getOutputLinks().size()) m_external_pins.addPinOut(data_link.get());
         }
 
         for (auto it=m_node->getInputLinks().cbegin();it!=m_node->getInputLinks().cend();it++) {
@@ -360,10 +370,9 @@ public:
             if (! is_hidden(link.get())) continue;
 
             NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
-            if (data_link) {
-                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
-                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
-            }
+            if (! data_link) continue;
+            if (data_link->getInputLinks().size()) m_external_pins.addPinInput(data_link.get());
+            if (data_link->getOutputLinks().size()) m_external_pins.addPinOut(data_link.get());
         }
 
         for (auto it=m_node->getDataOuts().cbegin();it!=m_node->getDataOuts().cend();it++) {
@@ -371,10 +380,9 @@ public:
             if (! is_hidden(link.get())) continue;
 
             NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
-            if (data_link) {
-                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
-                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
-            }
+            if (! data_link) continue;
+            if (data_link->getInputLinks().size()) m_external_pins.addPinInput(data_link.get());
+            if (data_link->getOutputLinks().size()) m_external_pins.addPinOut(data_link.get());
         }
 
         for (auto it=m_node->getOutputLinks().cbegin();it!=m_node->getOutputLinks().cend();it++) {
@@ -382,10 +390,9 @@ public:
             if (! is_hidden(link.get())) continue;
 
             NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
-            if (data_link) {
-                if (fw->isConnected(data_link->getPinDataIn())) in.push_back(data_link->getPinDataIn());
-                if (fw->isConnected(data_link->getPinDataOut())) out.push_back(data_link->getPinDataOut());
-            }
+            if (! data_link) continue;
+            if (data_link->getInputLinks().size()) m_external_pins.addPinInput(data_link.get());
+            if (data_link->getOutputLinks().size()) m_external_pins.addPinOut(data_link.get());
         }
     }
 
@@ -499,12 +506,16 @@ public:
 
     sofaplugin::BaseAssistSofaObject::SPtr getNode() { return m_node; }
 
+    const GroupNodePinGui & getExternalPins() { return m_external_pins; }
+
 private:
     ed::NodeId m_ID;
     sofaplugin::BaseAssistSofaObject::SPtr m_node;
     std::set<core::BaseConnectable*> m_hidden_assist;
     std::set<sofaplugin::SofaParamsWrapper*> m_show_sofa;
     bool m_has_pin;
+
+    GroupNodePinGui m_external_pins;
 };
 
 
