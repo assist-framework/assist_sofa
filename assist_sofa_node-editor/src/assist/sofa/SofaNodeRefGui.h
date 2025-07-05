@@ -16,23 +16,32 @@ public:
     typedef std::shared_ptr<SofaNodeRefGui> SPtr;
     typedef std::weak_ptr<SofaNodeRefGui> WPtr;
 
-    Params<bool> d_expanded;
+    Params<bool> p_expanded;
+    Params<bool> p_detached;
+    Params<Vec2d> p_pos_detached;
+    Params<double> p_size_detached;
 
     SofaNodeRefGui(sofaplugin::AssistNode::SPtr node)
-    : d_expanded(initParams(&d_expanded,false, "expand","Expand node gui"))
+    : p_expanded(initParams(&p_expanded,false, "expand","Expand node gui"))
+    , p_detached(initParams(&p_detached,false,"detached","attache or detach to sofa root"))
+    , p_pos_detached(initParams(&p_pos_detached,Vec2d(0,0),"pos","Position in detached mode"))
+    , p_size_detached(initParams(&p_size_detached,0.0,"size","Size in detached mode"))
     , m_ID(this)
     , m_node(node)
     {}
 
     virtual ~SofaNodeRefGui() { }
 
-    void drawHeader(NodeView * /*fw*/,double sz_x) {
+    float drawHeader(NodeView * /*fw*/,double sz_x) {
         std::string taskType = m_node->getClassName();
-        double name_size = ImGui::CalcTextSize(m_node->getName().c_str()).x;
+
+        std::string name = p_detached.getValue() ? m_node->getSofaObject()->getPathName() : m_node->getName();
+
+        double name_size = ImGui::CalcTextSize(name.c_str()).x;
         double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
         double posx = ImGui::GetCursorPosX();
-        ImGui::PushID(&d_expanded.getValue());
+        ImGui::PushID(&p_expanded.getValue());
         if (isExpanded()) {
             if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Down)) group();
         } else {
@@ -44,48 +53,35 @@ public:
 
         // double size_x = std::max(name_size,class_template_size);
         ImGui::SetCursorPosX(posx + (sz_x - name_size) * 0.5);
-        ImGui::TextUnformatted(m_node->getName().c_str());
+        ImGui::TextUnformatted(name.c_str());
 
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
         ImGui::SetCursorPosX(posx + (sz_x - class_template_size) * 0.5);
         ImGui::TextUnformatted(taskType.c_str());
         ImGui::PopStyleColor();
+
+        return std::max(name_size,class_template_size)+15;
     }
 
-    void drawPins(NodeView * fw, double sz_x) {
-        std::vector<GuiPinData *> in;
-        std::vector<GuiPinData *> out;
-        getPins(fw,in,out);
-
-        if (in.empty() && out.empty()) return;
-
-        ImGui::GetWindowDrawList()->AddRectFilled(
-            ImGui::GetCursorScreenPos(),
-            ImGui::GetCursorScreenPos() + ImVec2(sz_x-10, 0),
-            ImColor(100, 100, 100), ImGui::GetTextLineHeight() * 0.1f);
-
-        float sz_in=0;
-        float sz_out=0;
-        auto p = ImGui::GetCursorPos();
-        for (unsigned i=0;i<in.size();i++) {
-            float pin_x = p.x;
-
-            ImGui::SetCursorPosX(pin_x);
-            in[i]->draw(fw,0);ImGui::SameLine();ImGui::Text("%s",in[i]->getOwner()->getName());
-
-            sz_in = std::max(sz_in,ImGui::GetCursorPosX()-pin_x);
+    float drawExternalPins(NodeView * fw, double sz_x) {
+        float childs_width = 0.0;
+        auto &obj = m_node->object;
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            if (obj[i]->getClassName()=="RequiredPlugin") continue;
+            auto object = getGuiObject(obj[i].get());
+            childs_width = std::max(childs_width,object->drawExternalPins(fw,sz_x));
         }
 
-        ImGui::SetCursorPosY(p.y);
-        for (unsigned i=0;i<out.size();i++) {
-            float name_size = ImGui::CalcTextSize(out[i]->getOwner()->getName()).x;
-            float pin_x = p.x+sz_x-name_size-40;
-
-            ImGui::SetCursorPosX(pin_x);
-            ImGui::Text("%s",out[i]->getOwner()->getName());ImGui::SameLine();out[i]->draw(fw,0);
-
-            sz_out = std::max(sz_out,ImGui::GetCursorPosX()-pin_x);
+        auto &child = m_node->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+            auto node = getGuiNode(child[i].get());
+            if (node->p_detached.getValue()) continue;
+            childs_width = std::max(childs_width,node->drawExternalPins(fw,sz_x));
         }
+
+        return childs_width;
     }
 
     void update_links() {
@@ -104,25 +100,6 @@ public:
 
             auto node = getGuiNode(child[i].get());
             node->update_links();
-        }
-    }
-
-    void getPins(NodeView * fw,std::vector<GuiPinData *> & in,std::vector<GuiPinData *> & out) {
-        auto &obj = m_node->object;
-        auto &child = m_node->child;
-
-        for (unsigned i=0;i<obj.size();i++) {
-            if (obj[i] == NULL) continue;
-            if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getGuiObject(obj[i].get());
-            object->getPins(fw,in,out);
-        }
-
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-
-            auto node = getGuiNode(child[i].get());
-            node->getPins(fw,in,out);
         }
     }
 
@@ -145,50 +122,104 @@ public:
         }
     }
 
-    Vec2d getSize() {
-        auto sz = ed::GetNodeSize(getId());
+    void draw_detached(NodeView * fw) {
+        if (p_detached.getValue()) {
+            double x = p_pos_detached.getValue()[0];
+            double y = p_pos_detached.getValue()[1];
+            double sz_x = p_size_detached.getValue();
 
-        auto name_size = ImGui::CalcTextSize(m_node->getName().c_str());
-        double sz_x = name_size.x-20;
-        double sz_y = sz[1];
+            Vec4f c(0.9,0.2,0.0,0.7);// = fw->getColor(getId());
+            ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
+            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
 
-        if (isExpanded()) {
-            auto &obj = m_node->object;
-            for (unsigned i=0;i<obj.size();i++) {
-                if (obj[i] == NULL) continue;
-                if (obj[i]->getClassName()=="RequiredPlugin") continue;
+            ed::BeginNode(m_ID);
+            ed::SetNodePosition(getId(), ImVec2(x,y));
+            ed::SetNodeZPosition(getId(),0);
 
-                auto object = getGuiObject(obj[i].get());
-                auto sz = object->getSize();
-                sz_x = std::max(sz[0]+16,sz_x);
-                sz_y += sz[1];
+            double h_sz = drawHeader(fw,sz_x);
+
+            if (!isExpanded()) {
+                double p_sz = drawExternalPins(fw,sz_x);
+                h_sz = std::max(h_sz,p_sz);
             }
-            auto &child = m_node->child;
-            for (unsigned i=0;i<child.size();i++) {
-                if (child[i] == NULL) continue;
 
-                auto node = getGuiNode(child[i].get());
-                auto sz = node->getSize();
-                sz_x = std::max(sz[0]+16,sz_x);
-                sz_y += sz[1];
+            ImGui::Dummy(ImVec2(sz_x-10,0));
+            ed::EndNode();
+
+            ImGui::PopStyleVar();
+            ed::PopStyleColor();
+
+            float node_sz_y = ed::GetNodeSize(getId()).y;
+            float py = y + node_sz_y;
+
+            if (isExpanded()) {
+                auto &obj = m_node->object;
+                auto &child = m_node->child;
+
+                for (unsigned i=0;i<obj.size();i++) {
+                    if (obj[i] == NULL) continue;
+                    if (obj[i]->getClassName()=="RequiredPlugin") continue;
+                    auto object = getGuiObject(obj[i].get());
+
+                    auto child_sz = object->draw_in_sofa(fw,x,py,sz_x);
+
+                    h_sz = std::max(h_sz,child_sz[0]+15);
+                    py += child_sz[1] + 2;
+                }
+
+                for (unsigned i=0;i<child.size();i++) {
+                    if (child[i] == NULL) continue;
+
+                    auto node = getGuiNode(child[i].get());
+                    if (node->p_detached.getValue()) continue;
+
+                    auto child_sz = node->draw_in_sofa(fw,x,py,sz_x);
+
+                    h_sz = std::max(h_sz,child_sz[0]+15);
+                    py += child_sz[1] + 2;
+                }
+
+                ImVec2 pos0(x,y+node_sz_y);
+                ImVec2 pos_end(x+sz_x+5,py+5);
+
+                auto drawList  = ImGui::GetWindowDrawList();
+                 auto& editorStyle = ed::GetStyle();
+                // drawList->AddRectFilled(pos0,pos_end,ImColor(20, 20, 20, 80),editorStyle.NodeRounding,0);
+                // drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,5);
+    //            drawList->AddLine(pos0,pos_end,ImColor(200, 200, 200, 255),5.0);
+                drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,5);
             }
+
+            p_size_detached.setValue(h_sz);
         }
 
-        return Vec2d(sz_x,sz_y);
+        auto &child = m_node->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+            auto node = getGuiNode(child[i].get());
+
+            node->draw_detached(fw);
+        }
     }
 
-    void draw(NodeView * fw, double x, double y,double sz_x) {
+    Vec2d draw_in_sofa(NodeView * fw, double x,double y,double sz_x) {
+        if (p_detached.getValue()) return Vec2d(0,0);
+        p_pos_detached.setValue(Vec2d(x+sz_x,y));
+
         Vec4f c(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
 
         ed::BeginNode(m_ID);
         ed::SetNodePosition(getId(), ImVec2(x,y));
+        ed::SetNodeZPosition(getId(),0);
 
-        drawHeader(fw,sz_x);
+        double h_sz = drawHeader(fw,sz_x);
 
-        if (!isExpanded())
-            drawPins(fw,sz_x);
+        if (!isExpanded()) {
+            double p_sz = drawExternalPins(fw,sz_x);
+            h_sz = std::max(h_sz,p_sz);
+        }
 
         ImGui::Dummy(ImVec2(sz_x-10,0));
         ed::EndNode();
@@ -196,36 +227,38 @@ public:
         ImGui::PopStyleVar();
         ed::PopStyleColor();
 
-        ImVec2 posHeader = ImVec2(x,y+ed::GetNodeSize(getId()).y);
+        float node_sz_y = ed::GetNodeSize(getId()).y;
+        float py = y + node_sz_y;
 
         if (isExpanded()) {
             auto &obj = m_node->object;
             auto &child = m_node->child;
 
-            double pos_y=0;
             for (unsigned i=0;i<obj.size();i++) {
                 if (obj[i] == NULL) continue;
                 if (obj[i]->getClassName()=="RequiredPlugin") continue;
                 auto object = getGuiObject(obj[i].get());
-                auto sz = object->getSize();
-                object->draw(fw,x+15,posHeader[1]+pos_y,sz_x-15);
-                ed::SetNodeZPosition(object->getId(),0);
-                pos_y += sz[1];
+
+                auto child_sz = object->draw_in_sofa(fw,x+15,py,sz_x-15);
+
+                h_sz = std::max(h_sz,child_sz[0]+35);
+                py += child_sz[1] + 2;
             }
 
             for (unsigned i=0;i<child.size();i++) {
                 if (child[i] == NULL) continue;
 
                 auto node = getGuiNode(child[i].get());
-                auto sz = node->getSize();
-                node->draw(fw,x+15,posHeader[1]+pos_y,sz_x-15);
-                ed::SetNodeZPosition(node->getId(),0);
-                pos_y += sz[1];
+                if (node->p_detached.getValue()) continue;
+
+                auto child_sz = node->draw_in_sofa(fw,x+15,py,sz_x-15);
+
+                h_sz = std::max(h_sz,child_sz[0]+15);
+                py += child_sz[1] + 2;
             }
 
-            ImVec2 pos0(x+10,posHeader[1]);
-            // // ImVec2 pos = ImGui::GetCursorPos();
-            ImVec2 pos_end(pos0[0],pos0[1]+pos_y-5);
+            ImVec2 pos0(x+10,y+node_sz_y);
+            ImVec2 pos_end(x+10,py-5);
 
             auto drawList  = ImGui::GetWindowDrawList();
             // auto& editorStyle = ed::GetStyle();
@@ -233,13 +266,34 @@ public:
             // drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,5);
             drawList->AddLine(pos0,pos_end,ImColor(200, 200, 200, 255),5.0);
         }
+
+        return Vec2d(h_sz,py-y);
     }
 
-    void dragAction(NodeView * /*fw*/) override {}
+    void dragAction(NodeView * /*fw*/) override {
+        auto p = ed::GetNodePosition(getId());
+        p_pos_detached.setValue(Vec2d(p.x,p.y));
+    }
 
     void resizeAction(NodeView * /*fw*/) override {}
 
-    void menuAction(NodeView * /*fw*/) override {}
+    void menuAction(NodeView * /*fw*/) override {
+        if (ImGui::BeginPopup("Node Menu")) {
+            if (p_detached.getValue()) {
+                if (ImGui::Button("Attach")) {
+                    p_detached.setValue(false);
+                    ImGui::CloseCurrentPopup();
+                }
+            } else {
+                if (ImGui::Button("Detach")) {
+                    p_detached.setValue(true);
+                    ImGui::CloseCurrentPopup();
+                }
+            }
+
+            ImGui::EndPopup();
+        }
+    }
 
     void doubleClickAction(NodeView * /*fw*/) override {}
 
@@ -253,11 +307,11 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    bool isExpanded() const { return d_expanded.getValue(); }
+    bool isExpanded() const { return p_expanded.getValue(); }
 
-    void group() { d_expanded.setValue(false); }
+    void group() { p_expanded.setValue(false); }
 
-    void expand() { d_expanded.setValue(true); }
+    void expand() { p_expanded.setValue(true); }
 
     sofaplugin::AssistNode::SPtr getNode() { return m_node; }
 
@@ -277,8 +331,6 @@ public:
 private:
     ed::NodeId m_ID;
     sofaplugin::AssistNode::SPtr m_node;
-
-
 };
 
 
