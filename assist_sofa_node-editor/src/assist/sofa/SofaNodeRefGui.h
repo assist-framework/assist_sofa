@@ -8,7 +8,7 @@
 
 namespace assist::visual {
 
-class SofaNodeRefGui : public NodeActionGui, public core::InternalData {
+class SofaNodeRefGui : public BaseNodeGui {
     friend class NodeGuiFactory;
 
 public:
@@ -32,13 +32,10 @@ public:
 
     virtual ~SofaNodeRefGui() { }
 
-    float drawHeader(NodeView * /*fw*/,double sz_x) {
-        std::string taskType = m_node->getClassName();
-
-        std::string name = p_detached.getValue() ? m_node->getSofaObject()->getPathName() : m_node->getName();
+    float drawHeader(float size) override {
+        std::string name = p_detached.getValue() ? m_node->getSofaObject()->getPathName() : getName();
 
         double name_size = ImGui::CalcTextSize(name.c_str()).x;
-        double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
         double posx = ImGui::GetCursorPosX();
         ImGui::PushID(&p_expanded.getValue());
@@ -52,25 +49,31 @@ public:
 
 
         // double size_x = std::max(name_size,class_template_size);
-        ImGui::SetCursorPosX(posx + (sz_x - name_size) * 0.5);
+        ImGui::SetCursorPosX(posx + (size - name_size) * 0.5);
         ImGui::TextUnformatted(name.c_str());
 
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
-        ImGui::SetCursorPosX(posx + (sz_x - class_template_size) * 0.5);
-        ImGui::TextUnformatted(taskType.c_str());
-        ImGui::PopStyleColor();
-
-        return std::max(name_size,class_template_size)+15;
+        return name_size+15;
     }
 
-    float drawExternalPins(NodeView * fw, double sz_x) {
+    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {}
+
+    const char * getName() override {
+        return m_node->getName().c_str();
+    }
+
+    void deleteNode() override {}
+    core::BaseNode::SPtr duplicate(NodeView * fw) override {}
+    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) override {}
+    void renderWidget(int tabs_y, NodeView * fw) override {}
+
+    float drawGroupedPins(NodeView * fw, double sz_x) override {
         float childs_width = 0.0;
         auto &obj = m_node->object;
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getGuiObject(obj[i].get());
-            childs_width = std::max(childs_width,object->drawExternalPins(fw,sz_x));
+            childs_width = std::max(childs_width,object->drawGroupedPins(fw,sz_x));
         }
 
         auto &child = m_node->child;
@@ -78,13 +81,13 @@ public:
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
             if (node->p_detached.getValue()) continue;
-            childs_width = std::max(childs_width,node->drawExternalPins(fw,sz_x));
+            childs_width = std::max(childs_width,node->drawGroupedPins(fw,sz_x));
         }
 
         return childs_width;
     }
 
-    void update_links() {
+    void update_links() override {
         auto &obj = m_node->object;
         auto &child = m_node->child;
 
@@ -103,7 +106,7 @@ public:
         }
     }
 
-    void getLinks(std::vector<LinkGui*> & c) {
+    void draw_links(NodeView * c) override {
         auto &obj = m_node->object;
         auto &child = m_node->child;
 
@@ -111,18 +114,18 @@ public:
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getGuiObject(obj[i].get());
-            object->getLinks(c);
+            object->draw_links(c);
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
             auto node = getGuiNode(child[i].get());
-            node->getLinks(c);
+            node->draw_links(c);
         }
     }
 
-    void draw_detached(NodeView * fw) {
+    void draw(NodeView * fw) override {
         if (p_detached.getValue()) {
             double x = p_pos_detached.getValue()[0];
             double y = p_pos_detached.getValue()[1];
@@ -136,10 +139,10 @@ public:
             ed::SetNodePosition(getId(), ImVec2(x,y));
             ed::SetNodeZPosition(getId(),0);
 
-            double h_sz = drawHeader(fw,sz_x);
+            double h_sz = drawHeader(sz_x);
 
             if (!isExpanded()) {
-                double p_sz = drawExternalPins(fw,sz_x);
+                double p_sz = drawGroupedPins(fw,sz_x);
                 h_sz = std::max(h_sz,p_sz);
             }
 
@@ -198,7 +201,7 @@ public:
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
 
-            node->draw_detached(fw);
+            node->draw(fw);
         }
     }
 
@@ -214,10 +217,10 @@ public:
         ed::SetNodePosition(getId(), ImVec2(x,y));
         ed::SetNodeZPosition(getId(),0);
 
-        double h_sz = drawHeader(fw,sz_x);
+        double h_sz = drawHeader(sz_x);
 
         if (!isExpanded()) {
-            double p_sz = drawExternalPins(fw,sz_x);
+            double p_sz = drawGroupedPins(fw,sz_x);
             h_sz = std::max(h_sz,p_sz);
         }
 
@@ -297,7 +300,7 @@ public:
 
     void doubleClickAction(NodeView * /*fw*/) override {}
 
-    void drawTreeMenu(NodeView * fw) override {
+    void drawTreeMenu(NodeView * ) override {
         if (ImGui::TreeNodeEx(m_node->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
             ImGui::TreePop();
         }
