@@ -288,17 +288,16 @@ public:
         ed::SetNodePosition(getId(), ImVec2(node_param.position[0],node_param.position[1]));
 
         auto posc = ImGui::GetCursorPos();
-
         m_header_size[0] = drawHeader(node_param.size[0]);
-        m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
-
-        drawRootPins(fw,node,node_param.size[0]);
+        drawRootPins(fw,node,node_param.size[0]-size_padding_x());
 
         if (! isExpanded()) {
-            drawChildGroupedPins(fw,node_param.size[0]);
+            drawChildGroupedPins(fw,node_param.size[0]-size_padding_x());
         }
 
-        ImGui::Dummy(ImVec2(node_param.size[0],0));
+        m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
+
+        ImGui::Dummy(ImVec2(node_param.size[0]-size_padding_x(),0));
         ed::EndNode();
 
         ImGui::PopStyleVar();
@@ -309,9 +308,11 @@ public:
             float child_sz = show_nodes_in_sofa(node,fw);
             draw_sofa_rectangle(fw,child_sz,ImGui::GetCursorPosY()-py);
 
-            node_param.size[0] = std::max(m_header_size[0],(double) child_sz);
+            node_param.size[0] = std::max(m_header_size[0],(double) child_sz) + size_padding_x();
+            node_param.size[1] = ImGui::GetCursorPosY() - posc.y + size_padding_y();
         } else {
-            node_param.size = m_header_size;
+            node_param.size[0] = m_header_size[0] + size_padding_x();
+            node_param.size[1] = m_header_size[1] + size_padding_y();
         }
 
         show_nodes_detached(node,fw);
@@ -324,13 +325,13 @@ public:
         ImVec2 posHeader = pos;
 
         double w = sz_x + 15;
-        double h = sz_y + 10;
+        double h = sz_y + 5;
         ImVec2 size_resize(w ,h );
 
         auto drawList  = ImGui::GetWindowDrawList();
         auto& editorStyle = ed::GetStyle();
         // drawList->AddRectFilled(posHeader,posHeader + size_resize,ImColor(20, 20, 20, 80),editorStyle.NodeRounding,0);
-        drawList->AddRect(posHeader,posHeader + size_resize,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,5);
+        drawList->AddRect(posHeader,posHeader + size_resize,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,3);
     }
 
     void show_nodes_detached(sofaplugin::SofaRoot::SPtr node,NodeView * fw) {
@@ -339,7 +340,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
-
+            if (node->getGroup()) continue;
             node->draw(fw);
         }
     }
@@ -351,6 +352,8 @@ public:
         float px = node_param.position[0] + 5;
         float py = node_param.position[1] + ed::GetNodeSize(getId()).y + 5;
 
+        auto z_group = ed::GetNodeZPosition(getId());
+
         sofa::simulation::Node * sofa_root = node->getSofaObject();
         auto &obj = sofa_root->object;
         for (unsigned i=0;i<obj.size();i++) {
@@ -358,7 +361,8 @@ public:
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getGuiObject(obj[i].get());
 
-            auto node_sz = object->draw_in_sofa(fw,px,py,node_param.size[0]);
+            auto node_sz = object->draw_in_sofa(fw,px,py,node_param.size[0]-size_padding_x());
+            ed::SetNodeZPosition(object->getId(),z_group+1);
 
             sz_x = std::max(sz_x,node_sz[0]);
             py+=node_sz[1]+2;
@@ -369,7 +373,8 @@ public:
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
 
-            auto node_sz = node->draw_in_sofa(fw,px,py,node_param.size[0]);
+            ed::SetNodeZPosition(node->getId(),z_group+1);
+            auto node_sz = node->draw_in_sofa(fw,px,py,node_param.size[0]-size_padding_x());
 
             sz_x = std::max(sz_x,node_sz[0]);
             py+=node_sz[1]+2;
@@ -623,18 +628,24 @@ public:
         return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
     }
 
+    void export_pin(core::BaseConnectable* c) { m_export.erase(c); }
+
+    void hide_pin(core::BaseConnectable* c) { m_export.insert(c); }
+
+    bool is_hidden(core::BaseConnectable* c) { return m_export.find(c) == m_export.cend(); }
+
 private:
     sofaplugin::SofaRoot::WPtr m_node;
     ed::NodeId m_ID;
     GroupNodePinGui m_external_pins;
+    std::set<core::BaseConnectable*> m_export;
 
 protected:
 
     SofaRootNodeGui(sofaplugin::SofaRoot::WPtr node)
-        : p_expanded(initParams(&p_expanded,false,"expanded",""))
-        , m_node(node)
-        , m_ID(this)
-    //    , m_resize(this)
+    : p_expanded(initParams(&p_expanded,false,"expanded",""))
+    , m_node(node)
+    , m_ID(this)
     {}
 
 };
