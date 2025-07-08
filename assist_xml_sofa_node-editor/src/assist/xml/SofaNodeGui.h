@@ -36,6 +36,11 @@ bool save(visual::SofaNodeRefGui * gui, TreeElement::SPtr baseNodeGui) {
 }
 
 bool load(visual::SofaNodeRefGui * gui, TreeElement::SPtr loadedInternalData) {
+
+
+
+    xml::load((visual::BaseNodeGui*)gui,loadedInternalData);
+
     return true;
 }
 

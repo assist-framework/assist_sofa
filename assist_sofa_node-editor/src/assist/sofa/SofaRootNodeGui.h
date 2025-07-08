@@ -634,6 +634,23 @@ public:
 
     bool is_hidden(core::BaseConnectable* c) { return m_export.find(c) == m_export.cend(); }
 
+    virtual void fillGrouped(size_t g, std::set<BaseNodeGui *> & res) override {
+        sofaplugin::SofaRoot::SPtr node = m_node.lock();
+        if (!node) return;
+
+        if (getGroup() == g)
+            res.insert(this);
+
+        sofa::simulation::Node * sofa_root = node->getSofaObject();
+        auto &child = sofa_root->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+            auto node = getGuiNode(child[i].get());
+            node->fillGrouped(g,res);
+        }
+    }
+
+
 private:
     sofaplugin::SofaRoot::WPtr m_node;
     ed::NodeId m_ID;

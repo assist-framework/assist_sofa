@@ -341,6 +341,18 @@ public:
 //        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
     }
 
+    virtual void fillGrouped(size_t g, std::set<BaseNodeGui *> & res) override {
+        if (getGroup() == g)
+            res.insert(this);
+
+        auto &child = m_node->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+            auto node = getGuiNode(child[i].get());
+            node->fillGrouped(g,res);
+        }
+    }
+
 private:
     ed::NodeId m_ID;
     sofaplugin::AssistNode::SPtr m_node;
