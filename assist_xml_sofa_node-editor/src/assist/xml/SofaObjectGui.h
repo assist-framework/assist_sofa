@@ -9,13 +9,14 @@
 namespace assist::xml {
 
 bool save(visual::SofaObjectRefGui * gui, TreeElement::SPtr baseNodeGui) {
-//    auto object = gui->getNode();
-//    if (!object) return;
+    auto object = gui->getNode();
+    if (!object) return false;
 
-//    auto elm = TreeElement::create("SofaObject");
-//    elm->setAttribute("path",object->getPathName());
+    auto elm = TreeElement::create("SofaObjet");
+    elm->setAttribute("name",object->getPathName());
+    save((core::InternalData*)gui,elm);
+    baseNodeGui->insertEndChild(elm);
 
-//    baseNodeGui->insertEndChild(elm);
     return true;
 }
 

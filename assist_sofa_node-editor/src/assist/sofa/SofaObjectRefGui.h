@@ -59,6 +59,10 @@ public:
         // std::cout << m_node->getName() << " menu action " << std::endl;
     }
 
+    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {
+    }
+
+
     void menuAction(NodeView * /*fw*/) override {
         if (ImGui::BeginPopup("Node Menu")) {
             ImGui::Text("%s",m_node->getName());

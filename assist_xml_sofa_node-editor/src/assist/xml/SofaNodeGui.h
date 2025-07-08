@@ -14,21 +14,23 @@ bool save(visual::SofaNodeRefGui * gui, TreeElement::SPtr baseNodeGui) {
     if (!root) return false;
 
     auto elm = TreeElement::create("SofaNode");
-//    save(gui,elm);
-    if (elm->attributes().size()) {
-        elm->setAttribute("path",root->getPathName());
-        baseNodeGui->insertEndChild(elm);
+
+    save((visual::BaseNodeGui*)gui,elm);
+    elm->setAttribute("name", root->getPathName());
+
+    auto & objects = root->getSofaObject()->object;
+    for (auto it=objects.begin();it!=objects.end();it++) {
+        auto assist = gui->getGuiObject(*it).get();
+        xml::XMLFactory::save(assist,typeid(*assist),elm);
     }
 
-    for (auto it=root->getSofaObject()->object.begin();it!=root->getSofaObject()->object.end();it++) {
-        auto assist = gui->getGuiObject(*it);
-        xml::XMLFactory::save(assist.get(),typeid(*assist.get()),baseNodeGui);
+    auto & childs = root->getSofaObject()->child;
+    for (auto it=childs.begin();it!=childs.end();it++) {
+        auto assist = gui->getGuiNode(*it).get();
+        xml::XMLFactory::save(assist,typeid(*assist),elm);
     }
 
-    for (auto it=root->getSofaObject()->child.begin();it!=root->getSofaObject()->child.end();it++) {
-        auto assist = gui->getGuiNode(*it);
-        xml::XMLFactory::save(assist.get(),typeid(*assist.get()),baseNodeGui);
-    }
+    baseNodeGui->insertEndChild(elm);
 
     return true;
 }
