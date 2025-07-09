@@ -14,6 +14,7 @@
 #include <assist/sofa/widget/SofaDataWidget.h>
 #include <assist/gl/GLRenderingFrame.h>
 #include <assist/sofa/gl/SofaSpringInteraction.h>
+#include <assist/visual/VisualFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -219,11 +220,13 @@ public:
             {
                 if (ImGui::Selectable(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]->getName().c_str(),false,ImGuiSelectableFlags_None|ImGuiSelectableFlags_AllowDoubleClick,ImVec2(width-5,ImGui::GetFontSize())))
                 {
-
-                    auto sofa_obj = sofaplugin::toAssist(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]);
-                    visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(sofa_obj.get()));
                     visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
-                    if (mw) mw->addPopupWidget(sofaw,sofa_obj->getPathName());
+                    if (mw) {
+                        sofa::core::objectmodel::BaseObject * sofa_obj = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
+                        mw->addPopupWidget([sofa_obj]() {
+                            visual::TabViewFactory::draw(sofa_obj);
+                        },sofa_obj->getPathName());
+                    }
 
 //                    if (ImGui::GetIO().MouseClicked[1]) {
 //                        m_clicked = findSofaObject(node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i]);

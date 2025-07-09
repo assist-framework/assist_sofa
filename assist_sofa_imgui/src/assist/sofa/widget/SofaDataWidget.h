@@ -9,64 +9,6 @@
 
 namespace assist::sofaplugin {
 
-// class SofaParamsWrapperWidget : public core::BaseParams, public core::InternalData {
-// public:
-//     typedef std::shared_ptr<SofaParamsWrapperWidget> SPtr;
-
-//     SofaParamsWrapperWidget(sofa::core::objectmodel::BaseData * d)
-//     : m_sofa_data(d)
-//     , m_internalData(this)
-//     {}
-
-//     virtual ~SofaParamsWrapperWidget() {}
-
-//     const std::string & getHelp() const override { return m_sofa_data->getHelp(); }
-
-//     const std::string & getName() const override { return m_sofa_data->getName(); }
-
-//     std::string getValueString() const override { return m_sofa_data->getValueString(); }
-
-//     void setValueString(const char * str) override { m_sofa_data->read(str); }
-
-//     const void * getValueVoid() const override { return (const void*) m_sofa_data->getValueVoidPtr(); }
-
-//     void * beginEditVoid() override { return m_sofa_data->beginEditVoidPtr(); }
-
-//     long getNbModification() const override { return m_nmodifs; }
-
-//     const std::type_info& getTypeInfo() const { return *m_sofa_data->getValueTypeInfo()->type_info(); }
-
-//     void endEdit() override { m_sofa_data->endEditVoidPtr(); }
-
-//     std::string getDefaultValueString() const override { return m_sofa_data->getDefaultValueString(); }
-
-//     core::InternalDataContainer & internalData() { return m_internalData; }
-
-//     void copyVoidValueFromData(BaseParams * data) override {
-//         if (dynamic_cast<SofaParamsWrapper*>(data)) {
-//             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
-//             return; //this should be handeled by sofa
-//         }
-
-//         data->copyVoidValueToData(this);
-//     }
-
-//     void copyVoidValueToData(BaseParams * data) const override {
-//         if (dynamic_cast<SofaParamsWrapper*>(data)) {
-//             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
-//             return; //this should be handeled by sofa
-//         }
-
-//         data->copyVoidValueFromData((core::BaseDataContainer *) this);
-//     }
-
-// private:
-//     sofa::core::objectmodel::BaseData * m_sofa_data;
-//     core::InternalDataContainer m_internalData;
-//     unsigned m_nmodifs;
-// };
-
-
 class SofaDataWidget : public core::InternalData {
 public:
 
@@ -128,27 +70,6 @@ public:
         }
     }
 };
-
-//this is the call that is shown when double click on sofa component
-class SofaObjectTab : public visual::BaseWidget {
-public:
-
-    SofaObjectTab(sofaplugin::BaseAssistSofaObject * w) : m_node(w) {}
-
-    bool isValid() override { return true; }
-
-    void draw(float /*w*/, float /*h*/) override {
-        auto data_widget = m_node->internalData().get_or_create<SofaDataWidget>();
-
-        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            data_widget->draw_sofa(*it);
-        }
-    }
-
-protected:
-    sofaplugin::BaseAssistSofaObject * m_node;
-};
-
 
 class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:

@@ -12,8 +12,8 @@ bool save(visual::SofaObjectRefGui * gui, TreeElement::SPtr baseNodeGui) {
     auto object = gui->getNode();
     if (!object) return false;
 
-    auto elm = TreeElement::create("SofaObjet");
-    elm->setAttribute("name",object->getPathName());
+    auto elm = TreeElement::create("Objet");
+    elm->setAttribute("name",object->getName());
     save((core::InternalData*)gui,elm);
     baseNodeGui->insertEndChild(elm);
 

@@ -292,7 +292,7 @@ public:
         drawRootPins(fw,node,node_param.size[0]-size_padding_x());
 
         if (! isExpanded()) {
-            drawChildGroupedPins(fw,node_param.size[0]-size_padding_x());
+            drawChildGroupedPins(fw,node_param.size[0]);
         }
 
         m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
@@ -495,9 +495,9 @@ public:
         return m_header_size[0];
     }
 
-    float drawChildGroupedPins(NodeView * fw, double sz_x) {
+    void drawChildGroupedPins(NodeView * fw, double sz_x) {
         sofaplugin::SofaRoot::SPtr sofa_root = m_node.lock();
-        if (! sofa_root) return 0.0;
+        if (! sofa_root) return;
 
         auto &obj = sofa_root->getSofaObject()->object;
         auto &child = sofa_root->getSofaObject()->child;
@@ -518,8 +518,6 @@ public:
         }
 
         m_header_size[0] = std::max(m_header_size[0],(double)childs_width);
-
-        return m_header_size[0];
     }
 
     void draw_links(NodeView * c) override {

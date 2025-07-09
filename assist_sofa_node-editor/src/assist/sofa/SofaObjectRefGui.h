@@ -6,6 +6,7 @@
 #include <assist/sofa/SofaWrapperGui.h>
 #include <assist/sofaplugin/SofaFactory.h>
 #include <assist/sofa/widget/SofaDataWidget.h>
+#include <assist/visual/VisualFactory.h>
 
 namespace assist::visual {
 
@@ -64,11 +65,20 @@ public:
 
 
     void menuAction(NodeView * /*fw*/) override {
+        static char s_filter[256];
         if (ImGui::BeginPopup("Node Menu")) {
             ImGui::Text("%s",m_node->getName());
+
+            ImGui::InputText("Filter", s_filter, 256);
+            auto filter = visual::to_lower(s_filter);
+
             ImGui::Separator();
 
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+                if (!filter.empty()) {
+                    auto match = to_lower((*it)->getName()).find(filter) != std::string::npos;
+                    if (!match) continue;
+                }
                 auto c = sofaplugin::toAssist(*it).get();
                 bool exported = m_show_sofa.contains(c);
                 if (ImGui::Checkbox((*it)->getName().c_str(), &exported)) {
@@ -78,6 +88,8 @@ public:
             }
 
             ImGui::EndPopup();
+        } else {
+            memset(s_filter,0,256);
         }
     }
 
@@ -109,9 +121,12 @@ public:
     }
 
     void doubleClickAction(NodeView * /*fw*/) override {
-        visual::BaseWidget::SPtr sofaw(new sofaplugin::SofaObjectTab(m_node.get()));
         visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
-        if (mw) mw->addPopupWidget(sofaw,m_node->getPathName());
+        if (mw) {
+            mw->addPopupWidget([this]() {
+                visual::TabViewFactory::draw(m_node.get());
+            },m_node->getPathName());
+        }
     }
 
     std::string getInternalDataName() { return std::string("SofaRef"); }

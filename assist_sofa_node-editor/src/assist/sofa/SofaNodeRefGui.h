@@ -80,7 +80,7 @@ public:
             childs_width = std::max(childs_width,node->drawGroupedPins(fw,sz_x));
         }
 
-        return childs_width;
+        return childs_width + size_padding_x();
     }
 
     void update_links() override {

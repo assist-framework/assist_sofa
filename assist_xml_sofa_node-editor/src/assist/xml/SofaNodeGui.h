@@ -13,10 +13,10 @@ bool save(visual::SofaNodeRefGui * gui, TreeElement::SPtr baseNodeGui) {
     auto root = gui->getNode();
     if (!root) return false;
 
-    auto elm = TreeElement::create("SofaNode");
+    auto elm = TreeElement::create("Node");
 
     save((visual::BaseNodeGui*)gui,elm);
-    elm->setAttribute("name", root->getPathName());
+    elm->setAttribute("name", root->getName());
 
     auto & objects = root->getSofaObject()->object;
     for (auto it=objects.begin();it!=objects.end();it++) {

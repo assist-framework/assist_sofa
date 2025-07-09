@@ -46,9 +46,13 @@ public:
 
     const std::string & getName() const { return sofa::simulation::graph::DAGNode::getName(); }
 
-    virtual sofa::simulation::Node * getSofaObject() { return this; }
+    const std::string getPath() const {
+        return getContext()->getRootContext()->getName() + "." + getPathName();
+    }
 
-    virtual const std::type_info& getTypeInfo() const { return typeid(*this); }
+    sofa::simulation::Node * getSofaObject() { return this; }
+
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
 //    void unregisterOutputSignal(core::BaseSignalOut * s) override {}
 
@@ -69,6 +73,12 @@ public:
 //    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
 //        return core::InitSignalOut(name,help,this);
 //    }
+
+    bool doAddObject(sofa::core::objectmodel::BaseObject::SPtr obj,  sofa::core::objectmodel::TypeOfInsertion insertionLocation = sofa::core::objectmodel::TypeOfInsertion::AtEnd) override {
+        obj->setName(assist::core::ObjectFactory::generateUniqueName(obj->getClassName()));
+        return sofa::simulation::graph::DAGNode::doAddObject(obj,insertionLocation);
+    }
+
 
     void doAddChild(sofa::core::objectmodel::BaseNode::SPtr base_node) override {
         auto node = sofa::core::objectmodel::SPtr_dynamic_cast<sofa::simulation::Node>(base_node);
