@@ -165,8 +165,8 @@ public:
                     if (obj[i]->getClassName()=="RequiredPlugin") continue;
                     auto object = getGuiObject(obj[i].get());
 
-                    ed::SetNodeZPosition(object->getId(),z_group+1);
                     auto child_sz = object->draw_in_sofa(fw,x,node_sz_y+py,sz_x);
+                    ed::SetNodeZPosition(object->getId(),z_group+1);
 
                     h_sz = std::max(h_sz,child_sz[0]+15);
                     py += child_sz[1] + 2;
@@ -295,6 +295,7 @@ public:
             if (p_detached.getValue()) {
                 if (ImGui::Button("Attach")) {
                     p_detached.setValue(false);
+                    p_group.setValue(0);
                     ImGui::CloseCurrentPopup();
                 }
             } else {
@@ -308,7 +309,9 @@ public:
         }
     }
 
-    void doubleClickAction(NodeView * /*fw*/) override {}
+    void doubleClickAction(NodeView * /*fw*/) override {
+        p_expanded.setValue(! p_expanded.getValue());
+    }
 
     void drawTreeMenu(NodeView * ) override {
         if (ImGui::TreeNodeEx(m_node->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {

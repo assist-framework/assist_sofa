@@ -63,7 +63,7 @@ bool load(visual::SofaNodeRefGui * gui, TreeElement::SPtr loadedInternalData) {
                 continue;
             }
 
-            visual::SofaObjectRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::BaseNodeGui,visual::SofaObjectRefGui>(assist_sofa);
+            visual::SofaObjectRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::SofaObjectRefGui>(assist_sofa);
             if (! ogui) {
                 std::cerr << "Cannot create NodeGui for sofa object " << name << std::endl;
                 continue;
@@ -83,7 +83,7 @@ bool load(visual::SofaNodeRefGui * gui, TreeElement::SPtr loadedInternalData) {
                 continue;
             }
 
-            visual::SofaNodeRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::BaseNodeGui,visual::SofaNodeRefGui>(assist_sofa);
+            visual::SofaNodeRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::SofaNodeRefGui>(assist_sofa);
             if (! ogui) {
                 std::cerr << "Cannot create NodeGui for sofa node " << name << std::endl;
                 continue;
