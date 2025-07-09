@@ -5,6 +5,8 @@
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaRootNodeGui.h>
 #include <assist/xml/BaseNodeGui.h>
+#include <assist/xml/SofaNodeGui.h>
+#include <assist/sofa/SofaNodeRefGui.h>
 
 namespace assist::xml {
 
@@ -27,35 +29,65 @@ bool save(visual::SofaRootNodeGui * gui, TreeElement::SPtr baseNodeGui) {
     return true;
 }
 
-bool load(visual::SofaRootNodeGui * gui, TreeElement::SPtr loadedInternalData) {
-    load((visual::BaseNodeGui*) gui,loadedInternalData);
+bool load(visual::SofaRootNodeGui * root, TreeElement::SPtr loadedInternalData) {
+    auto n = root->getNode().lock();
+    if (!n) return false;
 
-//    for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {
-//        if (it->first == "position") continue;
-//        if (it->first == "size") continue;
-//        if (it->first == "name") continue;
+    load((visual::BaseNodeGui*) root,loadedInternalData);
 
-//        if (auto p = gui->getParam(it->first).lock()) {
-//            xml::XMLFactory::load(p,loadedInternalData);
-//        } else {
-//            std::cerr << "SofaRootNodeGui has no attribute " << it->first << ". cannot load attribute in node " << gui->getName() << std::endl;
-//        }
-//    }
+    for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
+        auto c = loadedInternalData->childs()[i];
+        std::string name;
+        c->getAttribute("name",name);
+        if (name.empty()) {
+            std::cerr << "Cannot load visual object with empty name param" << std::endl;
+            continue;
+        }
 
-//    auto & p = gui->getContextParams()[""];
-//    loadedInternalData->getAttribute("position",p.position);
-//    loadedInternalData->getAttribute("size",p.size);
+        if (c->Value() == "Object") {
+            sofa::core::objectmodel::BaseObject * obj =n->getSofaObject()->getObject(name);
+            if (!obj) {
+                std::cerr << "Cannot find object with name = " << name << std::endl;
+                continue;
+            }
 
-//    for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
-//        auto c = loadedInternalData->childs()[i];
-//        if (c->Value() == "Param") {
-//            std::string cid("");
-//            c->getAttribute("context",cid);
-//            auto & param = gui->getContextParams()[cid];
-//            c->getAttribute("position",param.position);
-//            c->getAttribute("size",param.size);
-//        }
-//    }
+            auto assist_sofa= sofaplugin::toAssist(obj);
+            if (! assist_sofa) {
+                std::cerr << "Cannot get assist_sofa for object " << name << std::endl;
+                continue;
+            }
+
+            visual::SofaObjectRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::BaseNodeGui,visual::SofaObjectRefGui>(assist_sofa);
+            if (! ogui) {
+                std::cerr << "Cannot create NodeGui for sofa object " << name << std::endl;
+                continue;
+            }
+
+            xml::XMLFactory::load(ogui,c);
+        } else if (c->Value() == "Node") {
+            sofa::simulation::Node::SPtr node =n->getSofaObject()->getChild(name);
+            if (!node) {
+                std::cerr << "Cannot find node with name = " << name << std::endl;
+                continue;
+            }
+
+            auto assist_sofa= sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(node);
+            if (! assist_sofa) {
+                std::cerr << "Cannot get assist_sofa for node " << name << std::endl;
+                continue;
+            }
+
+            visual::SofaNodeRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::BaseNodeGui,visual::SofaNodeRefGui>(assist_sofa);
+            if (! ogui) {
+                std::cerr << "Cannot create NodeGui for sofa node " << name << std::endl;
+                continue;
+            }
+
+            xml::XMLFactory::load(ogui,c);
+        } else {
+            std::cerr << "Cannot load sofa internal child with value = " << c->Value() << std::endl;
+        }
+    }
 
     return true;
 }
