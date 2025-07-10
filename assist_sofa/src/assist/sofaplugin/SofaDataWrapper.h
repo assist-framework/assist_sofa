@@ -34,8 +34,9 @@ public:
             m_input->del_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
         }
 
-        void notify_deleted(BaseConnectable *) override {
-            m_owner->delInput();
+        void notify_deleted(DeleteNotifyer * c) override {
+            auto i = dynamic_cast<core::BaseDataContainer *>(c);
+            if (i==m_input) m_owner->delInput();
         }
 
         core::BaseDataContainer * getAssistData() { return m_input; }
@@ -220,7 +221,7 @@ public:
     //nothing to do sofa do not see output on assist
     bool hasOutput() const override { return false; }
 
-    void notify_deleted(BaseConnectable * l) override {
+    void notify_deleted(DeleteNotifyer * l) override {
         BaseDataContainer * data = dynamic_cast<BaseDataContainer * >(l);
         if (data == NULL) return;
 

@@ -8,6 +8,7 @@
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaWrapperGui.h>
 #include <assist/sofaplugin/SofaFactory.h>
+#include <assist/visual/Utils.h>
 
 namespace assist::visual {
 
@@ -248,10 +249,10 @@ public:
             }
 
             for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) {
-                if (ImGui::TreeNodeEx((*it)->getName())) {
-                    draw_widget(*it);
-                    ImGui::TreePop();
-                }
+                visual::draw_tree_param(*it);
+//                if (ImGui::TreeNodeEx((*it)->getName())) {
+//                    ImGui::TreePop();
+//                }
             }
             ImGui::TreePop();
         }

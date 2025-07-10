@@ -45,36 +45,34 @@ public:
 
         if (show_widget) {
             auto widget = getWidget(d);
-            if (widget) widget->draw_widget(0,0);
+            if (widget) visual::WidgetFactory::draw(widget);
             ImGui::TreePop(); // for the hidden tree push above
         }
 
         ImGui::EndChild();
     }
 
-    visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
+    visual::WidgetFactory::WidgetId::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
         auto assist = sofaplugin::toAssist(d);
 
-        auto w = assist->internalData().get<visual::BaseWidget>();
+        auto w = assist->internalData().get<visual::WidgetFactory::WidgetId>();
         if (w!=NULL) return w;
 
         // SofaParamsWrapperWidget::SPtr data_wrapper = assist->internalData().get_or_create<SofaParamsWrapperWidget>(d);
-        auto widget = visual::WidgetFactory::getFactory()->create(assist);
+        auto widget = visual::WidgetFactory::getFactory()->create(assist.get());
         if (widget != NULL) {
-            assist->internalData().set<visual::BaseWidget>(widget);
-            return widget;
-        } else {
-            auto widget = visual::BaseWidget::SPtr(new visual::GenericDataWidget(assist));
-            assist->internalData().set<visual::BaseWidget>(widget);
+            assist->internalData().set<visual::WidgetFactory::WidgetId>(widget);
             return widget;
         }
+
+        return NULL;
     }
 };
 
 class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:
 
-    SofaVisualParamsWidget(core::Base::SPtr d)
+    SofaVisualParamsWidget(core::DeleteNotifyer * d)
     : assist::visual::TBaseWidgetData<std::map<std::string,bool>>(d) {}
 
     void draw(float , float ) override {
@@ -211,7 +209,7 @@ template<class VecDataTypes,class DataTypes, class T>
 class SofaVecDataTypeWidget : public assist::visual::TBaseWidgetData<VecDataTypes> {
 public:
 
-    SofaVecDataTypeWidget(core::Base::SPtr d)
+    SofaVecDataTypeWidget(core::DeleteNotifyer * d)
     : assist::visual::TBaseWidgetData<VecDataTypes>(d) {}
 
     void draw(float /*width*/, float height) override {
