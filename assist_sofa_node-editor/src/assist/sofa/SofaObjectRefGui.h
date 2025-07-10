@@ -60,8 +60,7 @@ public:
         // std::cout << m_node->getName() << " menu action " << std::endl;
     }
 
-    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {
-    }
+    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {}
 
 
     void menuAction(NodeView * /*fw*/) override {
@@ -76,7 +75,7 @@ public:
 
             for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
                 if (!filter.empty()) {
-                    auto match = to_lower((*it)->getName()).find(filter) != std::string::npos;
+                    auto match = visual::to_lower((*it)->getName()).find(filter) != std::string::npos;
                     if (!match) continue;
                 }
                 auto c = sofaplugin::toAssist(*it).get();
@@ -94,30 +93,7 @@ public:
     }
 
     void drawTreeMenu(NodeView * /*fw*/) override {
-        if (ImGui::TreeNodeEx(m_node->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
-
-            auto data_widget = m_node->internalData().get_or_create<sofaplugin::SofaDataWidget>();
-            for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-                data_widget->draw_sofa(*it);
-            }
-
-            ImGui::Separator();
-            ImGui::PushID(ImGuiID((long) m_node.get()+1));
-//            if (ImGui::TreeNode("Sofa Links")) {
-            if (ImGui::TreeNodeEx("Sofa Links",ImGuiTreeNodeFlags_DefaultOpen)) {
-                for (auto it=m_node->getLinks().cbegin();it!=m_node->getLinks().cend();it++) {
-                    ImGui::Text("%s: %s",(*it)->getName().c_str(),(*it)->getValueString().c_str());
-                }
-                ImGui::TreePop(); // for the hidden tree push above
-            }
-            ImGui::PopID();
-
-            if (m_node->getParams().size()) {
-                ImGui::Separator();
-            }
-
-            ImGui::TreePop();
-        }
+        visual::TreeViewFactory::draw(m_node.get());
     }
 
     void doubleClickAction(NodeView * /*fw*/) override {
