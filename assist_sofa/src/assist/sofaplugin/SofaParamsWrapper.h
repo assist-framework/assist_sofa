@@ -83,6 +83,8 @@ public:
 
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
     : core::BaseLink(core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
+    , m_allocator(core::BaseAllocator::create([](){}, // creation
+                                              [](){})) // delete
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
@@ -98,10 +100,6 @@ public:
      const std::string getOwnerPath() const override {
          return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
      }
-
-    virtual ~SofaParamsWrapper() {
-        notify_delete_to_listeners();
-    }
 
      void doDelInput(DDGNode* n) override {
          sofa::core::objectmodel::DDGNode::doDelInput(n);
@@ -315,6 +313,7 @@ public:
     SPtr getShared() { return m_shared; }
 
 private:
+    core::BaseAllocator::UPtr m_allocator;
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     unsigned m_nmodifs;
@@ -322,6 +321,8 @@ private:
     BaseAssistSofaInput::SPtr m_link_in_assist;
     const std::type_info * m_force_cast;
     SPtr m_shared;
+
+    const core::BaseAllocator::UPtr & getAllocator() const override { return m_allocator; }
 };
 
 

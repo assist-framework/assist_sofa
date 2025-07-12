@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/visual/drawing/PinGui.h>
-#include <assist/sofaplugin/SofaDataWrapper.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
 
 namespace assist::visual {
 

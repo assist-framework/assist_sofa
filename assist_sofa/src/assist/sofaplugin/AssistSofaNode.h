@@ -1,7 +1,7 @@
 #pragma once
 
 #include <sofa/core/objectmodel/BaseData.h>
-#include <assist/sofaplugin/SofaDataWrapper.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/core/Context.h>
 #include <sofa/simulation/graph/DAGNode.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>

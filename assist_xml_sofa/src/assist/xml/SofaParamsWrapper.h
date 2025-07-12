@@ -2,7 +2,7 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
-#include <assist/sofaplugin/SofaDataWrapper.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/core/internaldata/SaveStatus.h>

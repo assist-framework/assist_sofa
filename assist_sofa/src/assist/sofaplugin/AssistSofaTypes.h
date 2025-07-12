@@ -4,7 +4,7 @@
 
 #include <assist/core/factory/TypeConvFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
-#include <assist/sofaplugin/SofaDataWrapper.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
 
 namespace assist::sofaplugin {
 
