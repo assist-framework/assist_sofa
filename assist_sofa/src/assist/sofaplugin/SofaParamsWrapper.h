@@ -84,7 +84,7 @@ public:
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
     : core::BaseLink(core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
     , m_allocator(core::BaseAllocator::create([](){}, // creation
-                                              [](){})) // delete
+                                                  [this](){ notify_delete_to_listeners(); clear_input_output(); })) // delete
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)

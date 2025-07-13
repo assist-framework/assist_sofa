@@ -101,6 +101,7 @@ public:
         if (mw) {
             mw->addPopupWidget([this]() {
                 visual::TabViewFactory::draw(m_node.get());
+                return true;
             },m_node->getPathName());
         }
     }

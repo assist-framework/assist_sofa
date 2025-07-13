@@ -45,23 +45,23 @@ public:
 
         if (show_widget) {
             auto widget = getWidget(d);
-            if (widget) visual::WidgetFactory::draw(widget);
+            if (widget) widget->draw();
             ImGui::TreePop(); // for the hidden tree push above
         }
 
         ImGui::EndChild();
     }
 
-    visual::WidgetFactory::WidgetId::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
+    visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
         auto assist = sofaplugin::toAssist(d);
 
-        auto w = assist->internalData().get<visual::WidgetFactory::WidgetId>();
+        auto w = assist->internalData().get<visual::BaseWidget>();
         if (w!=NULL) return w;
 
         // SofaParamsWrapperWidget::SPtr data_wrapper = assist->internalData().get_or_create<SofaParamsWrapperWidget>(d);
         auto widget = visual::WidgetFactory::getFactory()->create(assist.get());
         if (widget != NULL) {
-            assist->internalData().set<visual::WidgetFactory::WidgetId>(widget);
+            assist->internalData().set<visual::BaseWidget>(widget);
             return widget;
         }
 
@@ -72,7 +72,7 @@ public:
 class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:
 
-    SofaVisualParamsWidget(core::DeleteNotifyer * d)
+    SofaVisualParamsWidget(core::Base * d)
     : assist::visual::TBaseWidgetData<std::map<std::string,bool>>(d) {}
 
     void draw(float , float ) override {
@@ -209,10 +209,10 @@ template<class VecDataTypes,class DataTypes, class T>
 class SofaVecDataTypeWidget : public assist::visual::TBaseWidgetData<VecDataTypes> {
 public:
 
-    SofaVecDataTypeWidget(core::DeleteNotifyer * d)
+    SofaVecDataTypeWidget(core::Base * d)
     : assist::visual::TBaseWidgetData<VecDataTypes>(d) {}
 
-    void draw(float /*width*/, float height) override {
+    void draw(float /*width*/, float /*height*/) override {
         const VecDataTypes * data = this->getValue();
         if(data == NULL) return;
 
