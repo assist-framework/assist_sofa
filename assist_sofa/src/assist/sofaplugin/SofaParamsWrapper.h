@@ -12,7 +12,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public core::DeleteListener, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
@@ -83,8 +83,13 @@ public:
 
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
     : core::BaseLink(core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
-    , m_allocator(core::BaseAllocator::create([](){}, // creation
-                                                  [this](){ notify_delete_to_listeners(); clear_input_output(); })) // delete
+    , m_allocator(core::BaseAllocator::create([](){
+
+                                                }, // creation
+                                                  [this](){
+                                                      std::cout << "CALLING DESTRUCTOR" << std::endl;
+                                                      notify_delete_to_listeners(); clear_input_output();
+                                                  })) // delete
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
@@ -94,7 +99,12 @@ public:
     {
         m_sofa_data->addOutput(this);
         addFlag(NO_SAVE);
+        // m_shared = std::shared_ptr<SofaParamsWrapper>(this,[](SofaParamsWrapper*){});
         m_shared = SPtr(this);
+    }
+
+    virtual ~SofaParamsWrapper() {
+         std::cout << "DESTROY ME" << std::endl;
     }
 
      const std::string getOwnerPath() const override {
@@ -102,13 +112,14 @@ public:
      }
 
      void doDelInput(DDGNode* n) override {
+         std::cout << "DELINPUT" << std::endl;
          sofa::core::objectmodel::DDGNode::doDelInput(n);
-         std::cerr << "THE DATA MAY BE DELETED" << std::endl;
          m_shared = NULL;
      }
 
 
     void doDelOutput(DDGNode* n) override {
+        std::cout << "DELOUTPUT" << std::endl;
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
         m_link_in_assist= NULL;
         delInput();
@@ -201,10 +212,10 @@ public:
     void delInput(BaseConnectable * c = NULL) override {
         m_sofa_data->parentData.unSet();
         if (m_link_in_assist) {
-
-            BaseConnectable::doDelInput(c);
-            c->doDelOutput(this);
-
+            if (c!=NULL) {
+                BaseConnectable::doDelInput(c);
+                c->doDelOutput(this);
+            }
             m_link_in_assist = NULL;
         }
     }
@@ -218,13 +229,6 @@ public:
 
     //nothing to do sofa do not see output on assist
     bool hasOutput() const override { return false; }
-
-    void notify_deleted(DeleteNotifyer * l) override {
-        BaseDataContainer * data = dynamic_cast<BaseDataContainer * >(l);
-        if (data == NULL) return;
-
-        if (data == getInLinked()) delInput(data);
-    }
 
     bool isValid() const override { return true; }
 
