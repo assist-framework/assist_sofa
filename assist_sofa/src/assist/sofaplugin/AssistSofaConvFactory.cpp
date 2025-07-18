@@ -18,6 +18,8 @@ AssistSofaConvFactory * AssistSofaConvFactory::getFactory() {
 int reg = AssistSofaConvFactory::Register()
 .add<assist::Vec3d,sofa::type::Vec3d>()
 .add<std::vector<assist::Vec3d>,sofa::type::vector<sofa::type::Vec3d> >()
+.add<std::vector<assist::Vec3u>,sofa::type::vector<sofa::type::Vec3u> >()
+.add<std::vector<assist::Vec3u>,sofa::type::vector<sofa::topology::Triangle > >()
 .add<std::vector<assist::Rigid3d>,sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> >()
 
 ;
