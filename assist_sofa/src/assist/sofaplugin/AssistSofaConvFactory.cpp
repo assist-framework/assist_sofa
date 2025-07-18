@@ -20,6 +20,7 @@ int reg = AssistSofaConvFactory::Register()
 .add<std::vector<assist::Vec3d>,sofa::type::vector<sofa::type::Vec3d> >()
 .add<std::vector<assist::Vec3u>,sofa::type::vector<sofa::type::Vec3u> >()
 .add<std::vector<assist::Vec3u>,sofa::type::vector<sofa::topology::Triangle > >()
+.add<std::vector<assist::Vec3u>,sofa::type::vector<sofa::type::fixed_array<unsigned int, 3> > > ()
 .add<std::vector<assist::Rigid3d>,sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> >()
 
 ;

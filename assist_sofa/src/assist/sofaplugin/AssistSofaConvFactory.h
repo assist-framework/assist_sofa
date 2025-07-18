@@ -4,6 +4,7 @@
 #include <assist/core/model/nodes/DataNode.h>
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/TaskPolicy.h>
+#include <typeindex>
 
 namespace assist::sofaplugin {
 
@@ -34,17 +35,17 @@ private:
 
     template<class T1,class T2>
     void add() {
-        m_compat[&typeid(T1)].insert(&typeid(T2));
-        m_compat[&typeid(T2)].insert(&typeid(T1));
+        m_compat[typeid(T1)].insert(typeid(T2));
+        m_compat[typeid(T2)].insert(typeid(T1));
     }
 
-    std::map<const std::type_info*,std::set<const std::type_info*>> m_compat;
+    std::map<std::type_index,std::set<std::type_index>> m_compat;
 
     inline bool internalCanCast(const std::type_info & t1,const std::type_info & t2) {
-        auto it1 = m_compat.find(&t1);
-        if (it1==m_compat.cend()) return false;
-        auto it2 = it1->second.find(&t2);
-        return it2!=it1->second.cend();
+        auto it1 = m_compat.find(t1);
+        if (it1 == m_compat.end()) return false;
+        auto it2 = it1->second.find(t2);
+        return it2 != it1->second.end();
     }
 };
 
