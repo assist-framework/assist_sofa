@@ -36,7 +36,7 @@ public:
 
         void notify_deleted(DeleteNotifyer * c) override {
             auto i = dynamic_cast<core::BaseDataContainer *>(c);
-            if (i==m_input) m_owner->delInput();
+            if (i==m_input) m_owner->delInput(i);
         }
 
         core::BaseDataContainer * getAssistData() { return m_input; }
@@ -121,7 +121,7 @@ public:
     void doDelOutput(DDGNode* n) override {
         std::cout << "DELOUTPUT" << std::endl;
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
-        m_link_in_assist= NULL;
+        // m_link_in_assist= NULL;
         delInput();
         delOutput(NULL);
     }
@@ -205,18 +205,24 @@ public:
             m_link_in_assist->update();
         }
 
+        c->addOutput(this);
         BaseConnectable::doAddInput(c);
-        c->doAddOutput(this);
     }
 
-    void delInput(BaseConnectable * c = NULL) override {
-        m_sofa_data->parentData.unSet();
-        if (m_link_in_assist) {
-            if (c!=NULL) {
-                BaseConnectable::doDelInput(c);
-                c->doDelOutput(this);
-            }
+    inline void delInput() {
+        if (m_link_in_assist==NULL) return;
+        delInput(dynamic_cast<BaseConnectable*>(m_link_in_assist.get()));
+    }
+
+    void delInput(BaseConnectable * c) override {
+        auto l = dynamic_cast<BaseAssistSofaInput*>(c);
+        if (l==NULL) return;
+
+        if (m_link_in_assist.get() == l) {
+            m_sofa_data->parentData.unSet();
             m_link_in_assist = NULL;
+            c->delOutput(this);
+            BaseConnectable::doDelInput(c);
         }
     }
 
