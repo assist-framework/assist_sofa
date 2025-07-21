@@ -48,7 +48,7 @@ public:
         return m_iterator->first;
     }
 
-    void next() {
+    void next() override {
         m_iterator++;
 
         if (m_iterator == m_sofa_entries[m_entry_id]->creatorMap.cend()) {
@@ -58,11 +58,11 @@ public:
         }
     }
 
-    bool end() {
+    bool end() override {
         return m_entry_id>=m_sofa_entries.size();
     }
 
-    std::shared_ptr<SofaEntry> getCreator() {
+    std::shared_ptr<SofaEntry> getCreator() override {
         return std::shared_ptr<SofaEntry>(new SofaEntry(m_iterator->second,getClassName(),getTemplate()));
     }
 

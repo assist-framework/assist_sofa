@@ -109,6 +109,11 @@ public:
 //    typedef typename SOFA_TYPE::SPtr SPtr;
     typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;
 
+    AssistSofaObject() {
+
+    }
+
+
     SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistSofaObject,SOFA_TYPE),SOFA_TYPE);
 
     sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
