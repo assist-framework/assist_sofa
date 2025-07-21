@@ -87,7 +87,6 @@ public:
 
                                                 }, // creation
                                                   [this](){
-                                                      std::cout << "CALLING DESTRUCTOR" << std::endl;
                                                       notify_delete_to_listeners(); clear_input_output();
                                                   })) // delete
     , m_sofa_data(d)
@@ -103,23 +102,17 @@ public:
         m_shared = SPtr(this);
     }
 
-    virtual ~SofaParamsWrapper() {
-         std::cout << "DESTROY ME" << std::endl;
-    }
-
      const std::string getOwnerPath() const override {
          return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
      }
 
      void doDelInput(DDGNode* n) override {
-         std::cout << "DELINPUT" << std::endl;
          sofa::core::objectmodel::DDGNode::doDelInput(n);
          m_shared = NULL;
      }
 
 
     void doDelOutput(DDGNode* n) override {
-        std::cout << "DELOUTPUT" << std::endl;
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
         // m_link_in_assist= NULL;
         delInput();
