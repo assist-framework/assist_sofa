@@ -19,7 +19,7 @@ public:
 
     SofaAnimate()
     : d_simulation(initLink(&d_simulation, "root","Simulation data"))
-    , d_freq(initParams(&d_freq, "freq","Number of performed simulation steps"))
+    , d_freq(initParams(&d_freq, 0.0,"freq","Ellapsed time between sofa updates"))
     {
         installTask("animate", std::bind(&SofaAnimate::animate,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
