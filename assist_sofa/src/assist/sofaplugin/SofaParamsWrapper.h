@@ -229,8 +229,6 @@ public:
     //nothing to do sofa do not see output on assist
     bool hasOutput() const override { return false; }
 
-    bool isValid() const override { return true; }
-
     const char * getHelp() const override {
         return m_sofa_data->getHelp().c_str();
     }
@@ -314,6 +312,8 @@ public:
     BaseAssistSofaInput::SPtr getLinkIn() { return m_link_in_assist; }
 
     SPtr getShared() { return m_shared; }
+
+    bool updateDataValid() override { return true; }
 
 private:
     core::BaseAllocator::UPtr m_allocator;
