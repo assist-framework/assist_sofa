@@ -107,10 +107,10 @@ public:
 
 //        m_node->parse(&desc);
 
-//        d_dt.addCallback([this](){ getSofaObject()->setDt(d_dt.getValue()); });
-//        d_name.addCallback([this](){ getSofaObject()->setName(m_node->getName()); });
+//        d_dt.signal_modification.add_callback([this](){ getSofaObject()->setDt(d_dt.getValue()); });
+//        d_name.signal_modification.add_callback([this](){ getSofaObject()->setName(m_node->getName()); });
 
-//        d_sofa_path.addCallback([this](){
+//        d_sofa_path.signal_modification.add_callback([this](){
 //                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue());
 
 //                if (! assist::core::helper::FileRepository::exists(path)) {
@@ -130,7 +130,7 @@ public:
 //                }
 //        });
 
-//        d_filename.addCallback([this](){
+//        d_filename.signal_modification.add_callback([this](){
 //            init();
 //            if (! d_filename.getValue().empty()) {
 //               load_sofa();
@@ -139,7 +139,7 @@ public:
 
 //        getSofaObject()->setName(core::BaseNode::getName());
 
-        d_name.addCallback([this](){
+        d_name.signal_modification.add_callback([this](core::TaskEvent_Modification*){
             if (this->getName() != m_node->getName()) {
                 this->getSofaObject()->setName(this->getName());
             }

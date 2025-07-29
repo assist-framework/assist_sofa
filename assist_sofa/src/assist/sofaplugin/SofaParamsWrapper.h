@@ -26,12 +26,12 @@ public:
         : m_owner(owner)
         , m_input(d) {
             m_input->addListner(this);
-            m_input->add_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
+            m_input->add_task_on_event(typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
         }
 
         virtual ~BaseAssistSofaInput() {
             m_input->delListner(this);
-            m_input->del_task_on_event(typeid(core::TaskEvent_Modification),m_owner,&m_owner->m_task_update);
+            m_input->del_task_on_event(typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
         }
 
         void notify_deleted(DeleteNotifyer * c) override {
@@ -237,15 +237,15 @@ public:
     void notifyEndEdit() override {
 //        m_sofa_data->updateIfDirty();//setDirtyValue();
         m_nmodifs++;
-        signal_modification.notify_event(this);
+        signal_modification.notify(this);
     }
 
-    void add_task_on_event(const std::type_info & info, core::BaseConnectable * i,core::LocalTask* t) override {
-        core::BaseDataContainer::add_task_on_event(info,i,t);
+    void add_task_on_event(const std::type_info & info, core::LocalTask* t) override {
+        core::BaseDataContainer::add_task_on_event(info,t);
     }
 
-    void del_task_on_event(const std::type_info & info, core::BaseConnectable * i,core::LocalTask* t) override {
-        core::BaseDataContainer::del_task_on_event(info,i,t);
+    void del_task_on_event(const std::type_info & info, core::LocalTask* t) override {
+        core::BaseDataContainer::del_task_on_event(info,t);
     }
 
     const char * getName() const override {
@@ -299,7 +299,9 @@ public:
         return *m_sofa_data->getValueTypeInfo()->type_info();
     }
 
-    void endEdit() override { m_sofa_data->endEditVoidPtr(); }
+    void endEdit() override {
+        m_sofa_data->endEditVoidPtr();
+    }
 
     void update() override {
         std::cerr << "UPDATE IS CALLED in SofaDataLinkIn " << std::endl;

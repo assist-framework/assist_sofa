@@ -23,11 +23,6 @@ public:
     , m_node(node)
     , m_external_pins()
     {
-        if (core::TaskContainer * t = dynamic_cast<core::TaskContainer*>(m_node.get())) {
-            hide_pin(&t->signal_connection);
-            hide_pin(&t->signal_disconnection);
-        }
-
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             sofaplugin::SofaParamsWrapper::SPtr c = sofaplugin::toAssist(*it);
 

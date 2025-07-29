@@ -26,7 +26,7 @@ public:
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
-        d_freq.addCallback([this](){
+        d_freq.signal_modification.add_callback([this](core::TaskEvent_Modification*){
             if (d_simulation.isConnected()) {
                 d_simulation.beginEdit().animate(d_freq.getValue());
                 d_simulation.endEdit();

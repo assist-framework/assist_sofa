@@ -93,10 +93,6 @@ public:
         return NULL;
     }
 
-    virtual void notify_connection(core::BaseConnectable * ,core::BaseConnectable * ) override {}
-
-    virtual void notify_disconnection(core::BaseConnectable * ,core::BaseConnectable * ) override {}
-
 private:
     sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
 };
@@ -133,15 +129,6 @@ public:
 
         std::cerr << "Cannot find data " << data_name << " in " << getName() << std::endl;
         return NULL;
-
-    }
-
-    void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) override {
-        signal_connection.notify_event(src,dst);
-    }
-
-    void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) override {
-        signal_disconnection.notify_event(src,dst);
     }
 
     std::string getClassName() const override { return SOFA_TYPE::getClassName(); }
