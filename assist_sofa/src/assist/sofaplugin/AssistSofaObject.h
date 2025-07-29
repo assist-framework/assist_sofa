@@ -7,7 +7,7 @@
 
 namespace assist::sofaplugin {
 
-class BaseAssistSofaObject : public core::Initializer, public virtual sofa::core::objectmodel::Base, public core::BaseLinkContainer, public core::ParamsContainer, public core::InternalDataOwner  {
+class BaseAssistSofaObject : public virtual core::Initializer, public virtual sofa::core::objectmodel::Base, public virtual core::BaseLinkContainer, public virtual core::ParamsContainer, public virtual core::InternalDataOwner  {
 protected:
     core::InternalDataContainer m_internalData;
 
@@ -99,7 +99,7 @@ private:
 
 
 template<class SOFA_TYPE>
-class AssistSofaObject : public BaseAssistSofaObject, public core::TaskContainer, public SOFA_TYPE {
+class AssistSofaObject : public virtual BaseAssistSofaObject, public virtual core::TaskContainer, public SOFA_TYPE {
 public:
 
     typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;

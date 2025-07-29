@@ -12,7 +12,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaParamsWrapper : public core::Initializer, public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
@@ -81,10 +81,10 @@ public:
         }
     };
 
-    core::LocalTask m_task_update;
+    LocalTask m_task_update;
 
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
-    : core::BaseLink(_init(d->getName().c_str(),d->getHelp().c_str()))
+    : core::BaseLink(assist::core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
     , m_task_update(_init(&SofaParamsWrapper::update_from_assist,"update_sofa_data","Update task from sofa data to assist"))
     , m_allocator(core::BaseAllocator::create([](){}, // creation
                                               [this](){ notify_delete_to_listeners(); clear_input_output(); })) // delete
