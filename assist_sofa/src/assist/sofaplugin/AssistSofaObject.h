@@ -7,7 +7,7 @@
 
 namespace assist::sofaplugin {
 
-class BaseAssistSofaObject : public virtual sofa::core::objectmodel::Base, public core::BaseLinkContainer, public core::ParamsContainer, public core::InternalDataOwner  {
+class BaseAssistSofaObject : public core::Initializer, public virtual sofa::core::objectmodel::Base, public core::BaseLinkContainer, public core::ParamsContainer, public core::InternalDataOwner  {
 protected:
     core::InternalDataContainer m_internalData;
 
@@ -135,59 +135,6 @@ public:
 
     std::string getPathName() const override { return SOFA_TYPE::getPathName(); }
 
-    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
-        return core::InitSignalOut(name,help,this);
-    }
-
-    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
-        return core::InitSignalIn(name,help,this);
-    }
-
-    template<class T>
-    inline core::BaseInitLink initLink(DataLinkIn<T> * /*l*/, const char * name, const char * help) {
-        return core::BaseInitLink(name,help,this);
-    }
-
-    template<class T>
-    inline core::BaseInitLink initLink(DataLinkOut<T> * /*l*/, const char * name, const char * help) {
-        return core::BaseInitLink(name,help,this);
-    }
-
-    template<class T>
-    inline core::TInitLinkVal<T> initLink(DataLinkInOut<T> * /*l*/, const T & v, const char * name, const char * help) {
-        return core::TInitLinkVal<T>(name,v,help,this);
-    }
-
-    template<class T>
-    inline core::TInitLinkRef<T> initLink(DataLinkInOut<T> * /*l*/, const char * name, const char * help) {
-        return core::TInitLinkRef<T>(name,help,this);
-    }
-
-
-    template<class T>
-    inline core::BaseInitLink initLink(DataListInput<T> * /*l*/, const char * name, const char * help) {
-        return core::BaseInitLink(name,help,this);
-    }
-
-    template<class T>
-    inline core::InitParamsValue<T> initParams(Params<T> * , const T & v, const char * name, const char * help) {
-        return core::InitParamsValue<T>(v,name,help,this);
-    }
-
-    template<class T>
-    inline core::InitParams<T> initParams(Params<T> * , const char * name, const char * help) {
-        return core::InitParams<T>(name,help,this);
-    }
-
-    template<class T>
-    inline core::InitDataOutValue<T> initDataOut(DataOut<T> * , const T & v, const char * name, const char * help) {
-        return core::InitDataOutValue<T>(v,name,help,this);
-    }
-
-    template<class T>
-    inline core::InitDataOut<T> initDataOut(DataOut<T> * , const char * name, const char * help) {
-        return core::InitDataOut<T>(name,help,this);
-    }
 };
 
 static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
@@ -205,10 +152,13 @@ static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseO
 }
 
 static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseObject * obj) {
+    if (obj == NULL) return NULL;
+
     auto res = dynamic_cast<BaseAssistSofaObject *>(obj);
     if (res) return res;
 
-    for (auto it=obj->getSlaves().cbegin();it!=obj->getSlaves().cend();it++) {
+    auto & slaves = obj->getSlaves();
+    for (auto it=slaves.cbegin();it!=slaves.cend();it++) {
         if (auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaObject>(*it)) {
             return res;
         }

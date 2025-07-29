@@ -12,7 +12,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public core::Initializer, public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
@@ -81,18 +81,16 @@ public:
         }
     };
 
-    SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
-    : core::BaseLink(core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
-    , m_allocator(core::BaseAllocator::create([](){
+    core::LocalTask m_task_update;
 
-                                                }, // creation
-                                                  [this](){
-                                                      notify_delete_to_listeners(); clear_input_output();
-                                                  })) // delete
+    SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
+    : core::BaseLink(_init(d->getName().c_str(),d->getHelp().c_str()))
+    , m_task_update(_init(&SofaParamsWrapper::update_from_assist,"update_sofa_data","Update task from sofa data to assist"))
+    , m_allocator(core::BaseAllocator::create([](){}, // creation
+                                              [this](){ notify_delete_to_listeners(); clear_input_output(); })) // delete
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
-    , m_task_update(this,"update_sofa_data","Update task from sofa data to assist",[this](core::TaskEvent*) { update_from_assist(); })
     , m_link_in_assist(NULL)
     , m_force_cast(NULL)
     {
@@ -139,7 +137,7 @@ public:
         return AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo());
     }
 
-    void update_from_assist() {
+    void update_from_assist(core::TaskEvent*) {
         if (m_link_in_assist)
             m_link_in_assist->update();
     }
@@ -322,7 +320,6 @@ private:
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     unsigned m_nmodifs;
-    core::LocalTask m_task_update;
     BaseAssistSofaInput::SPtr m_link_in_assist;
     const std::type_info * m_force_cast;
     SPtr m_shared;
