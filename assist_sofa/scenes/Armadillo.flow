@@ -15,7 +15,7 @@
     <SofaRoot name="SofaRoot0">
         <FreeMotionAnimationLoop />
         <GenericConstraintSolver maxIt="100" tolerance="1e-5" />
-        <GenericConstraintCorrection linearSolver="@DeformArmadillo1/warpingsolver" />
+<!--         <GenericConstraintCorrection linearSolver="@DeformArmadillo1/warpingsolver" /> -->
         <CudaRasterizer keepDist="0.1" pixelSize="0.2" responseFriction="1.0" responseType="2" subVolumeResolution="8" tags="LDI" template="CudaVec3f" />
 
         <Node name="RegularGrid">
@@ -26,14 +26,14 @@
         </Node>
         <Node name="DeformArmadillo1">
             <EulerImplicitSolver />
-            <ShewchukPCGLinearSolver iterations="50" preconditioner="@warpingsolver" tolerance="0.0001" update_step="1" use_precond="true" />
-            <WarpPreconditioner linearSolver="@precond" name="warpingsolver" template="CudaRotationMatrixf" />
+            <ShewchukPCGLinearSolver iterations="50" preconditioner="@precond" tolerance="0.0001" update_step="1" use_precond="true" />
             <CudaSparseLDLSolver name="precond" template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" />
             <TetrahedronSetTopologyContainer name="Container" position="@/RegularGrid/HexaTop.position" tetrahedra="@/RegularGrid/TetraContainer.tetrahedra" />
             <TetrahedronSetTopologyModifier name="Modifier" />
             <MechanicalObject name="mstate" showObject="false" template="CudaVec3f" />
             <UniformMass totalMass="5" />
             <CudaTetrahedronFEMForceFieldOptim name="FEM" poissonRatio="0.4" youngModulus="50" />
+            <LinearSolverConstraintCorrection linearSolver="@precond" />
             <Node name="Surf">
                 <TriangleSetTopologyContainer name="Container" tags="LDI" />
                 <TriangleSetTopologyModifier name="Modifier" />
