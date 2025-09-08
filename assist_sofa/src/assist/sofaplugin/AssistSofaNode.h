@@ -80,7 +80,7 @@ public:
     }
 
 
-    void doAddChild(sofa::core::objectmodel::BaseNode::SPtr base_node) override {
+    void customAddChild(sofa::core::objectmodel::BaseNode::SPtr base_node) {
         auto node = sofa::core::objectmodel::SPtr_dynamic_cast<sofa::simulation::Node>(base_node);
         if (! node) {
             std::cerr << "Sofa: cannot add child that is not a simulation::Node" << std::endl;
@@ -99,9 +99,9 @@ public:
             }
 
             new_node->parse(&desc);
-            sofa::simulation::graph::DAGNode::doAddChild(new_node);
+            sofa::simulation::graph::DAGNode::addChild(new_node);
         } else {
-            sofa::simulation::graph::DAGNode::doAddChild(node);
+            sofa::simulation::graph::DAGNode::addChild(node);
         }
     }
 
