@@ -139,7 +139,7 @@ public:
 
 //        getSofaObject()->setName(core::BaseNode::getName());
 
-        d_name.signal_modification.add_callback([this](core::TaskEvent_Modification*){
+        d_name.add_callback([this](){
             if (this->getName() != m_node->getName()) {
                 this->getSofaObject()->setName(this->getName());
             }

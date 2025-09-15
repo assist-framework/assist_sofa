@@ -13,7 +13,7 @@
 // public:
 // //    /// This is a generic class from which inherits all classes that own data (params, datanode,...)
 // //    /// This is essentially to get a common parent type in order to create component from the factory
-// //    class SofaDataContainer : public assist::core::BaseDataContainer, public sofa::core::objectmodel::DDGNode {
+// //    class SofaDataContainer : public assist::core::BaseDataSignal, public sofa::core::objectmodel::DDGNode {
 // //    public:
 
 // //        SofaDataContainer(sofa::core::objectmodel::BaseData * d)

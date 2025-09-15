@@ -190,7 +190,7 @@ public:
 
     std::string getClassName() const { return "SofaSpring"; }
 
-    const std::vector<std::shared_ptr<core::BaseParams> > & getInteractionParams() const { return getParams(); }
+    const std::vector<std::shared_ptr<core::BaseData> > & getInteractionParams() const { return getParams(); }
 
     size_t getInteractionId() const { return (long) this; }
 

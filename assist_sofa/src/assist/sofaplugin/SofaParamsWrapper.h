@@ -12,7 +12,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaParamsWrapper : public virtual core::BaseDataContainer, public virtual core::BaseLink, public virtual core::TaskContainer, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataSignal, public virtual core::BaseLink, public virtual core::TaskContainer, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
@@ -22,7 +22,7 @@ public:
     public:
         typedef std::shared_ptr<BaseAssistSofaInput> SPtr;
 
-        BaseAssistSofaInput(SofaParamsWrapper * owner,core::BaseDataContainer * d)
+        BaseAssistSofaInput(SofaParamsWrapper * owner,core::BaseDataSignal * d)
         : m_owner(owner)
         , m_input(d) {
             m_input->addListner(this);
@@ -35,17 +35,17 @@ public:
         }
 
         void notify_deleted(DeleteNotifyer * c) override {
-            auto i = dynamic_cast<core::BaseDataContainer *>(c);
+            auto i = dynamic_cast<core::BaseDataSignal *>(c);
             if (i==m_input) m_owner->delInput(i);
         }
 
-        core::BaseDataContainer * getAssistData() { return m_input; }
+        core::BaseDataSignal * getAssistData() { return m_input; }
 
         virtual void update() = 0;
 
     protected:
         SofaParamsWrapper * m_owner;
-        core::BaseDataContainer * m_input;
+        core::BaseDataSignal * m_input;
         core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     };
 
@@ -54,7 +54,7 @@ public:
 
         typedef std::shared_ptr<AssistSofaInputTypeConvWrapper> SPtr;
 
-        AssistSofaInputTypeConvWrapper(SofaParamsWrapper * owner,core::BaseDataContainer * d)
+        AssistSofaInputTypeConvWrapper(SofaParamsWrapper * owner,core::BaseDataSignal * d)
         : BaseAssistSofaInput(owner,d) {
             m_entry = core::TypeConvFactory::getEntry(m_input->getTypeInfo(),
                                                       m_owner->getTypeInfo());
@@ -73,7 +73,7 @@ public:
 
         typedef std::shared_ptr<AssistSofaInputCopyWrapper> SPtr;
 
-        AssistSofaInputCopyWrapper(SofaParamsWrapper * owner,core::BaseDataContainer * d)
+        AssistSofaInputCopyWrapper(SofaParamsWrapper * owner,core::BaseDataSignal * d)
         : BaseAssistSofaInput(owner,d) {}
 
         void update() {
@@ -120,7 +120,7 @@ public:
     //if its exactly the same type we will create a wrapper in sofa to link the data
     //else we will use typeconv
     bool canAddInput(BaseConnectable * c) override {
-        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return false;
         return l->getTypeInfo() == getTypeInfo() ||
                core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
@@ -128,7 +128,7 @@ public:
 
     //
     bool canAddOutput(BaseConnectable * c) override {
-        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return false;
 //        if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
 //        return l->getTypeInfo() == getTypeInfo() ||
@@ -142,7 +142,7 @@ public:
             m_link_in_assist->update();
     }
 
-    BaseDataContainer * getInLinked() const {
+    BaseDataSignal * getInLinked() const {
         //If the shared pointer is not NULL that means that we are connected to an assist data
         //in practice the sofa data has a parent vut it's just a AssistSofaDataWrapper
         //that redirect calls to assist
@@ -152,7 +152,7 @@ public:
 
         // A SofaParamsWrapper is added as output of the parent data
         // We search in the input of the connected data if we find an assist type
-        // If we find it, it is the core::BaseDataContainer on which we have to draw a connection
+        // If we find it, it is the core::BaseDataSignal on which we have to draw a connection
 
         if (! m_sofa_data->parentData.isSet()) return NULL;
         //target is the pointer of the parent data
@@ -168,7 +168,7 @@ public:
     }
 
     void addOutput(BaseConnectable * c) override {
-        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return;
 
         if (AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo())) {
@@ -180,7 +180,7 @@ public:
     }
 
     void addInput(BaseConnectable * c) override {
-        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return;
 
         if (SofaParamsWrapper * sofa = dynamic_cast<SofaParamsWrapper*>(l)) {
@@ -239,11 +239,11 @@ public:
     }
 
     void add_task_on_event(const std::type_info & info, core::LocalTask* t) override {
-        core::BaseDataContainer::add_task_on_event(info,t);
+        core::BaseDataSignal::add_task_on_event(info,t);
     }
 
     void del_task_on_event(const std::type_info & info, core::LocalTask* t) override {
-        core::BaseDataContainer::del_task_on_event(info,t);
+        core::BaseDataSignal::del_task_on_event(info,t);
     }
 
     const char * getName() const override {
@@ -270,7 +270,7 @@ public:
         return m_nmodifs;
     }
 
-    void copyVoidValueFromData(BaseParams * data) override {
+    void copyVoidValueFromData(BaseData * data) override {
         if (dynamic_cast<SofaParamsWrapper*>(data)) {
             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
             return; //this should be handeled by sofa
@@ -280,14 +280,14 @@ public:
         data->copyVoidValueToData(this);
     }
 
-    void copyVoidValueToData(BaseParams * data) const override {
+    void copyVoidValueToData(BaseData * data) const override {
         if (dynamic_cast<SofaParamsWrapper*>(data)) {
             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
             return; //this should be handeled by sofa
         }
 
         std::cout << "copyVoidValueToData" << std::endl;
-        data->copyVoidValueFromData((BaseDataContainer *) this);
+        data->copyVoidValueFromData((BaseDataSignal *) this);
     }
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
