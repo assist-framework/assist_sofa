@@ -233,7 +233,7 @@ public:
     void notifyEndEdit() override {
 //        m_sofa_data->updateIfDirty();//setDirtyValue();
         m_nmodifs++;
-        signal_modification.notify(this);
+        signal_modification.notify_event(this);
     }
 
     void add_task_on_event(const std::type_info & info, core::LocalTask* t) override {
