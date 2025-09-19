@@ -51,16 +51,19 @@ public:
         return name_size+15;
     }
 
-    void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {}
+    void showInsight(std::chrono::system_clock::time_point &/*beginHooverTime*/, void *&/*hoover*/) override {}
 
     const char * getName() override {
         return m_node->getName().c_str();
     }
 
     void deleteNode() override {}
-    core::BaseNode::SPtr duplicate(NodeView * fw) override {}
-    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode::SPtr>  & parentMap) override {}
-    void renderWidget(int tabs_y, NodeView * fw) override {}
+
+    core::BaseNode::SPtr duplicate(NodeView * /*fw*/) override {}
+
+    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode*>  & /*parentMap*/) override {}
+
+    void renderWidget(int /*tabs_y*/, NodeView * /*fw*/) override {}
 
     float drawGroupedPins(NodeView * fw, double sz_x) override {
         float childs_width = 0.0;

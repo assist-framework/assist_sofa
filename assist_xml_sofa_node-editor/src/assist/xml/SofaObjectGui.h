@@ -20,7 +20,7 @@ bool save(visual::SofaObjectRefGui * gui, TreeElement::SPtr baseNodeGui) {
     return true;
 }
 
-bool load(visual::SofaObjectRefGui * gui, TreeElement::SPtr loadedInternalData) {
+bool load(visual::SofaObjectRefGui * /*gui*/, TreeElement::SPtr /*loadedInternalData*/) {
     return true;
 }
 

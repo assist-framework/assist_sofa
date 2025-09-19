@@ -67,9 +67,7 @@ public:
 
     SofaObject(sofa::core::objectmodel::BaseObject * obj)
     : BaseAssistSofaObject()
-    , m_sofa_object(obj) {
-        obj->addSlave(this);
-    }
+    , m_sofa_object(obj) {}
 
     sofa::core::objectmodel::BaseObject * getSofa() override { return m_sofa_object; }
 
@@ -86,7 +84,7 @@ public:
     core::BaseConnectable* getConnectable(const std::string & data_name) override {
         auto it = m_sofa_object->getDataAliases().find(data_name);
         if (it != m_sofa_object->getDataAliases().cend()) {
-            return toAssist(it->second).get();
+            return toAssist(it->second);
         }
 
         std::cerr << "Cannot find data " << data_name << " in " << m_sofa_object->getName() << std::endl;
@@ -117,7 +115,7 @@ public:
     core::BaseConnectable* getConnectable(const std::string & data_name) override {
         auto it_sofa = getDataAliases().find(data_name);
         if (it_sofa != getDataAliases().cend()) {
-            return toAssist(it_sofa->second).get();
+            return toAssist(it_sofa->second);
         }
 
         auto it = getConnectableIterator();
@@ -137,21 +135,22 @@ public:
 
 };
 
-static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
+static inline BaseAssistSofaObject * toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
     auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaObject>(obj);
-    if (res) return res;
+    if (res) return res.get();
 
     for (auto it=obj->getSlaves().cbegin();it!=obj->getSlaves().cend();it++) {
         if (auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaObject>(*it)) {
-            return res;
+            return res.get();
         }
     }
 
-    BaseAssistSofaObject::SPtr assist_id(new SofaObject(obj.get()));
-    return assist_id;
+    SofaObject * new_obj = new SofaObject(obj.get());
+    obj->addSlave(new_obj);
+    return new_obj;
 }
 
-static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseObject * obj) {
+static inline BaseAssistSofaObject * toAssist(sofa::core::objectmodel::BaseObject * obj) {
     if (obj == NULL) return NULL;
 
     auto res = dynamic_cast<BaseAssistSofaObject *>(obj);
@@ -160,12 +159,13 @@ static inline BaseAssistSofaObject::SPtr toAssist(sofa::core::objectmodel::BaseO
     auto & slaves = obj->getSlaves();
     for (auto it=slaves.cbegin();it!=slaves.cend();it++) {
         if (auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaObject>(*it)) {
-            return res;
+            return res.get();
         }
     }
 
-    BaseAssistSofaObject::SPtr assist_id(new SofaObject(obj));
-    return assist_id;
+    SofaObject * new_obj = new SofaObject(obj);
+    obj->addSlave(new_obj);
+    return new_obj;
 }
 
 }

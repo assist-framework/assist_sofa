@@ -45,13 +45,13 @@ bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr root) {
 
                 elm->setAttribute(wrapper->getName(),data->getParent()->getLinkPath());
             } else {
-                ConnectionLoading::save_input_links(wrapper.get(),elm);
+                ConnectionLoading::save_input_links(wrapper,elm);
             }
         } else {
             auto save = wrapper->internalData().get<core::SaveStatus>();
             if (!save) continue;
             std::ostringstream ss;
-            if (save->save(wrapper.get(),ss)) {
+            if (save->save(wrapper,ss)) {
                 elm->setAttribute(wrapper->getName(),ss.str());
             }
         }

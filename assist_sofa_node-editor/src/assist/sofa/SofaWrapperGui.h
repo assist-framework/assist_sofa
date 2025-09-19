@@ -8,16 +8,16 @@ namespace assist::visual {
 class SofaWrapperGui : public NodePinGui {
 public:
 
-    SofaWrapperGui(sofaplugin::SofaParamsWrapper::WPtr wrapper)
+    SofaWrapperGui(sofaplugin::SofaParamsWrapper * wrapper)
     : m_owner(wrapper)
     , m_pin_in(this)
     , m_pin_out(this)
     {}
 
-    const char * getName() override { return m_owner.lock()->getName(); }
+    const char * getName() override { return m_owner->getName(); }
 
     float draw(NodeView * fw,unsigned sz) override {
-        auto owner = m_owner.lock();
+        auto owner = m_owner;
         if(!owner) return 0.0;
 
         double calc = ImGui::CalcTextSize(owner->getName()).x;
@@ -36,16 +36,16 @@ public:
         return calc;
     }
 
-    core::BaseConnectable::WPtr getBaseConnectable(PinType ) override { return m_owner; }
+    core::BaseConnectable * getBaseConnectable(PinType ) override { return m_owner; }
 
-    const std::type_info & getTypeInfo() const override { return m_owner.lock()->getTypeInfo(); }
+    const std::type_info & getTypeInfo() const override { return m_owner->getTypeInfo(); }
 
     GuiPinData * getPinDataIn() override { return &m_pin_in; }
 
     GuiPinData * getPinDataOut() override { return &m_pin_out; }
 
 private:
-    sofaplugin::SofaParamsWrapper::WPtr m_owner;
+    sofaplugin::SofaParamsWrapper * m_owner;
     PinIn m_pin_in;
     PinDataOut m_pin_out;
 };

@@ -109,7 +109,7 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
         auto object = sofa::core::ObjectFactory::getInstance()->createObject(root,&desc_create);
         if (object) {
             auto assist = sofaplugin::toAssist(object);
-            xml::XMLFactory::load(assist.get(),parent);
+            xml::XMLFactory::load(assist,parent);
 
             //Create Post load for sofa/assist connections
             for (unsigned l=0;l<link_in_sofa.size();l++) {
@@ -126,7 +126,7 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
             for (unsigned l=0;l<link_in_assist.size();l++) {
                 auto connections=ConnectionLoading::splitLinks(link_in_assist[l].second);
                 for (unsigned i=0;i<connections.size();i++) {
-                    AssistSofaConnectionLoading::SPtr loading(new AssistSofaConnectionLoading(assist.get()));
+                    AssistSofaConnectionLoading::SPtr loading(new AssistSofaConnectionLoading(assist));
                     if (loading->parse(link_in_assist[l].first,connections[i])) ConnectionLoading::add(loading);
                     else std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_assist[l].first << "=\"" << connections[i] << "\"" << std::endl;
                 }
@@ -167,7 +167,7 @@ bool load(sofaplugin::SofaRoot * root,TreeElement::SPtr parent) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;
 
-        if (auto p = root->getParam(it->first).lock()) {
+        if (auto p = root->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = root->getConnectable(it->first)) {
             xml::XMLFactory::load(n,parent);
@@ -192,7 +192,7 @@ bool load(sofaplugin::SofaRoot * root,TreeElement::SPtr parent) {
 bool save_node(sofa::simulation::Node * node,TreeElement::SPtr root) {
     for (unsigned i=0;i<node->object.size();i++) {
         auto assist = sofaplugin::toAssist(node->object[i]);
-        XMLFactory::save(assist.get(),root);
+        XMLFactory::save(assist,root);
     }
 
     for (unsigned i=0;i<node->child.size();i++) {

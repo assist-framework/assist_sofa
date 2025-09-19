@@ -12,7 +12,7 @@
 
 #include <assist/core/type/FileName.h>
 #include <sofa/core/ExecParams.h>
-#include <sofa/simulation/graph/DAGNode.h>
+#include <sofa/simulation/Node.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <sofa/simulation/common/init.h>
@@ -145,7 +145,7 @@ public:
             }
         });
 
-        c_callback.addInput({&m_node->name});
+        c_callback.addInput(&m_node->name);
         c_callback.addCallback([this](){
             if (this->getName() != this->getSofaObject()->getName()) {
                 this->setName(this->getSofaObject()->getName());
@@ -252,7 +252,7 @@ public:
     }
 
 
-    virtual core::BaseConnectable * getConnectable(const std::string & path) {
+    core::BaseConnectable * getConnectable(const std::string & path) override {
         auto n = path.find('.');
         if (n==path.npos) return getAssistConnectable(path);
         else return getSofaConnectable(path,n);

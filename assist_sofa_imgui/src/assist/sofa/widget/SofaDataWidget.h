@@ -59,7 +59,7 @@ public:
         if (w!=NULL) return w;
 
         // SofaParamsWrapperWidget::SPtr data_wrapper = assist->internalData().get_or_create<SofaParamsWrapperWidget>(d);
-        auto widget = visual::WidgetFactory::getFactory()->create(assist.get());
+        auto widget = visual::WidgetFactory::getFactory()->create(assist);
         if (widget != NULL) {
             assist->internalData().set<visual::BaseWidget>(widget);
             return widget;

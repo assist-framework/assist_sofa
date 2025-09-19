@@ -16,27 +16,23 @@ class SofaParamsWrapper : public virtual core::BaseDataSignal, public virtual co
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
-    typedef std::weak_ptr<SofaParamsWrapper> WPtr;
 
-    class BaseAssistSofaInput : public assist::core::DeleteListener {
+    class BaseAssistSofaInput {
     public:
         typedef std::shared_ptr<BaseAssistSofaInput> SPtr;
 
         BaseAssistSofaInput(SofaParamsWrapper * owner,core::BaseDataSignal * d)
         : m_owner(owner)
         , m_input(d) {
-            m_input->addListner(this);
+            m_input->allocator()->add_delete_callback(this,[this,d]() {
+                m_owner->delInput(d);
+            });
             m_input->add_task_on_event(typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
         }
 
         virtual ~BaseAssistSofaInput() {
-            m_input->delListner(this);
+            m_input->allocator()->del_delete_callback(this);
             m_input->del_task_on_event(typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
-        }
-
-        void notify_deleted(DeleteNotifyer * c) override {
-            auto i = dynamic_cast<core::BaseDataSignal *>(c);
-            if (i==m_input) m_owner->delInput(i);
         }
 
         core::BaseDataSignal * getAssistData() { return m_input; }
@@ -86,8 +82,6 @@ public:
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
     : core::BaseLink(assist::core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
     , m_task_update(_init(&SofaParamsWrapper::update_from_assist,"update_sofa_data","Update task from sofa data to assist"))
-    , m_allocator(core::BaseAllocator::create([](){}, // creation
-                                              [this](){ notify_delete_to_listeners(); clear_input_output(); })) // delete
     , m_sofa_data(d)
     , m_internalData(this)
     , m_nmodifs(0)
@@ -98,6 +92,10 @@ public:
         addFlag(NO_SAVE);
         // m_shared = std::shared_ptr<SofaParamsWrapper>(this,[](SofaParamsWrapper*){});
         m_shared = SPtr(this);
+
+        m_deallocator.add_delete_callback(this, [this](){
+            clear_input_output();
+        });
     }
 
      const std::string getOwnerPath() const override {
@@ -218,8 +216,8 @@ public:
     }
 
     //nothing to do sofa do not see output on assist
-    void delOutput(BaseConnectable * ) override {
-        // c->delListner(this);
+    void delOutput(BaseConnectable * l) override {
+        core::BaseDataSignal::doDelOutput(l);
     }
 
     bool hasInput() const override { return getInLinked(); }
@@ -315,8 +313,9 @@ public:
 
     bool updateDataValid() override { return true; }
 
+    core::Allocator * allocator() override { return &m_deallocator; }
+
 private:
-    core::BaseAllocator::UPtr m_allocator;
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     unsigned m_nmodifs;
@@ -324,19 +323,19 @@ private:
     const std::type_info * m_force_cast;
     SPtr m_shared;
 
-    const core::BaseAllocator::UPtr & getAllocator() const override { return m_allocator; }
+    core::Allocator m_deallocator; //must be define at the end of the child class so that it will be called first during the delete
 };
 
 
-static inline SofaParamsWrapper::SPtr toAssist(sofa::core::objectmodel::BaseData * data) {
+static inline SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data) {
     for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
         if (auto res = dynamic_cast<SofaParamsWrapper*>(*it)) {
-            return res->getShared();
+            return res->getShared().get();
         }
     }
 
     SofaParamsWrapper * assist_id = new SofaParamsWrapper(data);
-    return assist_id->getShared();
+    return assist_id->getShared().get();
 }
 
 }

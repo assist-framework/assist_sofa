@@ -3,7 +3,7 @@
 #include <sofa/core/objectmodel/BaseData.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/core/Context.h>
-#include <sofa/simulation/graph/DAGNode.h>
+#include <sofa/simulation/Node.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>
 
 namespace assist::sofaplugin {
@@ -27,7 +27,7 @@ public:
 };
 
 
-class AssistNode : public sofa::simulation::graph::DAGNode, public core::InternalDataOwner   {
+class AssistNode : public sofa::simulation::Node, public core::InternalDataOwner   {
 public:
 
     typedef boost::intrusive_ptr<AssistNode> SPtr;
@@ -44,7 +44,7 @@ public:
 //        m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
 //    }
 
-    const std::string & getName() const { return sofa::simulation::graph::DAGNode::getName(); }
+    const std::string & getName() const { return sofa::simulation::Node::getName(); }
 
     const std::string getPath() const {
         return getContext()->getRootContext()->getName() + "." + getPathName();
@@ -76,7 +76,7 @@ public:
 
     bool doAddObject(sofa::core::objectmodel::BaseObject::SPtr obj,  sofa::core::objectmodel::TypeOfInsertion insertionLocation = sofa::core::objectmodel::TypeOfInsertion::AtEnd) override {
         obj->setName(assist::core::ObjectFactory::generateUniqueName(obj->getClassName()));
-        return sofa::simulation::graph::DAGNode::doAddObject(obj,insertionLocation);
+        return sofa::simulation::Node::doAddObject(obj,insertionLocation);
     }
 
 
@@ -99,9 +99,9 @@ public:
             }
 
             new_node->parse(&desc);
-            sofa::simulation::graph::DAGNode::addChild(new_node);
+            sofa::simulation::Node::addChild(new_node);
         } else {
-            sofa::simulation::graph::DAGNode::addChild(node);
+            sofa::simulation::Node::addChild(node);
         }
     }
 

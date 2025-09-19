@@ -31,7 +31,7 @@ public:
         val_link = val;
 
         if (auto data = m_node->findSofaData(key)) {
-            m_pin = sofaplugin::toAssist(data).get();
+            m_pin = sofaplugin::toAssist(data);
             m_connection_loading = ConnectionLoading::createFromLink(val);
             return m_connection_loading != NULL;
         }
