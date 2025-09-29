@@ -82,12 +82,20 @@ static void draw_sofa_as_tab(BaseAssistSofaObject * assist_obj) {
         }
 
         if (assist_obj->getSofa()->countLoggedMessages()) {
-            if (ImGui::BeginTabItem("Info")) {
-                ImGui::Text("Info :");
+            if (ImGui::BeginTabItem("Messages")) {
                 ImGui::Text("%s",assist_obj->getSofa()->getLoggedMessagesAsString().c_str());
                 ImGui::EndTabItem();
             }
         }
+
+        if (ImGui::BeginTabItem("Info")) {
+            ImGui::Text("class: %s",assist_obj->getSofa()->getClassName().c_str());
+            ImGui::Text("template: %s",assist_obj->getSofa()->getTemplateName().c_str());
+            ImGui::Text("namespace: %s",assist_obj->getSofa()->getNameSpaceName().c_str());
+
+            ImGui::EndTabItem();
+        }
+
 
         ImGui::EndTabBar();
     }
