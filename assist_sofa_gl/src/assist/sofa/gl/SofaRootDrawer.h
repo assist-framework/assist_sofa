@@ -14,6 +14,9 @@
 #include <sofa/simulation/VisualVisitor.h>
 #include <sofa/simulation/UpdateContextVisitor.h>
 #include <sofa/simulation/UpdateMappingEndEvent.h>
+#include <sofa/core/behavior/BaseMechanicalState.h>
+#include <sofa/simulation/VectorOperations.h>
+#include <sofa/core/behavior/MultiVec.h>
 
 namespace assist::sofaplugin {
 
@@ -61,16 +64,39 @@ public:
 //         return sofa->getFlag(str);
 //     }
 
-    void computeBBox(assist::gl::BoundingBox & bbox) override {
-//        sofa::simulation::VisualComputeBBoxVisitor vv(sofa::core::ExecParams::defaultInstance());
-//        auto * sofa = getThis()->getSofaObject();
-//        vv.execute ( sofa );
+    class VisualComputeBBoxVisitor : public sofa::simulation::BaseMechanicalVisitor {
+    public:
+        VisualComputeBBoxVisitor(assist::gl::BoundingBox & bbox)
+        : sofa::simulation::BaseMechanicalVisitor(sofa::core::ExecParams::defaultInstance())
+        , m_bbox(bbox)
+        {}
 
-        const auto & bbox_sofa = getThis()->getSofaObject()->f_bbox.getValue();
-        if (bbox_sofa.isValid()) {
-            bbox.include(Vector3(bbox_sofa.minBBoxPtr()));
-            bbox.include(Vector3(bbox_sofa.maxBBoxPtr()));
+        Result fwdMechanicalState(sofa::simulation::Node* /*node*/, sofa::core::behavior::BaseMechanicalState* mm) override {
+            for (unsigned i=0;i<mm->getSize();i++) {
+                Vec3d pos(mm->getPX(i),mm->getPY(i),mm->getPZ(i));
+                m_bbox.include(pos);
+            }
+
+            return RESULT_CONTINUE;
         }
+    private:
+        assist::gl::BoundingBox & m_bbox;
+    };
+
+    void computeBBox(assist::gl::BoundingBox & bbox) override {
+        VisualComputeBBoxVisitor vv(bbox);
+        auto * sofa = getThis()->getSofaObject();
+        vv.execute ( sofa );
+
+//        bbox.include(vv.minBBox);
+//        bbox.include(vv.maxBBox);
+//        std::cout << "COMPUTE BBOX" << std::endl;
+
+//        const auto & bbox_sofa = getThis()->getSofaObject()->f_bbox.getValue();
+//        if (bbox_sofa.isValid()) {
+//            bbox.include(Vector3(bbox_sofa.minBBoxPtr()));
+//            bbox.include(Vector3(bbox_sofa.maxBBoxPtr()));
+//        }
 //        std::cout << Vector3(vv.minBBox) << " " << Vector3(vv.maxBBox) << std::endl;
     }
 
