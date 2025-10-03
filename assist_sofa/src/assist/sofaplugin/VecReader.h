@@ -10,6 +10,7 @@
 #include <mutex>
 #include <sstream>
 #include <iostream>
+#include <assist/core/type/FileName.h>
 
 namespace assist::core
 {
@@ -22,7 +23,7 @@ class VecReader : public assist::core::TaskNode
 public:
     SignalIn<TaskEvent_Any> d_signal;
     DataOut<VecType<T>> d_output_positions;
-    Params<std::string> d_file_path;
+    Params<core::Filename> d_file_path;
     Params<bool> d_loop;
     Params<bool> d_skip_comments;
     Params<int> d_start_line;
