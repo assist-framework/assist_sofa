@@ -51,7 +51,7 @@ public:
         ensureFileOpen();
         if (!m_in.is_open())
         {
-            std::cerr << "[VecReader] Cannot open file: " << d_file_path.getValue() << std::endl;
+            std::cerr << "[VecReader] Cannot open file: " << d_file_path.getValue().getFullPath() << std::endl;
             return;
         }
 
@@ -99,7 +99,7 @@ private:
     void ensureFileOpen()
     {
         std::scoped_lock lock(m_mutex);
-        const std::string& path = d_file_path.getValue();
+        const std::string& path = d_file_path.getValue().getFullPath();
         if (path.empty()) return;
         if (m_in.is_open() && path == m_openedPath) return;
         closeFile();
