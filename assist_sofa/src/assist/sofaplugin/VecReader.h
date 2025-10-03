@@ -80,7 +80,7 @@ public:
         }
         d_output_positions.setValue(std::move(positions));
 
-        std::cout<<"current line to process: "<<m_currentIdx<<std::endl;
+        // std::cout<<"current line to process: "<<m_currentIdx<<std::endl;
 
         advanceRange(startIdx, endIdx);
     }
@@ -181,7 +181,7 @@ private:
         return static_cast<bool>(std::getline(m_in, out));
     }
 
-    bool readNextValidLine(std::string&) { return false; } // obsolete (kept if referenced elsewhere)
+    bool readNextValidLine(std::string&) { return false; }
 
     bool parseLine(const std::string& line, VecType<T>& positions)
     {
