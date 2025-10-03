@@ -43,7 +43,8 @@ public:
         installTask("VecReaderTask", std::bind(&VecReader::execute, this, std::placeholders::_1))
             // .addRequirements(core::TaskRequirement_Connected::create({&d_file_path}))
             .addInputs(core::TaskInput_OnSignal::create({&d_signal}))
-            .addInputs(core::TaskInput_OnParamModification::create({&d_file_path}));
+            // .addInputs(core::TaskInput_OnParamModification::create({&d_file_path}));
+            ;
     }
 
     ~VecReader() override { clearCache(); }
