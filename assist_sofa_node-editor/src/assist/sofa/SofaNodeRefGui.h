@@ -152,7 +152,7 @@ public:
 
     void deleteNode() override {}
 
-    core::BaseNode::SPtr duplicate(NodeView * /*fw*/) override {}
+    core::BaseNode::SPtr duplicate(NodeView * /*fw*/) override { return NULL; }
 
     void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode*>  & /*parentMap*/) override {}
 

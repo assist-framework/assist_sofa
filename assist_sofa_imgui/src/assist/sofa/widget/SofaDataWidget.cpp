@@ -110,11 +110,11 @@ static int initialize_widget() {
 
 
     visual::WidgetFactory::RegisterClass()
-    .add_widget<std::map<std::string,bool>, SofaVisualParamsWidget >()
-    //.add_widget<sofaplugin::SofaRoot::SofaRootAccessor, SofaSimulationWidget >()
-    .add_widget<sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord> , SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord>, sofa::defaulttype::Vec3dTypes::Coord, double >  >()
-    .add_widget<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> , SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord>, sofa::defaulttype::Rigid3dTypes::Coord, double >  >()
-    //.add_widget<SofaEventVisitor,SofaEventWidget>()
+    .add_widget<SofaVisualParamsWidget >()
+    //.add_widget<SofaSimulationWidget >()
+    .add_widget<SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord>, sofa::defaulttype::Vec3dTypes::Coord, double >  >()
+    .add_widget<SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord>, sofa::defaulttype::Rigid3dTypes::Coord, double >  >()
+    //.add_widget<SofaEventWidget>()
     ;
 
     return 0;
