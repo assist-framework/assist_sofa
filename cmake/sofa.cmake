@@ -1,3 +1,6 @@
+if(ASSIST_PREBUILD)
+    return()
+endif()
 
 ######################
 
