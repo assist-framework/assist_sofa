@@ -1,14 +1,41 @@
 ######################
 
+
+# function(check_export_dependencies)
+#     # get libraries
+#     get_target_property(target_type "${ARGV0}" TYPE)
+#     if (${target_type} STREQUAL "INTERFACE_LIBRARY")
+#         get_target_property(libs "${ARGV0}" INTERFACE_LINK_LIBRARIES)
+#     else()
+#         get_target_property(libs "${ARGV0}" LINK_LIBRARIES)
+#     endif()
+#
+#     FOREACH(FILE_DEP ${libs})
+#         if (TARGET ${FILE_DEP})
+#             get_property(ALIAS TARGET ${FILE_DEP} PROPERTY ALIASED_TARGET)
+#             if("${ALIAS}" STREQUAL "") # check that it's not an alias
+#                 find_package(${FILE_DEP} QUIET)
+#
+#                 get_property(_DEFINED GLOBAL PROPERTY ${FILE_DEP}_PROJECT SET)
+#
+#                 if (_DEFINED AND
+#                     NOT ${FILE_DEP}_FOUND)
+#                     set(DO_EXPORT False PARENT_SCOPE)
+#                    message("EXPORT NOT FOUND ${ARGV0} :: ${FILE_DEP}")
+#                 endif()
+#             endif()
+#         endif()
+#     ENDFOREACH()
+# endfunction(check_export_dependencies)
+
 macro(main_sofa_export_package)
     #Export target only if all dependencies are present (but only check dependencies that are built in the project)
-    set(DO_EXPORT True)
-    check_export_dependencies(${ARGV0})
+    # check_export_dependencies(${ARGV0})
 
     install(TARGETS ${ARGV0} EXPORT ${ARGV0})
-    if (DO_EXPORT)
-        export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake" )
-    endif()
+
+    export(EXPORT ${ARGV0}
+           FILE "${CMAKE_BINARY_DIR}/cmake-targets/targets/${ARGV0}Targets.cmake" )
 
     set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
     set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
@@ -19,8 +46,6 @@ macro(sofa_export_package)
     get_target_property(TARGET_EXPORT ${ARGV0} INSTALL_RPATH)
     if (NOT "${TARGET_EXPORT}" STREQUAL TARGET_EXPORT-NOTFOUND)
         main_sofa_export_package(${ARGV0} ${ARGV1})
-#    else()
-#        message("SKIP ${ARGV0}")
     endif()
 
     #Disable warnings in sofa
@@ -68,4 +93,10 @@ macro(add_sofa_plugin)
     set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "${PREV_CALLBACK}")
 endmacro(add_sofa_plugin)
 
+
+# macro(include)
+#     if(NOT "${ARGN}" MATCHES "SofaMacrosInstall|SofaMacrosConfigure")
+#         _include(${ARGN})
+#     endif()
+# endmacro()
 
