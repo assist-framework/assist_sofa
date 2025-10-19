@@ -28,40 +28,40 @@
 #     ENDFOREACH()
 # endfunction(check_export_dependencies)
 
-macro(main_sofa_export_package)
-    #Export target only if all dependencies are present (but only check dependencies that are built in the project)
-    # check_export_dependencies(${ARGV0})
+# macro(main_sofa_export_package)
+#     #Export target only if all dependencies are present (but only check dependencies that are built in the project)
+#     # check_export_dependencies(${ARGV0})
+#
+#     install(TARGETS ${ARGV0} EXPORT ${ARGV0})
+#
+#     export(EXPORT ${ARGV0}
+#            FILE "${CMAKE_BINARY_DIR}/cmake-targets/targets/${ARGV0}Targets.cmake" )
+#
+#     set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
+#     set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
+#     set_target_properties(${ARGV0} PROPERTIES DEBUG_POSTFIX "")
+# endmacro(main_sofa_export_package)
+#
+# macro(sofa_export_package)
+#     get_target_property(TARGET_EXPORT ${ARGV0} INSTALL_RPATH)
+#     if (NOT "${TARGET_EXPORT}" STREQUAL TARGET_EXPORT-NOTFOUND)
+#         main_sofa_export_package(${ARGV0} ${ARGV1})
+#     endif()
+#
+#     #Disable warnings in sofa
+#     get_target_property(TARGET_TYPE ${ARGV0} TYPE)
+#     if (${TARGET_TYPE} STREQUAL "SHARED_LIBRARY")
+#         target_compile_options(${ARGV0} PRIVATE -w)
+#     endif()
+#
+# endmacro(sofa_export_package)
 
-    install(TARGETS ${ARGV0} EXPORT ${ARGV0})
-
-    export(EXPORT ${ARGV0}
-           FILE "${CMAKE_BINARY_DIR}/cmake-targets/targets/${ARGV0}Targets.cmake" )
-
-    set_target_properties(${ARGV0} PROPERTIES COMPILE_FLAGS "-DSOFA_TARGET=\"${ARGV0}/\"")
-    set_target_properties(${ARGV0} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS})
-    set_target_properties(${ARGV0} PROPERTIES DEBUG_POSTFIX "")
-endmacro(main_sofa_export_package)
-
-macro(sofa_export_package)
-    get_target_property(TARGET_EXPORT ${ARGV0} INSTALL_RPATH)
-    if (NOT "${TARGET_EXPORT}" STREQUAL TARGET_EXPORT-NOTFOUND)
-        main_sofa_export_package(${ARGV0} ${ARGV1})
-    endif()
-
-    #Disable warnings in sofa
-    get_target_property(TARGET_TYPE ${ARGV0} TYPE)
-    if (${TARGET_TYPE} STREQUAL "SHARED_LIBRARY")
-        target_compile_options(${ARGV0} PRIVATE -w)
-    endif()
-
-endmacro(sofa_export_package)
-
-macro(sofa_plugin_export_package)
-    message("[${ARGV0}]")
-    main_sofa_export_package(${ARGV0})
-    # assist_create_autoload(${ARGV0} PLUGIN_LINK)
-    # make_plugin_autoload(${ARGV0})
-endmacro(sofa_plugin_export_package)
+# macro(sofa_plugin_export_package)
+#     message("[${ARGV0}]")
+#     main_sofa_export_package(${ARGV0})
+#     # assist_create_autoload(${ARGV0} PLUGIN_LINK)
+#     # make_plugin_autoload(${ARGV0})
+# endmacro(sofa_plugin_export_package)
 
 macro(add_sofa)
     list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/lib/cmake")
