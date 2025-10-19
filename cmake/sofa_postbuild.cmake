@@ -57,6 +57,7 @@ macro(sofa_export_package)
 endmacro(sofa_export_package)
 
 macro(sofa_plugin_export_package)
+    message("[${ARGV0}]")
     sofa_export_package(${ARGV0} ${ARGV1})
     assist_create_autoload(${ARGV0} PLUGIN_LINK)
     make_plugin_autoload(${ARGV0})
@@ -76,21 +77,11 @@ macro(add_sofa)
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Compat)
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Component.Compat)
 
-    get_property(PREV_CALLBACK GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK)
-    set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "sofa_export_package")
-
     add_subdirectory(${PLUGIN_PATH} ${CMAKE_BINARY_DIR}/sofa)
-
-    set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "${PREV_CALLBACK}")
 endmacro()
 
 macro(add_sofa_plugin)
-    get_property(PREV_CALLBACK GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK)
-    set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "sofa_plugin_export_package")
-
     add_subdirectory(${ARGN})
-
-    set_property(GLOBAL PROPERTY ASSIST_EXPORT_CALLBACK "${PREV_CALLBACK}")
 endmacro(add_sofa_plugin)
 
 
