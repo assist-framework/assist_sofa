@@ -1,5 +1,17 @@
 
 file(WRITE ${ASSIST_BUILD}/prebuild/lib/plugin_list.conf.default)
+file(MAKE_DIRECTORY ${ASSIST_BUILD}/prebuild/sofa_config)
+
+list(APPEND CMAKE_PREFIX_PATH "${ASSIST_BUILD}/prebuild/sofa_config")
+
+file(GLOB_RECURSE CLEAN_SOFA_PREV_BUILD
+    "${ASSIST_BUILD}/prebuild/sofa_config/*Config.cmake"
+)
+
+if (NOT "${CLEAN_SOFA_PREV_BUILD}" STREQUAL "")
+    file(REMOVE ${CLEAN_SOFA_PREV_BUILD})
+endif()
+
 
 set(Boost_FOUND TRUE)
 
@@ -15,6 +27,8 @@ macro(include)
 endmacro()
 
 macro(sofa_create_package_with_targets)
+# message("sofa_create_package_with_targets ${ARGN}")
+    file(WRITE "${ASSIST_BUILD}/prebuild/sofa_config/${ARGV1}Config.cmake")
 endmacro()
 
 macro(sofa_install_libraries)
@@ -28,13 +42,25 @@ macro(sofa_install_git_infos)
 endmacro()
 
 macro(sofa_set_01)
+    # message("sofa_set_01 ${ARGN}")
 endmacro()
 
 macro(sofa_find_package)
+    set(args ${ARGN})
+    list(REMOVE_ITEM args "BOTH_SCOPES")
+    find_package(${args})
 endmacro()
 
 macro(sofa_add_subdirectory)
-    if(NOT "${ARGV0}" MATCHES "plugin|application")
+    if("${ARGV0}" MATCHES "plugin")
+        # message("PLUGIN ${ARGN}")
+        # if (${ARGV0}_FOUND)
+        #     message("SHOULD ADD !!!! ")
+        # #     add_subdirectory(${ARGV1})
+        # endif()
+    elseif("${ARGV0}" MATCHES "application")
+        # message("APPLICATION ${ARGN}")
+    else()
         # message("sofa_add_subdirectory : ${ARGN}")
         add_subdirectory(${ARGV1})
     endif()
@@ -51,7 +77,6 @@ macro(sofa_add_subdirectory_modules)
     foreach(DIR IN LISTS MODULES)
         add_subdirectory(${DIR})
     endforeach()
-
 endmacro()
 
 macro(sofa_add_external)
@@ -68,15 +93,15 @@ macro(sofa_install_targets)
 endmacro()
 
 macro(add_sofa)
-    set(OLD_ADD_DIR ${ASSIST_ADD_DIRECTORY})
-    set(ASSIST_ADD_DIRECTORY "sofa_plugin_export_package")
+    set(OLD_ADD_DIR ${ASSIST_CALLBACK})
+    set(ASSIST_CALLBACK "assist_export_package")
     add_subdirectory(${ARGN})
-    set(ASSIST_ADD_DIRECTORY ${OLD_ADD_DIR})
+    set(ASSIST_CALLBACK ${OLD_ADD_DIR})
 endmacro()
 
 macro(add_sofa_plugin)
-    set(OLD_ADD_DIR ${ASSIST_ADD_DIRECTORY})
-    set(ASSIST_ADD_DIRECTORY "sofa_plugin_export_package")
+    set(OLD_ADD_DIR ${ASSIST_CALLBACK})
+    set(ASSIST_CALLBACK "assist_export_package")
     add_subdirectory(${ARGN})
-    set(ASSIST_ADD_DIRECTORY ${OLD_ADD_DIR})
+    set(ASSIST_CALLBACK ${OLD_ADD_DIR})
 endmacro()
