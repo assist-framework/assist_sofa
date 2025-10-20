@@ -63,6 +63,41 @@
 #     # make_plugin_autoload(${ARGV0})
 # endmacro(sofa_plugin_export_package)
 
+
+# Set policy CMP0069 to NEW to avoid the error
+# if(POLICY CMP0074)
+# endif()
+
+# Set policy CMP0069 to NEW to avoid the error
+if(POLICY CMP0069)
+    cmake_policy(SET CMP0069 NEW)
+endif()
+# 
+# macro(include)
+#     if(NOT "${ARGN}" MATCHES "SofaMacrosInstall")
+#         _include(${ARGN})
+#     endif()
+# endmacro()
+# 
+# macro(sofa_create_package_with_targets)
+# endmacro()
+# 
+# macro(sofa_find_package)
+#     set(args ${ARGN})
+#     list(REMOVE_ITEM args "BOTH_SCOPES")
+#     find_package(${args})
+# endmacro()
+# 
+# macro(sofa_install_libraries)
+# endmacro()
+# 
+# macro(sofa_add_targets_to_package)
+# endmacro()
+# 
+# 
+# macro(sofa_install_git_infos)
+# endmacro()
+
 macro(add_sofa)
     list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/lib/cmake")
 
