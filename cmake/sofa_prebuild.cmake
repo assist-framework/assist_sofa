@@ -28,7 +28,9 @@ endmacro()
 
 macro(sofa_create_package_with_targets)
     # message("sofa_create_package_with_targets ${ARGN}")
-    file(WRITE "${ASSIST_BUILD}/prebuild/sofa_config/${ARGV1}Config.cmake")
+    # file(WRITE "${ASSIST_BUILD}/prebuild/sofa_config/${ARGV1}Config.cmake")
+
+
 endmacro()
 
 macro(sofa_install_libraries)
@@ -86,10 +88,24 @@ macro(sofa_add_subdirectory_modules)
 endmacro()
 
 macro(sofa_add_external)
-    # message("sofa_add_external ${ARGN}")
+    # assist_export_package(${ARGN})
 
+    # message("sofa_add_external ${ARGN}")
     # message("sofa_add_external : ${ARGN}")
     # add_subdirectory(${ARGV1})
+
+    # configure_file(${ASSIST_BUILD}/cmake-generated/package/${ARGV0}.config.cmake.in
+    #             ${ASSIST_BUILD}/cmake-generated/config/${ARGV0}Config.cmake @ONLY)
+    #
+    # install(
+    #     TARGETS ${ARGV0}
+    #     EXPORT ${ARGV0}
+    # )
+    #
+    # export(
+    #     EXPORT ${ARGV0}
+    #     FILE "${ASSIST_BUILD}/cmake-generated/targets/${ARGV0}Targets.cmake"
+    # )
 endmacro()
 
 macro(sofa_fetch_dependency)
@@ -101,16 +117,21 @@ macro(sofa_install_targets)
 # message("sofa_install_targets ${ARGN}")
 endmacro()
 
+
+macro(sofa_export_package)
+    assist_export_package(${ARGN})
+endmacro()
+
 macro(add_sofa)
     set(OLD_ADD_DIR ${ASSIST_CALLBACK})
-    set(ASSIST_CALLBACK "assist_export_package")
+    set(ASSIST_CALLBACK "sofa_export_package")
     add_subdirectory(${ARGN})
     set(ASSIST_CALLBACK ${OLD_ADD_DIR})
 endmacro()
 
 macro(add_sofa_plugin)
     set(OLD_ADD_DIR ${ASSIST_CALLBACK})
-    set(ASSIST_CALLBACK "assist_export_package")
+    set(ASSIST_CALLBACK "sofa_export_package")
     add_subdirectory(${ARGN})
     set(ASSIST_CALLBACK ${OLD_ADD_DIR})
 endmacro()

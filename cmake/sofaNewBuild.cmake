@@ -1,5 +1,5 @@
 if(ASSIST_PREBUILD)
-    include(${CMAKE_CURRENT_LIST_DIR}/sofa_prebuild.cmake)
+    # include(${CMAKE_CURRENT_LIST_DIR}/sofa_prebuild.cmake)
 else()
     include(${CMAKE_CURRENT_LIST_DIR}/sofa_postbuild.cmake)
 endif()
