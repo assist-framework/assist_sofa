@@ -26,13 +26,13 @@ file(GLOB_RECURSE CUDA_SOURCES
 
 find_package(assist_core REQUIRED)
 find_package(assist_sofa REQUIRED)
-find_package(CUDA REQUIRED)
+find_package(CUDAToolkit REQUIRED)
 find_package(SofaCUDA REQUIRED)
 
-cuda_include_directories("${SofaCUDA_SOURCE_DIR}")
-cuda_include_directories("${CMAKE_BINARY_DIR}/include")
-cuda_include_directories("${CMAKE_CURRENT_SOURCE_DIR}")
-cuda_add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${CUDA_SOURCES} OPTIONS ${VERBOSE_PTXAS})
+include_directories("${SofaCUDA_SOURCE_DIR}")
+include_directories("${CMAKE_BINARY_DIR}/include")
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}")
+add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${CUDA_SOURCES})
 
 
 #add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${CUDA_SOURCES})
