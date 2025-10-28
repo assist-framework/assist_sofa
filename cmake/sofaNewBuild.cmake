@@ -23,7 +23,7 @@ macro(add_sofa PATH)
     # file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Compat)
     # file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Component.Compat)
 
-    assist_add_subdirectory(${PATH} "")
+    assist_add_subdirectory(${PATH} "assist_target_callback")
 endmacro()
 
 macro(add_sofa_plugin PATH)
