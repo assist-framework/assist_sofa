@@ -1,12 +1,9 @@
 
 set(SOFA_ALLOW_FETCH_DEPENDENCIES ON CACHE INTERNAL "")
 
-macro(sofa_plugin_callback)
-    # message("sofa_target_callback ${ARGV0}")
-
-    # install(TARGETS ${ARGV0} EXPORT ${ARGV0})
-    # export(EXPORT ${ARGV0} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${ARGV0}Targets.cmake" )
-endmacro()
+# macro(sofa_plugin_callback)
+#     assist_target_callback(${ARGV0})
+# endmacro()
 
 macro(sofa_find_package)
 endmacro()
@@ -30,5 +27,5 @@ macro(add_sofa PATH)
 endmacro()
 
 macro(add_sofa_plugin PATH)
-    assist_add_subdirectory(${PATH} "sofa_plugin_callback")
+    assist_add_subdirectory(${PATH} "assist_target_callback")
 endmacro()
