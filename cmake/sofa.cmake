@@ -18,7 +18,7 @@ set(metis_FIND_VERSION_EXACT FALSE)
     # file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Compat)
     # file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Component.Compat)
 
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/lib/cmake")
+# list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/lib/cmake")
 # list(APPEND CMAKE_PREFIX_PATH ${CMAKE_BINARY_DIR}/lib/cmake)
 
 
@@ -53,13 +53,15 @@ macro(sofa_framework_callback TARGET_NAME)
     endif()
         
      
-    # if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
-        # file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
-        # export(EXPORT ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Targets.cmake")
-    # endif()
-    
-    _install(TARGETS ${TARGET_NAME} EXPORT ${TARGET_NAME})
-    _export(EXPORT ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Targets.cmake")
+    if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
+        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
+        _install(TARGETS ${TARGET_NAME} EXPORT ${TARGET_NAME})
+        _export(EXPORT ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Targets.cmake")
+    # else()
+        # message("NO CONFIG FILE IN SOFA FOR ${TARGET_NAME}")
+    endif()
+
+    # _export(EXPORT ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Targets.cmake")
     
     set_target_properties(${TARGET_NAME} PROPERTIES
         ARCHIVE_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
@@ -68,14 +70,19 @@ macro(sofa_framework_callback TARGET_NAME)
 endmacro()
 
 macro(add_sofa)
-    set(SOFA_PLUGIN_DIR "${CMAKE_BINARY_DIR}/install/lib" CACHE INTERNAL "")
-    set(SOFA_SOURCE_DIR ${PLUGIN_PATH} CACHE INTERNAL "")
-    
-    assist_get_global_property(ASSIST_ACTIVATION_CALLBACK)
-    set(OLD_CALLBACK "${ASSIST_ACTIVATION_CALLBACK}")
-    assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "sofa_framework_callback")
-    assist_add_subdirectory(${ARGN})
-    assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
+    get_plugin_path(${ARGV0})
+    get_plugin_path(${ARGV0} PLUGIN_PATH)
+
+    if(EXISTS ${PLUGIN_PATH})
+        set(SOFA_PLUGIN_DIR "${CMAKE_BINARY_DIR}/install/lib" CACHE INTERNAL "")
+        set(SOFA_SOURCE_DIR ${PLUGIN_PATH} CACHE INTERNAL "")
+
+        assist_get_global_property(ASSIST_ACTIVATION_CALLBACK)
+        set(OLD_CALLBACK "${ASSIST_ACTIVATION_CALLBACK}")
+        assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "sofa_framework_callback")
+        assist_add_subdirectory(${ARGN})
+        assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
+    endif()
 endmacro()
 
 macro(add_sofa_plugin)
@@ -85,3 +92,15 @@ macro(add_sofa_plugin)
     assist_add_subdirectory(${ARGN})
     assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
 endmacro()
+
+macro(install_sofa_macros)
+    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacros.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacros.cmake")
+    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosConfigure.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosConfigure.cmake")
+    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosInstall.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosInstall.cmake")
+    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosPython.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosPython.cmake")
+    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosUtils.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosUtils.cmake")
+    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/CMakeParseLibraryList.cmake" "${CMAKE_BINARY_DIR}/lib/assist/CMakeParseLibraryList.cmake")
+endmacro()
+
+# Run Colcon at end
+cmake_language(DEFER DIRECTORY ${CMAKE_SOURCE_DIR} CALL install_sofa_macros)
