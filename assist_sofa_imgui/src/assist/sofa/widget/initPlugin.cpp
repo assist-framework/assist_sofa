@@ -14,7 +14,13 @@ public:
     : visual::SubMenuBar("Sofa"){}
 
     void draw_menu() override {
+        for (unsigned i=0;i<core::Context::getRootContext()->getNodes().size();i++) {
+            std::cout << core::Context::getRootContext()->getNodes()[i]->getName() << std::endl;
+        }
+
         auto sofa_root = core::Context::getRootContext()->getFastAccess<sofaplugin::SofaRoot>();
+        std::cout << sofa_root->get().size() << std::endl;
+
         for (auto it= sofa_root->cbegin();it!=sofa_root->cend();it++) {
             auto root = (*it);
             if (ImGui::BeginMenu(root->getName())) {

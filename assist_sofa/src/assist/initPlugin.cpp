@@ -104,8 +104,6 @@ static void insert_in_records(std::vector<assist::core::helper::AdvancedTimer::R
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    core::Context::getRootContext()->allocate_fast_access<sofaplugin::SofaRoot>();
-
 #ifdef SOFA_PLUGIN_DIR
     std::string plugin_path = QUOTE(SOFA_PLUGIN_DIR);
     std::cout << "PLUGIN DIR IS = " << plugin_path << std::endl;
