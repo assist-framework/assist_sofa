@@ -55,10 +55,7 @@ macro(sofa_framework_callback TARGET_NAME)
      
     if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
         file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
-        _install(TARGETS ${TARGET_NAME} EXPORT ${TARGET_NAME})
-        _export(EXPORT ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Targets.cmake")
-    # else()
-        # message("NO CONFIG FILE IN SOFA FOR ${TARGET_NAME}")
+        _export(TARGETS ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Targets.cmake")
     endif()
 
     # _export(EXPORT ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Targets.cmake")
