@@ -91,12 +91,29 @@ macro(add_sofa_plugin)
 endmacro()
 
 macro(install_sofa_macros)
-    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacros.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacros.cmake")
-    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosConfigure.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosConfigure.cmake")
-    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosInstall.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosInstall.cmake")
-    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosPython.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosPython.cmake")
-    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosUtils.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosUtils.cmake")
-    file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/CMakeParseLibraryList.cmake" "${CMAKE_BINARY_DIR}/lib/assist/CMakeParseLibraryList.cmake")
+    if (EXISTS ${CMAKE_BINARY_DIR}/lib/cmake/SofaMacros.cmake)
+        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacros.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacros.cmake")
+    endif()
+
+    if (EXISTS ${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosConfigure.cmake)
+        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosConfigure.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosConfigure.cmake")
+    endif()
+
+    if (EXISTS ${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosInstall.cmake)
+        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosInstall.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosInstall.cmake")
+    endif()
+
+    if (EXISTS ${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosPython.cmake)
+        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosPython.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosPython.cmake")
+    endif()
+
+    if (EXISTS ${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosUtils.cmake)
+        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/SofaMacrosUtils.cmake" "${CMAKE_BINARY_DIR}/lib/assist/SofaMacrosUtils.cmake")
+    endif()
+
+    if (EXISTS ${CMAKE_BINARY_DIR}/lib/cmake/CMakeParseLibraryList.cmake)
+        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/CMakeParseLibraryList.cmake" "${CMAKE_BINARY_DIR}/lib/assist/CMakeParseLibraryList.cmake")
+    endif()
 endmacro()
 
 # Run Colcon at end
