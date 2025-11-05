@@ -5,7 +5,6 @@
 
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
-#include <assist/core/helper/Scheduler.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/sofaplugin/SofaRoot.h>
 
@@ -13,20 +12,38 @@ namespace assist::sofaplugin {
 
 class SofaAnimate : public core::TaskNode {
 public:
+    core::DataLinkOut<SofaRootAccessor> d_simulation;
+    core::Params<double> d_freq;
 
-    DataLinkOut<SofaRootAccessor> d_simulation;
-    Params<double> d_freq;
+    // -----------------------------------------------
+    // Internal Task
+    // -----------------------------------------------
+    class Task_Animate : public core::LocalTask<SofaAnimate>,
+                         public core::TaskRequirement<core::TaskRequirement_Connected>,
+                         public core::TaskInput<core::TaskInput_OnTaskValidation> {
+    public:
+        Task_Animate(const core::BaseInitTask& init) : LocalTaskType(init) {}
 
+        void on_validation(core::TaskEvent_TaskValidation* ) override {
+            m_owner->d_simulation.beginEdit().animate(m_owner->d_freq.getValue());
+            m_owner->d_simulation.endEdit();
+        }
+    };
+
+    Task_Animate m_task;
+
+    // -----------------------------------------------
+    // Constructor
+    // -----------------------------------------------
     SofaAnimate()
-    : d_simulation(initLink(&d_simulation, "root","Simulation data"))
-    , d_freq(initParams(&d_freq, 0.0,"freq","Ellapsed time between sofa updates"))
+        : d_simulation(_init("root", "Simulation data"))
+        , d_freq(_init(0.0, "freq", "Elapsed time between Sofa updates"))
+        , m_task(_init("animate", "Animate the Sofa simulation for the elapsed time"))
     {
-        installTask("animate", std::bind(&SofaAnimate::animate,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+        m_task.addRequirementsConnected({&d_simulation});
 
-        d_freq.add_callback([this](){
+        // Add callback to frequency changes
+        d_freq.add_callback([this]() {
             if (d_simulation.isConnected()) {
                 d_simulation.beginEdit().animate(d_freq.getValue());
                 d_simulation.endEdit();
@@ -34,38 +51,70 @@ public:
         });
     }
 
-    void animate(core::TaskEvent*) {
-        d_simulation.beginEdit().animate(d_freq.getValue());
-        d_simulation.endEdit();
-    }
+    // -----------------------------------------------
+    // Description
+    // -----------------------------------------------
+    static const char* description() {
+        return R"md(
+Animates the Sofa simulation using the current frequency parameter.
 
+**Inputs**
+- `freq`: Time step for simulation update.
+
+**Outputs**
+- `root`: The Sofa simulation accessor.
+)md";
+    }
 };
 
 
 class SofaStep : public core::TaskNode {
 public:
+    core::DataLinkOut<SofaRootAccessor> d_simulation;
+    core::Params<unsigned int> d_nbSteps;
 
-    SignalIn<TaskEvent_Any> d_signal;
-    DataLinkOut<sofaplugin::SofaRootAccessor> d_simulation;
-    Params<unsigned int> d_nbSteps;
+    // -----------------------------------------------
+    // Internal Task
+    // -----------------------------------------------
+    class Task_Execute : public core::LocalTask<SofaStep>,
+                         public core::TaskRequirement<core::TaskRequirement_Connected>,
+                         public core::TaskInput<core::TaskInput_OnAnySignal> {
+    public:
+        Task_Execute(const core::BaseInitTask& init) : LocalTaskType(init) {}
 
+        void on_signal() override {
+            for (unsigned i = 0; i < m_owner->d_nbSteps.getValue(); ++i)
+                m_owner->d_simulation.getValue().step();
+        }
+    };
+
+    Task_Execute m_task;
+
+    // -----------------------------------------------
+    // Constructor
+    // -----------------------------------------------
     SofaStep()
-    : d_signal(initSignal(&d_signal, "signal","Simulation data"))
-    , d_simulation(initLink(&d_simulation, "root","Simulation data"))
-    , d_nbSteps(initParams(&d_nbSteps, (unsigned) 1, "steps","Number of performed simulation steps"))
+        : d_simulation(_init("root", "Simulation data"))
+        , d_nbSteps(_init((unsigned) 1, "steps", "Number of performed simulation steps"))
+        , m_task(_init("execute", "Perform simulation steps when signal is received"))
     {
-        installTask("execute", std::bind(&SofaStep::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_simulation}))
-        .addInputs(core::TaskInput_OnSignal::create({&d_signal}))
-        ;
+        m_task.addRequirementsConnected({&d_simulation});
     }
 
-    void execute(core::TaskEvent *) {
-        for (unsigned i=0;i<d_nbSteps.getValue();i++)
-            d_simulation.getValue().step();
-    }
+    // -----------------------------------------------
+    // Description
+    // -----------------------------------------------
+    static const char* description() {
+        return R"md(
+Performs one or more steps of the Sofa simulation in response to a signal.
 
+**Inputs**
+- `steps`: Number of simulation steps to perform.
+
+**Outputs**
+- `root`: The Sofa simulation accessor.
+)md";
+    }
 };
-
 
 }

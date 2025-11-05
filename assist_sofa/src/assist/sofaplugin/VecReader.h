@@ -12,55 +12,76 @@
 #include <iostream>
 #include <assist/core/type/FileName.h>
 
-namespace assist::core
-{
+namespace assist::core {
 
 template <
     typename T,
     template <typename, typename...> class VecType = sofa::type::vector>
-class VecReader : public assist::core::TaskNode
-{
+class VecReader : public TaskNode {
 public:
-    SignalIn<TaskEvent_Any> d_signal;
-    DataOut<VecType<T>> d_output_positions;
-    Params<core::Filename> d_file_path;
-    Params<bool> d_loop;
-    Params<int> d_start_line;
-    Params<int> d_end_line;
+    core::DataOut<VecType<T>> d_output_positions;
+    core::Params<core::Filename> d_file_path;
+    core::Params<bool> d_loop;
+    core::Params<int> d_start_line;
+    core::Params<int> d_end_line;
 
+    // -----------------------------------------------
+    // Internal Tasks
+    // -----------------------------------------------
+    class Task_Init : public core::LocalTask<VecReader>,
+                      public core::TaskRequirement<core::TaskRequirement_Connected>,
+                      public core::TaskInput<core::TaskInput_OnParamModification> {
+    public:
+        Task_Init(const core::BaseInitTask &init) : core::LocalTask<VecReader>(init) {}
+
+        void on_modification(core::TaskEvent_Modification* ) override {
+            this->owner()->initReader();
+        }
+    };
+
+    class Task_Read : public core::LocalTask<VecReader>,
+                      public core::TaskRequirement<core::TaskRequirement_Connected>,
+                      public core::TaskInput<core::TaskInput_OnAnySignal> {
+    public:
+        Task_Read(const core::BaseInitTask &init) : core::LocalTask<VecReader>(init) {}
+
+        void on_signal() override {
+            this->owner()->execute();
+        }
+    };
+
+    Task_Init m_taskInit;
+    Task_Read m_taskRead;
+
+    // -----------------------------------------------
+    // Constructor
+    // -----------------------------------------------
     VecReader()
-        : d_signal(initSignal(&d_signal, "tick", "Trigger to read next timestep line")),
-          d_output_positions(initDataOut(&d_output_positions, "positions", "Output positions read from file")),
-          d_file_path(initParams(&d_file_path, "filePath", "Input file path")),
-          d_loop(initParams(&d_loop, true, "loop", "Loop back to start when EOF")),
-          d_start_line(initParams(&d_start_line, 1, "startLine", "First line (1-based) in playback window")),
-          d_end_line(initParams(&d_end_line, -1, "endLine", "Last line (1-based, -1 = auto last)"))
+        : d_output_positions(initDataOut(&d_output_positions, "positions", "Output positions read from file"))
+        , d_file_path(initParams(&d_file_path, "filePath", "Input file path"))
+        , d_loop(initParams(&d_loop, true, "loop", "Loop back to start when EOF"))
+        , d_start_line(initParams(&d_start_line, 1, "startLine", "First line (1-based) in playback window"))
+        , d_end_line(initParams(&d_end_line, -1, "endLine", "Last line (1-based, -1 = auto last)"))
+        , m_taskInit(_init("VecReaderInitTask", "Initialize the VecReader from the input file"))
+        , m_taskRead(_init("VecReaderTask", "Read next timestep line from file"))
     {
-
-        installTask("VecReaderInitTask", std::bind(&VecReader::initReader, this, std::placeholders::_1))
-            .addInputs(core::TaskInput_OnParamModification::create({ &d_file_path }));
-
-        installTask("VecReaderTask", std::bind(&VecReader::execute, this, std::placeholders::_1))
-            // .addRequirements(core::TaskRequirement_Connected::create({&d_file_path}))
-            .addInputs(core::TaskInput_OnSignal::create({&d_signal}))
-            // .addInputs(core::TaskInput_OnParamModification::create({&d_file_path}));
-            ;
+        m_taskInit.addRequirementsConnected({&d_file_path});
+        m_taskRead.addRequirementsConnected({&d_output_positions});
     }
 
+    // -----------------------------------------------
+    // Methods
+    // -----------------------------------------------
     ~VecReader() override { clearCache(); }
 
-    void execute(core::TaskEvent*)
-    {
-        if (!m_loaded || m_frames.empty())
-            return;
+    void execute() {
+        if (!m_loaded || m_frames.empty()) return;
 
         size_t startIdx, endIdx;
         computeRange(startIdx, endIdx);
-        if (startIdx >= m_frames.size())
-            return;
+        if (startIdx >= m_frames.size()) return;
 
-        if (m_currentIdx < startIdx || m_currentIdx > endIdx)
-            m_currentIdx = startIdx;
+        if (m_currentIdx < startIdx || m_currentIdx > endIdx) m_currentIdx = startIdx;
 
         d_output_positions.setValue(m_frames[m_currentIdx]);
 
@@ -69,41 +90,30 @@ public:
 
 private:
     std::vector<VecType<T>> m_frames;
-    bool   m_loaded = false;
+    bool m_loaded = false;
     size_t m_currentIdx = 0;
     std::mutex m_mutex;
 
-    void initReader(core::TaskEvent*)
-    {
+    void initReader() {
         const std::string path = d_file_path.getValue().getFullPath();
         clearCache();
-        if (path.empty())
-            return;
+        if (path.empty()) return;
 
         std::ifstream in(path);
-        if (!in.is_open())
-        {
+        if (!in.is_open()) {
             std::cerr << "[VecReader] Cannot open file: " << path << std::endl;
             return;
         }
 
         std::string line;
         size_t lineNumber = 0;
-        while (std::getline(in, line))
-        {
+        while (std::getline(in, line)) {
             ++lineNumber;
-            if (trim(line).empty())
-                continue;
+            if (trim(line).empty()) continue;
 
             VecType<T> frame;
-            if (parseLine(line, frame))
-            {
-                m_frames.push_back(std::move(frame));
-            }
-            else
-            {
-                std::cerr << "[VecReader] Skipping unparsable line " << lineNumber << std::endl;
-            }
+            if (parseLine(line, frame)) m_frames.push_back(std::move(frame));
+            else std::cerr << "[VecReader] Skipping unparsable line " << lineNumber << std::endl;
         }
         in.close();
 
@@ -114,10 +124,8 @@ private:
                   << " frames from " << path << std::endl;
     }
 
-    void computeRange(size_t& startIdx, size_t& endIdx)
-    {
-        if (m_frames.empty())
-        {
+    void computeRange(size_t& startIdx, size_t& endIdx) {
+        if (m_frames.empty()) {
             startIdx = endIdx = 0;
             return;
         }
@@ -133,60 +141,64 @@ private:
         endIdx   = (size_t)(e - 1);
 
         if (startIdx >= m_frames.size()) startIdx = m_frames.size() - 1;
-        if (endIdx   >= m_frames.size()) endIdx   = m_frames.size() - 1;
+        if (endIdx >= m_frames.size())   endIdx   = m_frames.size() - 1;
     }
 
-    void advanceRange(size_t startIdx, size_t endIdx)
-    {
+    void advanceRange(size_t startIdx, size_t endIdx) {
         if (m_frames.empty()) return;
 
-        if (m_currentIdx >= endIdx)
-        {
-            if (d_loop.getValue())
-                m_currentIdx = startIdx;
-            // else stay on last frame
-        }
-        else
-        {
+        if (m_currentIdx >= endIdx) {
+            if (d_loop.getValue()) m_currentIdx = startIdx;
+        } else {
             ++m_currentIdx;
         }
     }
 
-    bool parseLine(const std::string& line, VecType<T>& positions)
-    {
+    bool parseLine(const std::string& line, VecType<T>& positions) {
         std::istringstream iss(line);
         std::vector<double> values;
         double v;
-        while (iss >> v)
-            values.push_back(v);
+        while (iss >> v) values.push_back(v);
 
-        if (values.empty() || values.size() % 3 != 0)
-            return false;
+        if (values.empty() || values.size() % 3 != 0) return false;
 
         size_t n = values.size() / 3;
         positions.resize(n);
-        for (size_t i = 0; i < n; ++i)
-        {
-            positions[i][0] = values[3 * i + 0];
-            positions[i][1] = values[3 * i + 1];
-            positions[i][2] = values[3 * i + 2];
+        for (size_t i = 0; i < n; ++i) {
+            positions[i][0] = values[3*i + 0];
+            positions[i][1] = values[3*i + 1];
+            positions[i][2] = values[3*i + 2];
         }
         return true;
     }
 
-    static std::string trim(const std::string& s)
-    {
+    static std::string trim(const std::string& s) {
         size_t a = s.find_first_not_of(" \t\r\n");
         if (a == std::string::npos) return {};
         size_t b = s.find_last_not_of(" \t\r\n");
         return s.substr(a, b - a + 1);
     }
 
-    void clearCache()
-    {
+    void clearCache() {
         m_frames.clear();
         m_loaded = false;
         m_currentIdx = 0;
+    }
+
+public:
+    static const char* description() {
+        return R"md(
+Reads frames of vector data from a file and outputs them sequentially.
+
+**Inputs**
+- `filePath`: Path to the input file.
+- `tick`: Signal to read the next frame.
+- `loop`: Whether to loop back at the end.
+- `startLine`, `endLine`: Playback range.
+
+**Outputs**
+- `positions`: Vector of positions for the current frame.
+)md";
     }
 };
 

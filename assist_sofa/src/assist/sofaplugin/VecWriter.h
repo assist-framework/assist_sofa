@@ -1,6 +1,6 @@
 #pragma once
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/model/tasks/TaskEvent.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/type/Vec.h>
 #include <sofa/type/vector.h>
@@ -10,51 +10,84 @@
 #include <mutex>
 #include <iostream>
 
-namespace assist::core
-{
+namespace assist::core {
 
 template <
     typename T,
     template <typename, typename...> class VecType = sofa::type::vector>
-class VecWriter : public assist::core::TaskNode
-{
+class VecWriter : public TaskNode {
 public:
-    DataLinkIn<VecType<T>> d_input_positions;
-    SignalIn<TaskEvent_Any> d_signal;
-    Params<std::string> d_file_path;
-    Params<bool> d_flush;
-    Params<bool> d_signalOnly;
+    core::DataLinkIn<VecType<T>> d_input_positions;
+    core::Params<std::string> d_file_path;
+    core::Params<bool> d_flush;
+    core::Params<bool> d_signalOnly;
 
+    // -----------------------------------------------
+    // Internal Task
+    // -----------------------------------------------
+    class Task_Write : public core::LocalTask<VecWriter>,
+                       public core::TaskRequirement<core::TaskRequirement_Connected>,
+                       public core::TaskInput<core::TaskInput_OnModification> {
+    public:
+        Task_Write(const core::BaseInitTask& init) : core::LocalTask<VecWriter>(init) {}
+
+        void on_modification(core::TaskEvent_Modification* ) override {
+            if (!this->owner()->d_signalOnly.getValue())
+                this->owner()->write();
+        }
+    };
+
+    class Task_WriteOnSignal : public core::LocalTask<VecWriter>,
+                               public core::TaskRequirement<core::TaskRequirement_Connected>,
+                               public core::TaskInput<core::TaskInput_OnAnySignal> {
+    public:
+        Task_WriteOnSignal(const core::BaseInitTask& init) : core::LocalTask<VecWriter>(init) {}
+
+        void on_signal() override {
+            if (this->owner()->d_signalOnly.getValue())
+                this->owner()->write();
+        }
+    };
+
+    Task_Write m_taskWrite;
+    Task_WriteOnSignal m_taskWriteOnSignal;
+
+    // -----------------------------------------------
+    // Constructor
+    // -----------------------------------------------
     VecWriter()
-        : d_input_positions(initLink(&d_input_positions, "positions", "Link to positions (vector<T>)")),
-          d_signal(initSignal(&d_signal, "tick", "Signal to trigger a write step")),
-          d_file_path(initParams(&d_file_path, "filePath", "Output file path")),
-          d_flush(initParams(&d_flush, true, "flush", "Flush after each write")),
-          d_signalOnly(initParams(&d_signalOnly, false, "signalOnly", "If true write only on signal"))
+        : d_input_positions(initLink(&d_input_positions, "positions", "Link to positions (vector<T>)"))
+        , d_file_path(initParams(&d_file_path, "filePath", "Output file path"))
+        , d_flush(initParams(&d_flush, true, "flush", "Flush after each write"))
+        , d_signalOnly(initParams(&d_signalOnly, false, "signalOnly", "Write only when triggered by signal"))
+        , m_taskWrite(_init("write", "Write positions on modification if signalOnly is false"))
+        , m_taskWriteOnSignal(_init("writeOnSignal", "Write positions on signal if signalOnly is true"))
     {
-        installTask("VecWriterTask", std::bind(&VecWriter::execute, this, std::placeholders::_1))
-            .addRequirements(core::TaskRequirement_Connected::create({&d_input_positions}))
-            // .addInputs(core::TaskInput_OnModification::create({&d_input_positions}))
-            .addInputs(core::TaskInput_OnSignal::create({&d_signal}))
-            .addInputs(core::TaskInput_OnParamModification::create({&d_file_path}));
+        m_taskWrite.addRequirementsConnected({&d_input_positions});
+        m_taskWriteOnSignal.addRequirementsConnected({&d_input_positions});
+
+        // .addInputs(core::TaskInput_OnParamModification::create({&d_file_path}));
     }
 
     ~VecWriter() override { closeFile(); }
 
-    void execute(core::TaskEvent*)
-    {
+private:
+    std::ofstream m_out;
+    std::string m_openedPath;
+    std::mutex m_mutex;
+
+    void write() {
         ensureFileOpen();
-        if (!m_out.is_open())
-        {
+        if (!m_out.is_open()) {
             std::cerr << "[VecWriter] Cannot open file: " << d_file_path.getValue() << std::endl;
             return;
         }
+
         const auto& positions = d_input_positions.getValue();
         if (positions.empty()) return;
 
         bool first = true;
-        for (const auto& p : positions)
-        {
+        for (const auto& p : positions) {
             if (!first) m_out << ' ';
             first = false;
             m_out << (double)p[0] << ' ' << (double)p[1] << ' ' << (double)p[2];
@@ -63,13 +96,7 @@ public:
         if (d_flush.getValue()) m_out.flush();
     }
 
-private:
-    std::ofstream m_out;
-    std::string m_openedPath;
-    std::mutex m_mutex;
-
-    void ensureFileOpen()
-    {
+    void ensureFileOpen() {
         std::scoped_lock lock(m_mutex);
         const std::string& target = d_file_path.getValue();
         if (target.empty()) return;
@@ -78,26 +105,39 @@ private:
         closeFile();
 
         std::filesystem::path p(target);
-        if (p.has_parent_path())
-        {
+        if (p.has_parent_path()) {
             std::error_code ec;
             std::filesystem::create_directories(p.parent_path(), ec);
             if (ec)
-                std::cerr << "[VecWriter] Directory create failed: " << ec.message() << std::endl;
+                std::cerr << "[VecWriter] Directory creation failed: " << ec.message() << std::endl;
         }
 
         m_out.open(target, std::ios::out | std::ios::app);
         if (m_out.is_open()) m_openedPath = target;
     }
 
-    void closeFile()
-    {
-        if (m_out.is_open())
-        {
+    void closeFile() {
+        if (m_out.is_open()) {
             m_out.flush();
             m_out.close();
         }
         m_openedPath.clear();
+    }
+
+public:
+    static const char* description() {
+        return R"md(
+Writes vector positions to a file, either on modification or on external trigger.
+
+**Inputs**
+- `positions`: Vector of positions to write.
+- `filePath`: Output file path.
+- `flush`: Whether to flush after each write.
+- `signalOnly`: If true, writes only when externally triggered.
+
+**Outputs**
+- (None)
+)md";
     }
 };
 
