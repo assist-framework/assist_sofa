@@ -1,6 +1,6 @@
 #pragma once
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskEvent.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/type/Vec.h>
 #include <sofa/type/vector.h>

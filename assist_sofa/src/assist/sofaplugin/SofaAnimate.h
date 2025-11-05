@@ -4,7 +4,7 @@
 #include <sofa/simulation/graph/DAGSimulation.h>
 
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/sofaplugin/SofaRoot.h>

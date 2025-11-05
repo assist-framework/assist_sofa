@@ -3,7 +3,6 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/model/nodes/DataNode.h>
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <typeindex>
 
 namespace assist::sofaplugin {

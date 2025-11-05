@@ -5,8 +5,8 @@
 #include <sofa/core/objectmodel/Context.h>
 
 #include <sofa/defaulttype/typeinfo/NameOnlyTypeInfo.h>
-#include <assist/core/model/TaskEvent.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskInputs.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/factory/TypeConvFactory.h>
 #include <assist/sofaplugin/AssistSofaConvFactory.h>
 
@@ -236,12 +236,12 @@ public:
         signal_modification.notify_event(this);
     }
 
-    void add_task_on_event(const std::type_info & info, core::LocalTask* t) override {
-        core::BaseDataSignal::add_task_on_event(info,t);
+    void add_task_on_event(core::BaseLocalTask* t) override {
+        core::BaseDataSignal::add_task_on_event(t);
     }
 
-    void del_task_on_event(const std::type_info & info, core::LocalTask* t) override {
-        core::BaseDataSignal::del_task_on_event(info,t);
+    void del_task_on_event(core::BaseLocalTask* t) override {
+        core::BaseDataSignal::del_task_on_event(t);
     }
 
     const char * getName() const override {
