@@ -58,7 +58,7 @@ public:
         }
     }
 
-    void update_links() override {
+    void get_links(std::vector<LinkGui*> & links) override {
         sofaplugin::SofaRoot * node = m_node;
         if (!node) return;
 
@@ -70,7 +70,7 @@ public:
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
 
             auto object = getGuiObject(obj[i].get());
-            object->update_links();
+            object->get_links(links);
         }
 
         auto &child = sofa_root->child;
@@ -78,49 +78,49 @@ public:
             if (child[i] == NULL) continue;
 
             auto node = getGuiNode(child[i].get());
-            node->update_links();
+            node->get_links(links);
         }
 
         for (auto it=node->getDataOuts().cbegin();it!=node->getDataOuts().cend();it++) {
             core::BaseDataOut * link = *it;
             DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
-            data_link->update_links();
+            data_link->get_links(links);
         }
 
         for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
             core::BaseDataLinkInOut * link = *it;
             DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
-            data_link->update_links();
+            data_link->get_links(links);
         }
 
         for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
             core::BaseDataLinkIn * link = *it;
             DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
-            data_link->update_links();
+            data_link->get_links(links);
         }
 
         for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
             core::BaseDataLinkOut * link = *it;
             DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
-            data_link->update_links();
+            data_link->get_links(links);
         }
 
         for (auto it=node->getDataListInputs().cbegin();it!=node->getDataListInputs().cend();it++) {
             core::BaseDataListInput * link = *it;
             DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
-            data_link->update_links();
+            data_link->get_links(links);
         }
 
-        for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
-            core::BaseSignalIn * link = *it;
-            SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
-            data_link->update_links();
-        }
+        // for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
+        //     core::BaseSignalIn * link = *it;
+        //     SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
+        //     data_link->update_links();
+        // }
 
         for (auto it=node->getOutputSignals().cbegin();it!=node->getOutputSignals().cend();it++) {
             core::BaseSignalOut * link = *it;
             SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
-            data_link->update_links();
+            data_link->get_links(links);
         }
     }
 
@@ -412,15 +412,15 @@ public:
         double pos_y_inout = ImGui::GetCursorPosY();
 
         ///INPUT
-        if (fw->show_signals()) {
-            for (auto it = sofa_root->getInputSignals().cbegin(); it != sofa_root->getInputSignals().cend(); it++) {
-                core::BaseSignalIn * link = *it;
-                if (! is_hidden(link)) continue;
+        // if (fw->show_signals()) {
+        //     for (auto it = sofa_root->getInputSignals().cbegin(); it != sofa_root->getInputSignals().cend(); it++) {
+        //         core::BaseSignalIn * link = *it;
+        //         if (! is_hidden(link)) continue;
 
-                float sz = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link)->draw(fw, sz_x);
-                sz_in = std::max(sz_in,sz);
-            }
-        }
+        //         float sz = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link)->draw(fw, sz_x);
+        //         sz_in = std::max(sz_in,sz);
+        //     }
+        // }
         if (fw->show_data_links()) {
             for (auto it = sofa_root->getDataListInputs().cbegin(); it != sofa_root->getDataListInputs().cend(); it++) {
                 core::BaseDataListInput * link = *it;
@@ -476,6 +476,7 @@ public:
     }
 
     float drawGroupedPins(NodeView * fw, double sz_x) override {
+#ifdef NOINPUT
         sofaplugin::SofaRoot * sofa_root = m_node;
         if (! sofa_root) return 0.0;
 
@@ -494,6 +495,8 @@ public:
         drawChildGroupedPins(fw,sz_x);
 
         return m_header_size[0];
+#endif
+        return 0.0;
     }
 
     void drawChildGroupedPins(NodeView * fw, double sz_x) {
@@ -519,72 +522,6 @@ public:
         }
 
         m_header_size[0] = std::max(m_header_size[0],(double)childs_width);
-    }
-
-    void draw_links(NodeView * c) override {
-        sofaplugin::SofaRoot * node = m_node;
-        if (!node) return;
-
-        sofa::simulation::Node * sofa_root = node->getSofaObject();
-
-        auto &obj = sofa_root->object;
-        for (unsigned i=0;i<obj.size();i++) {
-            if (obj[i]==NULL) continue;
-            if (obj[i]->getClassName()=="RequiredPlugin") continue;
-
-            auto object = getGuiObject(obj[i].get());
-            object->draw_links(c);
-        }
-
-        auto &child = sofa_root->child;
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-
-            auto node = getGuiNode(child[i].get());
-            node->draw_links(c);
-        }
-
-        for (auto it=node->getDataOuts().cbegin();it!=node->getDataOuts().cend();it++) {
-            core::BaseDataOut * link = *it;
-            DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
-            data_link->draw_links(c);
-        }
-
-        for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
-            core::BaseDataLinkInOut * link = *it;
-            DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
-            data_link->draw_links(c);
-        }
-
-        for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
-            core::BaseDataLinkIn * link = *it;
-            DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
-            data_link->draw_links(c);
-        }
-
-        for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
-            core::BaseDataLinkOut * link = *it;
-            DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
-            data_link->draw_links(c);
-        }
-
-        for (auto it=node->getDataListInputs().cbegin();it!=node->getDataListInputs().cend();it++) {
-            core::BaseDataListInput * link = *it;
-            DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
-            data_link->draw_links(c);
-        }
-
-        for (auto it=node->getInputSignals().cbegin();it!=node->getInputSignals().cend();it++) {
-            core::BaseSignalIn * link = *it;
-            SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
-            data_link->draw_links(c);
-        }
-
-        for (auto it=node->getOutputSignals().cbegin();it!=node->getOutputSignals().cend();it++) {
-            core::BaseSignalOut * link = *it;
-            SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
-            data_link->draw_links(c);
-        }
     }
 
     float drawHeader(float size) override {

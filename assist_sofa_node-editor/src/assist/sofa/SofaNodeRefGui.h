@@ -179,7 +179,7 @@ public:
         return childs_width + size_padding_x();
     }
 
-    void update_links() override {
+    void get_links(std::vector<LinkGui*> & links) override {
         auto &obj = m_node->object;
         auto &child = m_node->child;
 
@@ -187,33 +187,14 @@ public:
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getGuiObject(obj[i].get());
-            object->update_links();
+            object->get_links(links);
         }
 
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
 
             auto node = getGuiNode(child[i].get());
-            node->update_links();
-        }
-    }
-
-    void draw_links(NodeView * c) override {
-        auto &obj = m_node->object;
-        auto &child = m_node->child;
-
-        for (unsigned i=0;i<obj.size();i++) {
-            if (obj[i] == NULL) continue;
-            if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getGuiObject(obj[i].get());
-            object->draw_links(c);
-        }
-
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-
-            auto node = getGuiNode(child[i].get());
-            node->draw_links(c);
+            node->get_links(links);
         }
     }
 

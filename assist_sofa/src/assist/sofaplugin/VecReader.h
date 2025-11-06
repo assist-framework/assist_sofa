@@ -25,32 +25,39 @@ public:
     core::Params<int> d_start_line;
     core::Params<int> d_end_line;
 
-    // -----------------------------------------------
-    // Internal Tasks
-    // -----------------------------------------------
-    class Task_Init : public core::LocalTask<VecReader>,
-                      public core::TaskRequirement<core::TaskRequirement_Connected>,
-                      public core::TaskInput<core::TaskInput_OnParamModification> {
-    public:
-        Task_Init(const core::BaseInitTask &init) : core::LocalTask<VecReader>(init) {}
+    // // -----------------------------------------------
+    // // Internal Tasks
+    // // -----------------------------------------------
+    // class Task_Init : public core::LocalTask<VecReader>,
+    //                   public core::TaskRequirement<>,
+    //                   public core::TaskInput<core::TaskInput_OnParamModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
+    // public:
+    //     Task_Init(const core::BaseInitTask &init) : core::LocalTask<VecReader>(init) {}
 
-        void on_modification(core::TaskEvent_Modification* ) override {
-            this->owner()->initReader();
-        }
-    };
+    //     void on_modification(core::TaskEvent_ParamModification* ) override {
+    //         this->owner()->initReader();
+    //     }
+    // };
 
     class Task_Read : public core::LocalTask<VecReader>,
-                      public core::TaskRequirement<core::TaskRequirement_Connected>,
-                      public core::TaskInput<core::TaskInput_OnAnySignal> {
+                      public core::TaskRequirement<>,
+                      public core::TaskInput<core::TaskInput_OnParamModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
     public:
         Task_Read(const core::BaseInitTask &init) : core::LocalTask<VecReader>(init) {}
 
         void on_signal() override {
             this->owner()->execute();
         }
+
+        void on_modification(core::TaskEvent_ParamModification* ) override {
+            this->owner()->initReader();
+        }
+
+        void on_validation() {
+            this->owner()->initReader();
+        }
     };
 
-    Task_Init m_taskInit;
     Task_Read m_taskRead;
 
     // -----------------------------------------------
@@ -62,11 +69,13 @@ public:
         , d_loop(initParams(&d_loop, true, "loop", "Loop back to start when EOF"))
         , d_start_line(initParams(&d_start_line, 1, "startLine", "First line (1-based) in playback window"))
         , d_end_line(initParams(&d_end_line, -1, "endLine", "Last line (1-based, -1 = auto last)"))
-        , m_taskInit(_init("VecReaderInitTask", "Initialize the VecReader from the input file"))
+        // , m_taskInit(_init("VecReaderInitTask", "Initialize the VecReader from the input file"))
         , m_taskRead(_init("VecReaderTask", "Read next timestep line from file"))
     {
-        m_taskInit.addRequirementsConnected({&d_file_path});
-        m_taskRead.addRequirementsConnected({&d_output_positions});
+        // m_taskInit.addRequirementsConnected({&d_file_path});
+        // m_taskRead.addRequirementsConnected({&d_output_positions});
+
+        // m_taskInit.addInputsParamsModification();
     }
 
     // -----------------------------------------------
