@@ -132,7 +132,7 @@ public:
 
     //if its exactly the same type we will create a wrapper in sofa to link the data
     //else we will use typeconv
-    bool canAddInput(BaseConnectable * c) override {
+    bool canAddInput(BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return false;
         return l->getTypeInfo() == getTypeInfo() ||
@@ -140,7 +140,7 @@ public:
     }
 
     //
-    bool canAddOutput(BaseConnectable * c) override {
+    bool canAddOutput(BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return false;
 //        if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
@@ -180,7 +180,7 @@ public:
         return NULL;
     }
 
-    void addOutput(BaseConnectable * c) override {
+    void addOutput(BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return;
 
@@ -192,7 +192,7 @@ public:
         }
     }
 
-    void addInput(BaseConnectable * c) override {
+    void addInput(BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return;
 
