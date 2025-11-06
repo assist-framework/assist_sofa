@@ -115,6 +115,8 @@ public:
          return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
      }
 
+     bool isConnected() { return true; }
+
      void doDelInput(DDGNode* n) override {
          sofa::core::objectmodel::DDGNode::doDelInput(n);
          m_shared = NULL;
@@ -232,11 +234,6 @@ public:
     void delOutput(BaseConnectable * l) override {
         core::BaseDataSignal::doDelOutput(l);
     }
-
-    bool hasInput() const override { return getInLinked(); }
-
-    //nothing to do sofa do not see output on assist
-    bool hasOutput() const override { return false; }
 
     const char * getHelp() const override {
         return m_sofa_data->getHelp().c_str();
