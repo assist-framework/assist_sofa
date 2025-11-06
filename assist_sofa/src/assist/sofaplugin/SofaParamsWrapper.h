@@ -39,10 +39,13 @@ public:
 
         virtual void update() = 0;
 
+        core::Allocator * allocator() { return m_input->allocator(); }
+
     protected:
         SofaParamsWrapper * m_owner;
         core::BaseDataSignal * m_input;
         core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
+
     };
 
     class AssistSofaInputTypeConvWrapper : public BaseAssistSofaInput {
@@ -105,10 +108,11 @@ public:
         addFlag(NO_SAVE);
         // m_shared = std::shared_ptr<SofaParamsWrapper>(this,[](SofaParamsWrapper*){});
         m_shared = SPtr(this);
+    }
 
-        m_deallocator.add_delete_callback(this, [this](){
-            clear_input_output();
-        });
+    virtual ~SofaParamsWrapper() {
+        delInput();
+        delOutput(NULL);
     }
 
      const std::string getOwnerPath() const override {
@@ -186,9 +190,10 @@ public:
 
         if (AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo())) {
             m_force_cast=&l->getTypeInfo();
-            l->addInput(this);
+
+            l->allocator()->add_delete_callback(this,[this,l]{delOutput(l);});
+
             m_force_cast=NULL;
-            // c->addListner(this);
         }
     }
 
@@ -203,14 +208,17 @@ public:
             delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyWrapper(this,l));
             m_link_in_assist->update();
+
+            m_link_in_assist->allocator()->add_delete_callback(this,[this]() { delInput(); });
         } else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
             delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
             m_link_in_assist->update();
+
+            m_link_in_assist->allocator()->add_delete_callback(this,[this]() { delInput(); });
         }
 
-        c->addOutput(this);
-        BaseConnectable::doAddInput(c);
+
     }
 
     inline void delInput() {
@@ -218,21 +226,21 @@ public:
         delInput(dynamic_cast<BaseConnectable*>(m_link_in_assist.get()));
     }
 
-    void delInput(BaseConnectable * c) override {
+    void delInput(BaseConnectable * c) {
         auto l = dynamic_cast<BaseAssistSofaInput*>(c);
         if (l==NULL) return;
 
         if (m_link_in_assist.get() == l) {
             m_sofa_data->parentData.unSet();
+            m_link_in_assist->allocator()->del_delete_callback(this);
             m_link_in_assist = NULL;
-            c->delOutput(this);
-            BaseConnectable::doDelInput(c);
         }
     }
 
     //nothing to do sofa do not see output on assist
-    void delOutput(BaseConnectable * l) override {
-        core::BaseDataSignal::doDelOutput(l);
+    void delOutput(BaseConnectable * l) {
+        if (l!=NULL)
+            l->allocator()->del_delete_callback(this);
     }
 
     const char * getHelp() const override {
