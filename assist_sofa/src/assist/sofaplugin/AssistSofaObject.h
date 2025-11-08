@@ -117,13 +117,20 @@ public:
         if (it_sofa != getDataAliases().cend()) {
             return toAssist(it_sofa->second);
         }
-
+#ifdef NOINPUT
         auto it = getConnectableIterator();
         while (!it->end()) {
             core::BaseConnectable * pin = it->get();
             if (pin->getName() == data_name) return pin;
             it->next();
         }
+#endif
+        // if (auto res = getInputLink(data_name)) return res;
+        // if (auto res = getOutputLink(data_name)) return res;
+        // if (auto res = getInOutputLink(data_name)) return res;
+        // if (auto res = getOutputSignal(data_name)) return res;
+        // if (auto res = getDataListInput(data_name)) return res;
+        // if (auto res = getDataOut(data_name)) return res;
 
         std::cerr << "Cannot find data " << data_name << " in " << getName() << std::endl;
         return NULL;

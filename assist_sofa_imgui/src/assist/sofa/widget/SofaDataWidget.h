@@ -15,7 +15,7 @@ public:
     void draw_sofa(sofa::core::objectmodel::BaseData * d) {
         ImGuiID id = (size_t) (long) d;
 
-        ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
+        ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
 
         bool show_widget = false;
         ImGui::PushItemWidth(10);

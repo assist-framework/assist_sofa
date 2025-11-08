@@ -60,13 +60,13 @@ bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr root) {
     for (auto it=object->getParams().cbegin();it!=object->getParams().cend();it++) {
         xml::XMLFactory::save(*it,elm);
     }
-
+#ifdef NOINPUT
     auto it=object->getConnectableIterator();
     while (!it->end()) {
         xml::XMLFactory::save(it->get(),elm);
         it->next();
     }
-
+#endif
     root->insertEndChild(elm);
 
     return true;

@@ -221,13 +221,13 @@ bool save(sofaplugin::SofaRoot * node,TreeElement::SPtr root) {
     for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
         xml::XMLFactory::save(*it,sofa);
     }
-
+#ifdef NOINPUT
     auto it=node->getConnectableIterator();
     while (!it->end()) {
         xml::XMLFactory::save(it->get(),sofa);
         it->next();
     }
-
+#endif
     save_node(node->getSofaObject(),sofa);
 
     root->insertEndChild(sofa);

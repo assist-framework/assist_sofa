@@ -242,12 +242,14 @@ public:
     }
 
     virtual core::BaseConnectable * getAssistConnectable(const std::string & name) {
+#ifdef NOINPUT
         auto it = getConnectableIterator();
         while (!it->end()) {
             core::BaseConnectable * pin = it->get();
             if (pin->getName() == name) return pin;
             it->next();
         }
+#endif
         return NULL;
     }
 

@@ -119,7 +119,7 @@ public:
          return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
      }
 
-     bool isConnected() { return true; }
+     bool isConnected() const override { return true; }
 
      void doDelInput(DDGNode* n) override {
          sofa::core::objectmodel::DDGNode::doDelInput(n);
