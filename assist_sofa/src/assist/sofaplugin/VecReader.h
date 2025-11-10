@@ -195,7 +195,7 @@ private:
     }
 
 public:
-    static const char* description() {
+    const char * getHelp() const override {
         return R"md(
 Reads frames of vector data from a file and outputs them sequentially.
 

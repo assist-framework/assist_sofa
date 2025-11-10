@@ -54,7 +54,7 @@ public:
     // -----------------------------------------------
     // Description
     // -----------------------------------------------
-    static const char* description() {
+    const char * getHelp() const override {
         return R"md(
 Animates the Sofa simulation using the current frequency parameter.
 
@@ -104,7 +104,7 @@ public:
     // -----------------------------------------------
     // Description
     // -----------------------------------------------
-    static const char* description() {
+    const char * getHelp() const override {
         return R"md(
 Performs one or more steps of the Sofa simulation in response to a signal.
 

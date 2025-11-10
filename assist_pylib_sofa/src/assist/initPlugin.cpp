@@ -6,7 +6,7 @@
 
 namespace assist::pylib {
 
-PyMODINIT_FUNC PyInit_libassist_pybinding_sofa(void) {
+PyMODINIT_FUNC PyInit_libassist_pylib_sofa(void) {
     static PyObject* m_assistObject = NULL;
     if (m_assistObject == NULL) m_assistObject = PyModule_Create(SofaModule::getModule());
     return m_assistObject;
@@ -15,7 +15,8 @@ PyMODINIT_FUNC PyInit_libassist_pybinding_sofa(void) {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    AssistPythonModule::initModule();
+    // AssistPythonModule::initModule();
+    AssistPythonModule::make_module_available(PyInit_libassist_pylib_sofa());
 }
 
 }

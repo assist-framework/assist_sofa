@@ -4,6 +4,8 @@ project(assist_pylib_sofa)
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-deprecated -Wno-deprecated-declarations)
 
+set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
+
 include_directories(src/)
 
 file(GLOB_RECURSE HEADER_FILES

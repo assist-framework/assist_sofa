@@ -125,7 +125,7 @@ private:
     }
 
 public:
-    static const char* description() {
+    const char * getHelp() const override {
         return R"md(
 Writes vector positions to a file, either on modification or on external trigger.
 
