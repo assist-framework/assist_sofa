@@ -53,7 +53,7 @@ public:
             this->owner()->initReader();
         }
 
-        void on_validation() {
+        void on_validation(core::TaskEvent_TaskValidation *) {
             this->owner()->initReader();
         }
     };

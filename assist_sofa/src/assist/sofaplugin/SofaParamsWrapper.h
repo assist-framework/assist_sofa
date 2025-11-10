@@ -27,12 +27,12 @@ public:
             m_input->allocator()->add_delete_callback(this,[this,d]() {
                 m_owner->delInput(d);
             });
-            m_input->add_task_on_event(&m_owner->m_task_update);
+            m_input->add_task_on_event(typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
         }
 
         virtual ~BaseAssistSofaInput() {
             m_input->allocator()->del_delete_callback(this);
-            m_input->del_task_on_event(&m_owner->m_task_update);
+            m_input->del_task_on_event(typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
         }
 
         core::BaseDataSignal * getAssistData() { return m_input; }
@@ -254,12 +254,12 @@ public:
         signal_modification.notify_event(this);
     }
 
-    void add_task_on_event(core::BaseLocalTask* t) override {
-        core::BaseDataSignal::add_task_on_event(t);
+    void add_task_on_event(const std::type_info & type,core::BaseLocalTask* t) override {
+        core::BaseDataSignal::add_task_on_event(type,t);
     }
 
-    void del_task_on_event(core::BaseLocalTask* t) override {
-        core::BaseDataSignal::del_task_on_event(t);
+    void del_task_on_event(const std::type_info & type,core::BaseLocalTask* t) override {
+        core::BaseDataSignal::del_task_on_event(type,t);
     }
 
     const char * getName() const override {
