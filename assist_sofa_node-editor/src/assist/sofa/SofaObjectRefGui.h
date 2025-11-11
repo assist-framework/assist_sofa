@@ -114,15 +114,15 @@ public:
         // double size_x = std::max(name_size,class_template_size);
         ImVec2 posc = ImGui::GetCursorPos();
 
-        ImGui::SetCursorPosX(posc[0] + sz_x * 0.5 - name_size * 0.5);
+        ImGui::SetCursorPosX(posc[0] + (sz_x - name_size - 10) * 0.5);
         ImGui::TextUnformatted(m_node->getName());
 
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
-        ImGui::SetCursorPosX(posc[0] + sz_x * 0.5 - class_template_size * 0.5);
+        ImGui::SetCursorPosX(posc[0] + (sz_x - class_template_size - 10) * 0.5);
         ImGui::TextUnformatted(taskType.c_str());
         ImGui::PopStyleColor();
 
-        return std::max(name_size,class_template_size);
+        return std::max(name_size,class_template_size)+20;
     }
 
     float drawPins(NodeView * fw,double sz_x) {

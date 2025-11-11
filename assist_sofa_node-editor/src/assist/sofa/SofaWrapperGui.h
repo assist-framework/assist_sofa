@@ -1,25 +1,23 @@
 #pragma once
 
 #include <assist/visual/drawing/Socket.h>
+#include <assist/visual/drawing/NodePinGui.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 
 namespace assist::visual {
 
-class SofaWrapperGui : public NodePinGui {
+class SofaWrapperGui : public BaseDataNodePin {
 public:
 
     SofaWrapperGui(sofaplugin::SofaParamsWrapper * wrapper)
     : m_owner(wrapper)
-#ifdef NOINPUT
     , m_pin_in(wrapper)
     , m_pin_out(wrapper)
-#endif
     {}
 
     const char * getName() { return m_owner->getName(); }
 
     float draw(NodeView * fw,unsigned sz) override {
-#ifdef NOINPUT
         auto owner = m_owner;
         if(!owner) return 0.0;
 
@@ -37,30 +35,25 @@ public:
         m_pin_out.draw(fw);
 
         return calc;
-#endif
     }
 
     const std::type_info & getTypeInfo() const override { return m_owner->getTypeInfo(); }
 
-#ifdef NOINPUT
-    SocketDataLinkIn * getPinDataIn() { return &m_pin_in; }
+    SocketData_In * getPinDataIn() { return &m_pin_in; }
 
-    SocketDataLinkOut * getPinDataOut() { return &m_pin_out; }
-#endif
+    SocketData_Out * getPinDataOut() { return &m_pin_out; }
+
+    BaseSocket * getDataSocket() override { return getPinDataOut(); }
 
     void get_links(std::vector<LinkGui*> & links) {
-#ifdef NOINPUT
         m_pin_in.get_links(links);
         m_pin_out.get_links(links);
-#endif
     }
 
 private:
     sofaplugin::SofaParamsWrapper * m_owner;
-#ifdef NOINPUT
-    SocketDataLinkIn m_pin_in;
-    SocketDataLinkOut m_pin_out;
-#endif
+    SocketData_In m_pin_in;
+    SocketData_Out m_pin_out;
 };
 
 

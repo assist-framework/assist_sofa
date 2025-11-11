@@ -162,6 +162,16 @@ public:
 
         // sofa::helper::system::TemporaryLocale locale(LC_NUMERIC, "C");
 //        sofa::helper::system::SetDirectory set("/home/hadrien/travail/forge.icube.unistra.fr/sofa/sperry/scenes/Demos/Full-Simu/Shared-Control_FIX_IIWA/Flow");
+
+        sofa::simulation::node::initRoot(getSofaObject());
+//        getSofaObject()->init(sofa::core::execparams::defaultInstance());
+//        getSofaObject()->initialize();
+//        sofa::simulation::node::initRoot(getSofaObject());
+//        sofa::simulation::node::initTextures(getSofaObject());
+//        sofa::simulation::node::init(getSofaObject());
+
+        d_accessor.beginEdit().setInitialise(true);
+        d_accessor.endEdit();
     }
 
     virtual ~SofaRoot() {
@@ -207,15 +217,7 @@ public:
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void init() override {
-        sofa::simulation::node::initRoot(getSofaObject());
-//        getSofaObject()->init(sofa::core::execparams::defaultInstance());
-//        getSofaObject()->initialize();
-//        sofa::simulation::node::initRoot(getSofaObject());
-//        sofa::simulation::node::initTextures(getSofaObject());
-//        sofa::simulation::node::init(getSofaObject());
 
-        d_accessor.beginEdit().setInitialise(true);
-        d_accessor.endEdit();
     }
 
     void notify_connection(core::BaseConnectable * /*src*/,core::BaseConnectable * /*dst*/) {}

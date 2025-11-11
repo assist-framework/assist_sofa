@@ -22,8 +22,8 @@ public:
         typedef std::shared_ptr<BaseAssistSofaInput> SPtr;
 
         BaseAssistSofaInput(SofaParamsWrapper * owner,core::BaseDataSignal * d)
-        : m_owner(owner)
-        , m_input(d) {
+            : m_owner(owner)
+            , m_input(d) {
             m_input->allocator()->add_delete_callback(this,[this,d]() {
                 m_owner->delInput(d);
             });
@@ -54,7 +54,7 @@ public:
         typedef std::shared_ptr<AssistSofaInputTypeConvWrapper> SPtr;
 
         AssistSofaInputTypeConvWrapper(SofaParamsWrapper * owner,core::BaseDataSignal * d)
-        : BaseAssistSofaInput(owner,d) {
+            : BaseAssistSofaInput(owner,d) {
             m_entry = core::TypeConvFactory::getEntry(m_input->getTypeInfo(),
                                                       m_owner->getTypeInfo());
         }
@@ -73,7 +73,7 @@ public:
         typedef std::shared_ptr<AssistSofaInputCopyWrapper> SPtr;
 
         AssistSofaInputCopyWrapper(SofaParamsWrapper * owner,core::BaseDataSignal * d)
-        : BaseAssistSofaInput(owner,d) {}
+            : BaseAssistSofaInput(owner,d) {}
 
         void update() {
             m_input->copyVoidValueToData(m_owner);
@@ -81,8 +81,8 @@ public:
     };
 
     class Task_SofaForward : public core::LocalTask<SofaParamsWrapper>,
-                                    core::TaskRequirement<>,
-                                    core::TaskInput<core::TaskInput_OnAnySignal> {
+            core::TaskRequirement<>,
+            core::TaskInput<core::TaskInput_OnAnySignal> {
     public:
         Task_SofaForward(const core::BaseInitTask& init) : LocalTaskType(init) {}
 
@@ -96,36 +96,36 @@ public:
     Task_SofaForward m_task_update;
 
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
-    : core::BaseLink(assist::core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
-    , m_task_update(_init("update_sofa_data","Update task from sofa data to assist"))
-    , m_sofa_data(d)
-    , m_internalData(this)
-    , m_nmodifs(0)
-    , m_link_in_assist(NULL)
-    , m_force_cast(NULL)
+        : core::BaseLink(assist::core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
+        , m_task_update(_init("update_sofa_data","Update task from sofa data to assist"))
+        , m_sofa_data(d)
+        , m_internalData(this)
+        , m_nmodifs(0)
+        , m_link_in_assist(NULL)
+        , m_force_cast(NULL)
     {
         m_sofa_data->addOutput(this);
         addFlag(NO_SAVE);
-        // m_shared = std::shared_ptr<SofaParamsWrapper>(this,[](SofaParamsWrapper*){});
-        m_shared = SPtr(this);
     }
 
     virtual ~SofaParamsWrapper() {
+        std::cout << "DELETE WRAPPER" << std::endl;
         delInput();
         delOutput(NULL);
     }
 
-     const std::string getOwnerPath() const override {
-         return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
-     }
+    const std::string getOwnerPath() const override {
+        return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
+    }
 
-     bool isConnected() const override { return true; }
+    bool isConnected() const override {
+        return m_link_in_assist != NULL;
+    }
 
-     void doDelInput(DDGNode* n) override {
-         sofa::core::objectmodel::DDGNode::doDelInput(n);
-         m_shared = NULL;
-     }
-
+    void doDelInput(DDGNode* n) override {
+        sofa::core::objectmodel::DDGNode::doDelInput(n);
+        delete this;
+    }
 
     void doDelOutput(DDGNode* n) override {
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
@@ -140,16 +140,16 @@ public:
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return false;
         return l->getTypeInfo() == getTypeInfo() ||
-               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
+                core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
     }
 
     //
     bool canAddOutput(BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return false;
-//        if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
-//        return l->getTypeInfo() == getTypeInfo() ||
-//               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
+        //        if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
+        //        return l->getTypeInfo() == getTypeInfo() ||
+        //               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
 
         return AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo());
     }
@@ -185,6 +185,7 @@ public:
     }
 
     void addOutput(BaseConnectable * c) {
+        std::cout << "ADD OUTPUT" << std::endl;
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return;
 
@@ -198,6 +199,7 @@ public:
     }
 
     void addInput(BaseConnectable * c) {
+        std::cout << "ADD INPUT" << std::endl;
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l == NULL) return;
 
@@ -217,8 +219,6 @@ public:
 
             m_link_in_assist->allocator()->add_delete_callback(this,[this]() { delInput(); });
         }
-
-
     }
 
     inline void delInput() {
@@ -249,7 +249,7 @@ public:
 
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
-//        m_sofa_data->updateIfDirty();//setDirtyValue();
+        //        m_sofa_data->updateIfDirty();//setDirtyValue();
         m_nmodifs++;
         signal_modification.notify_event(this);
     }
@@ -327,8 +327,6 @@ public:
 
     BaseAssistSofaInput::SPtr getLinkIn() { return m_link_in_assist; }
 
-    SPtr getShared() { return m_shared; }
-
     bool updateDataValid() override { return true; }
 
     core::Allocator * allocator() override { return &m_deallocator; }
@@ -339,7 +337,6 @@ private:
     unsigned m_nmodifs;
     BaseAssistSofaInput::SPtr m_link_in_assist;
     const std::type_info * m_force_cast;
-    SPtr m_shared;
 
     core::Allocator m_deallocator; //must be define at the end of the child class so that it will be called first during the delete
 };
@@ -348,12 +345,12 @@ private:
 static inline SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data) {
     for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
         if (auto res = dynamic_cast<SofaParamsWrapper*>(*it)) {
-            return res->getShared().get();
+            return res;
         }
     }
 
     SofaParamsWrapper * assist_id = new SofaParamsWrapper(data);
-    return assist_id->getShared().get();
+    return assist_id;
 }
 
 }
