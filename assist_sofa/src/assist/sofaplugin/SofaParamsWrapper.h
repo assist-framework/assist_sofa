@@ -119,8 +119,10 @@ public:
     }
 
     bool isConnected() const override {
-        return m_link_in_assist != NULL;
+        return true;
     }
+
+    bool isValid() const override { return true; } //m_link_in_assist!=NULL ? m_link_in_assist->isValid() : false; }
 
     void doDelInput(DDGNode* n) override {
         sofa::core::objectmodel::DDGNode::doDelInput(n);
