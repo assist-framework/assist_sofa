@@ -23,7 +23,7 @@ public:
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
 
-    virtual const char * getName() const override = 0;
+    virtual const char * getName() const = 0;
 
     virtual std::string getClassName() const override = 0;
 
@@ -97,7 +97,7 @@ private:
 
 
 template<class SOFA_TYPE>
-class AssistSofaObject : public virtual BaseAssistSofaObject, public virtual core::TaskContainer, public SOFA_TYPE {
+class AssistSofaObject : public virtual BaseAssistSofaObject, public SOFA_TYPE {
 public:
 
     typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;

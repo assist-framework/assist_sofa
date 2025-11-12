@@ -12,7 +12,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaParamsWrapper : public virtual core::BaseDataSignal, public virtual core::BaseLink, public virtual core::TaskContainer, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataSignal, public virtual core::BaseLink, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
