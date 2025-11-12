@@ -27,11 +27,14 @@ public:
     // -----------------------------------------------
     class Task_Write : public core::LocalTask<VecWriter>,
                        public core::TaskRequirement<core::TaskRequirement_Connected>,
-                       public core::TaskInput<core::TaskInput_OnParamModification> {
+                       public core::TaskInput<core::TaskInput_OnModification> {
     public:
-        Task_Write(const core::BaseInitTask& init) : core::LocalTask<VecWriter>(init) {}
+        Task_Write(const core::BaseInitTask& init)
+        : core::LocalTask<VecWriter>(init) {
 
-        void on_modification(core::TaskEvent_ParamModification* ) override {
+        }
+
+        void on_modification(core::TaskEvent_Modification* ) override {
             if (!this->owner()->d_signalOnly.getValue())
                 this->owner()->write();
         }
@@ -66,7 +69,7 @@ public:
         m_taskWrite.addRequirementsConnected({&d_input_positions});
         m_taskWriteOnSignal.addRequirementsConnected({&d_input_positions});
 
-        m_taskWrite.addInputsParamsModification({&d_file_path});
+        m_taskWrite.addInputModification({&d_file_path});
     }
 
     ~VecWriter() override { closeFile(); }

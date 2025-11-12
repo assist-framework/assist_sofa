@@ -41,15 +41,18 @@ public:
 
     class Task_Read : public core::LocalTask<VecReader>,
                       public core::TaskRequirement<>,
-                      public core::TaskInput<core::TaskInput_OnParamModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
+                      public core::TaskInput<core::TaskInput_OnModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
     public:
-        Task_Read(const core::BaseInitTask &init) : core::LocalTask<VecReader>(init) {}
+        Task_Read(const core::BaseInitTask &init)
+        : core::LocalTask<VecReader>(init) {
+
+        }
 
         void on_signal() override {
             this->owner()->execute();
         }
 
-        void on_modification(core::TaskEvent_ParamModification* ) override {
+        void on_modification(core::TaskEvent_Modification* ) override {
             this->owner()->initReader();
         }
 
