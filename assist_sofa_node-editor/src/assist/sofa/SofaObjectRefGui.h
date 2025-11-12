@@ -23,8 +23,9 @@ public:
     , m_node(node)
     , m_external_pins()
     {
-        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
 #ifdef NOINPUT
+        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+
             sofaplugin::SofaParamsWrapper* c = sofaplugin::toAssist(*it);
 
             auto & input = c->core::BaseConnectable::getInputs();
@@ -41,12 +42,11 @@ public:
             }
             //if sz is !=0 we have at leas one connection with assist ==> we export the pin !
             if (sz != 0) m_show_sofa.insert(c);
-#endif
         }
+#endif
 
         m_has_pin = false;
     }
-
     virtual ~SofaObjectRefGui() { }
 
     void dragAction(NodeView * /*fw*/) override {}

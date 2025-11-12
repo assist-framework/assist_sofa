@@ -22,17 +22,15 @@ public:
         typedef std::shared_ptr<BaseAssistSofaInput> SPtr;
 
         BaseAssistSofaInput(SofaParamsWrapper * owner,core::BaseDataSignal * d)
-            : m_owner(owner)
-            , m_input(d) {
-            m_input->allocator()->add_delete_callback(this,[this,d]() {
-                m_owner->delInput(d);
-            });
-            m_input->add_input_on_event(typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
+        : m_owner(owner)
+        , m_input(d) {
+            m_input->allocator()->add_delete_callback(this,[this,d]() { m_owner->delInput(d); });
+            m_callback_modification = m_input->add_callback([this]() { update(); } );//typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
         }
 
         virtual ~BaseAssistSofaInput() {
             m_input->allocator()->del_delete_callback(this);
-            m_input->del_input_on_event(typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
+            m_input->del_callback(m_callback_modification);
         }
 
         core::BaseDataSignal * getAssistData() { return m_input; }
@@ -42,6 +40,7 @@ public:
         core::Allocator * allocator() { return m_input->allocator(); }
 
     protected:
+        size_t m_callback_modification;
         SofaParamsWrapper * m_owner;
         core::BaseDataSignal * m_input;
         core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
@@ -80,24 +79,8 @@ public:
         }
     };
 
-    class Task_SofaForward : public core::LocalTask<SofaParamsWrapper>,
-            core::TaskRequirement<>,
-            core::TaskInput<core::TaskInput_OnAnySignal> {
-    public:
-        Task_SofaForward(const core::BaseInitTask& init) : LocalTaskType(init) {}
-
-        void on_signal() override {
-            // &SofaParamsWrapper::update_from_assist,
-        }
-
-    };
-
-
-    Task_SofaForward m_task_update;
-
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
         : core::BaseLink(assist::core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
-        , m_task_update(_init("update_sofa_data","Update task from sofa data to assist"))
         , m_sofa_data(d)
         , m_internalData(this)
         , m_nmodifs(0)
