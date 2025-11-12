@@ -239,13 +239,13 @@ public:
         signal_modification.notify_event(this);
     }
 
-    void add_input_on_event(const std::type_info & type,core::BaseLocalTask* t) override {
-        core::BaseDataSignal::add_input_on_event(type,t);
-    }
+//    void add_input_on_event(const std::type_info & type,core::BaseLocalTask* t) override {
+//        core::BaseDataSignal::add_input_on_event(type,t);
+//    }
 
-    void del_input_on_event(const std::type_info & type,core::BaseLocalTask* t) override {
-        core::BaseDataSignal::del_input_on_event(type,t);
-    }
+//    void del_input_on_event(const std::type_info & type,core::BaseLocalTask* t) override {
+//        core::BaseDataSignal::del_input_on_event(type,t);
+//    }
 
     const char * getName() const override {
         return m_sofa_data->getName().c_str();
