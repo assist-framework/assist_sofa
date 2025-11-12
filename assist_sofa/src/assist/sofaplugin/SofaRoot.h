@@ -243,22 +243,9 @@ public:
         return NULL;
     }
 
-    virtual core::BaseConnectable * getAssistConnectable(const std::string & name) {
-#ifdef NOINPUT
-        auto it = getConnectableIterator();
-        while (!it->end()) {
-            core::BaseConnectable * pin = it->get();
-            if (pin->getName() == name) return pin;
-            it->next();
-        }
-#endif
-        return NULL;
-    }
-
-
-    core::BaseConnectable * getConnectable(const std::string & path) override {
+    core::NamedObject * getNamedObject(const std::string & path) override {
         auto n = path.find('.');
-        if (n==path.npos) return getAssistConnectable(path);
+        if (n==path.npos) return core::BaseLinkContainer::getNamedObject(path);
         else return getSofaConnectable(path,n);
     }
 

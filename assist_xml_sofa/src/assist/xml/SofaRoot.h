@@ -169,7 +169,7 @@ bool load(sofaplugin::SofaRoot * root,TreeElement::SPtr parent) {
 
         if (auto p = root->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
-        } else if (auto n = root->getConnectable(it->first)) {
+        } else if (auto n = root->getNamedObject(it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             desc.setAttribute(it->first,it->second);
