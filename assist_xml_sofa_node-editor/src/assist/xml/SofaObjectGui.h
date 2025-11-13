@@ -8,19 +8,18 @@
 
 namespace assist::xml {
 
-bool save(visual::SofaObjectRefGui * gui, TreeElement::SPtr baseNodeGui) {
+bool save(visual::SofaObjectRefGui * gui, TreeElement * baseNodeGui) {
     auto object = gui->getNode();
     if (!object) return false;
 
-    auto elm = TreeElement::create("Object");
+    auto elm = baseNodeGui->createChild("Object");
     elm->setAttribute("name",object->getName());
     save((core::InternalData*)gui,elm);
-    baseNodeGui->insertEndChild(elm);
 
     return true;
 }
 
-bool load(visual::SofaObjectRefGui * /*gui*/, TreeElement::SPtr /*loadedInternalData*/) {
+bool load(visual::SofaObjectRefGui * /*gui*/, TreeElement * /*loadedInternalData*/) {
     return true;
 }
 

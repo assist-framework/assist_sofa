@@ -10,7 +10,7 @@
 
 namespace assist::xml {
 
-bool save(visual::SofaRootNodeGui * gui, TreeElement::SPtr baseNodeGui) {
+bool save(visual::SofaRootNodeGui * gui, TreeElement * baseNodeGui) {
     auto root = gui->getNode();
     if (!root) return false;
 
@@ -29,7 +29,7 @@ bool save(visual::SofaRootNodeGui * gui, TreeElement::SPtr baseNodeGui) {
     return true;
 }
 
-bool load(visual::SofaRootNodeGui * root, TreeElement::SPtr loadedInternalData) {
+bool load(visual::SofaRootNodeGui * root, TreeElement * loadedInternalData) {
     auto n = root->getNode();
     if (!n) return false;
 

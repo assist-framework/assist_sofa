@@ -3,7 +3,6 @@
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
-#include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/xml/SofaParamsWrapper.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
@@ -18,13 +17,13 @@ namespace assist::xml {
 class LoadedSofaValue : public core::InternalData {
 public:
 
-    LoadedSofaValue(TreeElement::SPtr p)
+    LoadedSofaValue(TreeElement * p)
     : m_saved(p) {}
 
-    TreeElement::SPtr getLoaded() { return m_saved; }
+    TreeElement * getLoaded() { return m_saved; }
 
 private:
-    TreeElement::SPtr m_saved;
+    TreeElement * m_saved;
 };
 
 bool is_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
@@ -69,7 +68,7 @@ bool is_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::stri
 }
 
 
-void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
+void load_sofa_object(sofa::simulation::Node * root,TreeElement * parent) {
     if (parent->Value() == "RequiredPlugin") return;
 
     if (parent->Value() == "Node") {
@@ -96,7 +95,7 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
         std::vector<std::pair<std::string,std::string>> link_in_assist;
 
         for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if (it->second.size() && it->second[0] == ConnectionLoading::linkStr()[0]) {
+            if (it->second.size() && it->second[0] == BaseConnectionLoading::linkStr()[0]) {
                 link_in_assist.push_back(std::pair<std::string,std::string>(it->first,it->second));
             } else if (it->second.size() && it->second[0] == '@') {
                 if (is_link_in_sofa(root,it->first,it->second)) desc_create.setAttribute(it->first,it->second);
@@ -114,9 +113,9 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
             //Create Post load for sofa/assist connections
             for (unsigned l=0;l<link_in_sofa.size();l++) {
                 if (auto link = object->findLink(link_in_sofa[l].first))  {
-                    ConnectionLoading::add(SofaLinkLoading::SPtr(new SofaLinkLoading(link,link_in_sofa[l].second)));
+                    parent->getRoot()->add_connection(SofaLinkLoading::SPtr(new SofaLinkLoading(link,link_in_sofa[l].second)));
                 } else if (auto data = object->findData(link_in_sofa[l].first))  {
-                    ConnectionLoading::add(SofaDataLoading::SPtr(new SofaDataLoading(object.get(),data,link_in_sofa[l].second)));
+                    parent->getRoot()->add_connection(SofaDataLoading::SPtr(new SofaDataLoading(object.get(),data,link_in_sofa[l].second)));
                 } else {
                     std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_sofa[l].first << "=\"" << link_in_sofa[l].second << "\"" << std::endl;
                 }
@@ -124,10 +123,10 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement::SPtr parent) {
 
             //Create Post load for sofa/assist connections
             for (unsigned l=0;l<link_in_assist.size();l++) {
-                auto connections=ConnectionLoading::splitLinks(link_in_assist[l].second);
+                auto connections=BaseConnectionLoading::splitLinks(link_in_assist[l].second);
                 for (unsigned i=0;i<connections.size();i++) {
                     AssistSofaConnectionLoading::SPtr loading(new AssistSofaConnectionLoading(assist));
-                    if (loading->parse(link_in_assist[l].first,connections[i])) ConnectionLoading::add(loading);
+                    if (loading->parse(link_in_assist[l].first,connections[i])) parent->getRoot()->add_connection(loading);
                     else std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_assist[l].first << "=\"" << connections[i] << "\"" << std::endl;
                 }
             }
@@ -161,7 +160,7 @@ sofa::helper::system::SetDirectory setSofaCurrentDirectory(sofaplugin::SofaRoot 
     }
 }
 
-bool load(sofaplugin::SofaRoot * root,TreeElement::SPtr parent) {
+bool load(sofaplugin::SofaRoot * root,TreeElement * parent) {
     sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
@@ -189,14 +188,14 @@ bool load(sofaplugin::SofaRoot * root,TreeElement::SPtr parent) {
 }
 
 
-bool save_node(sofa::simulation::Node * node,TreeElement::SPtr root) {
+bool save_node(sofa::simulation::Node * node,TreeElement * root) {
     for (unsigned i=0;i<node->object.size();i++) {
         auto assist = sofaplugin::toAssist(node->object[i]);
         XMLFactory::save(assist,root);
     }
 
     for (unsigned i=0;i<node->child.size();i++) {
-        TreeElement::SPtr sub_node = TreeElement::create("Node");
+        TreeElement * sub_node = root->createChild("Node");
 
         //restore xml attributes
         if (auto assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(node->child[i])) {
@@ -206,7 +205,6 @@ bool save_node(sofa::simulation::Node * node,TreeElement::SPtr root) {
                 }
             }
             XMLFactory::save(node->child[i].get(),sub_node);
-            root->insertEndChild(sub_node);
         } else std::cerr << "CANNOT Save not that is not assist !" << std::endl;
     }
 
@@ -214,24 +212,27 @@ bool save_node(sofa::simulation::Node * node,TreeElement::SPtr root) {
 }
 
 
-bool save(sofaplugin::SofaRoot * node,TreeElement::SPtr root) {
-    root->insertEndChild(NewLineTreeElement::create());
-    TreeElement::SPtr sofa = TreeElement::create("SofaRoot");
+bool save(sofaplugin::SofaRoot * node,TreeElement * root) {
+    root->addNewline();
+    TreeElement * sofa = root->createChild("SofaRoot");
 
     for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
         xml::XMLFactory::save(*it,sofa);
     }
-#ifdef NOINPUT
-    auto it=node->getConnectableIterator();
-    while (!it->end()) {
-        xml::XMLFactory::save(it->get(),sofa);
-        it->next();
+
+    if (auto l = dynamic_cast<core::BaseLinkContainer*>(node)) {
+        for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLFactory::save(*it,root);
     }
-#endif
+
     save_node(node->getSofaObject(),sofa);
 
-    root->insertEndChild(sofa);
-    root->insertEndChild(NewLineTreeElement::create());
+    root->addNewline();
 
     return true;
 }

@@ -3,14 +3,13 @@
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
-#include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/xml/SofaParamsWrapper.h>
 #include <assist/xml/SofaRoot.h>
 
 namespace assist::xml {
 
-bool load(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr parent) {
+bool load(sofaplugin::BaseAssistSofaObject * object,TreeElement * parent) {
     object->internalData().create<LoadedSofaValue>(parent);
     for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
         if (parent->Attribute((*it)->getName())) {
@@ -22,13 +21,13 @@ bool load(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr parent) {
     return true;
 }
 
-bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr root) {
+bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement * root) {
     if (object->getSofa()->getClassName() == "RequiredPlugin") return true;
 
     auto loaded = object->internalData().get<LoadedSofaValue>();
     if (loaded == NULL) return false;
 
-    TreeElement::SPtr elm = TreeElement::create(loaded->getLoaded()->Value());
+    TreeElement * elm = root->createChild(loaded->getLoaded()->Value());
     for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
         elm->setAttribute(it->first,it->second);
     }
@@ -45,7 +44,7 @@ bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr root) {
 
                 elm->setAttribute(wrapper->getName(),data->getParent()->getLinkPath());
             } else {
-                ConnectionLoading::save_input_links(wrapper,elm);
+                root->getRoot()->save_input_links(wrapper,elm);
             }
         } else {
             auto save = wrapper->internalData().get<core::SaveStatus>();
@@ -60,14 +59,16 @@ bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr root) {
     for (auto it=object->getParams().cbegin();it!=object->getParams().cend();it++) {
         xml::XMLFactory::save(*it,elm);
     }
-#ifdef NOINPUT
-    auto it=object->getConnectableIterator();
-    while (!it->end()) {
-        xml::XMLFactory::save(it->get(),elm);
-        it->next();
+
+    if (auto l = dynamic_cast<core::BaseLinkContainer*>(object)) {
+        for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLFactory::save(*it,root);
+        for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLFactory::save(*it,root);
     }
-#endif
-    root->insertEndChild(elm);
 
     return true;
 }

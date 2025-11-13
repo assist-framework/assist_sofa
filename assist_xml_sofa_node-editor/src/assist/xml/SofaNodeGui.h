@@ -9,11 +9,11 @@
 
 namespace assist::xml {
 
-bool save(visual::SofaNodeRefGui * gui, TreeElement::SPtr baseNodeGui) {
+bool save(visual::SofaNodeRefGui * gui, TreeElement * baseNodeGui) {
     auto root = gui->getNode();
     if (!root) return false;
 
-    auto elm = TreeElement::create("Node");
+    auto elm = baseNodeGui->createChild("Node");
 
     save((visual::BaseNodeGui*)gui,elm);
     elm->setAttribute("name", root->getName());
@@ -30,12 +30,10 @@ bool save(visual::SofaNodeRefGui * gui, TreeElement::SPtr baseNodeGui) {
         xml::XMLFactory::save(assist,typeid(*assist),elm);
     }
 
-    baseNodeGui->insertEndChild(elm);
-
     return true;
 }
 
-bool load(visual::SofaNodeRefGui * gui, TreeElement::SPtr loadedInternalData) {
+bool load(visual::SofaNodeRefGui * gui, TreeElement * loadedInternalData) {
     auto n = gui->getNode();
     if (!n) return false;
 

@@ -3,7 +3,6 @@
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
-#include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/core/internaldata/SaveStatus.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
@@ -32,13 +31,13 @@ public:
 
         if (auto data = m_node->findSofaData(key)) {
             m_pin = sofaplugin::toAssist(data);
-            m_connection_loading = ConnectionLoading::createFromLink(val);
+            m_connection_loading = BaseConnectionLoading::createFromLink(val);
             return m_connection_loading != NULL;
         }
 
         if (auto c = m_node->getConnectable(key)) {
             m_pin = c;
-            m_connection_loading = ConnectionLoading::createFromLink(val);
+            m_connection_loading = BaseConnectionLoading::createFromLink(val);
             return m_connection_loading != NULL;
         }
 
@@ -51,13 +50,13 @@ public:
     }
 
     bool load() {
-        return ConnectionLoading::connect_input(m_pin,m_connection_loading);
+        return m_connection_loading->getRoot()->connect_input(m_pin,m_connection_loading.get());
     }
 
 private:
    sofaplugin::BaseAssistSofaObject * m_node;
    core::BaseConnectable * m_pin;
-   TreeElement::SPtr m_connection_loading;
+   ConnectionLoadingElement::SPtr m_connection_loading;
    std::string val_link;
 };
 
@@ -179,7 +178,7 @@ private:
 };
 
 
-//static bool save(sofaplugin::SofaParamsWrapper * c, TreeElement::SPtr component) {
+//static bool save(sofaplugin::SofaParamsWrapper * c, TreeElement * component) {
 //    if (c->getInLinked() != NULL) return ConnectionLoading::save_input_links(c,component);
 
 //    auto save = c->internalData().get<core::SaveStatus>();
@@ -190,7 +189,7 @@ private:
 //    return true;
 //}
 
-//static bool load(sofaplugin::SofaParamsWrapper * c, TreeElement::SPtr parent) {
+//static bool load(sofaplugin::SofaParamsWrapper * c, TreeElement * parent) {
 //    return ConnectionLoading::connect_input(c,parent);
 //}
 
