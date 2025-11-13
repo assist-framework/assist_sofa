@@ -224,30 +224,7 @@ public:
 
     void notify_disconnection(core::BaseConnectable * /*src*/,core::BaseConnectable * /*dst*/) {}
 
-    virtual core::BaseConnectable * getSofaConnectable(const std::string & path,unsigned n) {
-        std::string obj_path = std::string("@") + path.substr(0,n);;
-//        std::cout << "OBJECT PATH=[" << obj_path << "]" << std::endl;
-        sofa::core::objectmodel::BaseObject * owner;
-        if (m_node->findLinkDest(owner,obj_path,NULL)) {
-            auto assist = toAssist(owner);
-            if (! assist) {
-                std::cerr << "Cannot create assist Object" << std::endl;
-                return NULL;
-            }
 
-            std::string data = path.substr(n+1);
-            return assist->getConnectable(data);
-        } else {
-            std::cerr << "Cannot find object with path " << obj_path << std::endl;
-        }
-        return NULL;
-    }
-
-    core::NamedObject * getNamedObject(const std::string & path) override {
-        auto n = path.find('.');
-        if (n==path.npos) return core::BaseLinkContainer::getNamedObject(path);
-        else return getSofaConnectable(path,n);
-    }
 
 private:
     std::string m_loaded_filename;

@@ -19,47 +19,60 @@ public:
     , m_pin(NULL)
     {}
 
-    core::BaseConnectable * getConnectable(const std::string & name) {
-        auto res = m_node->getConnectable(name);
-        if (res == NULL) std::cerr << "Cannot find data " << name << " in " << m_node->getName() << std::endl;
-        return res;
+//    core::BaseConnectable * getConnectable(const std::string & name) {
+//        auto res = m_node->getConnectable(name);
+//        if (res == NULL) std::cerr << "Cannot find data " << name << " in " << m_node->getName() << std::endl;
+//        return res;
 
-    }
+//    }
 
-    bool parse(const std::string & key,const std::string & val) {
-        val_link = val;
+//    bool parse(const std::string & key,const std::string & val) {
+//        val_link = val;
 
-        if (auto data = m_node->findSofaData(key)) {
-            m_pin = sofaplugin::toAssist(data);
-            m_connection_loading = BaseConnectionLoading::createFromLink(val);
-            return m_connection_loading != NULL;
-        }
+//        if (auto data = m_node->findSofaData(key)) {
+//            m_pin = sofaplugin::toAssist(data);
+//            m_connection_loading = BaseConnectionLoading::createFromLink(val);
+//            return m_connection_loading != NULL;
+//        }
 
-        if (auto c = m_node->getConnectable(key)) {
-            m_pin = c;
-            m_connection_loading = BaseConnectionLoading::createFromLink(val);
-            return m_connection_loading != NULL;
-        }
+//        if (auto c = m_node->getConnectable(key)) {
+//            m_pin = c;
+//            m_connection_loading = BaseConnectionLoading::createFromLink(val);
+//            return m_connection_loading != NULL;
+//        }
 
-        std::cerr << "Sofa object " << m_node->getName() << " (" << m_node->getClassName() << ") has no connectable pin named " + key << std::endl;
-        return false;
-    }
+//        std::cerr << "Sofa object " << m_node->getName() << " (" << m_node->getClassName() << ") has no connectable pin named " + key << std::endl;
+//        return false;
+//    }
 
     std::string toString() {
         return std::string("Cannot connect Sofa object ") + m_node->getName() + " (" + m_node->getClassName() + ") " + m_pin->getName() + "=" + val_link;
     }
 
     bool load() {
-        return m_connection_loading->getRoot()->connect_input(m_pin,m_connection_loading.get());
+//        return m_connection_loading->getRoot()->connect_input(m_pin,m_connection_loading.get());
+        return false;
     }
 
 private:
    sofaplugin::BaseAssistSofaObject * m_node;
    core::BaseConnectable * m_pin;
-   ConnectionLoadingElement::SPtr m_connection_loading;
+//   ConnectionLoadingElement::SPtr m_connection_loading;
    std::string val_link;
 };
 
+
+static BaseConnectionLoading::SPtr create_assist_sofa_connection_loading(sofaplugin::BaseAssistSofaObject * sofa, const std::string & key, const std::string & val) {
+
+//    AssistSofaConnectionLoading::SPtr loading(new AssistSofaConnectionLoading(assist));
+
+//    if (loading->parse(link_in_assist[l].first,connections[i])) parent->getRoot()->add_connection(loading);
+//    else std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_assist[l].first << "=\"" << connections[i] << "\"" << std::endl;
+
+//    AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node,connections[i]));
+//    if (l->parse(it->first,connections[i])) parent->getRoot()->add_connection(l);
+    return NULL;
+}
 
 class SofaLinkLoading : public BaseConnectionLoading {
 public:

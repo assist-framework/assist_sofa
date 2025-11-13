@@ -44,7 +44,8 @@ bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement * root) {
 
                 elm->setAttribute(wrapper->getName(),data->getParent()->getLinkPath());
             } else {
-                root->getRoot()->save_input_links(wrapper,elm);
+                std::string str_link = BaseConnectionLoading::getPath(wrapper->getInLinked());
+                root->setAttribute(wrapper->getName(),str_link);
             }
         } else {
             auto save = wrapper->internalData().get<core::SaveStatus>();

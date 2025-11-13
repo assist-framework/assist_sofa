@@ -29,7 +29,7 @@ public:
 
     virtual std::string getPathName() const override = 0;
 
-    virtual core::BaseConnectable * getConnectable(const std::string & data_name) = 0;
+//    virtual core::BaseConnectable * getConnectable(const std::string & data_name) = 0;
 
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
 
@@ -81,15 +81,15 @@ public:
 
     std::string getPathName() const override { return m_sofa_object->getPathName(); }
 
-    core::BaseConnectable* getConnectable(const std::string & data_name) override {
-        auto it = m_sofa_object->getDataAliases().find(data_name);
-        if (it != m_sofa_object->getDataAliases().cend()) {
-            return toAssist(it->second);
-        }
+//    core::BaseConnectable* getConnectable(const std::string & data_name) override {
+//        auto it = m_sofa_object->getDataAliases().find(data_name);
+//        if (it != m_sofa_object->getDataAliases().cend()) {
+//            return toAssist(it->second);
+//        }
 
-        std::cerr << "Cannot find data " << data_name << " in " << m_sofa_object->getName() << std::endl;
-        return NULL;
-    }
+//        std::cerr << "Cannot find data " << data_name << " in " << m_sofa_object->getName() << std::endl;
+//        return NULL;
+//    }
 
 private:
     sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears

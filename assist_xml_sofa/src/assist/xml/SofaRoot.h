@@ -125,8 +125,7 @@ void load_sofa_object(sofa::simulation::Node * root,TreeElement * parent) {
             for (unsigned l=0;l<link_in_assist.size();l++) {
                 auto connections=BaseConnectionLoading::splitLinks(link_in_assist[l].second);
                 for (unsigned i=0;i<connections.size();i++) {
-                    AssistSofaConnectionLoading::SPtr loading(new AssistSofaConnectionLoading(assist));
-                    if (loading->parse(link_in_assist[l].first,connections[i])) parent->getRoot()->add_connection(loading);
+                    if (auto loading = create_assist_sofa_connection_loading(assist,link_in_assist[l].first,connections[i])) parent->getRoot()->add_connection(loading);
                     else std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_assist[l].first << "=\"" << connections[i] << "\"" << std::endl;
                 }
             }
@@ -160,6 +159,43 @@ sofa::helper::system::SetDirectory setSofaCurrentDirectory(sofaplugin::SofaRoot 
     }
 }
 
+core::NamedObject * getAssistConnectable(sofaplugin::SofaRoot * root,const std::string & path) {
+    if (auto res = root->getInputLink(path)) return res;
+    if (auto res = root->getOutputLink(path)) return res;
+    if (auto res = root->getInOutputLink(path)) return res;
+    if (auto res = root->getOutputSignal(path)) return res;
+    if (auto res = root->getDataListInput(path)) return res;
+    if (auto res = root->getDataOut(path)) return res;
+
+    for (unsigned i=0;i<root->getTasks().size();i++) {
+        core::NamedObject * input = root->getTasks()[i]->asInput()->getFromName(path);
+        if (input) return input;
+    }
+    return NULL;
+}
+
+core::NamedObject * getSofaConnectable(sofaplugin::SofaRoot * root,const std::string & path,unsigned n) {
+    std::string obj_path = std::string("@") + path.substr(0,n);;
+    sofa::core::objectmodel::BaseObject * owner;
+    if (root->getSofaObject()->findLinkDest(owner,obj_path,NULL)) {
+        std::string data = path.substr(n+1);
+        return getAssistConnectable(root,data);
+    } else {
+        std::cerr << "Cannot find object with path " << obj_path << std::endl;
+    }
+    return NULL;
+}
+
+
+core::NamedObject * getNamedObject(sofaplugin::SofaRoot * root,const std::string & path) {
+    auto n = path.find('.');
+
+    if (n==path.npos) getAssistConnectable(root,path);
+    else return getSofaConnectable(root,path,n);
+
+    return NULL;
+}
+
 bool load(sofaplugin::SofaRoot * root,TreeElement * parent) {
     sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
@@ -168,7 +204,7 @@ bool load(sofaplugin::SofaRoot * root,TreeElement * parent) {
 
         if (auto p = root->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
-        } else if (auto n = root->getNamedObject(it->first)) {
+        } else if (auto n = getNamedObject(root,it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             desc.setAttribute(it->first,it->second);
