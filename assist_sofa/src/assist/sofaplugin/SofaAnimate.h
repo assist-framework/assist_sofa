@@ -82,7 +82,7 @@ public:
     public:
         Task_Execute(const core::BaseInitTask& init) : LocalTaskType(init) {}
 
-        void on_signal() override {
+        void on_any_signal() override {
             for (unsigned i = 0; i < m_owner->d_nbSteps.getValue(); ++i)
                 m_owner->d_simulation.getValue().step();
         }

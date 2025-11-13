@@ -48,7 +48,7 @@ public:
 
         }
 
-        void on_signal() override {
+        void on_any_signal() override {
             this->owner()->execute();
         }
 

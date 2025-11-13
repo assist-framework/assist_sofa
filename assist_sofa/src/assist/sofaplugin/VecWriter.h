@@ -46,7 +46,7 @@ public:
     public:
         Task_WriteOnSignal(const core::BaseInitTask& init) : core::LocalTask<VecWriter>(init) {}
 
-        void on_signal() override {
+        void on_any_signal() override {
             if (this->owner()->d_signalOnly.getValue())
                 this->owner()->write();
         }
