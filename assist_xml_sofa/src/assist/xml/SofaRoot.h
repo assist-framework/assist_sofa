@@ -159,22 +159,26 @@ sofa::helper::system::SetDirectory setSofaCurrentDirectory(sofaplugin::SofaRoot 
     }
 }
 
-core::NamedObject * getAssistConnectable(sofaplugin::SofaRoot * root,const std::string & path) {
+core::BaseConnectable * getAssistConnectable(sofaplugin::SofaRoot * root,const std::string & path) {
     if (auto res = root->getInputLink(path)) return res;
     if (auto res = root->getOutputLink(path)) return res;
     if (auto res = root->getInOutputLink(path)) return res;
     if (auto res = root->getOutputSignal(path)) return res;
     if (auto res = root->getDataListInput(path)) return res;
     if (auto res = root->getDataOut(path)) return res;
-
-    for (unsigned i=0;i<root->getTasks().size();i++) {
-        core::NamedObject * input = root->getTasks()[i]->asInput()->getFromName(path);
-        if (input) return input;
-    }
     return NULL;
 }
 
-core::NamedObject * getSofaConnectable(sofaplugin::SofaRoot * root,const std::string & path,unsigned n) {
+core::BaseLocalTask * getTaskObject(sofaplugin::SofaRoot * root,const std::string & name) {
+    for (unsigned i=0;i<root->getTasks().size();i++) {
+        core::BaseLocalTask * input = root->getTasks()[i]->asInput()->getFromName(name);
+        if (input) return input;
+    }
+
+    return NULL;
+}
+
+core::BaseConnectable * getSofaConnectable(sofaplugin::SofaRoot * root,const std::string & path,unsigned n) {
     std::string obj_path = std::string("@") + path.substr(0,n);;
     sofa::core::objectmodel::BaseObject * owner;
     if (root->getSofaObject()->findLinkDest(owner,obj_path,NULL)) {
@@ -187,7 +191,7 @@ core::NamedObject * getSofaConnectable(sofaplugin::SofaRoot * root,const std::st
 }
 
 
-core::NamedObject * getNamedObject(sofaplugin::SofaRoot * root,const std::string & path) {
+core::BaseConnectable * getNamedObject(sofaplugin::SofaRoot * root,const std::string & path) {
     auto n = path.find('.');
 
     if (n==path.npos) getAssistConnectable(root,path);
@@ -205,6 +209,8 @@ bool load(sofaplugin::SofaRoot * root,TreeElement * parent) {
         if (auto p = root->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = getNamedObject(root,it->first)) {
+            xml::XMLFactory::load(n,parent);
+        } else if (auto n = getTaskObject(root,it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             desc.setAttribute(it->first,it->second);

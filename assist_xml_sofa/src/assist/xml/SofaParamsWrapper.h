@@ -63,7 +63,7 @@ private:
 
 
 static BaseConnectionLoading::SPtr create_assist_sofa_connection_loading(sofaplugin::BaseAssistSofaObject * sofa, const std::string & key, const std::string & val) {
-
+    std::cout << "LOADINGLDFKNJSLFJ :: " << key << std::endl;
 //    AssistSofaConnectionLoading::SPtr loading(new AssistSofaConnectionLoading(assist));
 
 //    if (loading->parse(link_in_assist[l].first,connections[i])) parent->getRoot()->add_connection(loading);
