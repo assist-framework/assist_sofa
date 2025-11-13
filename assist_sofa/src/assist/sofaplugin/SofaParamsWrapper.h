@@ -101,11 +101,23 @@ public:
         return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
     }
 
+    virtual BaseDataSignal * getLinked() override { return NULL; }
+
+    virtual bool canConnect(BaseDataSignal * incoming) override {
+        if (! BaseDataSignal::canConnect(incoming)) return false;
+        return false;
+    }
+
+    void connect(BaseDataSignal * ) override {}
+
+    void disconnect(BaseDataSignal * ) override {}
+
+
     bool isConnected() const override {
         return true;
     }
 
-    bool isValid() const override { return true; } //m_link_in_assist!=NULL ? m_link_in_assist->isValid() : false; }
+    bool isValid() override { return true; } //m_link_in_assist!=NULL ? m_link_in_assist->isValid() : false; }
 
     void doDelInput(DDGNode* n) override {
         sofa::core::objectmodel::DDGNode::doDelInput(n);
