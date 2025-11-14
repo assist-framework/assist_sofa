@@ -50,21 +50,6 @@ public:
             }
         });
     }
-
-    // -----------------------------------------------
-    // Description
-    // -----------------------------------------------
-    const char * getHelp() const override {
-        return R"md(
-Animates the Sofa simulation using the current frequency parameter.
-
-**Inputs**
-- `freq`: Time step for simulation update.
-
-**Outputs**
-- `root`: The Sofa simulation accessor.
-)md";
-    }
 };
 
 
@@ -99,21 +84,6 @@ public:
         , m_task(_init("execute", "Perform simulation steps when signal is received"))
     {
         m_task.addRequirementsConnected({&d_simulation});
-    }
-
-    // -----------------------------------------------
-    // Description
-    // -----------------------------------------------
-    const char * getHelp() const override {
-        return R"md(
-Performs one or more steps of the Sofa simulation in response to a signal.
-
-**Inputs**
-- `steps`: Number of simulation steps to perform.
-
-**Outputs**
-- `root`: The Sofa simulation accessor.
-)md";
     }
 };
 

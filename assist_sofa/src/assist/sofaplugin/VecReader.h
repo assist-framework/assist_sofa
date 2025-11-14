@@ -197,21 +197,6 @@ private:
         m_currentIdx = 0;
     }
 
-public:
-    const char * getHelp() const override {
-        return R"md(
-Reads frames of vector data from a file and outputs them sequentially.
-
-**Inputs**
-- `filePath`: Path to the input file.
-- `tick`: Signal to read the next frame.
-- `loop`: Whether to loop back at the end.
-- `startLine`, `endLine`: Playback range.
-
-**Outputs**
-- `positions`: Vector of positions for the current frame.
-)md";
-    }
 };
 
 }
