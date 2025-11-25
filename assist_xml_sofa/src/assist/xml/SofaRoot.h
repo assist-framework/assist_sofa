@@ -169,14 +169,14 @@ core::BaseConnectable * getAssistConnectable(sofaplugin::SofaRoot * root,const s
     return NULL;
 }
 
-core::BaseLocalTask * getTaskObject(sofaplugin::SofaRoot * root,const std::string & name) {
-    for (unsigned i=0;i<root->getTasks().size();i++) {
-        core::BaseLocalTask * input = root->getTasks()[i]->asInput()->getFromName(name);
-        if (input) return input;
-    }
+//core::BaseLocalTask * getTaskObject(sofaplugin::SofaRoot * root,const std::string & name) {
+//    for (unsigned i=0;i<root->getTasks().size();i++) {
+//        core::BaseLocalTask * input = root->getTasks()[i]->asInput()->getFromName(name);
+//        if (input) return input;
+//    }
 
-    return NULL;
-}
+//    return NULL;
+//}
 
 core::BaseConnectable * getSofaConnectable(sofaplugin::SofaRoot * root,const std::string & path,unsigned n) {
     std::string obj_path = std::string("@") + path.substr(0,n);;
@@ -210,9 +210,9 @@ bool load(sofaplugin::SofaRoot * root,TreeElement * parent) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = getNamedObject(root,it->first)) {
             xml::XMLFactory::load(n,parent);
-        } else if (auto n = getTaskObject(root,it->first)) {
+        } /*else if (auto n = getTaskObject(root,it->first)) {
             xml::XMLFactory::load(n,parent);
-        } else {
+        }*/ else {
             desc.setAttribute(it->first,it->second);
             //std::cerr << root->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << root->getName() << std::endl;
         }
@@ -269,7 +269,6 @@ bool save(sofaplugin::SofaRoot * node,TreeElement * root) {
         for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
         for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
         for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLFactory::save(*it,root);
-        for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLFactory::save(*it,root);
     }
 
     save_node(node->getSofaObject(),sofa);

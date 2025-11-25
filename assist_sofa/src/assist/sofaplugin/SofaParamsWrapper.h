@@ -24,13 +24,16 @@ public:
         BaseAssistSofaInput(SofaParamsWrapper * owner,core::BaseDataSignal * d)
         : m_owner(owner)
         , m_input(d) {
+
+            m_trampoline = core::make_trampoline<&BaseAssistSofaInput::do_update>();
+
             m_input->allocator()->add_delete_callback(this,[this,d]() { m_owner->delInput(d); });
-            m_callback_modification = m_input->add_callback([this]() { update(); } );//typeid(core::TaskEvent_Modification),&m_owner->m_task_update);
+            m_input->signal_modification.add_input_on_event(NULL,m_trampoline,this);
         }
 
         virtual ~BaseAssistSofaInput() {
             m_input->allocator()->del_delete_callback(this);
-            m_input->del_callback(m_callback_modification);
+            m_input->signal_modification.del_input_on_event(m_trampoline);
         }
 
         core::BaseDataSignal * getAssistData() { return m_input; }
@@ -40,10 +43,14 @@ public:
         core::Allocator * allocator() { return m_input->allocator(); }
 
     protected:
-        size_t m_callback_modification;
+        void do_update(core::TaskEvent_Modification *) {
+            update();
+        }
+
         SofaParamsWrapper * m_owner;
         core::BaseDataSignal * m_input;
         core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
+        core::Trampoline<core::TaskEvent_Modification> m_trampoline;
 
     };
 
@@ -103,7 +110,7 @@ public:
 
     virtual BaseDataSignal * getLinked() override { return NULL; }
 
-    virtual bool canConnect(BaseDataSignal * incoming) override {
+    bool canConnect(BaseDataSignal * incoming) const override {
         if (! BaseDataSignal::canConnect(incoming)) return false;
         return false;
     }
@@ -118,6 +125,10 @@ public:
     }
 
     bool isValid() override { return true; } //m_link_in_assist!=NULL ? m_link_in_assist->isValid() : false; }
+
+    bool isLocalValid() const { return true; }
+
+    bool isConnected(BaseDataSignal * l) const { return false; }
 
     void doDelInput(DDGNode* n) override {
         sofa::core::objectmodel::DDGNode::doDelInput(n);

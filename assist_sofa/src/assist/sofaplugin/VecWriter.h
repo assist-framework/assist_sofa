@@ -1,5 +1,5 @@
 #pragma once
-#include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/type/Vec.h>
@@ -15,7 +15,8 @@ namespace assist::core {
 template <
     typename T,
     template <typename, typename...> class VecType = sofa::type::vector>
-class VecWriter : public TaskNode {
+class VecWriter : public SimpleTaskNode
+                , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnModification,core::TaskInput_OnAnySignal> {
 public:
     core::DataLinkIn<VecType<T>> d_input_positions;
     core::Params<std::string> d_file_path;
@@ -23,53 +24,27 @@ public:
     core::Params<bool> d_signalOnly;
 
     // -----------------------------------------------
-    // Internal Task
-    // -----------------------------------------------
-    class Task_Write : public core::LocalTask<VecWriter>,
-                       public core::TaskRequirement<core::TaskRequirement_Connected>,
-                       public core::TaskInput<core::TaskInput_OnModification> {
-    public:
-        Task_Write(const core::BaseInitTask& init)
-        : core::LocalTask<VecWriter>(init) {
-
-        }
-
-        void on_modification(core::TaskEvent_Modification* ) override {
-            if (!this->owner()->d_signalOnly.getValue())
-                this->owner()->write();
-        }
-    };
-
-    class Task_WriteOnSignal : public core::LocalTask<VecWriter>,
-                               public core::TaskRequirement<core::TaskRequirement_Connected>,
-                               public core::TaskInput<core::TaskInput_OnAnySignal> {
-    public:
-        Task_WriteOnSignal(const core::BaseInitTask& init) : core::LocalTask<VecWriter>(init) {}
-
-        void on_any_signal() override {
-            if (this->owner()->d_signalOnly.getValue())
-                this->owner()->write();
-        }
-    };
-
-    Task_Write m_taskWrite;
-    Task_WriteOnSignal m_taskWriteOnSignal;
-
-    // -----------------------------------------------
     // Constructor
     // -----------------------------------------------
     VecWriter()
-        : d_input_positions(initLink(&d_input_positions, "positions", "Link to positions (vector<T>)"))
+        : core::TaskInput_OnAnySignal("signal")
+        , d_input_positions(initLink(&d_input_positions, "positions", "Link to positions (vector<T>)"))
         , d_file_path(initParams(&d_file_path, "filePath", "Output file path"))
         , d_flush(initParams(&d_flush, true, "flush", "Flush after each write"))
         , d_signalOnly(initParams(&d_signalOnly, false, "signalOnly", "Write only when triggered by signal"))
-        , m_taskWrite(_init("write", "Write positions on modification if signalOnly is false"))
-        , m_taskWriteOnSignal(_init("writeOnSignal", "Write positions on signal if signalOnly is true"))
     {
-        m_taskWrite.addRequirementsConnected({&d_input_positions});
-        m_taskWriteOnSignal.addRequirementsConnected({&d_input_positions});
+        addRequirementsConnected({&d_input_positions});
 
-        m_taskWrite.addInputModification({&d_file_path});
+        addInputModification({&d_file_path});
+    }
+
+    void on_modification(core::TaskEvent_Modification* ) override {
+        if (!d_signalOnly.getValue()) write();
+    }
+
+    void on_any_signal() override {
+        if (d_signalOnly.getValue())
+            write();
     }
 
     ~VecWriter() override { closeFile(); }

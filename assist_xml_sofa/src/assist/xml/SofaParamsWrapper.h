@@ -4,7 +4,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
-#include <assist/core/internaldata/SaveStatus.h>
+#include <assist/xml/SaveStatus.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::xml {

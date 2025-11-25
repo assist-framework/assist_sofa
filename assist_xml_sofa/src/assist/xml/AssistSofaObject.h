@@ -6,6 +6,7 @@
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/xml/SofaParamsWrapper.h>
 #include <assist/xml/SofaRoot.h>
+#include <assist/xml/SaveStatus.h>
 
 namespace assist::xml {
 
@@ -13,7 +14,7 @@ bool load(sofaplugin::BaseAssistSofaObject * object,TreeElement * parent) {
     object->internalData().create<LoadedSofaValue>(parent);
     for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
         if (parent->Attribute((*it)->getName())) {
-            sofaplugin::toAssist(*it)->internalData().create<core::SaveStatus,core::SaveStatusLoaded>(parent->Attribute((*it)->getName()));
+            sofaplugin::toAssist(*it)->internalData().create<xml::SaveStatus,core::SaveStatusLoaded>(parent->Attribute((*it)->getName()));
             parent->delAttribute((*it)->getName());
         }
     }

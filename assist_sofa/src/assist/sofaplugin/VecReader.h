@@ -1,5 +1,5 @@
 #pragma once
-#include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/type/Vec.h>
@@ -17,7 +17,8 @@ namespace assist::core {
 template <
     typename T,
     template <typename, typename...> class VecType = sofa::type::vector>
-class VecReader : public TaskNode {
+class VecReader : public SimpleTaskNode
+                , public core::TaskPolicy<core::TaskInput_OnModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
 public:
     core::DataOut<VecType<T>> d_output_positions;
     core::Params<core::Filename> d_file_path;
@@ -25,60 +26,34 @@ public:
     core::Params<int> d_start_line;
     core::Params<int> d_end_line;
 
-    // // -----------------------------------------------
-    // // Internal Tasks
-    // // -----------------------------------------------
-    // class Task_Init : public core::LocalTask<VecReader>,
-    //                   public core::TaskRequirement<>,
-    //                   public core::TaskInput<core::TaskInput_OnParamModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
-    // public:
-    //     Task_Init(const core::BaseInitTask &init) : core::LocalTask<VecReader>(init) {}
 
-    //     void on_modification(core::TaskEvent_ParamModification* ) override {
-    //         this->owner()->initReader();
-    //     }
-    // };
-
-    class Task_Read : public core::LocalTask<VecReader>,
-                      public core::TaskRequirement<>,
-                      public core::TaskInput<core::TaskInput_OnModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
-    public:
-        Task_Read(const core::BaseInitTask &init)
-        : core::LocalTask<VecReader>(init) {
-
-        }
-
-        void on_any_signal() override {
-            this->owner()->execute();
-        }
-
-        void on_modification(core::TaskEvent_Modification* ) override {
-            this->owner()->initReader();
-        }
-
-        void on_validation(core::TaskEvent_TaskValidation *) {
-            this->owner()->initReader();
-        }
-    };
-
-    Task_Read m_taskRead;
-
-    // -----------------------------------------------
+   // -----------------------------------------------
     // Constructor
     // -----------------------------------------------
     VecReader()
-        : d_output_positions(initDataOut(&d_output_positions, "positions", "Output positions read from file"))
+        : core::TaskInput_OnAnySignal("signal")
+        , d_output_positions(initDataOut(&d_output_positions, "positions", "Output positions read from file"))
         , d_file_path(initParams(&d_file_path, "filePath", "Input file path"))
         , d_loop(initParams(&d_loop, true, "loop", "Loop back to start when EOF"))
         , d_start_line(initParams(&d_start_line, 1, "startLine", "First line (1-based) in playback window"))
         , d_end_line(initParams(&d_end_line, -1, "endLine", "Last line (1-based, -1 = auto last)"))
-        // , m_taskInit(_init("VecReaderInitTask", "Initialize the VecReader from the input file"))
-        , m_taskRead(_init("VecReaderTask", "Read next timestep line from file"))
     {
-        // m_taskInit.addRequirementsConnected({&d_file_path});
+//         addRequirementsConnected({&d_file_path});
         // m_taskRead.addRequirementsConnected({&d_output_positions});
 
         // m_taskInit.addInputsParamsModification();
+    }
+
+    void on_any_signal() override {
+        execute();
+    }
+
+    void on_modification(core::TaskEvent_Modification* ) override {
+        initReader();
+    }
+
+    void on_validation(core::TaskEvent_TaskValidation *) override {
+        initReader();
     }
 
     // -----------------------------------------------
