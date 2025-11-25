@@ -3,6 +3,7 @@ project(assist_sofa_imgui)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-deprecated -Wno-deprecated-declarations)
+set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 
 include_directories(src/)
 
@@ -18,10 +19,9 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(assist_core REQUIRED)
 find_package(assist_imgui REQUIRED)
 find_package(assist_sofa REQUIRED)
-find_package(glfw3 3.3 REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core assist_imgui assist_sofa glfw GL GLU GLEW)
+target_link_libraries(${PROJECT_NAME} assist_core assist_imgui assist_sofa)
 set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
 
 assist_create_autoload(${PROJECT_NAME}

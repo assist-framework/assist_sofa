@@ -4,23 +4,33 @@
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
 #include <assist/xml/BaseNodeGui.h>
-#include <assist/xml/core/ParamsContainer.h>
+#include <assist/xml/core/InternalData.h>
 
 namespace assist::xml {
 
-bool save(visual::SofaObjectRefGui * gui, TreeElement * baseNodeGui) {
-    auto object = gui->getNode();
-    if (!object) return false;
+namespace XML_SofaObjectRefGui {
 
-    auto elm = baseNodeGui->createChild("Object");
-    elm->setAttribute("name",object->getName());
-    save((core::InternalData*)gui,elm);
+    bool save(visual::SofaObjectRefGui * gui, TreeElement * baseNodeGui) {
+        auto object = gui->getNode();
+        if (!object) return false;
 
-    return true;
-}
+        auto elm = baseNodeGui->createChild("Object");
+        elm->setAttribute("name",object->getName());
+        XML_InternalData::save(gui,elm);
 
-bool load(visual::SofaObjectRefGui * /*gui*/, TreeElement * /*loadedInternalData*/) {
-    return true;
+        return true;
+    }
+
+    bool load(visual::SofaObjectRefGui * /*gui*/, TreeElement * /*loadedInternalData*/) {
+        return true;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+
+    }
+
 }
 
 }

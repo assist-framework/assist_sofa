@@ -17,7 +17,7 @@ public:
 
     const char * getName() { return m_owner->getName(); }
 
-    float do_draw(NodeView * fw,unsigned sz) override {
+    float do_draw(NodeView * fw,unsigned sz) const override {
         auto owner = m_owner;
         if(!owner) return 0.0;
 

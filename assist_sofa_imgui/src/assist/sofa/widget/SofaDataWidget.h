@@ -27,14 +27,20 @@ public:
 
         auto assist = sofaplugin::toAssist(d);
 
-        auto save = assist->internalData().get<core::SaveStatus>();
-        if (save == NULL)  {
-            if (ImGui::Button(d->getName().c_str())) {
-                assist->internalData().create<core::SaveStatus,core::DefaultSaveStatus>();
-            }
+        auto click = core::Context::getRootContext()->internalData().get<visual::ImguiClickParamUtils>();
+        if (click == NULL)  {
+            ImGui::Text("%s",d->getName().c_str());
         } else {
-            visual::save_status_controller(d->getName().c_str(),save.get());
+            visual::save_status_controller(assist,assist->getName(),click.get());
         }
+        // auto save = assist->internalData().get<xml::SaveStatus>();
+        // if (save == NULL)  {
+        //     if (ImGui::Button(d->getName().c_str())) {
+        //         assist->internalData().create<core::SaveStatus,core::DefaultSaveStatus>();
+        //     }
+        // } else {
+        //     visual::save_status_controller(d->getName().c_str(),save.get());
+        // }
 
         ImGui::Separator();
 

@@ -111,8 +111,7 @@ public:
     virtual BaseDataSignal * getLinked() override { return NULL; }
 
     bool canConnect(BaseDataSignal * incoming) const override {
-        if (! BaseDataSignal::canConnect(incoming)) return false;
-        return false;
+        return canAddInput(incoming);
     }
 
     void connect(BaseDataSignal * ) override {}
@@ -128,7 +127,7 @@ public:
 
     bool isLocalValid() const { return true; }
 
-    bool isConnected(BaseDataSignal * l) const { return false; }
+    bool isConnected(BaseDataSignal * ) const { return false; }
 
     void doDelInput(DDGNode* n) override {
         sofa::core::objectmodel::DDGNode::doDelInput(n);
@@ -144,17 +143,15 @@ public:
 
     //if its exactly the same type we will create a wrapper in sofa to link the data
     //else we will use typeconv
-    bool canAddInput(BaseConnectable * c) {
-        auto l = dynamic_cast<core::BaseDataSignal*>(c);
+    bool canAddInput(BaseDataSignal * l) const {
         if (l == NULL) return false;
         return l->getTypeInfo() == getTypeInfo() ||
                 core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
     }
 
     //
-    bool canAddOutput(BaseConnectable * c) {
-        auto l = dynamic_cast<core::BaseDataSignal*>(c);
-        if (l == NULL) return false;
+    bool canAddOutput(BaseDataSignal * l) const {
+        if (l==NULL) return false;
         //        if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
         //        return l->getTypeInfo() == getTypeInfo() ||
         //               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());

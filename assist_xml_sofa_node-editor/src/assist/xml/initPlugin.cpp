@@ -12,8 +12,6 @@ static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
 
     XMLFactory::add<visual::SofaRootNodeGui>(&save,&load);
-    XMLFactory::add<visual::SofaObjectRefGui>(&save,&load);
-    XMLFactory::add<visual::SofaNodeRefGui>(&save,&load);
 
 }
 
