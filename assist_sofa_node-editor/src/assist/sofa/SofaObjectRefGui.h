@@ -21,7 +21,7 @@ public:
     SofaObjectRefGui(sofaplugin::BaseAssistSofaObject * node)
     : m_ID(this)
     , m_node(node)
-    , m_external_pins()
+    , m_external_pins(true)
     {
 #ifdef NOINPUT
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
