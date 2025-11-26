@@ -6,6 +6,37 @@
 
 namespace assist::visual {
 
+
+// class SocketSofa_In : public SocketData_In {
+// public:
+//     SocketSofa_In(sofaplugin::SofaParamsWrapper * owner, NodePinGui * pin)
+//     : SocketData_In(owner,pin)
+//     , m_sofa_owner(owner)
+//     {}
+
+//     // bool canConnect(BaseSocket * p) override {
+//     //     if (p->canConnect(this)) return false;
+//     //     return sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getTypeInfo(),p->getTypeInfo()); // m_sofa_owner->forward_signal_event();
+//     // }
+
+//     // void connect(BaseSocket * p) override {
+//     //     if (p->canConnect(this)) return;
+//     //     if (sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getTypeInfo(),p->getTypeInfo())) {
+//     //         m_sofa_owner->setForceCast(&p->getTypeInfo());
+//     //         p->connect(this);
+//     //         m_sofa_owner->clearForceCast();
+//     //     }
+//     // }
+
+//     // void disconnect(BaseSocket * ) override {}
+
+//     // void update_links() override {}
+
+// private:
+//     sofaplugin::SofaParamsWrapper * m_sofa_owner;
+// };
+
+
 class SocketSofa_Out : public SocketData_Out {
 public:
     SocketSofa_Out(sofaplugin::SofaParamsWrapper * owner, NodePinGui * pin)
@@ -27,7 +58,7 @@ public:
         }
     }
 
-    void disconnect(BaseSocket * p) override {}
+    void disconnect(BaseSocket * ) override {}
 
     void update_links() override {}
 
@@ -35,7 +66,7 @@ private:
     sofaplugin::SofaParamsWrapper * m_sofa_owner;
 };
 
-class SofaWrapperGui : public NodePinGui {
+class SofaWrapperGui : public BaseDataNodePin {
 public:
 
     SofaWrapperGui(sofaplugin::SofaParamsWrapper * wrapper)
@@ -71,6 +102,8 @@ public:
     SocketData_In * getPinDataIn() { return &m_pin_in; }
 
     SocketSofa_Out * getPinDataOut() { return &m_pin_out; }
+
+    BaseSocket * getDataSocket() override { return getPinDataOut(); }
 
     void get_links(std::vector<LinkGui*> & links) {
         m_pin_in.get_links(links);
