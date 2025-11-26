@@ -27,7 +27,7 @@ public:
 
             m_trampoline = core::make_trampoline<&BaseAssistSofaInput::do_update>();
 
-            m_input->allocator()->add_delete_callback(this,[this,d]() { m_owner->delInput(d); });
+            m_input->allocator()->add_delete_callback(this,[this,d]() { m_owner->delInput(); });
             m_input->signal_modification.add_requirement_on_event(m_trampoline,this);
         }
 
@@ -107,63 +107,7 @@ public:
         return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
     }
 
-    virtual BaseDataSignal * getLinked() override { return NULL; }
-
-    bool canConnect(BaseDataSignal * incoming) const override {
-        return canAddInput(incoming);
-    }
-
-    void connect(BaseDataSignal * ) override {}
-
-    void disconnect(BaseDataSignal * ) override {}
-
-
-    // bool isConnected() const override {
-    //     return true;
-    // }
-
-    // bool isValid() override { return true; } //m_link_in_assist!=NULL ? m_link_in_assist->isValid() : false; }
-
-    bool isLocalValid() const { return true; }
-
-    bool isConnected(BaseDataSignal * ) const { return false; }
-
-    void doDelInput(DDGNode* n) override {
-        sofa::core::objectmodel::DDGNode::doDelInput(n);
-        delete this;
-    }
-
-    void doDelOutput(DDGNode* n) override {
-        sofa::core::objectmodel::DDGNode::doDelOutput(n);
-        // m_link_in_assist= NULL;
-        delInput();
-        delOutput(NULL);
-    }
-
-    //if its exactly the same type we will create a wrapper in sofa to link the data
-    //else we will use typeconv
-    bool canAddInput(BaseDataSignal * l) const {
-        if (l == NULL) return false;
-        return l->getTypeInfo() == getTypeInfo() ||
-                core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
-    }
-
-    //
-    bool canAddOutput(BaseDataSignal * l) const {
-        if (l==NULL) return false;
-        //        if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
-        //        return l->getTypeInfo() == getTypeInfo() ||
-        //               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
-
-        return AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo());
-    }
-
-    void update_from_assist(core::TaskEvent*) {
-        if (m_link_in_assist)
-            m_link_in_assist->update();
-    }
-
-    BaseDataSignal * getInLinked() const {
+    BaseDataSignal * getLinked() const override {
         //If the shared pointer is not NULL that means that we are connected to an assist data
         //in practice the sofa data has a parent vut it's just a AssistSofaDataWrapper
         //that redirect calls to assist
@@ -188,23 +132,14 @@ public:
         return NULL;
     }
 
-    void addOutput(BaseConnectable * c) {
-        std::cout << "ADD OUTPUT" << std::endl;
-        auto l = dynamic_cast<core::BaseDataSignal*>(c);
-        if (l == NULL) return;
+    bool canConnect(BaseDataSignal * l) const override {
+        if (l == NULL) return false;
+        return l->getTypeInfo() == getTypeInfo() ||
+                core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
 
-        if (AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo())) {
-            m_force_cast=&l->getTypeInfo();
-
-            l->allocator()->add_delete_callback(this,[this,l]{delOutput(l);});
-
-            m_force_cast=NULL;
-        }
     }
 
-    void addInput(BaseConnectable * c) {
-        std::cout << "ADD INPUT" << std::endl;
-        auto l = dynamic_cast<core::BaseDataSignal*>(c);
+    void connect(BaseDataSignal * l) override {
         if (l == NULL) return;
 
         if (SofaParamsWrapper * sofa = dynamic_cast<SofaParamsWrapper*>(l)) {
@@ -225,20 +160,64 @@ public:
         }
     }
 
-    inline void delInput() {
-        if (m_link_in_assist==NULL) return;
-        delInput(dynamic_cast<BaseConnectable*>(m_link_in_assist.get()));
+    void disconnect(BaseDataSignal * l) override {
+        delInput();
     }
 
-    void delInput(BaseConnectable * c) {
-        auto l = dynamic_cast<BaseAssistSofaInput*>(c);
-        if (l==NULL) return;
+    bool isLocalValid() const {
+        return true;
+    }
 
-        if (m_link_in_assist.get() == l) {
-            m_sofa_data->parentData.unSet();
-            m_link_in_assist->allocator()->del_delete_callback(this);
-            m_link_in_assist = NULL;
+    bool isConnected(BaseDataSignal * l) const {
+        return getLinked() == l;
+    }
+
+    void doDelInput(DDGNode* n) override {
+        sofa::core::objectmodel::DDGNode::doDelInput(n);
+        delete this;
+    }
+
+    void doDelOutput(DDGNode* n) override {
+        sofa::core::objectmodel::DDGNode::doDelOutput(n);
+        // m_link_in_assist= NULL;
+        delInput();
+        delOutput(NULL);
+    }
+
+    bool canAddOutput(BaseDataSignal * l) const {
+        if (l==NULL) return false;
+        //        if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
+        //        return l->getTypeInfo() == getTypeInfo() ||
+        //               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
+
+        return AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo());
+    }
+
+    void update_from_assist(core::TaskEvent*) {
+        if (m_link_in_assist)
+            m_link_in_assist->update();
+    }
+
+    void addOutput(BaseConnectable * c) {
+        std::cout << "ADD OUTPUT" << std::endl;
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
+        if (l == NULL) return;
+
+        if (AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo())) {
+            m_force_cast=&l->getTypeInfo();
+
+            l->allocator()->add_delete_callback(this,[this,l]{delOutput(l);});
+
+            m_force_cast=NULL;
         }
+    }
+
+    void delInput() {
+        if (m_link_in_assist==NULL) return;
+
+        m_sofa_data->parentData.unSet();
+        m_link_in_assist->allocator()->del_delete_callback(this);
+        m_link_in_assist = NULL;
     }
 
     //nothing to do sofa do not see output on assist
