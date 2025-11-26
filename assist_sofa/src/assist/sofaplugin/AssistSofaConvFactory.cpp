@@ -16,6 +16,7 @@ AssistSofaConvFactory * AssistSofaConvFactory::getFactory() {
 }
 
 int reg = AssistSofaConvFactory::Register()
+.add<bool,int>()//for debug
 .add<assist::Vec3d,sofa::type::Vec3d>()
 .add<std::vector<assist::Vec3d>,sofa::type::vector<sofa::type::Vec3d> >()
 .add<std::vector<assist::Vec3u>,sofa::type::vector<sofa::type::Vec3u> >()

@@ -12,6 +12,9 @@
 
 namespace assist::sofaplugin {
 
+template<class T>
+class ConvTypeWrapper;
+
 class SofaParamsWrapper : public virtual core::BaseDataSignal, public sofa::core::objectmodel::DDGNode {
 public:
 
@@ -184,13 +187,13 @@ public:
         delOutput(NULL);
     }
 
-    bool canAddOutput(BaseDataSignal * l) const {
-        if (l==NULL) return false;
+    bool canAddOutput(const std::type_info & info) const {
+        // if (l==NULL) return false;
         //        if (dynamic_cast<SofaParamsWrapper *>(l)) return false; //in this case thats the input (l) that will accept the connection
         //        return l->getTypeInfo() == getTypeInfo() ||
         //               core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info());
 
-        return AssistSofaConvFactory::canCast(l->getTypeInfo(),getTypeInfo());
+        return AssistSofaConvFactory::canCast(info,getTypeInfo());
     }
 
     void update_from_assist(core::TaskEvent*) {
@@ -314,6 +317,14 @@ public:
 
     core::Allocator * allocator() override { return &m_deallocator; }
 
+    void setForceCast(const std::type_info * t) {
+        m_force_cast = t;
+    }
+
+    void clearForceCast() {
+        m_force_cast = NULL;
+    }
+
 private:
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
@@ -323,7 +334,6 @@ private:
 
     core::Allocator m_deallocator; //must be define at the end of the child class so that it will be called first during the delete
 };
-
 
 static inline SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data) {
     for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
