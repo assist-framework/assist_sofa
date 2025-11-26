@@ -11,8 +11,8 @@ public:
 
     SofaWrapperGui(sofaplugin::SofaParamsWrapper * wrapper)
     : m_owner(wrapper)
-    , m_pin_in(wrapper)
-    , m_pin_out(wrapper)
+    , m_pin_in(wrapper,this)
+    , m_pin_out(wrapper,this)
     {}
 
     const char * getName() { return m_owner->getName(); }
@@ -55,7 +55,6 @@ private:
     SocketData_In m_pin_in;
     SocketData_Out m_pin_out;
 };
-
 
 }
 

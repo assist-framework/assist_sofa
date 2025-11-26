@@ -154,7 +154,7 @@ public:
                 core::BaseDataLinkInOut * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link,true);
                 float calc = data_link->draw(fw,sz_x);
                 sz_inout = std::max(sz_inout,calc);
                 m_has_pin = true;
@@ -181,7 +181,7 @@ public:
                 core::BaseDataListInput * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link);
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui, DataListInputPin>(link,true);
                 float calc = data_link->draw(fw, sz_x);
                 sz_in = std::max(sz_in, calc);
                 m_has_pin = true;
@@ -191,7 +191,7 @@ public:
                 core::BaseDataLinkIn * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link,true);
                 float calc = data_link->draw(fw,sz_x);
                 sz_in = std::max(sz_in,calc);
                 m_has_pin = true;
@@ -206,7 +206,7 @@ public:
                 core::BaseSignalOut * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link,true);
                 float calc = data_link->draw(fw,sz_x);
                 sz_out = std::max(sz_out,calc);
                 m_has_pin = true;
@@ -218,7 +218,7 @@ public:
                 core::BaseDataOut * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link,true);
                 float calc = data_link->draw(fw,sz_x);
                 sz_out = std::max(sz_out,calc);
                 m_has_pin = true;
@@ -228,7 +228,7 @@ public:
                 core::BaseDataLinkOut * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
+                NodePinGui::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link,true);
                 float calc = data_link->draw(fw,sz_x);
                 sz_out = std::max(sz_out,calc);
                 m_has_pin = true;
@@ -341,31 +341,31 @@ public:
 
         for (auto it=m_node->getDataOuts().cbegin();it!=m_node->getDataOuts().cend();it++) {
             core::BaseDataOut * link = *it;
-            DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link);
+            DataOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataOutPin>(link,true);
             data_link->get_links(links);
         }
 
         for (auto it=m_node->getInOutputLinks().cbegin();it!=m_node->getInOutputLinks().cend();it++) {
             core::BaseDataLinkInOut * link = *it;
-            DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link);
+            DataLinkInOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInOutPin>(link,true);
             data_link->get_links(links);
         }
 
         for (auto it=m_node->getInputLinks().cbegin();it!=m_node->getInputLinks().cend();it++) {
             core::BaseDataLinkIn * link = *it;
-            DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link);
+            DataLinkInPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkInPin>(link,true);
             data_link->get_links(links);
         }
 
         for (auto it=m_node->getOutputLinks().cbegin();it!=m_node->getOutputLinks().cend();it++) {
             core::BaseDataLinkOut * link = *it;
-            DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link);
+            DataLinkOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataLinkOutPin>(link,true);
             data_link->get_links(links);
         }
 
         for (auto it=m_node->getDataListInputs().cbegin();it!=m_node->getDataListInputs().cend();it++) {
             core::BaseDataListInput * link = *it;
-            DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link);
+            DataListInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,DataListInputPin>(link,true);
             data_link->get_links(links);
         }
 
@@ -377,7 +377,7 @@ public:
 
         for (auto it=m_node->getOutputSignals().cbegin();it!=m_node->getOutputSignals().cend();it++) {
             core::BaseSignalOut * link = *it;
-            SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link);
+            SignalOutPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link,true);
             data_link->get_links(links);
         }
     }
