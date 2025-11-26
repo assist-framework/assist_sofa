@@ -12,7 +12,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaParamsWrapper : public virtual core::BaseDataSignal, public virtual core::BaseLink, public sofa::core::objectmodel::DDGNode {
+class SofaParamsWrapper : public virtual core::BaseDataSignal, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
@@ -28,12 +28,12 @@ public:
             m_trampoline = core::make_trampoline<&BaseAssistSofaInput::do_update>();
 
             m_input->allocator()->add_delete_callback(this,[this,d]() { m_owner->delInput(d); });
-            m_input->signal_modification.add_input_on_event(NULL,m_trampoline,this);
+            m_input->signal_modification.add_requirement_on_event(m_trampoline,this);
         }
 
         virtual ~BaseAssistSofaInput() {
             m_input->allocator()->del_delete_callback(this);
-            m_input->signal_modification.del_input_on_event(m_trampoline);
+            m_input->signal_modification.del_requirement_on_event(m_trampoline);
         }
 
         core::BaseDataSignal * getAssistData() { return m_input; }
@@ -87,8 +87,7 @@ public:
     };
 
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
-        : core::BaseLink(assist::core::BaseInitLink(d->getName().c_str(),d->getHelp().c_str(),NULL))
-        , m_sofa_data(d)
+        : m_sofa_data(d)
         , m_internalData(this)
         , m_nmodifs(0)
         , m_link_in_assist(NULL)
@@ -119,11 +118,11 @@ public:
     void disconnect(BaseDataSignal * ) override {}
 
 
-    bool isConnected() const override {
-        return true;
-    }
+    // bool isConnected() const override {
+    //     return true;
+    // }
 
-    bool isValid() override { return true; } //m_link_in_assist!=NULL ? m_link_in_assist->isValid() : false; }
+    // bool isValid() override { return true; } //m_link_in_assist!=NULL ? m_link_in_assist->isValid() : false; }
 
     bool isLocalValid() const { return true; }
 
