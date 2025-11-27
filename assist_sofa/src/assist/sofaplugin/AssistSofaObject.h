@@ -7,7 +7,8 @@
 
 namespace assist::sofaplugin {
 
-class BaseAssistSofaObject : public virtual core::Initializer, public virtual sofa::core::objectmodel::Base, public virtual core::BaseLinkContainer, public virtual core::ParamsContainer, public virtual core::InternalDataOwner  {
+class BaseAssistSofaObject : public virtual core::Initializer, public virtual core::BaseLocalTask, public core::TaskNode,
+    public virtual sofa::core::objectmodel::Base, public virtual core::BaseLinkContainer, public virtual core::ParamsContainer, public virtual core::InternalDataOwner  {
 protected:
     core::InternalDataContainer m_internalData;
 
@@ -16,14 +17,23 @@ public:
     typedef boost::intrusive_ptr<BaseAssistSofaObject> SPtr;
 
     BaseAssistSofaObject()
-    : m_internalData(this)
-    {}
+    : core::BaseLocalTask()
+    , m_internalData(this)
+    {
+        register_task(this);
+    }
 
     virtual ~BaseAssistSofaObject() {}
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
 
-    virtual const char * getName() const = 0;
+    const char * getName() const override { return BaseNode::getName();}
+
+    const char * getHelp() const override { return BaseNode::getDescription(); }
+
+    core::BaseLocalTask * getTask() { return this; }
+
+    unsigned execID() override { return 0; }
 
     virtual std::string getClassName() const override = 0;
 
@@ -81,6 +91,7 @@ public:
 
     std::string getPathName() const override { return m_sofa_object->getPathName(); }
 
+    core::BaseTaskPolicy* getPolicy() override { return nullptr; }
 //    core::BaseConnectable* getConnectable(const std::string & data_name) override {
 //        auto it = m_sofa_object->getDataAliases().find(data_name);
 //        if (it != m_sofa_object->getDataAliases().cend()) {
@@ -112,7 +123,7 @@ public:
         return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
     }
 
-    core::BaseConnectable* getConnectable(const std::string & data_name) override {
+    core::BaseConnectable* getConnectable(const std::string & data_name) {
         auto it_sofa = getDataAliases().find(data_name);
         if (it_sofa != getDataAliases().cend()) {
             return toAssist(it_sofa->second);
