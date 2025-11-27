@@ -163,7 +163,6 @@ core::BaseConnectable * getAssistConnectable(sofaplugin::SofaRoot * root,const s
     if (auto res = root->getInputLink(path)) return res;
     if (auto res = root->getOutputLink(path)) return res;
     if (auto res = root->getInOutputLink(path)) return res;
-    if (auto res = root->getOutputSignal(path)) return res;
     if (auto res = root->getDataListInput(path)) return res;
     if (auto res = root->getDataOut(path)) return res;
     return NULL;
@@ -268,7 +267,6 @@ bool save(sofaplugin::SofaRoot * node,TreeElement * root) {
         for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
         for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
         for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
-        for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLFactory::save(*it,root);
     }
 
     save_node(node->getSofaObject(),sofa);

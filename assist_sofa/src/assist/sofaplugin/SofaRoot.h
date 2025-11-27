@@ -92,14 +92,14 @@ public:
     Params<std::string> d_sofa_path;
     DataLinkInOut<SofaRootAccessor > d_accessor;
 //    SignalIn<TaskEvent_Any> d_signal;
-    SignalOut<SofaVisitorEvent> d_visitor;
+//    SignalOut<SofaVisitorEvent> d_visitor;
     sofa::core::objectmodel::DataCallback c_callback;
 
     SofaRoot()
         : m_node(AssistNode::SPtr(new AssistNode()))
         , d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
         , d_accessor(_init(SofaRootAccessor(m_node.get()), "root", "Root accessor for Sofa node"))
-        , d_visitor(_init("sofa_visitor", "Signal emitted when a visitor executes"))
+//        , d_visitor(init("sofa_visitor", "Signal emitted when a visitor executes"))
     {
 //        sofa::core::objectmodel::BaseObjectDescription desc;
 
@@ -205,9 +205,9 @@ public:
 //    }
 
     void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {
-        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-        m_node->executeVisitor(action,precomputedOrder);
-        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+//        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+//        m_node->executeVisitor(action,precomputedOrder);
+//        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
     }
 
 

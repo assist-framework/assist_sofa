@@ -117,11 +117,11 @@ public:
         //     data_link->update_links();
         // }
 
-        for (auto it=node->getOutputSignals().cbegin();it!=node->getOutputSignals().cend();it++) {
-            core::BaseSignalOut * link = *it;
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
-            data_link->get_links(links);
-        }
+//        for (auto it=node->getOutputSignals().cbegin();it!=node->getOutputSignals().cend();it++) {
+//            core::BaseSignalOut * link = *it;
+//            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+//            data_link->get_links(links);
+//        }
     }
 
     void doubleClickAction(NodeView * /*fw*/) override {
@@ -443,15 +443,15 @@ public:
 
         ///OUTPUT
         ImGui::SetCursorPosY(pos_y_inout);
-        if (fw->show_signals()) {
-            for (auto it=sofa_root->getOutputSignals().cbegin();it!=sofa_root->getOutputSignals().cend();it++) {
-                core::BaseSignalOut * link = *it;
-                if (! is_hidden(link)) continue;
+//        if (fw->show_signals()) {
+//            for (auto it=sofa_root->getOutputSignals().cbegin();it!=sofa_root->getOutputSignals().cend();it++) {
+//                core::BaseSignalOut * link = *it;
+//                if (! is_hidden(link)) continue;
 
-                float sz = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link)->draw(fw,sz_x);
-                sz_out = std::max(sz_out,sz);
-            }
-        }
+//                float sz = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link)->draw(fw,sz_x);
+//                sz_out = std::max(sz_out,sz);
+//            }
+//        }
         if (fw->show_data_links()) {
             for (auto it=sofa_root->getDataOuts().cbegin();it!=sofa_root->getDataOuts().cend();it++) {
                 core::BaseDataOut * link = *it;
