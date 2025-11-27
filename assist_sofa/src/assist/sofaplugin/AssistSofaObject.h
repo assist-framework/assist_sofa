@@ -91,6 +91,8 @@ public:
 
     std::string getPathName() const override { return m_sofa_object->getPathName(); }
 
+    std::string getPath() override { return m_sofa_object->getPathName(); }
+
     core::BaseTaskPolicy* getPolicy() override { return nullptr; }
 //    core::BaseConnectable* getConnectable(const std::string & data_name) override {
 //        auto it = m_sofa_object->getDataAliases().find(data_name);
