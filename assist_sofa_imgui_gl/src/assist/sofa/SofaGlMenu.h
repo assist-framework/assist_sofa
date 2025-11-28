@@ -218,7 +218,7 @@ public:
                     if (mw) {
                         sofa::core::objectmodel::BaseObject * sofa_obj = node->getContext()->getObjects(sofa::core::objectmodel::Context::Local)[i];
                         mw->addPopupWidget([sofa_obj](){
-                            visual::TabViewFactory::draw(sofa_obj);
+                            visual::TabViewFactory::invoke(sofa_obj);
                             return true;
                         },sofa_obj->getPathName());
                     }
