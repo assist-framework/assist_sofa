@@ -7,7 +7,7 @@
 
 namespace assist::sofaplugin {
 
-class BaseAssistSofaObject : public virtual core::Initializer, public virtual core::BaseLocalTask, public core::TaskNode,
+class BaseAssistSofaObject : public virtual core::Initializer, public virtual core::BaseLocalTask, public virtual core::TaskNode,
     public virtual sofa::core::objectmodel::Base, public virtual core::BaseLinkContainer, public virtual core::ParamsContainer, public virtual core::InternalDataOwner  {
 protected:
     core::InternalDataContainer m_internalData;

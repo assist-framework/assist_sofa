@@ -233,7 +233,7 @@ namespace XML_SofaRoot {
 
     bool save_node(sofa::simulation::Node * node,TreeElement * root) {
         for (unsigned i=0;i<node->object.size();i++) {
-            auto assist = sofaplugin::toAssist(node->object[i]);
+            sofaplugin::BaseAssistSofaObject * assist = sofaplugin::toAssist(node->object[i]);
             XMLSaveFactory::invoke(assist,root);
         }
 
