@@ -152,7 +152,6 @@ public:
     std::string getClassName() const override { return SOFA_TYPE::getClassName(); }
 
     std::string getPathName() const override { return SOFA_TYPE::getPathName(); }
-
 };
 
 static inline BaseAssistSofaObject * toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
