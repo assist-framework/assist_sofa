@@ -9,13 +9,24 @@
 
 namespace assist::xml {
 
-bool load(sofaplugin::AssistNode * node,TreeElement * parent) {
-    node->internalData().create<LoadedSofaValue>(parent);
-    return true;
-}
 
-bool save(sofaplugin::AssistNode * node,TreeElement * root) {
-    return save_node(node,root);
+namespace XML_AssistNode {
+
+    bool load(sofaplugin::AssistNode * node,TreeElement * parent) {
+        node->internalData().create<XML_SofaRoot::LoadedSofaValue>(parent);
+        return true;
+    }
+
+    bool save(sofaplugin::AssistNode * node,TreeElement * root) {
+        return XML_SofaRoot::save_node(node,root);
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLLoadFactory::add<sofaplugin::AssistNode>(&load);
+        XMLSaveFactory::add<sofaplugin::AssistNode>(&save);
+    }
+
 }
 
 }

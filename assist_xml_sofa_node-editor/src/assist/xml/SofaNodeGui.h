@@ -16,19 +16,19 @@ namespace XML_SofaNodeRefGui {
 
         auto elm = baseNodeGui->createChild("Node");
 
-        save((visual::BaseNodeGui*)gui,elm);
+        XML_BaseNodeGui::save(gui,elm);
         elm->setAttribute("name", root->getName());
 
         auto & objects = root->getSofaObject()->object;
         for (auto it=objects.begin();it!=objects.end();it++) {
             auto assist = gui->getGuiObject(*it).get();
-            xml::XMLFactory::save(assist,typeid(*assist),elm);
+            xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
         }
 
         auto & childs = root->getSofaObject()->child;
         for (auto it=childs.begin();it!=childs.end();it++) {
             auto assist = gui->getGuiNode(*it).get();
-            xml::XMLFactory::save(assist,typeid(*assist),elm);
+            xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
         }
 
         return true;
@@ -38,7 +38,7 @@ namespace XML_SofaNodeRefGui {
         auto n = gui->getNode();
         if (!n) return false;
 
-        load((visual::BaseNodeGui*) gui,loadedInternalData);
+        XML_BaseNodeGui::load(gui,loadedInternalData);
 
         for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
             auto c = loadedInternalData->childs()[i];
@@ -68,7 +68,7 @@ namespace XML_SofaNodeRefGui {
                     continue;
                 }
 
-                xml::XMLFactory::load(ogui,c);
+                xml::XMLLoadFactory::invoke(ogui,c);
             } else if (c->Value() == "Node") {
                 sofa::simulation::Node::SPtr node =n->getSofaObject()->getChild(name);
                 if (!node) {
@@ -88,7 +88,7 @@ namespace XML_SofaNodeRefGui {
                     continue;
                 }
 
-                xml::XMLFactory::load(ogui,c);
+                xml::XMLLoadFactory::invoke(ogui,c);
             } else {
                 std::cerr << "Cannot load sofa internal child with value = " << c->Value() << std::endl;
             }
@@ -99,8 +99,8 @@ namespace XML_SofaNodeRefGui {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
-
+        XMLLoadFactory::add<visual::SofaNodeRefGui>(&load);
+        XMLSaveFactory::add<visual::SofaNodeRefGui>(&save);
     }
 
 }

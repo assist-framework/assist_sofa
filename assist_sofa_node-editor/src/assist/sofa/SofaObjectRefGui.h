@@ -11,8 +11,6 @@
 namespace assist::visual {
 
 class SofaObjectRefGui : public NodeActionGui, public core::InternalData {
-    friend class NodeGuiFactory;
-
 public:
 
     typedef std::shared_ptr<SofaObjectRefGui> SPtr;
@@ -103,14 +101,14 @@ public:
     }
 
     void drawTreeMenu(NodeView * /*fw*/) override {
-        visual::TreeViewFactory::draw(m_node);
+        visual::TreeViewFactory::invoke(m_node);
     }
 
     void doubleClickAction(NodeView * /*fw*/) override {
         visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
         if (mw) {
             mw->addPopupWidget([this]() {
-                visual::TabViewFactory::draw(m_node);
+                visual::TabViewFactory::invoke(m_node);
                 return true;
             },m_node->getPathName());
         }

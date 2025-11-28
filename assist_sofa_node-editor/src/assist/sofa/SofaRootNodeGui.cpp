@@ -4,12 +4,24 @@
 
 namespace assist::visual {
 
-int sofaRootGui = NodeGuiFactory::RegisterClass()
-.add<sofaplugin::SofaRoot,SofaRootNodeGui>();
-
 static int sofaPins = PinFactory::Register()
-    .add<sofaplugin::SofaParamsWrapper, SofaWrapperGui>(false)
-    ;
+.add<sofaplugin::SofaParamsWrapper, SofaWrapperGui>(false)
+;
+
+    static BaseNodeGui * create_sofa_root(sofaplugin::SofaRoot * root) {
+        BaseNodeGui::SPtr gui = root->internalData().get<BaseNodeGui>();
+        if (gui) return gui.get();
+
+        BaseNodeGui::SPtr res(new SofaRootNodeGui(root));
+        root->internalData().set<BaseNodeGui>(res);
+        return res.get();
+    }
+
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        NodeGuiFactory::add<sofaplugin::SofaRoot>(&create_sofa_root);
+    }
 
 }
 

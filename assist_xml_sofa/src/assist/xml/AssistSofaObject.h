@@ -61,17 +61,17 @@ namespace XML_BaseAssistSofaObject {
     //     }
 
     //     for (auto it=object->getParams().cbegin();it!=object->getParams().cend();it++) {
-    //         xml::XMLFactory::save(*it,elm);
+    //         xml::XMLSaveFactory::invoke(*it,elm);
     //     }
 
     //     if (auto l = dynamic_cast<core::BaseLinkContainer*>(object)) {
-    //         for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLFactory::save(*it,root);
-    //         for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLFactory::save(*it,root);
-    //         for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
-    //         for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
-    //         for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,root);
-    //         for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLFactory::save(*it,root);
-    //         for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLFactory::save(*it,root);
+    //         for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
+    //         for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
+    //         for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
+    //         for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
+    //         for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
+    //         for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
+    //         for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
     //     }
 
     //     return true;
@@ -79,7 +79,8 @@ namespace XML_BaseAssistSofaObject {
 
     // static void initPlugin(void) __attribute__((constructor));
     // static void initPlugin(void) {
-    //     XMLFactory::add(&save,&load);
+    //     XMLLoadFactory::add<>(&load);
+    //     XMLSaveFactory::add<>(&save);
     // }
 }
 

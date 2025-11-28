@@ -8,12 +8,4 @@
 
 namespace assist::xml {
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
-
-    XMLFactory::add<visual::SofaRootNodeGui>(&save,&load);
-
-}
-
-
 }

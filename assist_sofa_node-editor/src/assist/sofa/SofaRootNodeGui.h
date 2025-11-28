@@ -13,14 +13,19 @@
 namespace assist::visual {
 
 class SofaRootNodeGui : public BaseNodeGui {
-    friend class NodeGuiFactory;
-
 public:
 
     typedef std::shared_ptr<SofaRootNodeGui> SPtr;
     typedef std::weak_ptr<SofaRootNodeGui> WPtr;
 
     Params<bool> p_expanded;
+
+    SofaRootNodeGui(sofaplugin::SofaRoot * node)
+    : p_expanded(initParams(&p_expanded,false,"expanded",""))
+    , m_node(node)
+    , m_ID(this)
+    {}
+
 
     sofaplugin::SofaRoot * getNode() { return m_node; }
 
@@ -595,11 +600,6 @@ private:
 
 protected:
 
-    SofaRootNodeGui(sofaplugin::SofaRoot * node)
-    : p_expanded(initParams(&p_expanded,false,"expanded",""))
-    , m_node(node)
-    , m_ID(this)
-    {}
 
 };
 

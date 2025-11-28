@@ -9,8 +9,6 @@
 namespace assist::visual {
 
 class SofaNodeRefGui : public BaseNodeGui {
-    friend class NodeGuiFactory;
-
 public:
 
     typedef std::shared_ptr<SofaNodeRefGui> SPtr;

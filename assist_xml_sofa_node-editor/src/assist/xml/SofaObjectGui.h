@@ -27,8 +27,8 @@ namespace XML_SofaObjectRefGui {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
-
+        XMLLoadFactory::add<visual::SofaObjectRefGui>(&load);
+        XMLSaveFactory::add<visual::SofaObjectRefGui>(&save);
     }
 
 }
