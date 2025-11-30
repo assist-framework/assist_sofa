@@ -19,6 +19,13 @@ public:
     SofaEntry(sofa::core::ObjectFactory::Creator::SPtr creator,const std::string & c,const std::string & t);
     virtual void create(sofa::core::objectmodel::BaseContext * ctx);
 
+    std::string getNamespaceName() { return core::helper::NameDecoder::decodeNamespaceName(m_sofa_creator->type()); }
+
+    std::string getClassName() { return m_className; }
+
+    std::string getTemplateName() { return m_templateName; }
+
+
 private:
     sofa::core::ObjectFactory::Creator::SPtr m_sofa_creator;
     std::string m_className;
@@ -36,18 +43,6 @@ public:
             m_iterator = m_sofa_entries[m_entry_id]->creatorMap.cbegin();
     }
 
-    std::string getClassName() override {
-        return m_sofa_entries[m_entry_id]->className;
-    }
-
-    std::string getNamespace() override {
-        return core::helper::NameDecoder::decodeNamespaceName(m_iterator->second->type());
-    }
-
-    std::string getTemplate() override {
-        return m_iterator->first;
-    }
-
     void next() override {
         m_iterator++;
 
@@ -62,8 +57,10 @@ public:
         return m_entry_id>=m_sofa_entries.size();
     }
 
-    std::shared_ptr<SofaEntry> getCreator() override {
-        return std::shared_ptr<SofaEntry>(new SofaEntry(m_iterator->second,getClassName(),getTemplate()));
+    std::shared_ptr<SofaEntry> getEntry() override {
+        return std::shared_ptr<SofaEntry>(new SofaEntry(m_iterator->second,
+                                                        m_sofa_entries[m_entry_id]->className,
+                                                        core::helper::NameDecoder::decodeNamespaceName(m_iterator->second->type())));
     }
 
 private:

@@ -75,7 +75,7 @@ public:
 //    }
 
     bool doAddObject(sofa::core::objectmodel::BaseObject::SPtr obj,  sofa::core::objectmodel::TypeOfInsertion insertionLocation = sofa::core::objectmodel::TypeOfInsertion::AtEnd) override {
-        obj->setName(assist::core::ObjectFactory::generateUniqueName(obj->getClassName()));
+        obj->setName(assist::core::Context::generateUniqueName(obj->getClassName()));
         return sofa::simulation::Node::doAddObject(obj,insertionLocation);
     }
 
