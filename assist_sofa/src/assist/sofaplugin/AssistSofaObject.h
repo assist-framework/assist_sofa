@@ -121,6 +121,10 @@ public:
 
     const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
+    std::string getPath() override {
+        return getPath();
+    };
+
     const std::string getPath() const override {
         return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
     }
