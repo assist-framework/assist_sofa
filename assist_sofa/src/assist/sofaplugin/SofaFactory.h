@@ -60,7 +60,7 @@ public:
     std::shared_ptr<SofaEntry> getEntry() override {
         return std::shared_ptr<SofaEntry>(new SofaEntry(m_iterator->second,
                                                         m_sofa_entries[m_entry_id]->className,
-                                                        core::helper::NameDecoder::decodeNamespaceName(m_iterator->second->type())));
+                                                        core::helper::NameDecoder::decodeTemplateName(m_iterator->second->type())));
     }
 
 private:

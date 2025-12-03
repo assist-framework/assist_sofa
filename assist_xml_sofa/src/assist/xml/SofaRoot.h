@@ -127,8 +127,11 @@ namespace XML_SofaRoot {
                 for (unsigned l=0;l<link_in_assist.size();l++) {
                     auto connections=BaseConnectionLoading::splitLinks(link_in_assist[l].second);
                     for (unsigned i=0;i<connections.size();i++) {
-                        if (auto loading = create_assist_sofa_connection_loading(assist,link_in_assist[l].first,connections[i])) parent->getRoot()->add_connection(loading);
-                        else std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_assist[l].first << "=\"" << connections[i] << "\"" << std::endl;
+                        if (auto data = object->findData(link_in_assist[l].first))  {
+                            parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(assist,data,link_in_assist[l].second)));
+                        } else {
+                            std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_assist[l].first << "=\"" << link_in_assist[l].second << "\"" << std::endl;
+                        }
                     }
                 }
             } else {
