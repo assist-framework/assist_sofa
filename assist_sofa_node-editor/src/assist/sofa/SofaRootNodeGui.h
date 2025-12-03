@@ -297,9 +297,9 @@ public:
         m_header_size[0] = drawHeader(node_param.size[0]);
         drawRootPins(fw,node,node_param.size[0]-size_padding_x());
 
-        if (! isExpanded()) {
-            drawChildGroupedPins(fw,node_param.size[0]);
-        }
+        // if (! isExpanded()) {
+        //     drawChildGroupedPins(fw,node_param.size[0]);
+        // }
 
         m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
 
@@ -480,54 +480,52 @@ public:
         m_header_size[0] = std::max(sz_in+sz_out,sz_inout);
     }
 
-    float drawGroupedPins(NodeView * fw, double sz_x) override {
-#ifdef NOINPUT
-        sofaplugin::SofaRoot * sofa_root = m_node;
-        if (! sofa_root) return 0.0;
+    // float drawGroupedPins(NodeView * fw, double sz_x) override {
+    //     sofaplugin::SofaRoot * sofa_root = m_node;
+    //     if (! sofa_root) return 0.0;
 
-        m_external_pins.clear_pins();
-        for (auto c = sofa_root->getConnectableIterator();! c->end();c->next()) {
-            auto gui_pin = c->get()->internalData().get<NodePinGui>();
-            if (! gui_pin) continue;
+    //     m_external_pins.clear_pins();
+    //     for (auto c = sofa_root->getConnectableIterator();! c->end();c->next()) {
+    //         auto gui_pin = c->get()->internalData().get<NodePinGui>();
+    //         if (! gui_pin) continue;
 
-            if (gui_pin->getInputLinks().size()) m_external_pins.addPinInput(gui_pin.get());
-            if (gui_pin->getOutputLinks().size()) m_external_pins.addPinOut(gui_pin.get());
-        }
+    //         if (gui_pin->getInputLinks().size()) m_external_pins.addPinInput(gui_pin.get());
+    //         if (gui_pin->getOutputLinks().size()) m_external_pins.addPinOut(gui_pin.get());
+    //     }
 
-        double root_size = m_external_pins.draw(fw,sofa_root->getName(),sz_x);
-        m_header_size[0] = std::max(m_header_size[0],root_size);
+    //     double root_size = m_external_pins.draw(fw,sofa_root->getName(),sz_x);
+    //     m_header_size[0] = std::max(m_header_size[0],root_size);
 
-        drawChildGroupedPins(fw,sz_x);
+    //     drawChildGroupedPins(fw,sz_x);
 
-        return m_header_size[0];
-#endif
-        return 0.0;
-    }
+    //     return m_header_size[0];
+    //     return 0.0;
+    // }
 
-    void drawChildGroupedPins(NodeView * fw, double sz_x) {
-        sofaplugin::SofaRoot * sofa_root = m_node;
-        if (! sofa_root) return;
+    // void drawChildGroupedPins(NodeView * fw, double sz_x) {
+    //     sofaplugin::SofaRoot * sofa_root = m_node;
+    //     if (! sofa_root) return;
 
-        auto &obj = sofa_root->getSofaObject()->object;
-        auto &child = sofa_root->getSofaObject()->child;
+    //     auto &obj = sofa_root->getSofaObject()->object;
+    //     auto &child = sofa_root->getSofaObject()->child;
 
-        float childs_width = 0.0;
-        for (unsigned i=0;i<obj.size();i++) {
-            if (obj[i] == NULL) continue;
-            if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getGuiObject(obj[i].get());
-            childs_width = std::max(childs_width,object->drawGroupedPins(fw,sz_x));
-        }
+    //     float childs_width = 0.0;
+    //     for (unsigned i=0;i<obj.size();i++) {
+    //         if (obj[i] == NULL) continue;
+    //         if (obj[i]->getClassName()=="RequiredPlugin") continue;
+    //         auto object = getGuiObject(obj[i].get());
+    //         childs_width = std::max(childs_width,object->drawGroupedPins(fw,sz_x));
+    //     }
 
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-            auto node = getGuiNode(child[i].get());
-            if (node->p_detached.getValue()) continue;
-            childs_width = std::max(childs_width,node->drawGroupedPins(fw,sz_x));
-        }
+    //     for (unsigned i=0;i<child.size();i++) {
+    //         if (child[i] == NULL) continue;
+    //         auto node = getGuiNode(child[i].get());
+    //         if (node->p_detached.getValue()) continue;
+    //         childs_width = std::max(childs_width,node->drawGroupedPins(fw,sz_x));
+    //     }
 
-        m_header_size[0] = std::max(m_header_size[0],(double)childs_width);
-    }
+    //     m_header_size[0] = std::max(m_header_size[0],(double)childs_width);
+    // }
 
     float drawHeader(float size) override {
         sofaplugin::SofaRoot * node = m_node;
@@ -559,12 +557,12 @@ public:
         return std::max(name_size,class_template_size);
     }
 
-    SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssist(obj);
         return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
 
-    SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) {
+    SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
         auto sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
         return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
     }
@@ -591,11 +589,39 @@ public:
         }
     }
 
+    void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
+        for (core::BaseDataOut * link : m_node->getDataOuts()) {
+            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto * o = dynamic_cast<DataOutPin*>(data_link.get());
+            sockets.push_back(o->getOutSocket());
+        }
+        for (core::BaseDataLinkInOut * link : m_node->getInOutputLinks()) {
+            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto * o = dynamic_cast<DataLinkInOutPin*>(data_link.get());
+            sockets.push_back(o->getInSocket());
+            sockets.push_back(o->getOutSocket());
+        }
+        for (core::BaseDataLinkIn * link : m_node->getInputLinks()) {
+            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto * o = dynamic_cast<DataLinkInPin*>(data_link.get());
+            sockets.push_back(o->getInSocket());
+        }
+        for (core::BaseDataLinkOut * link : m_node->getOutputLinks()) {
+            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto * o = dynamic_cast<DataLinkOutPin*>(data_link.get());
+            sockets.push_back(o->getOutSocket());
+        }
+        for (core::BaseDataListInput * link : m_node->getDataListInputs()) {
+            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto * o = dynamic_cast<DataListInputPin*>(data_link.get());
+            sockets.push_back(o->getInSocket());
+        }
+    }
 
 private:
     sofaplugin::SofaRoot * m_node;
     ed::NodeId m_ID;
-    GroupNodePinGui m_external_pins;
+    
     std::set<core::BaseConnectable*> m_export;
 
 protected:

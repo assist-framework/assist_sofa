@@ -253,12 +253,6 @@ public:
         return std::max(sz_inout,sz_in + sz_out + 10);
     }
 
-    float drawGroupedPins(NodeView * fw, double sz_x) {
-        buildExternalPins();
-
-        return m_external_pins.draw(fw,m_node->getSofa()->getPathName().c_str(),sz_x);
-    }
-
     void buildExternalPins() {
 #ifdef NOINPUT
         m_external_pins.clear_pins();
@@ -457,16 +451,12 @@ public:
 
     sofaplugin::BaseAssistSofaWrapper * getNode() { return m_node; }
 
-    const GroupNodePinGui & getExternalPins() { return m_external_pins; }
-
 private:
     ed::NodeId m_ID;
     sofaplugin::BaseAssistSofaWrapper * m_node;
     std::set<core::BaseConnectable*> m_hidden_assist;
     // std::set<sofaplugin::SofaParamsWrapper*> m_show_sofa;
     bool m_has_pin;
-
-    GroupNodePinGui m_external_pins;
 };
 
 

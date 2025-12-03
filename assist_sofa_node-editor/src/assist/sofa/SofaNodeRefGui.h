@@ -156,26 +156,26 @@ public:
 
     void renderWidget(int /*tabs_y*/, NodeView * /*fw*/) override {}
 
-    float drawGroupedPins(NodeView * fw, double sz_x) override {
-        float childs_width = 0.0;
-        auto &obj = m_node->object;
-        for (unsigned i=0;i<obj.size();i++) {
-            if (obj[i] == NULL) continue;
-            if (obj[i]->getClassName()=="RequiredPlugin") continue;
-            auto object = getGuiObject(obj[i].get());
-            childs_width = std::max(childs_width,object->drawGroupedPins(fw,sz_x));
-        }
+    // float drawGroupedPins(NodeView * fw, double sz_x) override {
+    //     float childs_width = 0.0;
+    //     auto &obj = m_node->object;
+    //     for (unsigned i=0;i<obj.size();i++) {
+    //         if (obj[i] == NULL) continue;
+    //         if (obj[i]->getClassName()=="RequiredPlugin") continue;
+    //         auto object = getGuiObject(obj[i].get());
+    //         childs_width = std::max(childs_width,object->drawGroupedPins(fw,sz_x));
+    //     }
 
-        auto &child = m_node->child;
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-            auto node = getGuiNode(child[i].get());
-            if (node->p_detached.getValue()) continue;
-            childs_width = std::max(childs_width,node->drawGroupedPins(fw,sz_x));
-        }
+    //     auto &child = m_node->child;
+    //     for (unsigned i=0;i<child.size();i++) {
+    //         if (child[i] == NULL) continue;
+    //         auto node = getGuiNode(child[i].get());
+    //         if (node->p_detached.getValue()) continue;
+    //         childs_width = std::max(childs_width,node->drawGroupedPins(fw,sz_x));
+    //     }
 
-        return childs_width + size_padding_x();
-    }
+    //     return childs_width + size_padding_x();
+    // }
 
     void get_links(std::vector<LinkGui*> & links) override {
         auto &obj = m_node->object;
@@ -214,8 +214,8 @@ public:
             double h_sz = drawHeader(sz_x);
 
             if (!isExpanded()) {
-                double p_sz = drawGroupedPins(fw,sz_x);
-                h_sz = std::max(h_sz,p_sz);
+                // double p_sz = drawGroupedPins(fw,sz_x);
+                // h_sz = std::max(h_sz,p_sz);
             }
 
             ImGui::Dummy(ImVec2(sz_x-10,0));
@@ -301,10 +301,10 @@ public:
 
             double h_sz = drawHeader(sz_x);
 
-            if (!isExpanded()) {
-                double p_sz = drawGroupedPins(fw,sz_x);
-                h_sz = std::max(h_sz,p_sz);
-            }
+            // if (!isExpanded()) {
+            //     double p_sz = drawGroupedPins(fw,sz_x);
+            //     h_sz = std::max(h_sz,p_sz);
+            // }
 
             ImGui::Dummy(ImVec2(sz_x-10,0));
             ed::EndNode();
@@ -410,12 +410,12 @@ public:
 
     sofaplugin::AssistNode::SPtr getNode() { return m_node; }
 
-    SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssist(obj);
         return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
     }
 
-    SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) {
+    SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
         sofaplugin::AssistNode::SPtr sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
         return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
 
@@ -433,6 +433,10 @@ public:
             auto node = getGuiNode(child[i].get());
             node->fillGrouped(g,res);
         }
+    }
+
+    void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
+
     }
 
 private:
