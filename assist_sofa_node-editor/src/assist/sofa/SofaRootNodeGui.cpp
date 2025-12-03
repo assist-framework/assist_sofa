@@ -17,20 +17,10 @@ namespace assist::visual {
         return res.get();
     }
 
-    static std::shared_ptr<NodePinGui> create_sofa_pin(sofaplugin::SofaParamsWrapper * root) {
-        NodePinGui::SPtr gui = root->internalData().get<NodePinGui>();
-        if (gui) return gui;
-
-        NodePinGui::SPtr res(new SofaWrapperGui(root));
-        root->internalData().set<NodePinGui>(res);
-        return res;
-    }
-
-
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         NodeGuiFactory::add<sofaplugin::SofaRoot>(&create_sofa_root);
-        PinFactory::add<sofaplugin::SofaParamsWrapper>(&create_sofa_pin);
+        PinFactory::add<sofaplugin::SofaParamsWrapper, SofaWrapperGui>(false);
     }
 
 }
