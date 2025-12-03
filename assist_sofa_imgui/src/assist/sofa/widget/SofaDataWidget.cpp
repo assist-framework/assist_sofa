@@ -5,7 +5,7 @@
 
 namespace assist::sofaplugin {
 
-static void draw_sofa_as_tree(BaseAssistSofaObject * obj) {
+static void draw_sofa_as_tree(BaseAssistSofaWrapper * obj) {
     if (ImGui::TreeNodeEx(obj->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
 
         auto data_widget = obj->internalData().get_or_create<sofaplugin::SofaDataWidget>();
@@ -32,7 +32,7 @@ static void draw_sofa_as_tree(BaseAssistSofaObject * obj) {
     }
 }
 
-// static void draw_sofa_as_menu(BaseAssistSofaObject * obj) {
+// static void draw_sofa_as_menu(BaseAssistSofaWrapper * obj) {
 //     static char s_filter[256];
 //     if (ImGui::BeginPopup("Node Menu")) {
 //         ImGui::Text("%s",obj->getName());
@@ -61,7 +61,7 @@ static void draw_sofa_as_tree(BaseAssistSofaObject * obj) {
 //     }
 // }
 
-static void draw_sofa_as_tab(BaseAssistSofaObject * assist_obj) {
+static void draw_sofa_as_tab(BaseAssistSofaWrapper * assist_obj) {
     auto data_widget = assist_obj->internalData().get_or_create<SofaDataWidget>();
 
     if (ImGui::BeginTabBar(assist_obj->getPathName().c_str())) {
@@ -104,9 +104,9 @@ static void draw_sofa_as_tab(BaseAssistSofaObject * assist_obj) {
 
 static int initialize_widget() {
 
-    visual::TreeViewFactory::add<BaseAssistSofaObject>(&draw_sofa_as_tree);
-    // visual::ActionMenuFactory::add<BaseAssistSofaObject>(&draw_sofa_as_menu);
-    visual::TabViewFactory::add<BaseAssistSofaObject>(&draw_sofa_as_tab);
+    visual::TreeViewFactory::add<BaseAssistSofaWrapper>(&draw_sofa_as_tree);
+    // visual::ActionMenuFactory::add<BaseAssistSofaWrapper>(&draw_sofa_as_menu);
+    visual::TabViewFactory::add<BaseAssistSofaWrapper>(&draw_sofa_as_tab);
 
 
     visual::WidgetFactory::RegisterClass()

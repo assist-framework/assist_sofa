@@ -192,7 +192,7 @@ public:
 //        return m_node->getName();
     }
 
-    const std::string getPath() const override { return getName(); }
+    std::string getPath() const override { return getName(); }
 
     sofa::simulation::Node * getSofaObject() { return m_node.get(); }
 

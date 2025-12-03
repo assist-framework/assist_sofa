@@ -28,7 +28,7 @@ namespace XML_SofaRoot {
         TreeElement * m_saved;
     };
 
-    bool is_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
+    bool can_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
         if (key == "src") return true;
 
         std::string objectPath = path; // contient tout, y compris @
@@ -91,19 +91,27 @@ namespace XML_SofaRoot {
         } else {
             sofa::core::objectmodel::BaseObjectDescription desc_create;
             desc_create.setAttribute("type",parent->Value());
-        //    if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
+            if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
 
-            std::vector<std::pair<std::string,std::string>> link_in_sofa;
-            std::vector<std::pair<std::string,std::string>> link_in_assist;
+//            std::vector<std::pair<std::string,std::string>> link_in_sofa;
+//            std::vector<std::pair<std::string,std::string>> link_in_assist;
 
             for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-                if (it->second.size() && it->second[0] == BaseConnectionLoading::linkStr()[0]) {
-                    link_in_assist.push_back(std::pair<std::string,std::string>(it->first,it->second));
-                } else if (it->second.size() && it->second[0] == '@') {
-                    if (is_link_in_sofa(root,it->first,it->second)) desc_create.setAttribute(it->first,it->second);
+//                if (it->second.size() && it->second[0] == BaseConnectionLoading::linkStr()[0]) {
+//                    link_in_assist.push_back(std::pair<std::string,std::string>(it->first,it->second));
+//                } else
+
+                //if we can find the link in sofa we immediately add it there
+                if (it->second.size() && it->second[0] == '@') {
+                    if (can_link_in_sofa(root,it->first,it->second)) {
+                        desc_create.setAttribute(it->first,it->second);
+//                        parent->delAttribute(it->first);
+//                        link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
+                    }
     //                else if (is_link_in_sofa(root->getRootContext(),it->first,it->second)) desc_create.setAttribute(it->first,it->second);
-                    else link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
-                } else desc_create.setAttribute(it->first,it->second);
+//                    else link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
+                }
+//                else desc_create.setAttribute(it->first,it->second);
             }
 
             //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
@@ -112,31 +120,19 @@ namespace XML_SofaRoot {
                 auto assist = sofaplugin::toAssist(object);
                 xml::XMLLoadFactory::invoke(assist,parent);
 
-                //Create Post load for sofa/assist connections
-                for (unsigned l=0;l<link_in_sofa.size();l++) {
-                    if (auto link = object->findLink(link_in_sofa[l].first))  {
-                        parent->getRoot()->add_connection(SofaLinkLoading::SPtr(new SofaLinkLoading(link,link_in_sofa[l].second)));
-                    } else if (auto data = object->findData(link_in_sofa[l].first))  {
-                        parent->getRoot()->add_connection(SofaDataLoading::SPtr(new SofaDataLoading(object.get(),data,link_in_sofa[l].second)));
-                    } else {
-                        std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_sofa[l].first << "=\"" << link_in_sofa[l].second << "\"" << std::endl;
-                    }
-                }
-
-                //Create Post load for sofa/assist connections
-                for (unsigned l=0;l<link_in_assist.size();l++) {
-                    auto connections=BaseConnectionLoading::splitLinks(link_in_assist[l].second);
-                    for (unsigned i=0;i<connections.size();i++) {
-                        if (auto data = object->findData(link_in_assist[l].first))  {
-                            parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(assist,data,link_in_assist[l].second)));
-                        } else {
-                            std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_assist[l].first << "=\"" << link_in_assist[l].second << "\"" << std::endl;
-                        }
-                    }
-                }
             } else {
-                std::cerr << "Cannot create object type " << parent->Value() << std::endl;
+                std::cerr << "Cannot create object type " << parent->Value() << " : ";
+                const auto & attrs = desc_create.getAttributeMap();
+                for (auto a = attrs.cbegin();a!=attrs.cend();a++) {
+                    std::string val = (std::string) a->second;
+                    std::cerr << a->first << "=" << val << " ";
+                }
+                std::cerr << std::endl;
+
             }
+
+
+
         }
     }
 
@@ -236,7 +232,7 @@ namespace XML_SofaRoot {
 
     bool save_node(sofa::simulation::Node * node,TreeElement * root) {
         for (unsigned i=0;i<node->object.size();i++) {
-            sofaplugin::BaseAssistSofaObject * assist = sofaplugin::toAssist(node->object[i]);
+            sofaplugin::BaseAssistSofaWrapper * assist = sofaplugin::toAssist(node->object[i]);
             XMLSaveFactory::invoke(assist,root);
         }
 

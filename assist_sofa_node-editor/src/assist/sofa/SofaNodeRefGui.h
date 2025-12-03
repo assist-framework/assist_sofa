@@ -419,7 +419,7 @@ public:
         sofaplugin::AssistNode::SPtr sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
         return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
 
-//        auto sofa_assist = sofaplugin::BaseAssistSofaObject::toAssist(obj);
+//        auto sofa_assist = sofaplugin::BaseAssistSofaWrapper::toAssist(obj);
 //        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
     }
 

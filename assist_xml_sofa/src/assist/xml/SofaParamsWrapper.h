@@ -14,7 +14,7 @@ public:
 
     typedef std::shared_ptr<AssistSofaConnectionLoading> SPtr;
 
-    AssistSofaConnectionLoading(sofaplugin::BaseAssistSofaObject * node,sofa::core::objectmodel::BaseData * data,const std::string & val)
+    AssistSofaConnectionLoading(sofaplugin::BaseAssistSofaWrapper * node,sofa::core::objectmodel::BaseData * data,const std::string & val)
     : m_node(node)
     , m_data(data)
     , m_link_path(val)
@@ -108,7 +108,7 @@ public:
     }
 
 private:
-   sofaplugin::BaseAssistSofaObject * m_node;
+   sofaplugin::BaseAssistSofaWrapper * m_node;
    sofa::core::objectmodel::BaseData * m_data;
    std::string m_link_path;
 };
@@ -187,7 +187,7 @@ public:
 
     typedef std::shared_ptr<SofaSRCLoading> SPtr;
 
-    SofaSRCLoading(sofaplugin::BaseAssistSofaObject * node, const std::string & path)
+    SofaSRCLoading(sofaplugin::BaseAssistSofaWrapper * node, const std::string & path)
     : m_node(node)
     , m_link_path(path)
     {}
@@ -223,7 +223,7 @@ public:
     }
 
 private:
-   sofaplugin::BaseAssistSofaObject * m_node;
+   sofaplugin::BaseAssistSofaWrapper * m_node;
    std::string m_link_path;
    std::vector<sofa::core::objectmodel::BaseData *> m_to_link;
 };

@@ -7,12 +7,14 @@
 #include <assist/xml/SofaParamsWrapper.h>
 #include <assist/xml/SofaRoot.h>
 #include <assist/xml/SaveStatus.h>
+#include <assist/xml/core/BaseParams.h>
+#include <assist/xml/core/Container.h>
 
 namespace assist::xml {
 
-namespace XML_BaseAssistSofaObject {
+namespace XML_BaseAssistSofaWrapper {
 
-    bool load(sofaplugin::BaseAssistSofaObject * object,TreeElement * parent) {
+    bool load(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * parent) {
         object->internalData().create<XML_SofaRoot::LoadedSofaValue>(parent);
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
             if (parent->Attribute((*it)->getName())) {
@@ -21,10 +23,47 @@ namespace XML_BaseAssistSofaObject {
             }
         }
 
+        //                //Create Post load for sofa/assist connections
+        //                for (unsigned l=0;l<link_in_sofa.size();l++) {
+        //                    if (auto link = object->findLink(link_in_sofa[l].first))  {
+        //                        parent->getRoot()->add_connection(SofaLinkLoading::SPtr(new SofaLinkLoading(link,link_in_sofa[l].second)));
+        //                    } else if (auto data = object->findData(link_in_sofa[l].first))  {
+        //                        parent->getRoot()->add_connection(SofaDataLoading::SPtr(new SofaDataLoading(object.get(),data,link_in_sofa[l].second)));
+        //                    } else {
+        //                        std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_sofa[l].first << "=\"" << link_in_sofa[l].second << "\"" << std::endl;
+        //                    }
+        //                }
+
+        //                //Create Post load for sofa/assist connections
+        //                for (unsigned l=0;l<link_in_assist.size();l++) {
+        //                    auto connections=BaseConnectionLoading::splitLinks(link_in_assist[l].second);
+        //                    for (unsigned i=0;i<connections.size();i++) {
+        //                        if (auto data = object->findData(link_in_assist[l].first))  {
+        //                            parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(assist,data,link_in_assist[l].second)));
+        //                        } else {
+        //                            std::cerr << "Cannot parse connection " << parent->Value() << " : " << link_in_assist[l].first << "=\"" << link_in_assist[l].second << "\"" << std::endl;
+        //                        }
+        //                    }
+        //                }
+
+
+        if (auto pc = dynamic_cast<core::ParamsContainer*>(object)) {
+            XML_ParamsContainer::load(pc,parent);
+        }
+
+        if (auto lc = dynamic_cast<core::BaseLinkContainer*>(object)) {
+            XML_BaseLinkContainer::load(lc,parent);
+        }
+
+        if (auto tc = dynamic_cast<core::TaskContainer*>(object)) {
+            XML_TaskContainer::load(tc,parent);
+        }
+
+
         return true;
     }
 
-    bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement * root) {
+    bool save(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * root) {
         if (object->getSofa()->getClassName() == "RequiredPlugin") return true;
 
         auto loaded = object->internalData().get<XML_SofaRoot::LoadedSofaValue>();
@@ -79,8 +118,8 @@ namespace XML_BaseAssistSofaObject {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<sofaplugin::BaseAssistSofaObject>(&load);
-        XMLSaveFactory::add<sofaplugin::BaseAssistSofaObject>(&save);
+        XMLLoadFactory::add<sofaplugin::BaseAssistSofaWrapper>(&load);
+        XMLSaveFactory::add<sofaplugin::BaseAssistSofaWrapper>(&save);
     }
 }
 
