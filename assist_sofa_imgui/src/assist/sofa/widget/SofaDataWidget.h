@@ -65,10 +65,11 @@ public:
         if (w!=NULL) return w;
 
         // SofaParamsWrapperWidget::SPtr data_wrapper = assist->internalData().get_or_create<SofaParamsWrapperWidget>(d);
-        auto widget = visual::WidgetFactory::getFactory()->create(assist);
+        auto widget = visual::WidgetFactory::invoke(assist);
         if (widget != NULL) {
-            assist->internalData().set<visual::BaseWidget>(widget);
-            return widget;
+            visual::BaseWidget::SPtr sptr(widget);
+            assist->internalData().set<visual::BaseWidget>(sptr);
+            return sptr;
         }
 
         return NULL;
@@ -78,7 +79,7 @@ public:
 class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:
 
-    SofaVisualParamsWidget(core::Base * d)
+    SofaVisualParamsWidget(core::ConnectableData<std::map<std::string,bool>> * d)
     : assist::visual::TBaseWidgetData<std::map<std::string,bool>>(d) {}
 
     void draw(float , float ) override {
@@ -215,7 +216,7 @@ template<class VecDataTypes,class DataTypes, class T>
 class SofaVecDataTypeWidget : public assist::visual::TBaseWidgetData<VecDataTypes> {
 public:
 
-    SofaVecDataTypeWidget(core::Base * d)
+    SofaVecDataTypeWidget(core::ConnectableData<VecDataTypes> * d)
     : assist::visual::TBaseWidgetData<VecDataTypes>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
