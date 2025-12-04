@@ -16,10 +16,13 @@ namespace XML_BaseAssistSofaWrapper {
 
     bool load(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * parent) {
         object->internalData().create<XML_SofaRoot::LoadedSofaValue>(parent);
-        for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
+        for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {            
             if (parent->Attribute((*it)->getName())) {
-                sofaplugin::toAssist(*it)->internalData().create<xml::SaveStatus>(parent->Attribute((*it)->getName()));
-                parent->delAttribute((*it)->getName());
+                std::string val = parent->Attribute((*it)->getName());
+                if ((*it)->read(val)) {
+                    sofaplugin::toAssist(*it)->internalData().create<xml::SaveStatus>(val);
+                    parent->delAttribute((*it)->getName());
+                }
             }
         }
 

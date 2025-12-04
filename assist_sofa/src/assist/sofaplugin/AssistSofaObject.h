@@ -23,7 +23,7 @@ public:
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
 
-    const char * getName() const override { return BaseNode::getName();}
+    virtual const char * getName() const override = 0;
 
     virtual std::string getClassName() const override = 0;
 

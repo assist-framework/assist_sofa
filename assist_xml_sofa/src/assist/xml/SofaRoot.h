@@ -53,20 +53,20 @@ namespace XML_SofaRoot {
         sofa::core::objectmodel::BaseObject* dest = nullptr;
 
         if (!root->findLinkDest(dest, objectPath.c_str(), nullptr)) {
-    //        std::cerr << "ROOT PATH : " << root->getPathName() << std::endl;
-    //        std::cerr << "NO OBJECT : " << objectPath << std::endl;
+            std::cerr << "ROOT PATH : " << root->getPathName() << std::endl;
+            std::cerr << "NO OBJECT : " << objectPath << std::endl;
             return false;
         }
 
         // S’il y a un champ data à vérifier
-        if (!data.empty()) {
-            if (!dest->findData(data)) {
-    //            std::cerr << "NO DATA : " << objectPath << " " <<  objectPath << std::endl;
-                return false;
-            }
+        if (data.empty()) return false;
+
+        if (dest->findData(data)) {
+                std::cerr << "NO DATA : " << objectPath << " " <<  objectPath << std::endl;
+            return true;
         }
 
-        return true;
+        return false;
     }
 
 
@@ -96,21 +96,21 @@ namespace XML_SofaRoot {
 //            std::vector<std::pair<std::string,std::string>> link_in_sofa;
 //            std::vector<std::pair<std::string,std::string>> link_in_assist;
 
-            for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+            for (auto it = parent->attributes().begin();it!=parent->attributes().end();) {
 //                if (it->second.size() && it->second[0] == BaseConnectionLoading::linkStr()[0]) {
 //                    link_in_assist.push_back(std::pair<std::string,std::string>(it->first,it->second));
 //                } else
 
                 //if we can find the link in sofa we immediately add it there
                 if (it->second.size() && it->second[0] == '@') {
-                    if (can_link_in_sofa(root,it->first,it->second)) {
+//                    if (can_link_in_sofa(root,it->first,it->second)) {
                         desc_create.setAttribute(it->first,it->second);
-//                        parent->delAttribute(it->first);
+                        it = parent->delAttribute(it);
 //                        link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
-                    }
+//                    }
     //                else if (is_link_in_sofa(root->getRootContext(),it->first,it->second)) desc_create.setAttribute(it->first,it->second);
 //                    else link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
-                }
+                } else it++;
 //                else desc_create.setAttribute(it->first,it->second);
             }
 
@@ -128,6 +128,10 @@ namespace XML_SofaRoot {
                     std::cerr << a->first << "=" << val << " ";
                 }
                 std::cerr << std::endl;
+                const auto & err = desc_create.getErrors();
+
+                for(unsigned i=0;i<err.size();i++)
+                    std::cerr << err[i] <<  std::endl;
 
             }
 
