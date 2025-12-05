@@ -119,7 +119,6 @@ namespace XML_SofaRoot {
             if (object) {
                 auto assist = sofaplugin::toAssist(object);
                 xml::XMLLoadFactory::invoke(assist,parent);
-
             } else {
                 std::cerr << "Cannot create object type " << parent->Value() << " : ";
                 const auto & attrs = desc_create.getAttributeMap();

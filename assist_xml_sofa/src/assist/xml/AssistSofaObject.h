@@ -50,17 +50,17 @@ namespace XML_BaseAssistSofaWrapper {
         //                }
 
 
-        if (auto pc = dynamic_cast<core::ParamsContainer*>(object)) {
+        if (auto pc = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(object)) {
             XML_ParamsContainer::load(pc,parent);
+            XML_BaseLinkContainer::load(pc,parent);
+            XML_TaskContainer::load(pc,parent);
         }
 
-        if (auto lc = dynamic_cast<core::BaseLinkContainer*>(object)) {
-            XML_BaseLinkContainer::load(lc,parent);
-        }
+//        if (auto lc = dynamic_cast<core::BaseLinkContainer*>(object)) {
+//        }
 
 //        if (auto tc = dynamic_cast<core::TaskContainer*>(object)) {
 //            std::cout << object->getName() << " is task input " << std::endl;
-//            XML_TaskContainer::load(tc,parent);
 //        }
 
 

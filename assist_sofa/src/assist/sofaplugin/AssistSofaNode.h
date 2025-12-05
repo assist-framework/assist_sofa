@@ -54,26 +54,6 @@ public:
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
-//    void unregisterOutputSignal(core::BaseSignalOut * s) override {}
-
-//    void registerOutputSignal(core::BaseSignalOut * s) override {}
-
-//    void registerConnectable(core::BaseConnectable* l) override {}
-
-//    void unregisterConnectable(core::BaseConnectable * l) override {}
-
-//    void notify_connection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
-
-//    void notify_disconnection(core::BaseConnectable * src,core::BaseConnectable * dst) {}
-
-//    inline core::InitSignalIn initSignal(core::BaseSignalIn * /*l*/, const char * name, const char * help) {
-//        return core::InitSignalIn(name,help,this);
-//    }
-
-//    inline core::InitSignalOut initSignal(core::BaseSignalOut * /*l*/, const char * name, const char * help) {
-//        return core::InitSignalOut(name,help,this);
-//    }
-
     bool doAddObject(sofa::core::objectmodel::BaseObject::SPtr obj,  sofa::core::objectmodel::TypeOfInsertion insertionLocation = sofa::core::objectmodel::TypeOfInsertion::AtEnd) override {
         obj->setName(assist::core::Context::generateUniqueName(obj->getClassName()));
         return sofa::simulation::Node::doAddObject(obj,insertionLocation);

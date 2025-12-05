@@ -86,6 +86,14 @@ class BaseAssistInSofaObject : public virtual BaseAssistSofaWrapper,
                                public virtual core::SignalContainer {
 public:
 
+    BaseAssistInSofaObject()
+    : BaseAssistSofaWrapper()
+    , core::BaseLocalTask()
+    , core::BaseLinkContainer()
+    , core::TaskContainer()
+    , core::SignalContainer()
+    , m_initialized(false) {}
+
     virtual const char * getName() const = 0;
 
     core::BaseLocalTask * getTask() { return this; }
@@ -94,6 +102,14 @@ public:
 
     const char * getHelp() const override { return BaseNode::getDescription(); }
 
+    void validate_node() override {
+        m_initialized = true;
+        getPolicy()->finalize(this);
+        getPolicy()->updateValidity();
+    }
+
+private:
+    bool m_initialized;
 };
 
 
@@ -116,36 +132,7 @@ public:
 
     std::string getPath() const override {
         return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
-//        return getPathName();
     }
-
-//    const std::string getPath() const override {
-//        return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
-//    }
-
-//    core::BaseConnectable* getConnectable(const std::string & data_name) {
-//        auto it_sofa = getDataAliases().find(data_name);
-//        if (it_sofa != getDataAliases().cend()) {
-//            return toAssist(it_sofa->second);
-//        }
-//#ifdef NOINPUT
-//        auto it = getConnectableIterator();
-//        while (!it->end()) {
-//            core::BaseConnectable * pin = it->get();
-//            if (pin->getName() == data_name) return pin;
-//            it->next();
-//        }
-//#endif
-//        // if (auto res = getInputLink(data_name)) return res;
-//        // if (auto res = getOutputLink(data_name)) return res;
-//        // if (auto res = getInOutputLink(data_name)) return res;
-//        // if (auto res = getOutputSignal(data_name)) return res;
-//        // if (auto res = getDataListInput(data_name)) return res;
-//        // if (auto res = getDataOut(data_name)) return res;
-
-//        std::cerr << "Cannot find data " << data_name << " in " << getName() << std::endl;
-//        return NULL;
-//    }
 
     std::string getClassName() const override { return SOFA_TYPE::getClassName(); }
 
@@ -155,26 +142,16 @@ public:
 
 };
 
-static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
-    auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaWrapper>(obj);
-    if (res) return res.get();
 
-    for (auto it=obj->getSlaves().cbegin();it!=obj->getSlaves().cend();it++) {
-        if (auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaWrapper>(*it)) {
-            return res.get();
-        }
-    }
-
-    SofaObject * new_obj = new SofaObject(obj.get());
-    obj->addSlave(new_obj);
-    return new_obj;
-}
 
 static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject * obj) {
     if (obj == NULL) return NULL;
 
-    auto res = dynamic_cast<BaseAssistSofaWrapper *>(obj);
-    if (res) return res;
+    auto res = dynamic_cast<BaseAssistInSofaObject *>(obj);
+    if (res) {
+        res->validate_node();
+        return res;
+    }
 
     auto & slaves = obj->getSlaves();
     for (auto it=slaves.cbegin();it!=slaves.cend();it++) {
@@ -184,8 +161,13 @@ static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObje
     }
 
     SofaObject * new_obj = new SofaObject(obj);
+    new_obj->validate_node();
     obj->addSlave(new_obj);
     return new_obj;
+}
+
+static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    return toAssist(obj.get());
 }
 
 }
