@@ -75,6 +75,13 @@ public:
 
     std::string getPathName() const override { return m_sofa_object->getPathName(); }
 
+    core::BaseConnectable * getConnectable(const std::string & name) override {
+        auto data = findSofaData(name);
+        if (data) return toAssist(data);
+
+        return NULL;
+    }
+
 private:
     sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
 };
@@ -106,6 +113,25 @@ public:
         m_initialized = true;
         getPolicy()->finalize(this);
         getPolicy()->updateValidity();
+    }
+
+    core::BaseConnectable * getConnectable(const std::string & name) override {
+        auto data = findSofaData(name);
+        if (data) return toAssist(data);
+
+        for (auto it=getParams().cbegin();it!=getParams().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=getOutputLinks().cbegin();it!=getOutputLinks().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=getInOutputLinks().cbegin();it!=getInOutputLinks().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=getDataOuts().cbegin();it!=getDataOuts().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=getDataListInputs().cbegin();it!=getDataListInputs().cend();it++) if ((*it)->getName() == name) return *it;
+
+        for (unsigned i=0;i<getTasks().size();i++) {
+            auto task = getTasks()[i];
+            for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) if ((*it)->getName() == name) return *it;
+        }
+
+        return NULL;
     }
 
 private:

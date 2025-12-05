@@ -20,36 +20,6 @@ public:
     , m_link_path(val)
     {}
 
-//    core::BaseConnectable * getConnectable(const std::string & name) {
-//        auto res = m_node->getConnectable(name);
-//        if (res == NULL) std::cerr << "Cannot find data " << name << " in " << m_node->getName() << std::endl;
-//        return res;
-
-//    }
-
-//    bool parse(const std::string & key,const std::string & val) {
-//        val_link = val;
-
-//        if (auto data = m_node->findSofaData(key)) {
-//            m_pin = sofaplugin::toAssist(data);
-//            m_connection_loading = BaseConnectionLoading::createFromLink(val);
-//            return m_connection_loading != NULL;
-//        }
-
-//        if (auto c = m_node->getConnectable(key)) {
-//            m_pin = c;
-//            m_connection_loading = BaseConnectionLoading::createFromLink(val);
-//            return m_connection_loading != NULL;
-//        }
-
-//        std::cerr << "Sofa object " << m_node->getName() << " (" << m_node->getClassName() << ") has no connectable pin named " + key << std::endl;
-//        return false;
-//    }
-
-//    std::string toString() {
-//        return std::string("Cannot connect Sofa object ") + m_node->getName() + " (" + m_node->getClassName() + ") " + m_pin->getName() + "=" + val_link;
-//    }
-
     bool load() override {
         auto swrapper = sofaplugin::toAssist(m_data);
 
@@ -75,7 +45,7 @@ public:
             core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
 
             if (node) {
-                if (auto pin = getData(node,name_pin_dst)) {
+                if (auto pin = dynamic_cast<core::BaseDataSignal*>(node->getConnectable(name_pin_dst))) {
                     swrapper->connect(pin);
                     if (swrapper->isConnected(pin)) {
                         return true;
@@ -97,19 +67,6 @@ public:
         error << m_data->getName() << " not implemented connection to " << m_link_path << std::endl;
 //        return m_connection_loading->getRoot()->connect_input(m_pin,m_connection_loading.get());
         return false;
-    }
-
-    static core::BaseDataSignal * getData(core::BaseNode * c,const std::string & name) {
-        if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
-//            if (auto res = link->getInputLink(name)) return res;
-//            if (auto res = link->getOutputLink(name)) return res;
-            if (auto res = link->getInOutputLink(name)) return res;
-//            if (auto res = link->getOutputSignal(name)) return res;
-//            if (auto res = link->getDataListInput(name)) return res;
-            if (auto res = link->getDataOut(name)) return res;
-        }
-
-        return NULL;
     }
 
 private:

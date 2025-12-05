@@ -214,6 +214,37 @@ public:
         d_accessor.endEdit();
     }
 
+    core::BaseConnectable * getConnectable(const std::string & name) override {
+        auto n = name.find('.');
+        if (n==name.npos) {
+            for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) if ((*it)->getName() == name) return toAssist(*it);
+            for (auto it=getParams().cbegin();it!=getParams().cend();it++) if ((*it)->getName() == name) return *it;
+            for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) if ((*it)->getName() == name) return *it;
+            for (auto it=getOutputLinks().cbegin();it!=getOutputLinks().cend();it++) if ((*it)->getName() == name) return *it;
+            for (auto it=getInOutputLinks().cbegin();it!=getInOutputLinks().cend();it++) if ((*it)->getName() == name) return *it;
+            for (auto it=getDataOuts().cbegin();it!=getDataOuts().cend();it++) if ((*it)->getName() == name) return *it;
+            for (auto it=getDataListInputs().cbegin();it!=getDataListInputs().cend();it++) if ((*it)->getName() == name) return *it;
+        } else {
+            std::string obj_path = std::string("@") + name.substr(0,n);;
+            sofa::core::objectmodel::BaseObject * owner;
+
+            if (m_node->findLinkDest(owner,obj_path,NULL)) {
+                auto assist = toAssist(owner);
+                if (! assist) {
+                    std::cerr << "Cannot create assist Object" << std::endl;
+                    return NULL;
+                }
+
+                std::string data = name.substr(n+1);
+                return assist->getConnectable(data);
+            } else {
+                std::cerr << "Cannot find object with path " << obj_path << std::endl;
+            }
+        }
+
+        return NULL;
+    }
+
 };
 
 }

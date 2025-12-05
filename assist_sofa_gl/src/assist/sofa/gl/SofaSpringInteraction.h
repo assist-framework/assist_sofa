@@ -188,7 +188,7 @@ public:
 
     std::string getClassName() const { return "SofaSpring"; }
 
-    const std::vector<core::BaseData * > & getInteractionParams() const { return getParams(); }
+    const std::vector<core::BaseDataSignal * > & getInteractionParams() const { return getParams(); }
 
     size_t getInteractionId() const { return (long) this; }
 
