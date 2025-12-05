@@ -58,9 +58,10 @@ namespace XML_BaseAssistSofaWrapper {
             XML_BaseLinkContainer::load(lc,parent);
         }
 
-        if (auto tc = dynamic_cast<core::TaskContainer*>(object)) {
-            XML_TaskContainer::load(tc,parent);
-        }
+//        if (auto tc = dynamic_cast<core::TaskContainer*>(object)) {
+//            std::cout << object->getName() << " is task input " << std::endl;
+//            XML_TaskContainer::load(tc,parent);
+//        }
 
 
         return true;

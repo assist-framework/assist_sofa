@@ -81,7 +81,7 @@ private:
     bool m_init;
 };
 
-class SofaRoot : public core::BaseNode, public core::BaseLinkContainer  {
+class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::SignalContainer  {
 private:
     sofaplugin::AssistNode::SPtr m_node;
 
@@ -92,13 +92,14 @@ public:
     Params<std::string> d_sofa_path;
     DataLinkInOut<SofaRootAccessor > d_accessor;
 //    SignalIn<TaskEvent_Any> d_signal;
-//    SignalOut<SofaVisitorEvent> d_visitor;
+    core::Signal<SofaVisitorEvent> d_visitor;
     sofa::core::objectmodel::DataCallback c_callback;
 
     SofaRoot()
         : m_node(AssistNode::SPtr(new AssistNode()))
         , d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
         , d_accessor(_init(SofaRootAccessor(m_node.get()), "root", "Root accessor for Sofa node"))
+        , d_visitor(this)
 //        , d_visitor(init("sofa_visitor", "Signal emitted when a visitor executes"))
     {
 //        sofa::core::objectmodel::BaseObjectDescription desc;
@@ -191,14 +192,10 @@ public:
         return getSofaObject()->getClassName();
     }
 
-//    const std::string & getName() override {
-//        return BaseNode::getName();
-//    }
-
     void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {
-//        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-//        m_node->executeVisitor(action,precomputedOrder);
-//        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+        m_node->executeVisitor(action,precomputedOrder);
+        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
     }
 
 
@@ -216,15 +213,6 @@ public:
         d_accessor.beginEdit().setInitialise(true);
         d_accessor.endEdit();
     }
-
-    void notify_connection(core::BaseConnectable * /*src*/,core::BaseConnectable * /*dst*/) {}
-
-    void notify_disconnection(core::BaseConnectable * /*src*/,core::BaseConnectable * /*dst*/) {}
-
-
-
-private:
-    std::string m_loaded_filename;
 
 };
 
