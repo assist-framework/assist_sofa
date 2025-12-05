@@ -199,9 +199,6 @@ public:
         sofa::simulation::VisualDrawVisitor vdv( &m_vparams );
     //    vdv.setTags(this->getTags());
         vdv.execute ( sofa );
-
-
-
     }
 
     void drawTransparent(const gl::DisplayFlag * /*cam*/) override {
