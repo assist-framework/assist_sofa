@@ -27,8 +27,9 @@ public:
 
 //    core::Params<SofaDisplayFlag> d_visualParams;
 
-    SofaRootDrawer()
-//    : d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params"))
+    SofaRootDrawer(SofaRoot * p)
+    : gl::VisualModel<SofaRoot>(p)
+//    , d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params"))
     {
 //        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
 
