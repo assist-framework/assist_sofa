@@ -226,9 +226,12 @@ namespace XML_SofaRoot {
         //This set directory set the current dir while loading sofa.
         //At delete it restor the current dir to the previous value
         auto dir = setSofaCurrentDirectory(root);
+        std::cout << "[XMLLoader] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
         for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
             load_sofa_object(root->getSofaObject(),*it);
         }
+
+        root->initSofa();
 
         return false;
     }
