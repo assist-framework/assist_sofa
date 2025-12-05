@@ -63,9 +63,11 @@ public:
                     return true;
                 } else {
                     error << "Cannot connect " << swrapper->getName() << " with " << node->getName() << datanode;
+                    return false;
                 }
             } else {
                 error << "no node found with name " << datanode;
+                return false;
             }
         } else {
             std::string name_node_dst = m_link_path.substr(1,n-1);
@@ -78,15 +80,15 @@ public:
                     if (swrapper->isConnected(pin)) {
                         return true;
                     } else {
-                        error << " Cannot connect " << swrapper->getName() << " with " << node->getName();
+                        error << "Cannot connect " << swrapper->getName() << " with " << node->getName();
                         return false;
                     }
                 } else {
-                    error << " no pin found with name " << name_pin_dst << " in node " << name_node_dst;
+                    error << "no pin found with name " << name_pin_dst << " in node " << name_node_dst;
                     return false;
                 }
             } else {
-                error << " no node found with name " << name_node_dst;
+                error << "no node found with name " << name_node_dst;
                 return false;
             }
         }
