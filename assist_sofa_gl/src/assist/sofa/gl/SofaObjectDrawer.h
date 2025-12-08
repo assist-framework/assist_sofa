@@ -74,6 +74,10 @@ public:
         }
     }
 
+    std::string getFullName() const override {
+        return m_object->getSofa()->getClassName() + ":" + m_object->getSofa()->getName();
+    }
+
 //     void init() override {
 //         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
 //         if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {

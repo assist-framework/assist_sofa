@@ -67,6 +67,18 @@ public:
 //     }
 
     void update_child_models() override {
+        for(auto it = m_object->getSofaObject()->child.begin(); it!=m_object->getSofaObject()->child.end(); ++it) {
+            auto assist = dynamic_cast<AssistNode*>((*it).get());
+            if (! assist) continue;
+            auto w = assist->internalData().get<BaseVisualModel>();
+            if (w==NULL) {
+                auto widget = gl::VisualFactory::invoke(assist,this);
+                if (widget != NULL) {
+                    assist->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
+                }
+            }
+        }
+
         for(auto it = m_object->getSofaObject()->object.begin(); it!=m_object->getSofaObject()->object.end(); ++it) {
             auto assist = sofaplugin::toAssist(*it);
             auto w = assist->internalData().get<BaseVisualModel>();
@@ -98,22 +110,22 @@ public:
         assist::gl::BoundingBox & m_bbox;
     };
 
-    void computeBBox(assist::gl::BoundingBox & bbox) override {
-        VisualComputeBBoxVisitor vv(bbox);
-        auto * sofa = getThis()->getSofaObject();
-        vv.execute ( sofa );
+//     void computeBBox(assist::gl::BoundingBox & bbox) override {
+//         VisualComputeBBoxVisitor vv(bbox);
+//         auto * sofa = getThis()->getSofaObject();
+//         vv.execute ( sofa );
 
-//        bbox.include(vv.minBBox);
-//        bbox.include(vv.maxBBox);
-//        std::cout << "COMPUTE BBOX" << std::endl;
+// //        bbox.include(vv.minBBox);
+// //        bbox.include(vv.maxBBox);
+// //        std::cout << "COMPUTE BBOX" << std::endl;
 
-//        const auto & bbox_sofa = getThis()->getSofaObject()->f_bbox.getValue();
-//        if (bbox_sofa.isValid()) {
-//            bbox.include(Vector3(bbox_sofa.minBBoxPtr()));
-//            bbox.include(Vector3(bbox_sofa.maxBBoxPtr()));
-//        }
-//        std::cout << Vector3(vv.minBBox) << " " << Vector3(vv.maxBBox) << std::endl;
-    }
+// //        const auto & bbox_sofa = getThis()->getSofaObject()->f_bbox.getValue();
+// //        if (bbox_sofa.isValid()) {
+// //            bbox.include(Vector3(bbox_sofa.minBBoxPtr()));
+// //            bbox.include(Vector3(bbox_sofa.maxBBoxPtr()));
+// //        }
+// //        std::cout << Vector3(vv.minBBox) << " " << Vector3(vv.maxBBox) << std::endl;
+//     }
 
     void init() override {
 
@@ -202,39 +214,41 @@ public:
         auto * sofa = getThis()->getSofaObject();
         sofa::simulation::UpdateVisualContextVisitor vup( &m_vparams);
         vup.execute ( sofa );
+
+        flag->set<sofa::core::visual::VisualParams>(&m_vparams);
     }
 
-    void draw(const gl::DisplayFlag * /*cam*/) override {
-        auto * sofa = getThis()->getSofaObject();
+//     void draw(const gl::DisplayFlag * /*cam*/) override {
+//         auto * sofa = getThis()->getSofaObject();
 
-        //declared visual params in function
-//        sofa::core::visual::VisualParams vp;
-        m_vparams.pass() = sofa::core::visual::VisualParams::Std;
-        sofa::simulation::VisualDrawVisitor vdv( &m_vparams );
-    //    vdv.setTags(this->getTags());
-        vdv.execute ( sofa );
-    }
+//         //declared visual params in function
+// //        sofa::core::visual::VisualParams vp;
+//         m_vparams.pass() = sofa::core::visual::VisualParams::Std;
+//         sofa::simulation::VisualDrawVisitor vdv( &m_vparams );
+//     //    vdv.setTags(this->getTags());
+//         vdv.execute ( sofa );
+//     }
 
-    void drawTransparent(const gl::DisplayFlag * /*cam*/) override {
-        auto * sofa = getThis()->getSofaObject();
-        m_vparams.pass() = sofa::core::visual::VisualParams::Transparent;
-        sofa::simulation::VisualDrawVisitor vdvt( &m_vparams );
-        vdvt.execute ( sofa );
-    }
+//     void drawTransparent(const gl::DisplayFlag * /*cam*/) override {
+//         auto * sofa = getThis()->getSofaObject();
+//         m_vparams.pass() = sofa::core::visual::VisualParams::Transparent;
+//         sofa::simulation::VisualDrawVisitor vdvt( &m_vparams );
+//         vdvt.execute ( sofa );
+//     }
 
-    void postDraw(const gl::DisplayFlag * /*cam*/) override {
-//        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
+//     void postDraw(const gl::DisplayFlag * /*cam*/) override {
+// //        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
 
-//        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
-//            v->bwdDraw(&m_vparams);
-//        }
+// //        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+// //            v->bwdDraw(&m_vparams);
+// //        }
 
 
 
-        auto * sofa = getThis()->getSofaObject();
-        sofa::simulation::VisualUpdateVisitor vup2( &m_vparams);
-        vup2.execute ( sofa );
-    }
+//         auto * sofa = getThis()->getSofaObject();
+//         sofa::simulation::VisualUpdateVisitor vup2( &m_vparams);
+//         vup2.execute ( sofa );
+//     }
 
     static sofa::gl::DrawToolGL * getDrawTools() {
         static sofa::gl::DrawToolGL s_drawTools;
