@@ -591,30 +591,26 @@ public:
 
     void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
         for (core::BaseDataOut * link : m_node->getDataOuts()) {
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
-            auto * o = dynamic_cast<DataOutPin*>(data_link.get());
-            sockets.push_back(o->getOutSocket());
+            if(DataOutPin::SPtr data_link = NodeEditor::toGui<DataOutPin>(link))
+                sockets.push_back(data_link->getOutSocket());
         }
         for (core::BaseDataLinkInOut * link : m_node->getInOutputLinks()) {
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
-            auto * o = dynamic_cast<DataLinkInOutPin*>(data_link.get());
-            sockets.push_back(o->getInSocket());
-            sockets.push_back(o->getOutSocket());
+            if(DataLinkInOutPin::SPtr data_link = NodeEditor::toGui<DataLinkInOutPin>(link)) {
+                sockets.push_back(data_link->getInSocket());
+                sockets.push_back(data_link->getOutSocket());
+            }
         }
         for (core::BaseDataLinkIn * link : m_node->getInputLinks()) {
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
-            auto * o = dynamic_cast<DataLinkInPin*>(data_link.get());
-            sockets.push_back(o->getInSocket());
+            if(DataLinkInPin::SPtr data_link = NodeEditor::toGui<DataLinkInPin>(link))
+                sockets.push_back(data_link->getInSocket());
         }
         for (core::BaseDataLinkOut * link : m_node->getOutputLinks()) {
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
-            auto * o = dynamic_cast<DataLinkOutPin*>(data_link.get());
-            sockets.push_back(o->getOutSocket());
+            if(DataLinkOutPin::SPtr data_link = NodeEditor::toGui<DataLinkOutPin>(link))
+                sockets.push_back(data_link->getOutSocket());
         }
         for (core::BaseDataListInput * link : m_node->getDataListInputs()) {
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
-            auto * o = dynamic_cast<DataListInputPin*>(data_link.get());
-            sockets.push_back(o->getInSocket());
+            if(DataListInputPin::SPtr data_link = NodeEditor::toGui<DataListInputPin>(link))
+                sockets.push_back(data_link->getInSocket());
         }
     }
 
