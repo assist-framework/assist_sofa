@@ -17,6 +17,7 @@
 #include <sofa/core/behavior/BaseMechanicalState.h>
 #include <sofa/simulation/VectorOperations.h>
 #include <sofa/core/behavior/MultiVec.h>
+#include <assist/gl/visual/VisualFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -27,8 +28,8 @@ public:
 
 //    core::Params<SofaDisplayFlag> d_visualParams;
 
-    SofaRootDrawer(SofaRoot * p)
-    : gl::VisualModel<SofaRoot>(p)
+    SofaRootDrawer(SofaRoot * p,BaseVisualModel * parent)
+    : gl::VisualModel<SofaRoot>(p,parent)
 //    , d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params"))
     {
 //        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
@@ -64,6 +65,19 @@ public:
 // //        else
 //         return sofa->getFlag(str);
 //     }
+
+    void update_child_models() override {
+        for(auto it = m_object->getSofaObject()->object.begin(); it!=m_object->getSofaObject()->object.end(); ++it) {
+            auto assist = sofaplugin::toAssist(*it);
+            auto w = assist->internalData().get<BaseVisualModel>();
+            if (w==NULL) {
+                auto widget = gl::VisualFactory::invoke(assist,this);
+                if (widget != NULL) {
+                    assist->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
+                }
+            }
+        }
+    }
 
     class VisualComputeBBoxVisitor : public sofa::simulation::BaseMechanicalVisitor {
     public:
