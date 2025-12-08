@@ -66,7 +66,7 @@ private:
     sofaplugin::SofaParamsWrapper * m_sofa_owner;
 };
 
-class SofaWrapperGui : public BaseDataNodePin {
+class SofaWrapperGui : public NodePinGui, public OutputPin {
 public:
 
     SofaWrapperGui(sofaplugin::SofaParamsWrapper * wrapper)
@@ -103,9 +103,9 @@ public:
 
     SocketSofa_Out * getPinDataOut() { return &m_pin_out; }
 
-    BaseSocket * getDataSocket() override { return getPinDataOut(); }
+    BaseSocket * getOutSocket() override { return getPinDataOut(); }
 
-    void get_links(std::vector<LinkGui*> & links) {
+    void get_links(std::vector<LinkGui*> & links) override {
         m_pin_in.get_links(links);
         m_pin_out.get_links(links);
     }
