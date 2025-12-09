@@ -20,28 +20,6 @@ public:
     : m_ID(this)
     , m_node(node)
     {
-#ifdef NOINPUT
-        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-
-            sofaplugin::SofaParamsWrapper* c = sofaplugin::toAssist(*it);
-
-            auto & input = c->core::BaseConnectable::getInputs();
-            auto & output = c->core::BaseConnectable::getOutputs();
-
-            unsigned sz = 0;
-            for (auto it=input.cbegin();it!=input.cend();it++) {
-                if (dynamic_cast<sofaplugin::SofaParamsWrapper*>(*it)) continue;
-                sz++;
-            }
-            for (auto it=output.cbegin();it!=output.cend();it++) {
-                if (dynamic_cast<sofaplugin::SofaParamsWrapper*>(*it)) continue;
-                sz++;
-            }
-            //if sz is !=0 we have at leas one connection with assist ==> we export the pin !
-            if (sz != 0) m_show_sofa.insert(c);
-        }
-#endif
-
         m_has_pin = false;
     }
     virtual ~SofaObjectRefGui() { }
