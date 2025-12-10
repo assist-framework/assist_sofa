@@ -120,6 +120,7 @@ public:
         float sz_in = 0;
         float sz_out = 0;
         float sz_inout = 0;
+        float sz_task = 0;
 
         if (m_has_pin) {
             ImGui::Spacing();
@@ -130,6 +131,7 @@ public:
             m_has_pin = false;
         }
 
+        
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::toAssist(*it);
             if( wrapper==NULL) continue;
@@ -189,7 +191,7 @@ public:
                     m_has_pin = true;
                 }
             }
-
+            float pos_y_in = ImGui::GetCursorPosY();
 
             ///OUTPUT
             ImGui::SetCursorPosY(pos_y_inout);
@@ -226,9 +228,20 @@ public:
                     m_has_pin = true;
                 }
             }
+            float pos_y_out = ImGui::GetCursorPosY();
+
+            ImGui::SetCursorPosY(std::max(pos_y_in, pos_y_out));
+            ImGui::Dummy(ImVec2(0,0));
+
+            for(core::BaseLocalTask* task : node->getTasks()) {
+                auto task_link = NodeEditor::toPinGui(task);
+                if(!task_link) continue;
+
+                sz_task = std::max(sz_task, task_link->draw(fw, sz_x));
+            }
         }
 
-        return std::max(sz_inout,sz_in + sz_out + 10);
+        return std::max(std::max(sz_task, sz_inout),sz_in + sz_out + 10);
     }
 
     void get_links(std::vector<LinkGui*> & links) {
