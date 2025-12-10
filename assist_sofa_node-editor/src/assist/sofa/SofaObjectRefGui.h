@@ -51,7 +51,7 @@ public:
                     }
                     auto c = sofaplugin::toAssist(*it);
                     
-                    auto pin = NodeEditor::toGui(c);
+                    auto pin = NodeEditor::toPinGui(c);
 
                     if(pin->is_forced_visible)
                         ImGui::BeginDisabled();
@@ -135,7 +135,7 @@ public:
             if( wrapper==NULL) continue;
             // if (! m_show_sofa.contains(wrapper)) continue;
 
-            NodePinGui::SPtr data_link = NodeEditor::toGui(wrapper);
+            auto data_link = NodeEditor::toPinGui(wrapper);
             data_link->draw(fw, sz_x);
             m_has_pin = true;
         }
@@ -146,7 +146,7 @@ public:
                     core::BaseDataLinkInOut * link = *it;
                     if (! is_hidden(link)) continue;
 
-                    NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                    auto data_link = NodeEditor::toPinGui(link);
                     float calc = data_link->draw(fw,sz_x);
                     sz_inout = std::max(sz_inout,calc);
                     m_has_pin = true;
@@ -173,7 +173,7 @@ public:
                     core::BaseDataListInput * link = *it;
                     if (! is_hidden(link)) continue;
 
-                    NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                    auto data_link = NodeEditor::toPinGui(link);
                     float calc = data_link->draw(fw, sz_x);
                     sz_in = std::max(sz_in, calc);
                     m_has_pin = true;
@@ -183,7 +183,7 @@ public:
                     core::BaseDataLinkIn * link = *it;
                     if (! is_hidden(link)) continue;
 
-                    NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                    auto data_link = NodeEditor::toPinGui(link);
                     float calc = data_link->draw(fw,sz_x);
                     sz_in = std::max(sz_in,calc);
                     m_has_pin = true;
@@ -210,7 +210,7 @@ public:
                     core::BaseDataOut * link = *it;
                     if (! is_hidden(link)) continue;
 
-                    NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                    auto data_link = NodeEditor::toPinGui(link);
                     float calc = data_link->draw(fw,sz_x);
                     sz_out = std::max(sz_out,calc);
                     m_has_pin = true;
@@ -220,7 +220,7 @@ public:
                     core::BaseDataLinkOut * link = *it;
                     if (! is_hidden(link)) continue;
 
-                    NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                    auto data_link = NodeEditor::toPinGui(link);
                     float calc = data_link->draw(fw,sz_x);
                     sz_out = std::max(sz_out,calc);
                     m_has_pin = true;
@@ -236,38 +236,38 @@ public:
             auto wrapper = sofaplugin::toAssist(*it);
             if( wrapper==NULL) continue;
 
-            NodePinGui::SPtr data_link = NodeEditor::toGui(wrapper);
+            auto data_link = NodeEditor::toPinGui(wrapper);
             if (data_link) data_link->get_links(links);
         }
 
         if (auto node = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(m_node)) {
             for (auto it=node->getDataOuts().cbegin();it!=node->getDataOuts().cend();it++) {
                 core::BaseDataOut * link = *it;
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 data_link->get_links(links);
             }
 
             for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
                 core::BaseDataLinkInOut * link = *it;
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 data_link->get_links(links);
             }
 
             for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
                 core::BaseDataLinkIn * link = *it;
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 data_link->get_links(links);
             }
 
             for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
                 core::BaseDataLinkOut * link = *it;
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 data_link->get_links(links);
             }
 
             for (auto it=node->getDataListInputs().cbegin();it!=node->getDataListInputs().cend();it++) {
                 core::BaseDataListInput * link = *it;
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 data_link->get_links(links);
             }
 

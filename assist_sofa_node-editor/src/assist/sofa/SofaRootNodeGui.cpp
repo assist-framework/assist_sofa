@@ -17,10 +17,16 @@ namespace assist::visual {
         return res.get();
     }
 
+    static NodePinGui * create_sofa_wrapper(sofaplugin::SofaParamsWrapper * sofa) {
+        auto res = new SofaWrapperGui(sofa);
+        res->visibility = false;
+        return res;
+    }
+
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         NodeGuiFactory::add<sofaplugin::SofaRoot>(&create_sofa_root);
-        PinFactory::add<sofaplugin::SofaParamsWrapper, SofaWrapperGui>(false);
+        PinFactory::add<sofaplugin::SofaParamsWrapper>(&create_sofa_wrapper);
     }
 
 }

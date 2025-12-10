@@ -88,31 +88,31 @@ public:
 
         for (auto it=node->getDataOuts().cbegin();it!=node->getDataOuts().cend();it++) {
             core::BaseDataOut * link = *it;
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto data_link = NodeEditor::toPinGui(link);
             data_link->get_links(links);
         }
 
         for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
             core::BaseDataLinkInOut * link = *it;
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto data_link = NodeEditor::toPinGui(link);
             data_link->get_links(links);
         }
 
         for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
             core::BaseDataLinkIn * link = *it;
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto data_link = NodeEditor::toPinGui(link);
             data_link->get_links(links);
         }
 
         for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
             core::BaseDataLinkOut * link = *it;
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto data_link = NodeEditor::toPinGui(link);
             data_link->get_links(links);
         }
 
         for (auto it=node->getDataListInputs().cbegin();it!=node->getDataListInputs().cend();it++) {
             core::BaseDataListInput * link = *it;
-            NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+            auto data_link = NodeEditor::toPinGui(link);
             data_link->get_links(links);
         }
 
@@ -408,7 +408,7 @@ public:
                 core::BaseDataLinkInOut * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 float calc = data_link->draw(fw,sz_x);
                 sz_inout = std::max(sz_inout,calc);
             }
@@ -431,7 +431,7 @@ public:
                 core::BaseDataListInput * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 float calc = data_link->draw(fw, sz_x);
                 sz_in = std::max(sz_in, calc);
             }
@@ -440,7 +440,7 @@ public:
                 core::BaseDataLinkIn * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 float calc = data_link->draw(fw,sz_x);
                 sz_in = std::max(sz_in,calc);
             }
@@ -462,7 +462,7 @@ public:
                 core::BaseDataOut * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 float calc = data_link->draw(fw,sz_x);
                 sz_out = std::max(sz_out,calc);
             }
@@ -471,7 +471,7 @@ public:
                 core::BaseDataLinkOut * link = *it;
                 if (! is_hidden(link)) continue;
 
-                NodePinGui::SPtr data_link = NodeEditor::toGui(link);
+                auto data_link = NodeEditor::toPinGui(link);
                 float calc = data_link->draw(fw,sz_x);
                 sz_out = std::max(sz_out,calc);
             }
@@ -591,25 +591,25 @@ public:
 
     void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
         for (core::BaseDataOut * link : m_node->getDataOuts()) {
-            if(DataOutPin::SPtr data_link = NodeEditor::toGui<DataOutPin>(link))
+            if(auto data_link = NodeEditor::toPinGui<DataOutPin>(link))
                 sockets.push_back(data_link->getOutSocket());
         }
         for (core::BaseDataLinkInOut * link : m_node->getInOutputLinks()) {
-            if(DataLinkInOutPin::SPtr data_link = NodeEditor::toGui<DataLinkInOutPin>(link)) {
+            if(auto data_link = NodeEditor::toPinGui<DataLinkInOutPin>(link)) {
                 sockets.push_back(data_link->getInSocket());
                 sockets.push_back(data_link->getOutSocket());
             }
         }
         for (core::BaseDataLinkIn * link : m_node->getInputLinks()) {
-            if(DataLinkInPin::SPtr data_link = NodeEditor::toGui<DataLinkInPin>(link))
+            if(auto data_link = NodeEditor::toPinGui<DataLinkInPin>(link))
                 sockets.push_back(data_link->getInSocket());
         }
         for (core::BaseDataLinkOut * link : m_node->getOutputLinks()) {
-            if(DataLinkOutPin::SPtr data_link = NodeEditor::toGui<DataLinkOutPin>(link))
+            if(auto data_link = NodeEditor::toPinGui<DataLinkOutPin>(link))
                 sockets.push_back(data_link->getOutSocket());
         }
         for (core::BaseDataListInput * link : m_node->getDataListInputs()) {
-            if(DataListInputPin::SPtr data_link = NodeEditor::toGui<DataListInputPin>(link))
+            if(auto data_link = NodeEditor::toPinGui<DataListInputPin>(link))
                 sockets.push_back(data_link->getInSocket());
         }
     }
