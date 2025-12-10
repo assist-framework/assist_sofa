@@ -9,12 +9,13 @@ namespace assist::visual {
 // ;
 
     static BaseNodeGui * create_sofa_root(sofaplugin::SofaRoot * root) {
-        BaseNodeGui::SPtr gui = root->internalData().get<BaseNodeGui>();
-        if (gui) return gui.get();
+        return new SofaRootNodeGui(root);
+//        BaseNodeGui::SPtr gui = root->internalData().get<BaseNodeGui>();
+//        if (gui) return gui.get();
 
-        BaseNodeGui::SPtr res(new SofaRootNodeGui(root));
-        root->internalData().set<BaseNodeGui>(res);
-        return res.get();
+//        BaseNodeGui::SPtr res();
+//        root->internalData().set<BaseNodeGui>(res);
+//        return res.get();
     }
 
     static NodePinGui * create_sofa_wrapper(sofaplugin::SofaParamsWrapper * sofa) {
