@@ -19,9 +19,11 @@ public:
 
         bool show_widget = false;
         ImGui::PushItemWidth(10);
+        ImGui::PushID(this);
         if (ImGui::TreeNodeEx("",0)) {
             show_widget = true;
         }
+        ImGui::PopID();
         ImGui::PopItemWidth();
         ImGui::SameLine();
 
