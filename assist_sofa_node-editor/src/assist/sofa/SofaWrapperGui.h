@@ -45,6 +45,7 @@ public:
     {}
 
     bool canConnect(BaseSocket * p) override {
+        if(dynamic_cast<SocketSofa_Out*>(p)) return false; // prevent infinite loop
         if (p->canConnect(this)) return false;
         return sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getTypeInfo(),p->getTypeInfo()); // m_sofa_owner->forward_signal_event();
     }

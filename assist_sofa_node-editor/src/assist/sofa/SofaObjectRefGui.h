@@ -284,6 +284,13 @@ public:
                 data_link->get_links(links);
             }
 
+            for(core::BaseLocalTask* task : node->getTasks()) {
+                auto task_link = NodeEditor::toPinGui(task);
+                if(!task_link) continue;
+
+                task_link->get_links(links);
+            }
+
             // for (auto it=m_node->getInputSignals().cbegin();it!=m_node->getInputSignals().cend();it++) {
             //     core::BaseSignalIn * link = *it;
             //     SignalInputPin::SPtr data_link = link->internalData().get_or_create<NodePinGui,SignalInputPin>(link);
