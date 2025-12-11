@@ -101,7 +101,7 @@ public:
     , core::SignalContainer()
     , m_initialized(false) {}
 
-    virtual const char * getName() const = 0;
+    // virtual const char * getName() const = 0; // defined in BaseAssistSofaWrapper
 
     core::BaseLocalTask * getTask() { return this; }
 
