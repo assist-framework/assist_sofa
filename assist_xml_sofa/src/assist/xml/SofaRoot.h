@@ -20,12 +20,12 @@ namespace XML_SofaRoot {
     public:
 
         LoadedSofaValue(TreeElement * p)
-        : m_saved(p) {}
+        : m_saved(p->getWptr().lock()) {}
 
-        TreeElement * getLoaded() { return m_saved; }
+        TreeElement * getLoaded() { return m_saved.get(); }
 
     private:
-        TreeElement * m_saved;
+        std::shared_ptr<TreeElement> m_saved;
     };
 
     bool can_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {

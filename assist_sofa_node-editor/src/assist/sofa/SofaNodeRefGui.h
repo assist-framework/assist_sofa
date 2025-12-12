@@ -144,9 +144,7 @@ public:
 
     void showInsight(std::chrono::system_clock::time_point &/*beginHooverTime*/, void *&/*hoover*/) override {}
 
-    const char * getName() override {
-        return m_node->getName().c_str();
-    }
+    const char * getName() override { return m_node->getName(); }
 
     void deleteNode() override {}
 
@@ -393,7 +391,7 @@ public:
     }
 
     void drawTreeMenu(NodeView * ) override {
-        if (ImGui::TreeNodeEx(m_node->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+        if (ImGui::TreeNodeEx(m_node->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
             ImGui::TreePop();
         }
     }

@@ -188,9 +188,9 @@ public:
 
     sofa::simulation::Node * getSofaObject() { return m_node.get(); }
 
-    std::string getClassName() {
-        return getSofaObject()->getClassName();
-    }
+    // std::string getClassName() const override {
+    //     return getSofaObject()->getClassName();
+    // }
 
     void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);

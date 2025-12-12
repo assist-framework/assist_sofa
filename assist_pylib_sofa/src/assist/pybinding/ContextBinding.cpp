@@ -5,7 +5,7 @@ namespace assist::pylib::binding {
 
 int bind_sofaroot = AssistPython::RegisterCommand()
 .add<sofa::simulation::Node>("getSofa", "Get Sofa pyhton object",
-[] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+[] (PyObject * self,PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
     sofaplugin::SofaRoot * root = AssistPython::reinterpret_self<sofaplugin::SofaRoot>(self);
 
     return AssistPython::makePyPtr(root->getSofaObject());

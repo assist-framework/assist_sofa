@@ -16,13 +16,55 @@ namespace XML_BaseAssistSofaWrapper {
 
     bool load(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * parent) {
         object->internalData().create<XML_SofaRoot::LoadedSofaValue>(parent);
-        for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {            
+        parent->delAttribute("template");
+
+        // auto it=parent->attributes().begin();
+        // while (it!=parent->attributes().end()) {
+        //     if (auto res = object->findData(it->first)) {
+        //         if (res->read(it->second)) {
+        //             sofaplugin::toAssist(res)->internalData().get_or_create<xml::SaveStatus>()->set_xml(it->second, SaveStatus::MODE_XML_LOADED);
+        //         }
+        //         it = parent->delAttribute(it);
+        //     } /*else if (auto res = object->findLink(it->first)) {
+        //         res->read(it->second);
+        //         it = parent->delAttribute(it);
+        //     } */else {
+        //         it++;
+        //     }
+        // }
+
+        for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
             if (parent->Attribute((*it)->getName())) {
                 std::string val = parent->Attribute((*it)->getName());
-                if ((*it)->read(val)) {
-                    sofaplugin::toAssist(*it)->internalData().create<xml::SaveStatus>(val);
-                    parent->delAttribute((*it)->getName());
+
+                if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
+                    parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,*it,val)));
+                } else {
+                    if ((*it)->read(val)) {
+                        sofaplugin::toAssist(*it)->internalData().get_or_create<xml::SaveStatus>()->set_xml(val, SaveStatus::MODE_XML_LOADED);
+                    } else {
+                        std::cerr << "[XMLLoader] " << (*it)->getName() << " cannot read value " << val << std::endl;
+                    }
                 }
+
+                parent->delAttribute((*it)->getName());
+            }
+        }
+
+        for (auto it=object->getDataAliases().cbegin();it!=object->getDataAliases().cend();it++) {
+            if (parent->Attribute(it->first)) {
+                std::string val = parent->Attribute(it->first);
+                if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
+                    parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,it->second,val)));
+                } else {
+                    if (it->second->read(val)) {
+                        sofaplugin::toAssist(it->second)->internalData().get_or_create<xml::SaveStatus>()->set_xml(val, SaveStatus::MODE_XML_LOADED);
+                    } else {
+                        std::cerr << "[XMLLoader] " << it->second->getName() << " cannot read value " << val << std::endl;
+                    }
+                }
+
+                parent->delAttribute(it->first);
             }
         }
 
@@ -54,6 +96,10 @@ namespace XML_BaseAssistSofaWrapper {
             XML_ParamsContainer::load(pc,parent);
             XML_BaseLinkContainer::load(pc,parent);
             XML_TaskContainer::load(pc,parent);
+        }
+
+        for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+            std::cerr << "[XMLLoader] " << object->getClassName() << " has no attribute " << it->first << " cannot load attribute in node " << object->getName() << std::endl;
         }
 
 //        if (auto lc = dynamic_cast<core::BaseLinkContainer*>(object)) {

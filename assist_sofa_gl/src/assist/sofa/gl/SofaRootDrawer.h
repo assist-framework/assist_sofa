@@ -91,24 +91,24 @@ public:
         }
     }
 
-    class VisualComputeBBoxVisitor : public sofa::simulation::BaseMechanicalVisitor {
-    public:
-        VisualComputeBBoxVisitor(assist::gl::BoundingBox & bbox)
-        : sofa::simulation::BaseMechanicalVisitor(sofa::core::ExecParams::defaultInstance())
-        , m_bbox(bbox)
-        {}
+    // class VisualComputeBBoxVisitor : public sofa::simulation::BaseMechanicalVisitor {
+    // public:
+    //     VisualComputeBBoxVisitor(assist::gl::BoundingBox & bbox)
+    //     : sofa::simulation::BaseMechanicalVisitor(sofa::core::ExecParams::defaultInstance())
+    //     , m_bbox(bbox)
+    //     {}
 
-        Result fwdMechanicalState(sofa::simulation::Node* /*node*/, sofa::core::behavior::BaseMechanicalState* mm) override {
-            for (unsigned i=0;i<mm->getSize();i++) {
-                Vec3d pos(mm->getPX(i),mm->getPY(i),mm->getPZ(i));
-                m_bbox.include(pos);
-            }
+    //     Result fwdMechanicalState(sofa::simulation::Node* /*node*/, sofa::core::behavior::BaseMechanicalState* mm) override {
+    //         for (unsigned i=0;i<mm->getSize();i++) {
+    //             Vec3d pos(mm->getPX(i),mm->getPY(i),mm->getPZ(i));
+    //             m_bbox.include(pos);
+    //         }
 
-            return RESULT_CONTINUE;
-        }
-    private:
-        assist::gl::BoundingBox & m_bbox;
-    };
+    //         return RESULT_CONTINUE;
+    //     }
+    // private:
+    //     assist::gl::BoundingBox & m_bbox;
+    // };
 
 //     void computeBBox(assist::gl::BoundingBox & bbox) override {
 //         VisualComputeBBoxVisitor vv(bbox);

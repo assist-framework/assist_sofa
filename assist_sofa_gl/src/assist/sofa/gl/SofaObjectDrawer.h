@@ -74,8 +74,8 @@ public:
         }
     }
 
-    std::string getFullName() const override {
-        return m_object->getSofa()->getClassName() + ":" + m_object->getSofa()->getName();
+    std::string getClassName() const override {
+        return m_object->getSofa()->getClassName();
     }
 
 //     void init() override {

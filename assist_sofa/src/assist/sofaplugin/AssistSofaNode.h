@@ -44,7 +44,7 @@ public:
 //        m_root->d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
 //    }
 
-    const std::string & getName() const { return sofa::simulation::Node::getName(); }
+    const char * getName() const { return sofa::simulation::Node::getName().c_str(); }
 
     const std::string getPath() const {
         return getContext()->getRootContext()->getName() + "." + getPathName();
