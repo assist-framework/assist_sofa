@@ -96,22 +96,25 @@ namespace XML_SofaRoot {
 //            std::vector<std::pair<std::string,std::string>> link_in_sofa;
 //            std::vector<std::pair<std::string,std::string>> link_in_assist;
 
-            for (auto it = parent->attributes().begin();it!=parent->attributes().end();) {
+            for (auto it = parent->attributes().begin();it!=parent->attributes().end();it++) {
 //                if (it->second.size() && it->second[0] == BaseConnectionLoading::linkStr()[0]) {
 //                    link_in_assist.push_back(std::pair<std::string,std::string>(it->first,it->second));
 //                } else
 
                 //if we can find the link in sofa we immediately add it there
-                if (it->second.size() && it->second[0] == '@') {
-//                    if (can_link_in_sofa(root,it->first,it->second)) {
-                        desc_create.setAttribute(it->first,it->second);
-                        it = parent->delAttribute(it);
-//                        link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
-//                    }
-    //                else if (is_link_in_sofa(root->getRootContext(),it->first,it->second)) desc_create.setAttribute(it->first,it->second);
-//                    else link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
-                } else it++;
-//                else desc_create.setAttribute(it->first,it->second);
+                if (it->second.size() && it->second[0] == BaseConnectionLoading::linkStr()[0]) continue;
+                else desc_create.setAttribute(it->first,it->second);
+
+//                 if (it->second.size() && it->second[0] == '@') {
+// //                    if (can_link_in_sofa(root,it->first,it->second)) {
+//                         desc_create.setAttribute(it->first,it->second);
+//                         it = parent->delAttribute(it);
+// //                        link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
+// //                    }
+//     //                else if (is_link_in_sofa(root->getRootContext(),it->first,it->second)) desc_create.setAttribute(it->first,it->second);
+// //                    else link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
+//                 } else it++;
+// //                else desc_create.setAttribute(it->first,it->second);
             }
 
             //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
@@ -232,7 +235,7 @@ namespace XML_SofaRoot {
 
         root->initSofa();
 
-        return false;
+        return true;
     }
 
 
