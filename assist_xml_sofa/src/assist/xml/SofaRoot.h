@@ -14,19 +14,23 @@
 
 namespace assist::xml {
 
+class LoadedSofaValue : public core::InternalData {
+public:
+
+    LoadedSofaValue(TreeElement * p) {
+        m_saved = RootTreeElement::create(p->Value());
+        for (auto it = p->attributes().cbegin();it!=p->attributes().cend();it++) {
+            m_saved->setAttribute(it->first,it->second);
+        }
+    }
+
+    TreeElement * getLoaded() { return m_saved.get(); }
+
+private:
+    RootTreeElement::SPtr m_saved;
+};
+
 namespace XML_SofaRoot {
-
-    class LoadedSofaValue : public core::InternalData {
-    public:
-
-        LoadedSofaValue(TreeElement * p)
-        : m_saved(p->getWptr().lock()) {}
-
-        TreeElement * getLoaded() { return m_saved.get(); }
-
-    private:
-        std::shared_ptr<TreeElement> m_saved;
-    };
 
     bool can_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
         if (key == "src") return true;
@@ -246,17 +250,7 @@ namespace XML_SofaRoot {
         }
 
         for (unsigned i=0;i<node->child.size();i++) {
-            TreeElement * sub_node = root->createChild("Node");
-
-            //restore xml attributes
-            if (auto assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(node->child[i])) {
-                if (auto loaded = assist->internalData().get<LoadedSofaValue>()) {
-                    for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
-                        sub_node->setAttribute(it->first,it->second);
-                    }
-                }
-                XMLSaveFactory::invoke(node->child[i].get(),sub_node);
-            } else std::cerr << "CANNOT Save not that is not assist !" << std::endl;
+            XMLSaveFactory::invoke(node->child[i].get(),root);
         }
 
         return true;
@@ -272,11 +266,11 @@ namespace XML_SofaRoot {
         }
 
         if (auto l = dynamic_cast<core::BaseLinkContainer*>(node)) {
-            for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
+            for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
+            for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
+            for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
+            for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
+            for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
         }
 
         save_node(node->getSofaObject(),sofa);

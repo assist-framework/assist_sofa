@@ -15,7 +15,7 @@ namespace assist::xml {
 namespace XML_BaseAssistSofaWrapper {
 
     bool load(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * parent) {
-        object->internalData().create<XML_SofaRoot::LoadedSofaValue>(parent);
+        object->internalData().create<LoadedSofaValue>(parent);
         parent->delAttribute("template");
         parent->delAttribute("src");
 
@@ -63,7 +63,7 @@ namespace XML_BaseAssistSofaWrapper {
     bool save(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * root) {
         if (object->getSofa()->getClassName() == "RequiredPlugin") return true;
 
-        auto loaded = object->internalData().get<XML_SofaRoot::LoadedSofaValue>();
+        auto loaded = object->internalData().get<LoadedSofaValue>();
         if (loaded == NULL) return false;
 
         TreeElement * elm = root->createChild(loaded->getLoaded()->Value());
@@ -84,7 +84,7 @@ namespace XML_BaseAssistSofaWrapper {
                     elm->setAttribute(wrapper->getName(),data->getParent()->getLinkPath());
                 } else {
                     std::string str_link = BaseConnectionLoading::getPath(wrapper->getLinked());
-                    root->setAttribute(wrapper->getName(),str_link);
+                    elm->setAttribute(wrapper->getName(),str_link);
                 }
             } else {
                 auto save = wrapper->internalData().get<xml::SaveStatus>();
@@ -101,13 +101,13 @@ namespace XML_BaseAssistSofaWrapper {
         }
 
         if (auto l = dynamic_cast<core::BaseLinkContainer*>(object)) {
-            for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            // for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
-            // for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,root);
+            for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
+            for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
+            for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
+            for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
+            for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
+            // for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
+            // for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
         }
 
         return true;
