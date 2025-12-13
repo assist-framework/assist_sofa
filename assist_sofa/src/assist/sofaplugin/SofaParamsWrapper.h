@@ -28,10 +28,10 @@ public:
         : m_owner(owner)
         , m_input(d) {
 
-            m_trampoline = core::make_trampoline<&BaseAssistSofaInput::do_update>();
+            m_trampoline = core::make_trampoline<&BaseAssistSofaInput::do_update>(this);
 
             m_input->allocator()->add_delete_callback(this,[this,d]() { m_owner->delInput(); });
-            m_input->signal_modification.add_requirement_on_event(m_trampoline,this);
+            m_input->signal_modification.add_requirement_on_event(m_trampoline);
         }
 
         virtual ~BaseAssistSofaInput() {
