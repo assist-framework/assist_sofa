@@ -160,7 +160,7 @@ public:
         return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
     }
 
-    std::string getClassName() const override { return SOFA_TYPE::getClassName(); }
+    std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(getTypeInfo()); }
 
     std::string getPathName() const override { return SOFA_TYPE::getPathName(); }
 

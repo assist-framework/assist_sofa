@@ -11,6 +11,7 @@
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/helper/system/Locale.h>
 #include <assist/sofaplugin/SofaRoot.h>
+#include <assist/xml/core/Container.h>
 
 namespace assist::xml {
 
@@ -243,39 +244,30 @@ namespace XML_SofaRoot {
     }
 
 
-    bool save_node(sofa::simulation::Node * node,TreeElement * root) {
+    void save_child_nodes(sofa::simulation::Node * node,TreeElement * root) {
         for (unsigned i=0;i<node->object.size();i++) {
             sofaplugin::BaseAssistSofaWrapper * assist = sofaplugin::toAssist(node->object[i]);
-            XMLSaveFactory::invoke(assist,root);
+            if (assist->getClassName() == "RequiredPlugin") continue;
+
+            auto sofa = root->createChild(assist->getClassName());
+            XMLSaveFactory::invoke(assist,sofa);
         }
 
         for (unsigned i=0;i<node->child.size();i++) {
-            XMLSaveFactory::invoke(node->child[i].get(),root);
+            auto n = root->createChild("Node");
+            XMLSaveFactory::invoke(node->child[i].get(),n);
         }
-
-        return true;
     }
 
 
     bool save(sofaplugin::SofaRoot * node,TreeElement * root) {
-        root->addNewline();
-        TreeElement * sofa = root->createChild("SofaRoot");
+        root->getParent()->addNewline();
 
-        for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-            xml::XMLSaveFactory::invoke(*it,sofa);
-        }
+        XML_ParamsContainer::save(node,root);
+        XML_BaseLinkContainer::save(node,root);
+        save_child_nodes(node->getSofaObject(),root);
 
-        if (auto l = dynamic_cast<core::BaseLinkContainer*>(node)) {
-            for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
-            for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
-            for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
-            for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
-            for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,sofa);
-        }
-
-        save_node(node->getSofaObject(),sofa);
-
-        root->addNewline();
+        root->getParent()->addNewline();
 
         return true;
     }

@@ -18,26 +18,22 @@ namespace XML_AssistNode {
     }
 
     bool save(sofaplugin::AssistNode * node,TreeElement * root) {
-
-        TreeElement * sub_node = root->createChild("Node");
-
         //restore xml attributes
         if (auto loaded = node->internalData().get<LoadedSofaValue>()) {
             for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
-                sub_node->setAttribute(it->first,it->second);
+                root->setAttribute(it->first,it->second);
             }
         }
-        // XMLSaveFactory::invoke(node,sub_node);
-
-        // return XML_SofaRoot::save_node(node,root);
 
         for (unsigned i=0;i<node->getSofaObject()->object.size();i++) {
             sofaplugin::BaseAssistSofaWrapper * assist = sofaplugin::toAssist(node->getSofaObject()->object[i]);
-            XMLSaveFactory::invoke(assist,sub_node);
+            auto sofa = root->createChild(assist->getClassName());
+            XMLSaveFactory::invoke(assist,sofa);
         }
 
         for (unsigned i=0;i<node->getSofaObject()->child.size();i++) {
-            XMLSaveFactory::invoke(node->getSofaObject()->child[i].get(),sub_node);
+            auto n = root->createChild("Node");
+            XMLSaveFactory::invoke(node->getSofaObject()->child[i].get(),n);
         }
 
         return true;

@@ -60,15 +60,12 @@ namespace XML_BaseAssistSofaWrapper {
         return true;
     }
 
-    bool save(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * root) {
-        if (object->getSofa()->getClassName() == "RequiredPlugin") return true;
-
+    bool save(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * elm) {
         auto loaded = object->internalData().get<LoadedSofaValue>();
-        if (loaded == NULL) return false;
-
-        TreeElement * elm = root->createChild(loaded->getLoaded()->Value());
-        for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
-            elm->setAttribute(it->first,it->second);
+        if (loaded != NULL) {
+            for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
+                elm->setAttribute(it->first,it->second);
+            }
         }
 
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
@@ -80,7 +77,6 @@ namespace XML_BaseAssistSofaWrapper {
             if (wrapper->getLinked()) {
                 if (data->getParent()) {
                     if (elm->Attribute("src")) continue;
-
                     elm->setAttribute(wrapper->getName(),data->getParent()->getLinkPath());
                 } else {
                     std::string str_link = BaseConnectionLoading::getPath(wrapper->getLinked());
@@ -96,18 +92,16 @@ namespace XML_BaseAssistSofaWrapper {
             }
         }
 
-        for (auto it=object->getParams().cbegin();it!=object->getParams().cend();it++) {
-            xml::XMLSaveFactory::invoke(*it,elm);
+        if (auto pc = dynamic_cast<core::ParamsContainer*>(object)) {
+            XML_ParamsContainer::save(pc,elm);
         }
 
-        if (auto l = dynamic_cast<core::BaseLinkContainer*>(object)) {
-            for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
-            for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
-            for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
-            for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
-            for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
-            // for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
-            // for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLSaveFactory::invoke(*it,elm);
+        if (auto lc = dynamic_cast<core::BaseLinkContainer*>(object)) {
+            XML_BaseLinkContainer::save(lc,elm);
+        }
+
+        if (auto tc = dynamic_cast<core::TaskContainer*>(object)) {
+            XML_TaskContainer::save(tc,elm);
         }
 
         return true;
