@@ -33,29 +33,34 @@ macro(sofa_framework_callback TARGET_NAME)
     
     assist_target_link_library(${TARGET_NAME})    
 
-    assist_find_global_property(ASSIST_PLUGINS "${TARGET_NAME}" IDX_PLUGIN)
-    if (NOT IDX_PLUGIN EQUAL -1)
-        set(TARGET_FILE "$<TARGET_FILE:${TARGET_NAME}>")
-        set(SYMLINK_FILE "${ASSIST_INSTALL_PLUGINS}/${TARGET_NAME}")
+    # assist_find_global_property(ASSIST_PLUGINS "${TARGET_NAME}" IDX_PLUGIN)
+    # if (NOT IDX_PLUGIN EQUAL -1)
+    #     set(TARGET_FILE "$<TARGET_FILE:${TARGET_NAME}>")
+    #     set(SYMLINK_FILE "${ASSIST_INSTALL_PLUGINS}/${TARGET_NAME}")
 
-        # Définir la custom target
-        add_custom_target(${TARGET_NAME}_LINK_PLUGIN ALL
-            COMMAND ${CMAKE_COMMAND} -E create_symlink "${TARGET_FILE}" "${SYMLINK_FILE}"
-            COMMENT "Creating symbolic link ${SYMLINK_FILE} -> ${TARGET_FILE}"
-        )
-        add_dependencies(${TARGET_NAME}_LINK_PLUGIN ${TARGET_NAME})
-    endif()
+    #     # Définir la custom target
+    #     add_custom_target(${TARGET_NAME}_LINK_PLUGIN ALL
+    #         COMMAND ${CMAKE_COMMAND} -E create_symlink "${TARGET_FILE}" "${SYMLINK_FILE}"
+    #         COMMENT "Creating symbolic link ${SYMLINK_FILE} -> ${TARGET_FILE}"
+    #     )
+    #     add_dependencies(${TARGET_NAME}_LINK_PLUGIN ${TARGET_NAME})
+    # endif()
 
-    assist_find_global_property(ASSIST_AUTOLOAD "${TARGET_NAME}" IDX_AUTOLOAD)
-    if (NOT IDX_AUTOLOAD EQUAL -1)
-        assist_get_target_property(${TARGET_NAME} INTERNAL_LINK)
-        file(APPEND "${ASSIST_INSTALL_LIBS}/_autoload" "${TARGET_NAME}:${INTERNAL_LINK}\n")
-    endif()
+    # assist_find_global_property(ASSIST_AUTOLOAD "${TARGET_NAME}" IDX_AUTOLOAD)
+    # if (NOT IDX_AUTOLOAD EQUAL -1)
+    #     assist_get_target_property(${TARGET_NAME} INTERNAL_LINK)
+    #     file(APPEND "${ASSIST_INSTALL_LIBS}/_autoload" "${TARGET_NAME}:${INTERNAL_LINK}\n")
+    # endif()
      
     if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
         file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
     endif()
+
+    if (EXISTS "${CMAKE_BINARY_DIR}/external_directories/fetched/${TARGET_NAME}-build/${TARGET_NAME}Config.cmake")
+        file(RENAME "${CMAKE_BINARY_DIR}/external_directories/fetched/${TARGET_NAME}-build/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
+    endif()
     
+    message("EXPORT ${TARGET_NAME}")
     _export(TARGETS ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Targets.cmake")
 
     # _export(EXPORT ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Targets.cmake")

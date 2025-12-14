@@ -74,9 +74,13 @@ static void draw_sofa_as_tab(BaseAssistSofaWrapper * assist_obj) {
         }
 
         if (ImGui::BeginTabItem("Links")) {
-            for (auto it=assist_obj->getLinks().cbegin();it!=assist_obj->getLinks().cend();it++) {
+            for (auto it=assist_obj->getSofa()->getLinks().cbegin();it!=assist_obj->getSofa()->getLinks().cend();it++) {
                 ImGui::Text("%s: %s",(*it)->getName().c_str(),(*it)->getValueString().c_str());
             }
+
+            // for (auto it=assist_obj->getSofa()->getLinkAliases().cbegin();it!=assist_obj->getSofa()->getLinkAliases().cend();it++) {
+            //     ImGui::Text("%s: %s",it->first.c_str(),it->second->getValueString().c_str());
+            // }
 
             ImGui::EndTabItem();
         }

@@ -203,7 +203,9 @@ public:
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void initSofa() {
+        std::cout << ">INIT ROOT" << std::endl;
         sofa::simulation::node::initRoot(getSofaObject());
+        std::cout << "<INIT ROOT" << std::endl;
 //        getSofaObject()->init(sofa::core::execparams::defaultInstance());
 //        getSofaObject()->initialize();
 //        sofa::simulation::node::initRoot(getSofaObject());
