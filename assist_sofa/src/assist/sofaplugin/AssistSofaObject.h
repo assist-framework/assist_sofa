@@ -7,7 +7,7 @@
 
 namespace assist::sofaplugin {
 
-class BaseAssistSofaWrapper : public virtual core::BaseNode, public virtual sofa::core::objectmodel::Base {
+class BaseAssistSofaWrapper : public virtual core::InternalDataOwner, public virtual sofa::core::objectmodel::Base {
 protected:
     core::InternalDataContainer m_internalData;
 
@@ -23,11 +23,11 @@ public:
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
 
-    virtual const char * getName() const override = 0;
-
     virtual std::string getClassName() const override = 0;
 
     virtual std::string getPathName() const override = 0;
+
+    virtual const char * getName() const = 0;
 
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
 
@@ -56,6 +56,10 @@ public:
         }
         return NULL;
     }
+
+    virtual void object_added_in_sofa() = 0;
+
+    virtual core::BaseConnectable * getConnectable(const std::string & name) = 0;
 };
 
 class SofaObject : public virtual BaseAssistSofaWrapper, public virtual sofa::core::objectmodel::BaseObject {
@@ -82,12 +86,16 @@ public:
         return NULL;
     }
 
+    void object_added_in_sofa() override {
+        getSofa()->setName(assist::core::Context::generateUniqueName(getClassName()));
+    }
+
 private:
     sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
 };
 
 class BaseAssistInSofaObject : public virtual BaseAssistSofaWrapper,
-                               public virtual core::BaseLocalTask,
+                               public virtual core::ParamsContainer,
                                public virtual core::BaseLinkContainer,
                                public virtual core::TaskContainer,
                                public virtual core::SignalContainer {
@@ -95,27 +103,12 @@ public:
 
     BaseAssistInSofaObject()
     : BaseAssistSofaWrapper()
-    , core::BaseLocalTask()
     , core::BaseLinkContainer()
     , core::TaskContainer()
     , core::SignalContainer()
-    , m_initialized(false) {}
+    {}
 
-    // virtual const char * getName() const = 0; // defined in BaseAssistSofaWrapper
-
-    core::BaseLocalTask * getTask() { return this; }
-
-    unsigned execID() override { return 0; }
-
-    const char * getHelp() const override { return BaseNode::getDescription(); }
-
-    void validate_node() override {
-        m_initialized = true;
-        getPolicy()->finalize(this);
-        getPolicy()->updateValidity();
-    }
-
-    core::BaseConnectable * getConnectable(const std::string & name) override {
+    core::BaseConnectable * getConnectable(const std::string & name) {
         auto data = findSofaData(name);
         if (data) return toAssist(data);
 
@@ -133,14 +126,11 @@ public:
 
         return NULL;
     }
-
-private:
-    bool m_initialized;
 };
 
 
 template<class SOFA_TYPE>
-class AssistSofaObject : public virtual BaseAssistInSofaObject, public virtual SOFA_TYPE {
+class AssistSofaObject : public virtual BaseAssistInSofaObject, public virtual core::BaseLocalTask, public virtual SOFA_TYPE {
 public:
 
     typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;
@@ -148,11 +138,14 @@ public:
     SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistSofaObject,SOFA_TYPE),SOFA_TYPE);
 
     AssistSofaObject()
-    {
+    : BaseAssistInSofaObject()
+    , SOFA_TYPE() {
         register_task(this);
     }
 
     sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
+
+    const char * getHelp() const override { return core::ObjectFactory::getObjectDescription(this); }
 
     const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
@@ -166,6 +159,13 @@ public:
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
+
+    void object_added_in_sofa() override {
+        getSofa()->setName(assist::core::Context::generateUniqueName(getClassName()));
+        for(BaseLocalTask * task : getTasks()) {
+            task->getPolicy()->finalize(task);
+        }
+    }
 };
 
 
@@ -174,10 +174,7 @@ static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObje
     if (obj == NULL) return NULL;
 
     auto res = dynamic_cast<BaseAssistInSofaObject *>(obj);
-    if (res) {
-        res->validate_node();
-        return res;
-    }
+    if (res) return res;
 
     auto & slaves = obj->getSlaves();
     for (auto it=slaves.cbegin();it!=slaves.cend();it++) {
@@ -187,7 +184,6 @@ static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObje
     }
 
     SofaObject * new_obj = new SofaObject(obj);
-    new_obj->validate_node();
     obj->addSlave(new_obj);
     return new_obj;
 }

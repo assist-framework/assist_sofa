@@ -24,9 +24,9 @@ static void draw_sofa_as_tree(BaseAssistSofaWrapper * obj) {
         }
         ImGui::PopID();
 
-        if (obj->getParams().size()) {
-            ImGui::Separator();
-        }
+        // if (obj->getParams().size()) {
+        //     ImGui::Separator();
+        // }
 
         ImGui::TreePop();
     }

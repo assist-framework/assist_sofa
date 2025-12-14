@@ -81,7 +81,7 @@ private:
     bool m_init;
 };
 
-class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::SignalContainer  {
+class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::SignalContainer, public sofa::simulation::MutationListener {
 private:
     sofaplugin::AssistNode::SPtr m_node;
 
@@ -161,7 +161,7 @@ public:
 
         // sofa::helper::system::TemporaryLocale locale(LC_NUMERIC, "C");
 //        sofa::helper::system::SetDirectory set("/home/hadrien/travail/forge.icube.unistra.fr/sofa/sperry/scenes/Demos/Full-Simu/Shared-Control_FIX_IIWA/Flow");
-
+        m_node->addListener(this);
     }
 
     virtual ~SofaRoot() {
@@ -198,14 +198,14 @@ public:
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
     }
 
-
+    void onBeginAddObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
+        toAssist(object)->object_added_in_sofa();
+    }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void initSofa() {
-        std::cout << ">INIT ROOT" << std::endl;
         sofa::simulation::node::initRoot(getSofaObject());
-        std::cout << "<INIT ROOT" << std::endl;
 //        getSofaObject()->init(sofa::core::execparams::defaultInstance());
 //        getSofaObject()->initialize();
 //        sofa::simulation::node::initRoot(getSofaObject());
