@@ -7,7 +7,7 @@
 
 namespace assist::sofaplugin {
 
-class BaseAssistSofaWrapper : public virtual core::InternalDataOwner, public virtual sofa::core::objectmodel::Base {
+class BaseAssistSofaWrapper : public virtual core::InternalDataOwner {
 protected:
     core::InternalDataContainer m_internalData;
 
@@ -23,13 +23,19 @@ public:
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
 
-    virtual std::string getClassName() const override = 0;
+    virtual std::string getClassName() const = 0;
 
-    virtual std::string getPathName() const override = 0;
+    virtual std::string getPathName() const = 0;
 
     virtual const char * getName() const = 0;
 
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
+
+    const std::multimap<std::string, sofa::core::objectmodel::BaseData*>& getDataAliases() { return getSofa()->getDataAliases(); }
+
+    const sofa::type::vector<sofa::core::objectmodel::BaseLink*> & getLinks() { return getSofa()->getLinks(); }
+
+    const std::multimap<std::string, sofa::core::objectmodel::BaseLink*>& getLinkAliases() { return getSofa()->getLinkAliases(); }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -130,7 +136,7 @@ public:
 
 
 template<class SOFA_TYPE>
-class AssistSofaObject : public virtual BaseAssistInSofaObject, public virtual core::BaseLocalTask, public virtual SOFA_TYPE {
+class AssistSofaObject : public virtual BaseAssistInSofaObject, public virtual core::BaseLocalTask, public SOFA_TYPE {
 public:
 
     typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;
@@ -178,8 +184,8 @@ static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObje
 
     auto & slaves = obj->getSlaves();
     for (auto it=slaves.cbegin();it!=slaves.cend();it++) {
-        if (auto res = sofa::core::objectmodel::SPtr_dynamic_cast<BaseAssistSofaWrapper>(*it)) {
-            return res.get();
+        if (auto res = dynamic_cast<BaseAssistSofaWrapper*>((*it).get())) {
+            return res;
         }
     }
 

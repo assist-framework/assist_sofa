@@ -24,6 +24,9 @@ namespace assist::visual {
         return res;
     }
 
+
+
+
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         NodeGuiFactory::add<sofaplugin::SofaRoot>(&create_sofa_root);
