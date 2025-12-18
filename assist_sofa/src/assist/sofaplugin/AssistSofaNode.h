@@ -10,8 +10,7 @@ namespace assist::sofaplugin {
 
 class SofaRoot;
 
-
-class SofaVisitorEvent : public core::TaskEvent {
+class SofaVisitorEvent {
 public:
     typedef enum {
         EVENT_START,

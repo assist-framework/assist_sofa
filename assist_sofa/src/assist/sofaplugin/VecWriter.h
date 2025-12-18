@@ -27,7 +27,7 @@ public:
     // Constructor
     // -----------------------------------------------
     VecWriter()
-        : core::TaskInput_OnAnySignal("signal")
+        : core::TaskInput_OnAnySignal("signal","Signal running the task")
         , d_input_positions(initLink(&d_input_positions, "positions", "Link to positions (vector<T>)"))
         , d_file_path(initParams(&d_file_path, "filePath", "Output file path"))
         , d_flush(initParams(&d_flush, true, "flush", "Flush after each write"))

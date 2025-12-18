@@ -14,9 +14,7 @@
 
 namespace assist::core {
 
-template <
-    typename T,
-    template <typename, typename...> class VecType = sofa::type::vector>
+template <typename T,template <typename, typename...> class VecType = sofa::type::vector>
 class VecReader : public SimpleTaskNode
                 , public core::TaskPolicy<core::TaskInput_OnModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
 public:
@@ -31,7 +29,7 @@ public:
     // Constructor
     // -----------------------------------------------
     VecReader()
-        : core::TaskInput_OnAnySignal("signal")
+        : core::TaskInput_OnAnySignal("signal","Signal running the task")
         , d_output_positions(initDataOut(&d_output_positions, "positions", "Output positions read from file"))
         , d_file_path(initParams(&d_file_path, "filePath", "Input file path"))
         , d_loop(initParams(&d_loop, true, "loop", "Loop back to start when EOF"))

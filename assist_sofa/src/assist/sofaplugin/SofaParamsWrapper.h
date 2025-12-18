@@ -219,7 +219,7 @@ public:
     //     return AssistSofaConvFactory::canCast(info,getTypeInfo());
     // }
 
-    void update_from_assist(core::TaskEvent*) {
+    void update_from_assist() {
         if (m_link_in_assist)
             m_link_in_assist->update();
     }
