@@ -6,10 +6,10 @@
 #include <assist/core/Context.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/gl/camera/BaseCamera.h>
-#include <sofa/core/visual/VisualParams.h>
+
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/simulation/RequiredPlugin.h>
-#include <sofa/gl/DrawToolGL.h>
+
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/simulation/VisualVisitor.h>
 #include <sofa/simulation/UpdateContextVisitor.h>
@@ -18,6 +18,7 @@
 #include <sofa/simulation/VectorOperations.h>
 #include <sofa/core/behavior/MultiVec.h>
 #include <assist/gl/visual/VisualFactory.h>
+#include <assist/sofa/gl/SofaDisplayFlag.h>
 
 namespace assist::sofaplugin {
 
@@ -26,38 +27,12 @@ public:
 
     typedef std::shared_ptr<SofaRootDrawer> SPtr;
 
-//    core::Params<SofaDisplayFlag> d_visualParams;
+    // core::Params<SofaDisplayFlag> d_visualParams;
 
     SofaRootDrawer(SofaRoot * p,BaseVisualModel * parent)
     : gl::VisualModel<SofaRoot>(p,parent)
-//    , d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params"))
-    {
-//        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
-
-//        flags["showAll"] = true;
-//        flags["showVisual"] = true;
-//        flags["showVisualModels"] = true;
-
-//        flags["showBehavior"] = false;
-//        flags["showBehaviorModels"] = false;
-//        flags["showForceFields"] = false;
-//        flags["showInteractionForceFields"] = false;
-
-//        flags["showCollision"] = false;
-//        flags["showCollisionModels"] = false;
-//        flags["showBoundingCollisionModels"] = false;
-//        flags["showDetectionOutputs"] = false;
-
-//        flags["showMapping"]   = false;
-//        flags["showMappings"]   = false;
-//        flags["showMechanicalMappings"] = false;
-//        flags["showOptions"]   = false;
-//        flags["showAdvancedRendering"] = false;
-//        flags["showWireFrame"] = false;
-//        flags["showNormals"]   = false;
-
-//        d_visualParams.endEdit();
-    }
+   // , d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params"))
+    {}
 
 //     inline bool getFlag(SofaDisplayFlag::SPtr sofa, const std::string & str) {
 // //        const SofaDisplayFlag & flags = d_visualParams.getValue();
@@ -128,13 +103,15 @@ public:
 //     }
 
     void init() override {
+        // auto * f = flag->create<SofaDisplayFlag>();
+        // f->update_sofa_params();
 
         sofa::simulation::VisualInitVisitor vv(sofa::core::visual::VisualParams::defaultInstance());
         auto * sofa = getThis()->getSofaObject();
         vv.execute ( sofa );
 
-        sofa::simulation::VisualUpdateVisitor vup2( &m_vparams);
-        vup2.execute ( sofa );
+        // sofa::simulation::VisualUpdateVisitor vup2( f->getVParams());
+        // vup2.execute ( sofa );
 
 //        sofa::simulation::getSimulation()->initTextures(sofa);
 
@@ -150,72 +127,13 @@ public:
 //        }
     }
 
-    void preDraw(const gl::DisplayFlag * flag) override {
-//        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
+    void preDraw(gl::VisualFlags * flag) override {
+        auto * f = flag->create<SofaDisplayFlag>();
+        f->update_sofa_params();
 
-        // SofaDisplayFlag::SPtr sofa_flag = flag->get_or_create<SofaDisplayFlag>();
-
-        m_vparams.drawTool() = getDrawTools();
-        m_vparams.setSupported(sofa::core::visual::API_OpenGL);
-
-//        glClearDepth(1.0);
-//        if(!glIsEnabled(GL_LIGHTING))
-//            glEnable(GL_LIGHTING);
-//        if(!glIsEnabled(GL_DEPTH_TEST))
-//            glEnable(GL_DEPTH_TEST) ;
-
-
-//        glShadeModel(GL_SMOOTH);
-//        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-//        glColor4f(1, 1, 1, 1);
-//        glDisable(GL_COLOR_MATERIAL);
-
-//                sofa::simulation::getSimulation()->updateVisual(root.get());
-
-
-        m_vparams.displayFlags().setShowAll(flag->getFlag("showAll"));
-        m_vparams.displayFlags().setShowVisual(flag->getFlag("showVisual"));
-        m_vparams.displayFlags().setShowVisualModels(flag->getFlag("showVisualModels"));
-
-        m_vparams.displayFlags().setShowBehavior(flag->getFlag("showBehavior"));
-        m_vparams.displayFlags().setShowBehaviorModels(flag->getFlag("showBehaviorModels"));
-        m_vparams.displayFlags().setShowForceFields(flag->getFlag("showForceFields"));
-        m_vparams.displayFlags().setShowInteractionForceFields(flag->getFlag("showInteractionForceFields"));
-
-        m_vparams.displayFlags().setShowCollision(flag->getFlag("showCollision"));
-        m_vparams.displayFlags().setShowCollisionModels(flag->getFlag("showCollisionModels"));
-        m_vparams.displayFlags().setShowBoundingCollisionModels(flag->getFlag("showBoundingCollisionModels"));
-        m_vparams.displayFlags().setShowDetectionOutputs(flag->getFlag("showDetectionOutputs"));
-
-        m_vparams.displayFlags().setShowMapping(flag->getFlag("showMapping"));
-        m_vparams.displayFlags().setShowMappings(flag->getFlag("showMappings"));
-        m_vparams.displayFlags().setShowMechanicalMappings(flag->getFlag("showMechanicalMappings"));
-        m_vparams.displayFlags().setShowOptions(flag->getFlag("showOptions"));
-
-        m_vparams.displayFlags().setShowAdvancedRendering(flag->getFlag("showAdvancedRendering"));
-        m_vparams.displayFlags().setShowWireFrame(flag->getFlag("showWireFrame"));
-        m_vparams.displayFlags().setShowNormals(flag->getFlag("showNormals"));
-
-        m_vparams.update();
-
-//        gl::VisualModel<SofaObject >::preDraw(flag);
-
-//        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofaObject();
-//        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
-//            v->updateVisual(sofa::core::visual::VisualParams::defaultInstance());
-
-//            v->fwdDraw(&m_vparams);
-//        }
-
-//        {
-
-//		}
-        //        sofa::simulation::getSimulation()->updateVisual(sofa);
         auto * sofa = getThis()->getSofaObject();
-        sofa::simulation::UpdateVisualContextVisitor vup( &m_vparams);
+        sofa::simulation::UpdateVisualContextVisitor vup( f->getVParams());
         vup.execute ( sofa );
-
-        flag->set<sofa::core::visual::VisualParams>(&m_vparams);
     }
 
 //     void draw(const gl::DisplayFlag * /*cam*/) override {
@@ -250,14 +168,10 @@ public:
 //         vup2.execute ( sofa );
 //     }
 
-    static sofa::gl::DrawToolGL * getDrawTools() {
-        static sofa::gl::DrawToolGL s_drawTools;
-        return &s_drawTools;
-    }
+
 
 private:
 
-    sofa::core::visual::VisualParams m_vparams;
 };
 
 }
