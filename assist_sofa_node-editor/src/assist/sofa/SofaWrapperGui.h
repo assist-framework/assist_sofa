@@ -111,6 +111,11 @@ public:
         m_pin_out.get_links(links);
     }
 
+    void gather_sockets(std::vector<BaseSocket*> & sockets) {
+        sockets.push_back(&m_pin_in);
+        sockets.push_back(&m_pin_out);
+    }
+
 private:
     sofaplugin::SofaParamsWrapper * m_owner;
     SocketData_In m_pin_in;

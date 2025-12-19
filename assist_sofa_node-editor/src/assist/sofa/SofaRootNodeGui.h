@@ -297,9 +297,10 @@ public:
         m_header_size[0] = drawHeader(node_param.size[0]);
         drawRootPins(fw,node,node_param.size[0]-size_padding_x());
 
-        // if (! isExpanded()) {
-        //     drawChildGroupedPins(fw,node_param.size[0]);
-        // }
+        if (! isExpanded()) {
+            float sz = draw_connected_external_pins(fw,node_param.size[0]);
+            m_header_size[0] = std::max((float) m_header_size[0],sz-16);
+        }
 
         m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
 
@@ -317,6 +318,8 @@ public:
             node_param.size[0] = std::max(m_header_size[0],(double) child_sz) + size_padding_x();
             node_param.size[1] = ImGui::GetCursorPosY() - posc.y + size_padding_y();
         } else {
+            // float sz = draw_connected_external_pins(fw,m_header_size[0]);
+
             node_param.size[0] = m_header_size[0] + size_padding_x();
             node_param.size[1] = m_header_size[1] + size_padding_y();
         }
@@ -590,28 +593,80 @@ public:
     }
 
     void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
-        for (core::BaseDataOut * link : m_node->getDataOuts()) {
-            if(auto data_link = NodeEditor::toPinGui<DataOutPin>(link))
-                sockets.push_back(data_link->getOutSocket());
+        sofa::simulation::Node * sofa_root = m_node->getSofaObject();
+        auto &obj = sofa_root->object;
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            auto object = getGuiObject(obj[i].get());
+            object->gather_sockets(sockets);
         }
-        for (core::BaseDataLinkInOut * link : m_node->getInOutputLinks()) {
-            if(auto data_link = NodeEditor::toPinGui<DataLinkInOutPin>(link)) {
-                sockets.push_back(data_link->getInSocket());
-                sockets.push_back(data_link->getOutSocket());
+
+        auto &child = sofa_root->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+            auto node = getGuiNode(child[i].get());
+            node->gather_sockets(sockets);
+        }
+    }
+
+    bool is_internal_socket(BaseSocket* s, const std::vector<BaseSocket*> & sockets) {
+        for (unsigned i=0;i<sockets.size();i++) {
+            if (sockets[i] == s) return true;
+        }
+        return false;
+    }
+
+    float draw_connected_external_pins(NodeView * fw, double sz) {
+        std::vector<BaseSocket*> sockets;
+        gather_sockets(sockets);
+
+        std::set<BaseSocket*> external_sockets;
+        for (unsigned i=0;i<fw->getLinks().size();i++) {
+            auto * link = fw->getLinks()[i];
+
+            if (  is_internal_socket(link->getInputSocket(),sockets) &&
+                ! is_internal_socket(link->getOutputSocket(),sockets)) {
+                external_sockets.insert(link->getInputSocket());
             }
+
+            if (! is_internal_socket(link->getInputSocket(),sockets) &&
+                  is_internal_socket(link->getOutputSocket(),sockets)) {
+                external_sockets.insert(link->getOutputSocket());
+            }
+
         }
-        for (core::BaseDataLinkIn * link : m_node->getInputLinks()) {
-            if(auto data_link = NodeEditor::toPinGui<DataLinkInPin>(link))
-                sockets.push_back(data_link->getInSocket());
+
+        float sz_in = 0;
+        float sz_out = 0;
+
+        float px = ImGui::GetCursorPosX();
+        float py = ImGui::GetCursorPosY();
+
+        for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
+            if ((*it)->type()) continue;
+
+            float name_size = ImGui::CalcTextSize((*it)->getName()).x;
+            (*it)->draw(fw);
+            ImGui::SameLine();
+            ImGui::Text("%s",(*it)->getName());
+            sz_in = std::max(sz_in,name_size+40);
         }
-        for (core::BaseDataLinkOut * link : m_node->getOutputLinks()) {
-            if(auto data_link = NodeEditor::toPinGui<DataLinkOutPin>(link))
-                sockets.push_back(data_link->getOutSocket());
+
+        ImGui::SetCursorPosY(py);
+        for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
+            if (! (*it)->type()) continue;
+
+            float name_size = ImGui::CalcTextSize((*it)->getName()).x;
+            ImGui::SetCursorPosX(px + sz - name_size - 40);
+
+            ImGui::Text("%s",(*it)->getName());
+            ImGui::SameLine();
+            (*it)->draw(fw);
+
+            sz_out = std::max(sz_out,name_size+40);
         }
-        for (core::BaseDataListInput * link : m_node->getDataListInputs()) {
-            if(auto data_link = NodeEditor::toPinGui<DataListInputPin>(link))
-                sockets.push_back(data_link->getInSocket());
-        }
+
+        return sz_in + sz_out;
     }
 
 private:

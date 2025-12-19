@@ -321,6 +321,18 @@ public:
         return std::max(std::max(sz_task, sz_inout),sz_in + sz_out + 10);
     }
 
+    void gather_sockets(std::vector<BaseSocket*> & sockets) const {
+        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+            if ((*it) == NULL) continue;
+            auto wrapper = sofaplugin::toAssist(*it);
+            if( wrapper==NULL) continue;
+
+            auto data_link = NodeEditor::toPinGui(wrapper);
+            data_link->gather_sockets(sockets);
+        }
+
+    }
+
     void get_links(std::vector<LinkGui*> & links) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::toAssist(*it);

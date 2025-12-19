@@ -212,8 +212,8 @@ public:
             double h_sz = drawHeader(sz_x);
 
             if (!isExpanded()) {
-                // double p_sz = drawGroupedPins(fw,sz_x);
-                // h_sz = std::max(h_sz,p_sz);
+                double p_sz = draw_connected_external_pins(fw,sz_x);
+                h_sz = std::max(h_sz,p_sz);
             }
 
             ImGui::Dummy(ImVec2(sz_x-10,0));
@@ -283,6 +283,74 @@ public:
         }
     }
 
+    bool is_internal_socket(BaseSocket* s, const std::vector<BaseSocket*> & sockets) {
+        for (unsigned i=0;i<sockets.size();i++) {
+            if (sockets[i] == s) return true;
+        }
+        return false;
+    }
+
+    float draw_connected_external_pins(NodeView * fw, double sz) {
+        std::vector<BaseSocket*> sockets;
+        gather_sockets(sockets);
+
+        std::set<BaseSocket*> external_sockets;
+        for (unsigned i=0;i<fw->getLinks().size();i++) {
+            auto * link = fw->getLinks()[i];
+
+            if (  is_internal_socket(link->getInputSocket(),sockets) &&
+                ! is_internal_socket(link->getOutputSocket(),sockets)) {
+                // if (dynamic_cast<SofaWrapperGui*>(link->getInputSocket()->get_pin())) {
+                //     continue;
+                // }
+
+                external_sockets.insert(link->getInputSocket());
+            }
+
+            if (! is_internal_socket(link->getInputSocket(),sockets) &&
+                  is_internal_socket(link->getOutputSocket(),sockets)) {
+                // if (dynamic_cast<SofaWrapperGui*>(link->getOutputSocket()->get_pin())) {
+                //     continue;
+                // }
+
+                external_sockets.insert(link->getOutputSocket());
+            }
+
+        }
+
+        float sz_in = 0;
+        float sz_out = 0;
+
+        float px = ImGui::GetCursorPosX();
+        float py = ImGui::GetCursorPosY();
+
+        for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
+            if ((*it)->type()) continue;
+
+            float name_size = ImGui::CalcTextSize((*it)->getName()).x;
+            (*it)->draw(fw);
+            ImGui::SameLine();
+            ImGui::Text("%s",(*it)->getName());
+            sz_in = std::max(sz_in,name_size+40);
+        }
+
+        ImGui::SetCursorPosY(py);
+        for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
+            if (! (*it)->type()) continue;
+
+            float name_size = ImGui::CalcTextSize((*it)->getName()).x;
+            ImGui::SetCursorPosX(px + sz - name_size - 40);
+
+            ImGui::Text("%s",(*it)->getName());
+            ImGui::SameLine();
+            (*it)->draw(fw);
+
+            sz_out = std::max(sz_out,name_size+40);
+        }
+
+        return sz_in + sz_out;
+    }
+
     Vec2d draw_in_sofa(NodeView * fw, double x,double y,double sz_x) {
         if (p_detached.getValue()) {
             SofaNodeRefGuiInTree::SPtr sofa_intree = m_node->internalData().get_or_create<SofaNodeRefGuiInTree>(this);
@@ -299,10 +367,10 @@ public:
 
             double h_sz = drawHeader(sz_x);
 
-            // if (!isExpanded()) {
-            //     double p_sz = drawGroupedPins(fw,sz_x);
-            //     h_sz = std::max(h_sz,p_sz);
-            // }
+            if (!isExpanded()) {
+                double p_sz = draw_connected_external_pins(fw,sz_x);
+                h_sz = std::max(h_sz,p_sz);
+            }
 
             ImGui::Dummy(ImVec2(sz_x-10,0));
             ed::EndNode();
@@ -434,7 +502,20 @@ public:
     }
 
     void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
+        sofa::simulation::Node * sofa_root = m_node->getSofaObject();
+        auto &obj = sofa_root->object;
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            auto object = getGuiObject(obj[i].get());
+            object->gather_sockets(sockets);
+        }
 
+        auto &child = sofa_root->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+            auto node = getGuiNode(child[i].get());
+            node->gather_sockets(sockets);
+        }
     }
 
 private:
