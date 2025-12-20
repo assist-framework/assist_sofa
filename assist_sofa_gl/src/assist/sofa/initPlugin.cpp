@@ -15,6 +15,7 @@
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/GLContext.h>
 #include <sofa/simulation/RequiredPlugin.h>
+#include <assist/sofa/gl/SofaDisplayFlag.h>
 
 namespace assist::sofaplugin {
 
@@ -33,8 +34,6 @@ static void initPlugin(void) {
     vec.push_back(std::string("Sofa.GL.Component.Rendering3D"));
     p->d_pluginName.setValue(vec);
     p->loadPlugin();
-
-
 }
 
 }

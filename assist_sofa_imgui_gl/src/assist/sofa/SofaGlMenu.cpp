@@ -3,35 +3,43 @@
 
 namespace assist::sofaplugin {
 
-inline void updateFlags(SofaDisplayFlag * flag, const char * str) {
-    ImGui::PushID(&flag);
+inline void updateParamCheckbox(Params<bool>& param) {
+    ImGui::PushID(&param);
 
-    bool f = flag->getFlag(str);
-    if (ImGui::Checkbox(str,&f)) {
-        flag->setFlag(str,f);
+    bool value = param.getValue();
+    if (ImGui::Checkbox(param.getName(), &value))
+    {
+        param.setValue(value);
     }
+
     ImGui::PopID();
 }
 
-void sofaMenuFlags(SofaDisplayFlag * flags) {
-    updateFlags(flags,"showAll");
-    updateFlags(flags,"showVisual");
-    updateFlags(flags,"showVisualModels");
-    updateFlags(flags,"showBehavior");
-    updateFlags(flags,"showBehaviorModels");
-    updateFlags(flags,"showForceFields");
-    updateFlags(flags,"showInteractionForceFields");
-    updateFlags(flags,"showCollision");
-    updateFlags(flags,"showCollisionModels");
-    updateFlags(flags,"showBoundingCollisionModels");
-    updateFlags(flags,"showDetectionOutputs");
-    updateFlags(flags,"showMapping");
-    updateFlags(flags,"showMappings");
-    updateFlags(flags,"showMechanicalMappings");
-    updateFlags(flags,"showOptions");
-    updateFlags(flags,"showAdvancedRendering");
-    updateFlags(flags,"showWireFrame");
-    updateFlags(flags,"showNormals");
+void sofaMenuFlags(SofaDisplayFlag* flags)
+{
+    updateParamCheckbox(flags->d_showAll);
+
+    updateParamCheckbox(flags->d_showVisual);
+    updateParamCheckbox(flags->d_showVisualModels);
+
+    updateParamCheckbox(flags->d_showBehavior);
+    updateParamCheckbox(flags->d_showBehaviorModels);
+    updateParamCheckbox(flags->d_showForceFields);
+    updateParamCheckbox(flags->d_showInteractionForceFields);
+
+    updateParamCheckbox(flags->d_showCollision);
+    updateParamCheckbox(flags->d_showCollisionModels);
+    updateParamCheckbox(flags->d_showBoundingCollisionModels);
+    updateParamCheckbox(flags->d_showDetectionOutputs);
+
+    updateParamCheckbox(flags->d_showMapping);
+    updateParamCheckbox(flags->d_showMappings);
+    updateParamCheckbox(flags->d_showMechanicalMappings);
+    updateParamCheckbox(flags->d_showOptions);
+
+    updateParamCheckbox(flags->d_showAdvancedRendering);
+    updateParamCheckbox(flags->d_showWireFrame);
+    updateParamCheckbox(flags->d_showNormals);
 }
 
 static void initPlugin(void) __attribute__((constructor));

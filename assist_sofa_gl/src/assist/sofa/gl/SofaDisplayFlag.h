@@ -9,29 +9,54 @@ namespace assist::sofaplugin {
 class SofaDisplayFlag : public gl::DisplayFlag {
 public:
 
-    SofaDisplayFlag() {
-       flags["showAll"] = true;
-       flags["showVisual"] = true;
-       flags["showVisualModels"] = true;
+    Params<bool> d_showAll;
+    Params<bool> d_showVisual;
+    Params<bool> d_showVisualModels;
 
-       flags["showBehavior"] = false;
-       flags["showBehaviorModels"] = false;
-       flags["showForceFields"] = false;
-       flags["showInteractionForceFields"] = false;
+    Params<bool> d_showBehavior;
+    Params<bool> d_showBehaviorModels;
+    Params<bool> d_showForceFields;
+    Params<bool> d_showInteractionForceFields;
 
-       flags["showCollision"] = false;
-       flags["showCollisionModels"] = false;
-       flags["showBoundingCollisionModels"] = false;
-       flags["showDetectionOutputs"] = false;
+    Params<bool> d_showCollision;
+    Params<bool> d_showCollisionModels;
+    Params<bool> d_showBoundingCollisionModels;
+    Params<bool> d_showDetectionOutputs;
 
-       flags["showMapping"]   = false;
-       flags["showMappings"]   = false;
-       flags["showMechanicalMappings"] = false;
-       flags["showOptions"]   = false;
-       flags["showAdvancedRendering"] = false;
-       flags["showWireFrame"] = false;
-       flags["showNormals"]   = false;
+    Params<bool> d_showMapping;
+    Params<bool> d_showMappings;
+    Params<bool> d_showMechanicalMappings;
+    Params<bool> d_showOptions;
+    Params<bool> d_showAdvancedRendering;
+    Params<bool> d_showWireFrame;
+    Params<bool> d_showNormals;
+
+    SofaDisplayFlag()
+        : d_showAll(_init(true,  "showAll", "show all models"))
+
+        , d_showVisual(_init(true,  "showVisual", "show visual components"))
+        , d_showVisualModels(_init(true,  "showVisualModels", "show visual models"))
+
+        , d_showBehavior(_init(false, "showBehavior", "show behavior components"))
+        , d_showBehaviorModels(_init(false, "showBehaviorModels", "show behavior models"))
+        , d_showForceFields(_init(false, "showForceFields", "show force fields"))
+        , d_showInteractionForceFields(_init(false, "showInteractionForceFields", "show interaction force fields"))
+
+        , d_showCollision(_init(false, "showCollision", "show collision components"))
+        , d_showCollisionModels(_init(false, "showCollisionModels", "show collision models"))
+        , d_showBoundingCollisionModels(_init(false, "showBoundingCollisionModels", "show bounding collision models"))
+        , d_showDetectionOutputs(_init(false, "showDetectionOutputs", "show collision detection outputs"))
+
+        , d_showMapping(_init(false, "showMapping", "show mapping components"))
+        , d_showMappings(_init(false, "showMappings", "show mappings"))
+        , d_showMechanicalMappings(_init(false, "showMechanicalMappings", "show mechanical mappings"))
+        , d_showOptions(_init(false, "showOptions", "show display options"))
+        , d_showAdvancedRendering(_init(false, "showAdvancedRendering", "show advanced rendering options"))
+        , d_showWireFrame(_init(false, "showWireFrame", "show wireframe"))
+        , d_showNormals(_init(false, "showNormals", "show normals"))
+    {
     }
+
 
     const char * getName() override {
         return "Sofa";
@@ -45,45 +70,37 @@ public:
         m_vparams.drawTool() = getDrawTools();
         m_vparams.setSupported(sofa::core::visual::API_OpenGL);
 
-        m_vparams.displayFlags().setShowAll(getFlag("showAll"));
-        m_vparams.displayFlags().setShowVisual(getFlag("showVisual"));
-        m_vparams.displayFlags().setShowVisualModels(getFlag("showVisualModels"));
+        auto& df = m_vparams.displayFlags();
 
-        m_vparams.displayFlags().setShowBehavior(getFlag("showBehavior"));
-        m_vparams.displayFlags().setShowBehaviorModels(getFlag("showBehaviorModels"));
-        m_vparams.displayFlags().setShowForceFields(getFlag("showForceFields"));
-        m_vparams.displayFlags().setShowInteractionForceFields(getFlag("showInteractionForceFields"));
+        df.setShowAll(d_showAll.getValue());
 
-        m_vparams.displayFlags().setShowCollision(getFlag("showCollision"));
-        m_vparams.displayFlags().setShowCollisionModels(getFlag("showCollisionModels"));
-        m_vparams.displayFlags().setShowBoundingCollisionModels(getFlag("showBoundingCollisionModels"));
-        m_vparams.displayFlags().setShowDetectionOutputs(getFlag("showDetectionOutputs"));
+        df.setShowVisual(d_showVisual.getValue());
+        df.setShowVisualModels(d_showVisualModels.getValue());
 
-        m_vparams.displayFlags().setShowMapping(getFlag("showMapping"));
-        m_vparams.displayFlags().setShowMappings(getFlag("showMappings"));
-        m_vparams.displayFlags().setShowMechanicalMappings(getFlag("showMechanicalMappings"));
-        m_vparams.displayFlags().setShowOptions(getFlag("showOptions"));
+        df.setShowBehavior(d_showBehavior.getValue());
+        df.setShowBehaviorModels(d_showBehaviorModels.getValue());
+        df.setShowForceFields(d_showForceFields.getValue());
+        df.setShowInteractionForceFields(d_showInteractionForceFields.getValue());
 
-        m_vparams.displayFlags().setShowAdvancedRendering(getFlag("showAdvancedRendering"));
-        m_vparams.displayFlags().setShowWireFrame(getFlag("showWireFrame"));
-        m_vparams.displayFlags().setShowNormals(getFlag("showNormals"));
+        df.setShowCollision(d_showCollision.getValue());
+        df.setShowCollisionModels(d_showCollisionModels.getValue());
+        df.setShowBoundingCollisionModels(d_showBoundingCollisionModels.getValue());
+        df.setShowDetectionOutputs(d_showDetectionOutputs.getValue());
+
+        df.setShowMapping(d_showMapping.getValue());
+        df.setShowMappings(d_showMappings.getValue());
+        df.setShowMechanicalMappings(d_showMechanicalMappings.getValue());
+        df.setShowOptions(d_showOptions.getValue());
+
+        df.setShowAdvancedRendering(d_showAdvancedRendering.getValue());
+        df.setShowWireFrame(d_showWireFrame.getValue());
+        df.setShowNormals(d_showNormals.getValue());
 
         m_vparams.update();
-
     }
-
-    bool getFlag(const char * flag) {
-        return flags[flag];
-    }
-
-    void setFlag(const char * str,bool b) {
-        flags[str] = b;
-    }
-
 
 private:
     sofa::core::visual::VisualParams m_vparams;
-    std::map<std::string,bool> flags;
 
     static sofa::gl::DrawToolGL * getDrawTools() {
         static sofa::gl::DrawToolGL s_drawTools;
