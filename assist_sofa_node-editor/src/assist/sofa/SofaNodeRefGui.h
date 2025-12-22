@@ -327,10 +327,10 @@ public:
         for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
             if ((*it)->type()) continue;
 
-            float name_size = ImGui::CalcTextSize((*it)->getName()).x;
+            float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
             (*it)->draw(fw);
             ImGui::SameLine();
-            ImGui::Text("%s",(*it)->getName());
+            ImGui::Text("%s",(*it)->getPinName());
             sz_in = std::max(sz_in,name_size+40);
         }
 
@@ -338,10 +338,10 @@ public:
         for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
             if (! (*it)->type()) continue;
 
-            float name_size = ImGui::CalcTextSize((*it)->getName()).x;
+            float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
             ImGui::SetCursorPosX(px + sz - name_size - 40);
 
-            ImGui::Text("%s",(*it)->getName());
+            ImGui::Text("%s",(*it)->getPinName());
             ImGui::SameLine();
             (*it)->draw(fw);
 
