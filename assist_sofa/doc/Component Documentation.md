@@ -2,13 +2,13 @@
 
  + \ref ComponentassistsofapluginSofaRoot
 
- + \ref ComponentassistsofapluginSofaAnimate
-
  + \ref ComponentassistsofapluginSofaStep
 
  + \ref ComponentassistcoreVecReaderassistcoreVec3doublestdvector
 
  + \ref ComponentassistcoreVecWritersofatypeVec3udoublesofatypevector
+
+ + \ref ComponentassistsofapluginSofaAnimate
 
 
 \defgroup Component Component
