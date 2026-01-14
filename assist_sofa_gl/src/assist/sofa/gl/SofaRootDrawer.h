@@ -128,7 +128,7 @@ public:
     }
 
     void preDraw(gl::VisualFlags * flag) override {
-        auto * f = flag->create<SofaDisplayFlag>();
+        auto f = flag->create<SofaDisplayFlag>();
         f->update_sofa_params();
 
         auto * sofa = getThis()->getSofaObject();
