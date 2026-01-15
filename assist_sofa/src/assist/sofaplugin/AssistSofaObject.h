@@ -165,6 +165,7 @@ public:
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
+    unsigned execID() override { return 0; }
 
     void object_added_in_sofa() override {
         getSofa()->setName(assist::core::Context::generateUniqueName(getClassName()));
