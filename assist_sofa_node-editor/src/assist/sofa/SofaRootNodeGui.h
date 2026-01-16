@@ -607,6 +607,31 @@ public:
             auto node = getGuiNode(child[i].get());
             node->gather_sockets(sockets);
         }
+
+
+        if (auto node = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
+            for(auto* o : node->getDataListInputs()) {
+                if(auto pin = NodeEditor::toPinGui<DataListInputPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+            for(auto* o : node->getDataOuts()) {
+                if(auto pin = NodeEditor::toPinGui<DataOutPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+            for(auto* o : node->getInOutputLinks()) {
+                if(auto pin = NodeEditor::toPinGui<DataLinkInOutPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+            for(auto* o : node->getInputLinks()) {
+                if(auto pin = NodeEditor::toPinGui<DataLinkInPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+
+            for(auto* o : node->getOutputLinks()) {
+                if(auto pin = NodeEditor::toPinGui<DataLinkOutPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+        }
     }
 
     bool is_internal_socket(BaseSocket* s, const std::vector<BaseSocket*> & sockets) {

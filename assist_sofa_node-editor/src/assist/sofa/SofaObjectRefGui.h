@@ -331,6 +331,41 @@ public:
             data_link->gather_sockets(sockets);
         }
 
+        if (auto node = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(m_node)) {
+            // if(auto pin = NodeEditor::toPinGui<core::DataTaskPinGui>(node))
+            //     pin->gather_sockets(sockets);
+
+            for(auto* o : node->getDataListInputs()) {
+                if(auto pin = NodeEditor::toPinGui<DataListInputPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+            for(auto* o : node->getDataOuts()) {
+                if(auto pin = NodeEditor::toPinGui<DataOutPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+            for(auto* o : node->getInOutputLinks()) {
+                if(auto pin = NodeEditor::toPinGui<DataLinkInOutPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+            for(auto* o : node->getInputLinks()) {
+                if(auto pin = NodeEditor::toPinGui<DataLinkInPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+
+            for(auto* o : node->getOutputLinks()) {
+                if(auto pin = NodeEditor::toPinGui<DataLinkOutPin>(o))
+                    pin->gather_sockets(sockets);
+            }
+            for(auto* tasks : node->getTasks()) {
+                if(auto pin = NodeEditor::toPinGui(tasks))
+                    pin->gather_sockets(sockets);
+
+                for(auto* o :tasks->getOutputSignals()) {
+                    if(auto pin = NodeEditor::toPinGui<SignalOutPin>(o))
+                        pin->gather_sockets(sockets);
+                }
+            }
+        }
     }
 
     void get_links(std::vector<LinkGui*> & links) {
