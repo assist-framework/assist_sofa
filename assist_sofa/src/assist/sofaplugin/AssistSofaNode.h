@@ -5,6 +5,7 @@
 #include <assist/core/Context.h>
 #include <sofa/simulation/Node.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::sofaplugin {
 
@@ -82,6 +83,43 @@ public:
         } else {
             sofa::simulation::Node::addChild(node);
         }
+    }
+
+    core::BaseConnectable * getConnectable(const std::string & path) {
+        size_t pos = std::min(
+            path.find('.') == std::string::npos ? path.size() : path.find('.'),
+            path.find('/') == std::string::npos ? path.size() : path.find('/')
+        );
+
+        std::string token = (pos == path.size()) ? path : path.substr(0, pos);
+        std::string rest  = (pos == path.size()) ? ""   : path.substr(pos + 1);
+
+        if (rest.empty()) {
+            for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) if ((*it)->getName() == token) return toAssist(*it);
+        } else {
+            auto& obj = getSofaObject()->object;
+            for (unsigned i = 0; i < obj.size(); i++) {
+                if (!obj[i]) continue;
+                if (obj[i]->getClassName() == "RequiredPlugin") continue;
+
+                if (obj[i]->getName() == token) {
+                    auto object = toAssist(obj[i].get());
+                    return object->getConnectable(rest);
+                }
+            }
+
+            auto& child = getSofaObject()->child;
+            for (unsigned i = 0; i < child.size(); i++) {
+                auto childNode = dynamic_cast<AssistNode*>(child[i].get());
+                if (!childNode) continue;
+
+                if (childNode->getName() == token) {
+                    return childNode->getConnectable(rest);
+                }
+            }
+        }
+
+        return NULL;
     }
 
 private:

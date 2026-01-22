@@ -108,7 +108,6 @@ public:
     SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
         : m_sofa_data(d)
         , m_internalData(this)
-        , m_nmodifs(0)
         , m_link_in_assist(NULL)
         , m_force_cast(NULL)
     {
@@ -258,7 +257,6 @@ public:
     /// Notify links that the DGNode has been modified
     void notifyEndEdit() override {
         //        m_sofa_data->updateIfDirty();//setDirtyValue();
-        m_nmodifs++;
         signal_modification.notify_event(this);
     }
 
@@ -291,7 +289,7 @@ public:
     }
 
     long getNbModification() const override {
-        return m_nmodifs;
+        return m_sofa_data->getCounter();
     }
 
     void copyVoidValueFromData(BaseData * data) override {
@@ -350,7 +348,6 @@ public:
 private:
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
-    unsigned m_nmodifs;
     BaseAssistSofaInput::SPtr m_link_in_assist;
     const std::type_info * m_force_cast;
 
