@@ -24,11 +24,11 @@ public:
 
     typedef std::shared_ptr<SofaObjectDrawer> SPtr;
 
-    core::Params<SofaDisplayFlag> d_visualParams;
+//    core::Params<SofaDisplayFlag> d_visualParams;
 
     SofaObjectDrawer(sofaplugin::BaseAssistSofaWrapper * o, gl::BaseVisualModel * parent)
     : gl::VisualModel<sofaplugin::BaseAssistSofaWrapper>(o,parent)
-    , d_visualParams(_init("VisualFlags",  "Visual Params"))
+//    , d_visualParams(_init("VisualFlags",  "Visual Params"))
     {
 //        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
 
@@ -58,18 +58,18 @@ public:
         return m_object->getSofa()->getClassName();
     }
 
-//     void init() override {
-//         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
-//         if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
-//             v->initVisual();
-//             v->updateBuffers();
-//         }
-//         else if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
-//             //Needed for SurfaceXRayRenderer because it's a VisualModel and not a VisualModelImpl.
-//             //Should it be a VisualModelImpl instead?
-//             v->initVisual();
-//         }
-//     }
+     void init() override {
+         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
+         if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
+             v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
+             v->updateBuffers();
+         }
+         else if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+             //Needed for SurfaceXRayRenderer because it's a VisualModel and not a VisualModelImpl.
+             //Should it be a VisualModelImpl instead?
+             v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
+         }
+     }
 
     void preDraw(gl::VisualFlags * flag) override {
 //        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
@@ -135,7 +135,9 @@ public:
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
             v->drawVisual(flag->get<SofaDisplayFlag>()->getVParams());
 //            v->drawShadow(&m_vparams);
-        } else sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
+        } else {
+            sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
+        }
     }
 
     void drawTransparent(gl::VisualFlags * flag) override {

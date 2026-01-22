@@ -168,10 +168,6 @@ public:
 //         vup2.execute ( sofa );
 //     }
 
-
-
-private:
-
 };
 
 }
