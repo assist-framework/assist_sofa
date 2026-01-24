@@ -16,7 +16,9 @@ template <
     typename T,
     template <typename, typename...> class VecType = sofa::type::vector>
 class VecWriter : public SimpleTaskNode
-                , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnModification,core::TaskInput_OnAnySignal> {
+                , public core::TaskRequirement_Connected
+                , public core::TaskInput_OnModification
+                , public core::TaskInput_OnAnySignal {
 public:
     core::DataLinkIn<VecType<T>> d_input_positions;
     core::Params<std::string> d_file_path;

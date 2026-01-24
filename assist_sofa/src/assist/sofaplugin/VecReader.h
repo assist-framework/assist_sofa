@@ -16,7 +16,9 @@ namespace assist::core {
 
 template <typename T,template <typename, typename...> class VecType = sofa::type::vector>
 class VecReader : public SimpleTaskNode
-                , public core::TaskPolicy<core::TaskInput_OnModification,TaskInput_OnAnySignal,TaskInput_OnTaskValidation> {
+                , public core::TaskInput_OnModification
+                , public TaskInput_OnAnySignal
+                , public TaskInput_OnTaskValidation {
 public:
     core::DataOut<VecType<T>> d_output_positions;
     core::Params<core::Filename> d_file_path;

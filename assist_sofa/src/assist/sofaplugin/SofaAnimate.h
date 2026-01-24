@@ -11,7 +11,8 @@
 namespace assist::sofaplugin {
 
 class SofaAnimate : public core::SimpleTaskNode
-                  , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnTaskValidation> {
+                  , public core::TaskRequirement_Connected
+                  , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkOut<SofaRootAccessor> d_simulation;
     core::Params<double> d_freq;
@@ -42,7 +43,8 @@ public:
 
 
 class SofaStep : public core::SimpleTaskNode
-        , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnAnySignal> {
+               , public core::TaskRequirement_Connected
+               , public core::TaskInput_OnAnySignal {
 public:
     core::DataLinkOut<SofaRootAccessor> d_simulation;
     core::Params<unsigned int> d_nbSteps;

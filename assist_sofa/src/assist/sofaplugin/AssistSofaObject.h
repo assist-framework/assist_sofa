@@ -170,7 +170,7 @@ public:
     void object_added_in_sofa() override {
         getSofa()->setName(assist::core::Context::generateUniqueName(getClassName()));
         for(BaseLocalTask * task : getTasks()) {
-            task->getPolicy()->finalize(task);
+            task->finalize_policy(task);
         }
     }
 };

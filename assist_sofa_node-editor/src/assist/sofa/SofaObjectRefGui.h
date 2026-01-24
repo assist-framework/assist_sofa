@@ -55,13 +55,13 @@ public:
         }
 
         msg << "Requirements:" << std::endl;
-        const auto & req = task->getPolicy()->get_requirements();
+        const auto & req = task->get_requirements();
         for (unsigned i=0;i<req.size();i++) {
             msg << " -" << core::helper::NameDecoder::decodeFullClassName(req[i]->typeInfo()) << ": " << req[i]->toString() << std::endl;
         }
 
         msg << "Inputs:" << std::endl;
-        const auto & inputs = task->getPolicy()->get_inputs();
+        const auto & inputs = task->get_inputs();
         for (unsigned i=0;i<inputs.size();i++) {
             msg << " -" << core::helper::NameDecoder::decodeFullClassName(inputs[i]->typeInfo()) << ": " <<inputs[i]->toString() << std::endl;
         }
