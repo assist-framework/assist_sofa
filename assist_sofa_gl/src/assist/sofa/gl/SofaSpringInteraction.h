@@ -183,7 +183,7 @@ public:
     Params<double> d_stiffness;
 
     SofaSpringInteraction()
-    : d_stiffness(initParams(&d_stiffness,1.0,"stiffness","Striffness of the strping"))
+    : d_stiffness(_init(1.0,"stiffness","Striffness of the strping"))
     , m_mouse_forcefield(NULL) {}
 
     std::string getClassName() const { return "SofaSpring"; }

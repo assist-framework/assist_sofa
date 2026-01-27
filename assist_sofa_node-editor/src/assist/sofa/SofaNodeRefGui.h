@@ -111,8 +111,8 @@ public:
     };
 
     SofaNodeRefGui(sofaplugin::AssistNode::SPtr node)
-    : p_expanded(initParams(&p_expanded,false, "expand","Expand node gui"))
-    , p_detached(initParams(&p_detached,false,"detached","attache or detach to sofa root"))
+    : p_expanded(_init(false, "expand","Expand node gui"))
+    , p_detached(_init(false,"detached","attache or detach to sofa root"))
     , m_ID(this)
     , m_node(node)
     {}

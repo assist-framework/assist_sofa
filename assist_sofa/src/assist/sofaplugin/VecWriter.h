@@ -30,10 +30,10 @@ public:
     // -----------------------------------------------
     VecWriter()
         : core::TaskInput_OnAnySignal("signal","Signal running the task")
-        , d_input_positions(initLink(&d_input_positions, "positions", "Link to positions (vector<T>)"))
-        , d_file_path(initParams(&d_file_path, "filePath", "Output file path"))
-        , d_flush(initParams(&d_flush, true, "flush", "Flush after each write"))
-        , d_signalOnly(initParams(&d_signalOnly, false, "signalOnly", "Write only when triggered by signal"))
+        , d_input_positions(_init("positions", "Link to positions (vector<T>)"))
+        , d_file_path(_init("filePath", "Output file path"))
+        , d_flush(_init(true, "flush", "Flush after each write"))
+        , d_signalOnly(_init(false, "signalOnly", "Write only when triggered by signal"))
     {
         addRequirementsConnected({&d_input_positions});
 

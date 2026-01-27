@@ -21,7 +21,7 @@ public:
     Params<bool> p_expanded;
 
     SofaRootNodeGui(sofaplugin::SofaRoot * node)
-    : p_expanded(initParams(&p_expanded,false,"expanded",""))
+    : p_expanded(_init(false,"expanded",""))
     , m_node(node)
     , m_ID(this)
     {}

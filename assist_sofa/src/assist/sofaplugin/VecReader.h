@@ -33,10 +33,10 @@ public:
     VecReader()
         : core::TaskInput_OnAnySignal("signal","Signal running the task")
         , d_output_positions(initDataOut(&d_output_positions, "positions", "Output positions read from file"))
-        , d_file_path(initParams(&d_file_path, "filePath", "Input file path"))
-        , d_loop(initParams(&d_loop, true, "loop", "Loop back to start when EOF"))
-        , d_start_line(initParams(&d_start_line, 1, "startLine", "First line (1-based) in playback window"))
-        , d_end_line(initParams(&d_end_line, -1, "endLine", "Last line (1-based, -1 = auto last)"))
+        , d_file_path(_init("filePath", "Input file path"))
+        , d_loop(_init(true, "loop", "Loop back to start when EOF"))
+        , d_start_line(_init(1, "startLine", "First line (1-based) in playback window"))
+        , d_end_line(_init(-1, "endLine", "Last line (1-based, -1 = auto last)"))
     {
 //         addRequirementsConnected({&d_file_path});
         // m_taskRead.addRequirementsConnected({&d_output_positions});

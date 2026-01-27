@@ -31,7 +31,7 @@ public:
 
     SofaRootDrawer(SofaRoot * p,BaseVisualModel * parent)
     : gl::VisualModel<SofaRoot>(p,parent)
-   // , d_visualParams(initParams(&d_visualParams , "VisualFlags",  "Visual Params"))
+   // , d_visualParams(_init("VisualFlags",  "Visual Params"))
     {}
 
 //     inline bool getFlag(SofaDisplayFlag::SPtr sofa, const std::string & str) {
