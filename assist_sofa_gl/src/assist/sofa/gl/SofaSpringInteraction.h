@@ -177,7 +177,7 @@ private :
 };
 
 
-class SofaSpringInteraction : public gl::BaseInteraction, core::ParamsContainer {
+class SofaSpringInteraction : public gl::BaseInteraction, public core::ParamsContainer {
 public:
 
     Params<double> d_stiffness;
