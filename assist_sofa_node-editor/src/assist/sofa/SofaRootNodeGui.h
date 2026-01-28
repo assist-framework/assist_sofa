@@ -92,26 +92,8 @@ public:
             data_link->get_links(links);
         }
 
-        for (auto it=node->getInOutputLinks().cbegin();it!=node->getInOutputLinks().cend();it++) {
-            core::BaseDataLinkInOut * link = *it;
-            auto data_link = NodeEditor::toPinGui(link);
-            data_link->get_links(links);
-        }
-
-        for (auto it=node->getInputLinks().cbegin();it!=node->getInputLinks().cend();it++) {
-            core::BaseDataLinkIn * link = *it;
-            auto data_link = NodeEditor::toPinGui(link);
-            data_link->get_links(links);
-        }
-
-        for (auto it=node->getOutputLinks().cbegin();it!=node->getOutputLinks().cend();it++) {
-            core::BaseDataLinkOut * link = *it;
-            auto data_link = NodeEditor::toPinGui(link);
-            data_link->get_links(links);
-        }
-
-        for (auto it=node->getDataListInputs().cbegin();it!=node->getDataListInputs().cend();it++) {
-            core::BaseDataListInput * link = *it;
+        for (auto it=node->getLinks().cbegin();it!=node->getLinks().cend();it++) {
+            core::BaseLink * link = *it;
             auto data_link = NodeEditor::toPinGui(link);
             data_link->get_links(links);
         }
@@ -407,8 +389,9 @@ public:
 
         ///INOUT
         if (fw->show_data_links()) {
-            for (auto it=sofa_root->getInOutputLinks().cbegin();it!=sofa_root->getInOutputLinks().cend();it++) {
-                core::BaseDataLinkInOut * link = *it;
+            for (auto it=sofa_root->getLinks().cbegin();it!=sofa_root->getLinks().cend();it++) {
+                core::BaseLink * link = *it;
+                if(!dynamic_cast<core::BaseDataLinkInOut*>(link)) continue;
                 if (! is_hidden(link)) continue;
 
                 auto data_link = NodeEditor::toPinGui(link);
@@ -430,22 +413,14 @@ public:
         //     }
         // }
         if (fw->show_data_links()) {
-            for (auto it = sofa_root->getDataListInputs().cbegin(); it != sofa_root->getDataListInputs().cend(); it++) {
-                core::BaseDataListInput * link = *it;
+            for (auto it = sofa_root->getLinks().cbegin(); it != sofa_root->getLinks().cend(); it++) {
+                core::BaseLink * link = *it;
+                if(!dynamic_cast<core::BaseDataListInput*>(link) && !dynamic_cast<core::BaseDataLinkIn*>(link)) continue;
                 if (! is_hidden(link)) continue;
 
-                auto data_link = NodeEditor::toPinGui(link);
+                auto * data_link = NodeEditor::toPinGui(link);
                 float calc = data_link->draw(fw, sz_x);
                 sz_in = std::max(sz_in, calc);
-            }
-
-            for (auto it=sofa_root->getInputLinks().cbegin();it!=sofa_root->getInputLinks().cend();it++) {
-                core::BaseDataLinkIn * link = *it;
-                if (! is_hidden(link)) continue;
-
-                auto data_link = NodeEditor::toPinGui(link);
-                float calc = data_link->draw(fw,sz_x);
-                sz_in = std::max(sz_in,calc);
             }
         }
 
@@ -470,8 +445,9 @@ public:
                 sz_out = std::max(sz_out,calc);
             }
 
-            for (auto it=sofa_root->getOutputLinks().cbegin();it!=sofa_root->getOutputLinks().cend();it++) {
-                core::BaseDataLinkOut * link = *it;
+            for (auto it=sofa_root->getLinks().cbegin();it!=sofa_root->getLinks().cend();it++) {
+                core::BaseLink * link = *it;
+                if(!dynamic_cast<core::BaseDataLinkOut*>(link)) continue;
                 if (! is_hidden(link)) continue;
 
                 auto data_link = NodeEditor::toPinGui(link);
@@ -610,25 +586,12 @@ public:
 
 
         if (auto node = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
-            for(auto* o : node->getDataListInputs()) {
-                if(auto pin = NodeEditor::toPinGui<DataListInputPin>(o))
-                    pin->gather_sockets(sockets);
-            }
             for(auto* o : node->getDataOuts()) {
-                if(auto pin = NodeEditor::toPinGui<DataOutPin>(o))
+                if(auto * pin = NodeEditor::toPinGui<DataOutPin>(o))
                     pin->gather_sockets(sockets);
             }
-            for(auto* o : node->getInOutputLinks()) {
-                if(auto pin = NodeEditor::toPinGui<DataLinkInOutPin>(o))
-                    pin->gather_sockets(sockets);
-            }
-            for(auto* o : node->getInputLinks()) {
-                if(auto pin = NodeEditor::toPinGui<DataLinkInPin>(o))
-                    pin->gather_sockets(sockets);
-            }
-
-            for(auto* o : node->getOutputLinks()) {
-                if(auto pin = NodeEditor::toPinGui<DataLinkOutPin>(o))
+            for(auto* o : node->getLinks()) {
+                if(auto * pin = NodeEditor::toPinGui(o))
                     pin->gather_sockets(sockets);
             }
         }

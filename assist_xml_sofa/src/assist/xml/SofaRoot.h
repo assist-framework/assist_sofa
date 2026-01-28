@@ -172,10 +172,7 @@ namespace XML_SofaRoot {
     }
 
     core::BaseConnectable * getAssistConnectable(sofaplugin::SofaRoot * root,const std::string & path) {
-        if (auto res = root->getInputLink(path)) return res;
-        if (auto res = root->getOutputLink(path)) return res;
-        if (auto res = root->getInOutputLink(path)) return res;
-        if (auto res = root->getDataListInput(path)) return res;
+        if(auto res = root->getLink(path)) return res;
         if (auto res = root->getDataOut(path)) return res;
         return NULL;
     }

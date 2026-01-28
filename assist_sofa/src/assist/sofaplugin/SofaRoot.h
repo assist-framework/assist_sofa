@@ -236,11 +236,8 @@ public:
         if (rest.empty()) {
             for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) if ((*it)->getName() == token) return toAssist(*it);
             for (auto it=getParams().cbegin();it!=getParams().cend();it++) if ((*it)->getName() == token) return *it;
-            for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) if ((*it)->getName() == token) return *it;
-            for (auto it=getOutputLinks().cbegin();it!=getOutputLinks().cend();it++) if ((*it)->getName() == token) return *it;
-            for (auto it=getInOutputLinks().cbegin();it!=getInOutputLinks().cend();it++) if ((*it)->getName() == token) return *it;
+            for (auto it=getLinks().cbegin();it!=getLinks().cend();it++) if ((*it)->getName() == token) return *it;
             for (auto it=getDataOuts().cbegin();it!=getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
-            for (auto it=getDataListInputs().cbegin();it!=getDataListInputs().cend();it++) if ((*it)->getName() == token) return *it;
         }
         else {
             // --- recherche objet ---
