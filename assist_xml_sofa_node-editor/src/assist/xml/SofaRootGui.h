@@ -73,7 +73,7 @@ namespace XML_SofaRootNodeGui {
                     continue;
                 }
 
-                auto assist_sofa= sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(node);
+                auto assist_sofa= sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistSofaNode>(node);
                 if (! assist_sofa) {
                     std::cerr << "Cannot get assist_sofa for node " << name << std::endl;
                     continue;

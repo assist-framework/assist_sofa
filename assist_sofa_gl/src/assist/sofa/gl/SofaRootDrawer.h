@@ -43,7 +43,7 @@ public:
 
     void update_child_models() override {
         for(auto it = m_object->getSofaObject()->child.begin(); it!=m_object->getSofaObject()->child.end(); ++it) {
-            auto assist = dynamic_cast<AssistNode*>((*it).get());
+            auto assist = dynamic_cast<AssistSofaNode*>((*it).get());
             if (! assist) continue;
             auto w = assist->internalData().get<BaseVisualModel>();
             if (w==NULL) {

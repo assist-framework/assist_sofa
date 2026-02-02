@@ -22,22 +22,22 @@
 
 namespace assist::sofaplugin {
 
-class SofaNodeDrawer : public gl::VisualModel<AssistNode> {
+class SofaNodeDrawer : public gl::VisualModel<AssistSofaNode> {
 public:
 
     typedef std::shared_ptr<SofaNodeDrawer> SPtr;
 
 //    core::Params<SofaDisplayFlag> d_visualParams;
 
-    SofaNodeDrawer(sofaplugin::AssistNode * p,BaseVisualModel * parent)
-    : gl::VisualModel<AssistNode>(p,parent)
+    SofaNodeDrawer(sofaplugin::AssistSofaNode * p,BaseVisualModel * parent)
+    : gl::VisualModel<AssistSofaNode>(p,parent)
     {
         update_child_models();
     }
 
     void update_child_models() override {
         for(auto it = m_object->getSofaObject()->child.begin(); it!=m_object->getSofaObject()->child.end(); ++it) {
-            auto assist = dynamic_cast<AssistNode*>((*it).get());
+            auto assist = dynamic_cast<AssistSofaNode*>((*it).get());
             if (! assist) continue;
             auto w = assist->internalData().get<BaseVisualModel>();
             if (w==NULL) {

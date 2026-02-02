@@ -79,7 +79,7 @@ namespace XML_SofaRoot {
         if (parent->Value() == "RequiredPlugin") return;
 
         if (parent->Value() == "Node") {
-            auto new_node = sofaplugin::AssistNode::SPtr(new sofaplugin::AssistNode());
+            auto new_node = sofaplugin::AssistSofaNode::SPtr(new sofaplugin::AssistSofaNode());
             sofa::core::objectmodel::BaseObjectDescription desc;
             for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
                 desc.setAttribute(it->first,it->second);

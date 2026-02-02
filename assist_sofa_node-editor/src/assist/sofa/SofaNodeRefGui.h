@@ -110,7 +110,7 @@ public:
         ed::NodeId m_ID;
     };
 
-    SofaNodeRefGui(sofaplugin::AssistNode::SPtr node)
+    SofaNodeRefGui(sofaplugin::AssistSofaNode::SPtr node)
     : p_expanded(_init(false, "expand","Expand node gui"))
     , p_detached(_init(false,"detached","attache or detach to sofa root"))
     , m_ID(this)
@@ -474,7 +474,7 @@ public:
 
     void expand() { p_expanded.setValue(true); }
 
-    sofaplugin::AssistNode::SPtr getNode() { return m_node; }
+    sofaplugin::AssistSofaNode::SPtr getNode() { return m_node; }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssist(obj);
@@ -482,7 +482,7 @@ public:
     }
 
     SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
-        sofaplugin::AssistNode::SPtr sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(obj);
+        sofaplugin::AssistSofaNode::SPtr sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistSofaNode>(obj);
         return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
 
 //        auto sofa_assist = sofaplugin::BaseAssistSofaWrapper::toAssist(obj);
@@ -520,7 +520,7 @@ public:
 
 private:
     ed::NodeId m_ID;
-    sofaplugin::AssistNode::SPtr m_node;
+    sofaplugin::AssistSofaNode::SPtr m_node;
 };
 
 

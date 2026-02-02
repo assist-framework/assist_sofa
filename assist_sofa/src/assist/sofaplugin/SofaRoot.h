@@ -36,7 +36,7 @@ namespace assist::sofaplugin {
 class SofaRootAccessor {
 public:
 
-    SofaRootAccessor(sofaplugin::AssistNode * r)
+    SofaRootAccessor(sofaplugin::AssistSofaNode * r)
     : m_root(r)
     , m_init(false){}
 
@@ -77,13 +77,13 @@ public:
     }
 
 private:
-    sofaplugin::AssistNode * m_root;
+    sofaplugin::AssistSofaNode * m_root;
     bool m_init;
 };
 
 class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::SignalContainer, public sofa::simulation::MutationListener {
 private:
-    sofaplugin::AssistNode::SPtr m_node;
+    sofaplugin::AssistSofaNode::SPtr m_node;
 
 public:
     typedef std::shared_ptr<SofaRoot> SPtr;
@@ -96,7 +96,7 @@ public:
     sofa::core::objectmodel::DataCallback c_callback;
 
     SofaRoot()
-        : m_node(AssistNode::SPtr(new AssistNode()))
+        : m_node(AssistSofaNode::SPtr(new AssistSofaNode()))
         , d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
         , d_accessor(_init(SofaRootAccessor(m_node.get()), "root", "Root accessor for Sofa node"))
         , d_visitor(this)
@@ -255,7 +255,7 @@ public:
             // --- recherche node enfant ---
             auto& child = getSofaObject()->child;
             for (unsigned i = 0; i < child.size(); i++) {
-                auto childNode = dynamic_cast<AssistNode*>(child[i].get());
+                auto childNode = dynamic_cast<AssistSofaNode*>(child[i].get());
                 if (!childNode) continue;
 
                 if (childNode->getName() == token) {
@@ -268,6 +268,11 @@ public:
     }
 
 
+    sofa::simulation::Node* create_child(std::string const& name) {
+        m_node->getSofaObject()->addChild(sofa::core::objectmodel::New<sofaplugin::AssistSofaNode>(name));
+        
+        return m_node->getSofaObject()->getChild(name);
+    }
 };
 
 }

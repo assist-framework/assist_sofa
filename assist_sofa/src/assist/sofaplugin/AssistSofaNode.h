@@ -27,14 +27,19 @@ public:
 };
 
 
-class AssistNode : public sofa::simulation::Node, public core::InternalDataOwner   {
+class AssistSofaNode : public sofa::simulation::Node, public core::InternalDataOwner   {
 public:
 
-    typedef boost::intrusive_ptr<AssistNode> SPtr;
+    typedef boost::intrusive_ptr<AssistSofaNode> SPtr;
 //    typedef sofa::simulation::graph::DAGNode::SPtr SPtr;
 
-    AssistNode()
+    AssistSofaNode()
     : m_internalData(this) {}
+
+    AssistSofaNode(std::string const& name)
+    : m_internalData(this) {
+        setName(name);
+    }
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
@@ -67,8 +72,8 @@ public:
             return;
         }
 
-        if (! sofa::core::objectmodel::SPtr_dynamic_cast<AssistNode>(node)) {
-            auto new_node = AssistNode::SPtr(new AssistNode());
+        if (! sofa::core::objectmodel::SPtr_dynamic_cast<AssistSofaNode>(node)) {
+            auto new_node = AssistSofaNode::SPtr(new AssistSofaNode());
 
             while (node->object.size()) { new_node->moveObject(node->object[0]); }
             while (node->child.size()) { new_node->moveChild(node->child[0]); }
@@ -110,7 +115,7 @@ public:
 
             auto& child = getSofaObject()->child;
             for (unsigned i = 0; i < child.size(); i++) {
-                auto childNode = dynamic_cast<AssistNode*>(child[i].get());
+                auto childNode = dynamic_cast<AssistSofaNode*>(child[i].get());
                 if (!childNode) continue;
 
                 if (childNode->getName() == token) {
