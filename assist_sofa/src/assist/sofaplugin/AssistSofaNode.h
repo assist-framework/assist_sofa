@@ -26,8 +26,26 @@ public:
     SOFA_TYPE m_type;
 };
 
+class AssistSofaNode;
 
-class AssistSofaNode : public sofa::simulation::Node, public core::InternalDataOwner   {
+// Small class helping with SofaNode creation
+struct SofaNodeCreator {
+    virtual sofa::simulation::Node * getSofaObject() = 0;
+
+    template<typename T>
+    std::enable_if_t<std::derived_from<T, sofa::core::objectmodel::BaseObject>, boost::intrusive_ptr<T>>
+    create_object(std::string const& name = "") {
+        sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::objectmodel::New<T>();
+        if(!name.empty())
+            obj->setName(name);
+        getSofaObject()->addObject(obj);
+        return boost::dynamic_pointer_cast<T>(obj);
+    }
+
+    AssistSofaNode* create_child(std::string const& name);
+};
+
+class AssistSofaNode : public sofa::simulation::Node, public core::InternalDataOwner, public SofaNodeCreator   {
 public:
 
     typedef boost::intrusive_ptr<AssistSofaNode> SPtr;
@@ -55,7 +73,7 @@ public:
         return getContext()->getRootContext()->getName() + "." + getPathName();
     }
 
-    sofa::simulation::Node * getSofaObject() { return this; }
+    sofa::simulation::Node * getSofaObject() override { return this; }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
