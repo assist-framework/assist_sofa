@@ -216,56 +216,7 @@ public:
         d_accessor.endEdit();
     }
 
-    core::BaseConnectable * getConnectable(const std::string & path) override {
 
-        // --- normalisation : enlever les séparateurs initiaux ---
-        std::string p = path;
-        while (!p.empty() && (p[0] == '/' || p[0] == '.'))
-            p.erase(p.begin());
-
-        // --- découpe premier token ---
-        size_t pos = std::min(
-            p.find('.') == std::string::npos ? p.size() : p.find('.'),
-            p.find('/') == std::string::npos ? p.size() : p.find('/')
-        );
-
-        std::string token = (pos == p.size()) ? p : p.substr(0, pos);
-        std::string rest  = (pos == p.size()) ? "" : p.substr(pos + 1);
-
-        // --- cas terminal : champ local ---
-        if (rest.empty()) {
-            for (auto it=getSofaObject()->getDataFields().cbegin();it!=getSofaObject()->getDataFields().cend();it++) if ((*it)->getName() == token) return toAssist(*it);
-            for (auto it=getParams().cbegin();it!=getParams().cend();it++) if ((*it)->getName() == token) return *it;
-            for (auto it=getLinks().cbegin();it!=getLinks().cend();it++) if ((*it)->getName() == token) return *it;
-            for (auto it=getDataOuts().cbegin();it!=getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
-        }
-        else {
-            // --- recherche objet ---
-            auto& obj = getSofaObject()->object;
-            for (unsigned i = 0; i < obj.size(); i++) {
-                if (!obj[i]) continue;
-                if (obj[i]->getClassName() == "RequiredPlugin") continue;
-
-                if (obj[i]->getName() == token) {
-                    auto object = toAssist(obj[i].get());
-                    return object->getConnectable(rest);
-                }
-            }
-
-            // --- recherche node enfant ---
-            auto& child = getSofaObject()->child;
-            for (unsigned i = 0; i < child.size(); i++) {
-                auto childNode = dynamic_cast<AssistSofaNode*>(child[i].get());
-                if (!childNode) continue;
-
-                if (childNode->getName() == token) {
-                    return childNode->getConnectable(rest);
-                }
-            }
-        }
-
-        return NULL;
-    }
 };
 
 }
