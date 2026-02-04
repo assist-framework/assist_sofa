@@ -63,7 +63,7 @@ static core::BaseConnectable * getConnectableInSofaRoot(SofaRoot * root,const st
 
 }
 
-static bool connect_sofa_param(sofa::core::objectmodel::Data * sofa,void * to,const std::type_info & to_type) {
+static bool connect_sofa_param(sofa::core::objectmodel::BaseData * sofa,void * to,const std::type_info & to_type) {
     auto * wrapper = toAssist(sofa);
 
     core::BaseDataLinkIn * in = core::helper::AbiCast::abi_dynamic_cast(to,to_type,typeid(core::BaseDataLinkIn));
