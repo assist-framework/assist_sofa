@@ -53,7 +53,7 @@ public:
     // Constructor
     // -----------------------------------------------
     SofaStep()
-        : core::TaskInput_OnAnySignal(this, "signal","Signal running the task")
+        : core::TaskInput_OnAnySignal("signal","Signal running the task")
         , d_simulation(_init("root", "Simulation data"))
         , d_nbSteps(_init((unsigned) 1, "steps", "Number of performed simulation steps"))
     {
