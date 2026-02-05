@@ -31,7 +31,7 @@ public:
     // Constructor
     // -----------------------------------------------
     VecReader()
-        : core::TaskInput_OnAnySignal("signal","Signal running the task")
+        : core::TaskInput_OnAnySignal(this, "signal","Signal running the task")
         , d_output_positions(initDataOut(&d_output_positions, "positions", "Output positions read from file"))
         , d_file_path(_init("filePath", "Input file path"))
         , d_loop(_init(true, "loop", "Loop back to start when EOF"))
