@@ -17,14 +17,6 @@ namespace sofa::gpu::cuda {
     extern void registerHexahedronTLEDForceField(sofa::core::ObjectFactory* factory);
     extern void registerVisualModel(sofa::core::ObjectFactory* factory);
     extern void registerTetrahedronTLEDForceField(sofa::core::ObjectFactory* factory);
-    extern void registerPointSetGeometryAlgorithms(sofa::core::ObjectFactory* factory);
-    extern void registerEdgeSetGeometryAlgorithms(sofa::core::ObjectFactory* factory);
-    extern void registerTriangleSetGeometryAlgorithms(sofa::core::ObjectFactory* factory);
-    extern void registerQuadSetGeometryAlgorithms(sofa::core::ObjectFactory* factory);
-    extern void registerTetrahedronSetGeometryAlgorithms(sofa::core::ObjectFactory* factory);
-//    extern void registerHexahedronSetGeometryAlgorithms(sofa::core::ObjectFactory* factory);
-    extern void registerProximityIntersection(sofa::core::ObjectFactory* factory);
-    extern void registerExtraMonitor(sofa::core::ObjectFactory* factory);
     extern void registerIndexValueMapper(sofa::core::ObjectFactory* factory);
     extern void registerBoxROI(sofa::core::ObjectFactory* factory);
     extern void registerSphereROI(sofa::core::ObjectFactory* factory);
@@ -146,7 +138,6 @@ static void initPlugin(void) {
     sofa::gpu::cuda::registerBarycentricMapping_3f(sofa::core::ObjectFactory::getInstance());
     sofa::gpu::cuda::registerMechanicalObject(sofa::core::ObjectFactory::getInstance());
     sofa::gpu::cuda::registerMappedObject(sofa::core::ObjectFactory::getInstance());
-
 }
 
 }
