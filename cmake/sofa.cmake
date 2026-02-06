@@ -54,10 +54,10 @@ macro(sofa_framework_callback TARGET_NAME)
      
     if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
         file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
-    endif()
-
-    if (EXISTS "${CMAKE_BINARY_DIR}/external_directories/fetched/${TARGET_NAME}-build/${TARGET_NAME}Config.cmake")
+    elseif(EXISTS "${CMAKE_BINARY_DIR}/external_directories/fetched/${TARGET_NAME}-build/${TARGET_NAME}Config.cmake")
         file(RENAME "${CMAKE_BINARY_DIR}/external_directories/fetched/${TARGET_NAME}-build/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
+    elseif(EXISTS "${CMAKE_BINARY_DIR}/external_directories/fetched/${TARGET_NAME}/cmake/${TARGET_NAME}Config.cmake")
+        file(RENAME "${CMAKE_BINARY_DIR}/external_directories/fetched/${TARGET_NAME}/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
     endif()
     
     _export(TARGETS ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Targets.cmake")
