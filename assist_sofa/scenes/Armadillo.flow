@@ -7,8 +7,8 @@
     <RequiredPlugin plugin="SofaCUDASolvers" />
     <RequiredPlugin plugin="SofaCUDAUtils" />
     <RequiredPlugin plugin="SofaSolvers" />
-    <RequiredPlugin plugin="mSofaPlugin" />
-    <RequiredPlugin plugin="mSofaPlugin-private" />
+<!--     <RequiredPlugin plugin="mSofaPlugin" /> -->
+<!--     <RequiredPlugin plugin="mSofaPlugin-private" /> -->
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_node-editor" />
     <RequiredPlugin plugin="assist_sofa" />
@@ -16,7 +16,7 @@
     
     <SofaRoot name="SofaRoot0">
         <FreeMotionAnimationLoop />
-        <GenericConstraintSolver maxIt="100" tolerance="1e-5" />
+        <BlockGaussSeidelConstraintSolver maxIt="100" tolerance="1e-5" />
 <!--         <GenericConstraintCorrection linearSolver="@DeformArmadillo1/warpingsolver" /> -->
         <CudaRasterizer keepDist="0.1" pixelSize="0.2" responseFriction="1.0" responseType="2" subVolumeResolution="8" tags="LDI" template="CudaVec3f" />
 
@@ -28,14 +28,14 @@
         </Node>
         <Node name="DeformArmadillo1">
             <EulerImplicitSolver />
-            <!-- <ShewchukPCGLinearSolver iterations="50" preconditioner="@precond" tolerance="0.0001" update_step="1" use_precond="true" />
-            <CudaSparseLDLSolver name="precond" template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" /> -->
-            <PCGLinearSolver iterations="50" name="linear_solver" preconditioner="@precond" tolerance="0.0001" update_step="1" use_precond="true"/>
-
+            <ShewchukPCGLinearSolver iterations="50" preconditioner="@precond" tolerance="0.0001" update_step="1" use_precond="true" />
+            <CudaSparseLDLSolver name="precond" template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" />
+            
+<!--            <PCGLinearSolver iterations="50" name="linear_solver" preconditioner="@precond" tolerance="0.0001" update_step="1" use_precond="true"/>
             <CudaFullIncomingSparseMatrix name="AsyncMat" template="f"/>
             <MCudaSparseLDLSolver name="precond" matrix="@AsyncMat" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" blockSize="100" manager="Async" updateStep="1" precondMethod="@precondMethod" contactMethod="@ContactMethod" />
             <PrecondGPUND name="precondMethod" template="f"/>
-            <ContactIsolatingDOFBlock name="ContactMethod" template="f" useLastInfo="true" dimisodof="1000"/>
+            <ContactIsolatingDOFBlock name="ContactMethod" template="f" useLastInfo="true" dimisodof="1000"/>-->
 
             <TetrahedronSetTopologyContainer name="Container" position="@/RegularGrid/HexaTop.position" tetrahedra="@/RegularGrid/TetraContainer.tetrahedra" />
             <TetrahedronSetTopologyModifier name="Modifier" />

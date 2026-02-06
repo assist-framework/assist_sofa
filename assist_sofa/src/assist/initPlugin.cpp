@@ -104,16 +104,16 @@ static void insert_in_records(std::vector<assist::core::helper::AdvancedTimer::R
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-#ifdef SOFA_PLUGIN_DIR
+//#ifdef SOFA_PLUGIN_DIR
     std::string plugin_path = QUOTE(SOFA_PLUGIN_DIR);
-    std::cout << "PLUGIN DIR IS = " << plugin_path << std::endl;
     if (!plugin_path.empty()) {
-        auto lib_path = std::filesystem::canonical(plugin_path);
+        auto lib_path = std::filesystem::canonical(plugin_path+"/..");
+        std::cout << "PLUGIN DIR IS = " << lib_path << std::endl;
         sofa::helper::system::PluginRepository.addFirstPath(lib_path);
     }
-#endif
+//#endif
 
-    sofa::helper::system::PluginRepository.addFirstPath(core::helper::PluginRepository::getPluginDirPath());
+//    sofa::helper::system::PluginRepository.addFirstPath(core::helper::PluginRepository::getPluginDirPath());
 
 #ifdef SOFA_SOURCE_DIR
     std::string source_dir = QUOTE(SOFA_SOURCE_DIR);
@@ -174,12 +174,12 @@ static void initPlugin(void) {
 //    return 0;
 
     auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
-    sofa::simulation::RequiredPlugin * p = plugin.get();
-    std::vector<std::string> vec;
-    vec.push_back(std::string("Sofa.Component"));
-    p->d_pluginName.setValue(vec);
-    p->loadPlugin();
-//    requiredplugin("assist.core");
+    plugin->setName("assist_sofa");
+    plugin->d_pluginName.beginEdit()->push_back(std::string("Sofa.Component"));
+    plugin->d_pluginName.endEdit();
+    plugin->loadPlugin();
+//    assist::core::helper::PluginRepository::load_plugin("Sofa.Component");
+//    sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin("Sofa.Component");
 }
 
 }

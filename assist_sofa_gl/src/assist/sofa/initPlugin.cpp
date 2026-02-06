@@ -16,6 +16,7 @@
 #include <assist/gl/GLContext.h>
 #include <sofa/simulation/RequiredPlugin.h>
 #include <assist/sofa/gl/SofaDisplayFlag.h>
+#include <sofa/core/ObjectFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -29,11 +30,11 @@ static void initPlugin(void) {
     vparams->setSupported(sofa::core::visual::API_OpenGL);
 
     auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
-    sofa::simulation::RequiredPlugin * p = plugin.get();
-    std::vector<std::string> vec;
-    vec.push_back(std::string("Sofa.GL.Component.Rendering3D"));
-    p->d_pluginName.setValue(vec);
-    p->loadPlugin();
+    plugin->setName("assist_sofa_gl");
+    plugin->d_pluginName.beginEdit()->push_back(std::string("Sofa.GL.Component.Rendering3D"));
+    plugin->d_pluginName.endEdit();
+    plugin->loadPlugin();
+//    sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin("Sofa.GL.Component.Rendering3D");
 }
 
 }
