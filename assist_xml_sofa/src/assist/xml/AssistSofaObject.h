@@ -21,7 +21,7 @@ namespace XML_BaseAssistSofaWrapper {
 
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
             if (parent->Attribute((*it)->getName())) {
-                std::string val = parent->Attribute((*it)->getName());
+                std::string val = parent->Attribute((*it)->getName())->get();
                 if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                     parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,*it,val)));
                 }
@@ -31,7 +31,7 @@ namespace XML_BaseAssistSofaWrapper {
 
         for (auto it=object->getDataAliases().cbegin();it!=object->getDataAliases().cend();it++) {
             if (parent->Attribute(it->first)) {
-                std::string val = parent->Attribute(it->first);
+                std::string val = parent->Attribute(it->first)->get();
                 if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                     parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,it->second,val)));
                 }
@@ -54,7 +54,7 @@ namespace XML_BaseAssistSofaWrapper {
         }
 
         for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            std::cerr << "[XMLLoader] " << object->getClassName() << " has no attribute " << it->first << " cannot load attribute in node " << object->getName() << std::endl;
+            std::cerr << "[XMLLoader] " << object->getClassName() << " has no attribute " << (*it)->Value() << " cannot load attribute in node " << object->getName() << std::endl;
         }
 
         return true;
@@ -64,7 +64,7 @@ namespace XML_BaseAssistSofaWrapper {
         auto loaded = object->internalData().get<LoadedSofaValue>();
         if (loaded != NULL) {
             for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
-                elm->setAttribute(it->first,it->second);
+                elm->setAttribute((*it)->Value(),(*it)->get());
             }
         }
 

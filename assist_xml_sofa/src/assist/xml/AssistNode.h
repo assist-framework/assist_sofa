@@ -21,7 +21,7 @@ namespace XML_AssistNode {
         //restore xml attributes
         if (auto loaded = node->internalData().get<LoadedSofaValue>()) {
             for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
-                root->setAttribute(it->first,it->second);
+                root->setAttribute((*it)->Value(),(*it)->get());
             }
         }
 

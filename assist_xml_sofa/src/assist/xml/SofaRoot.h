@@ -21,7 +21,7 @@ public:
     LoadedSofaValue(TreeElement * p) {
         m_saved = RootTreeElement::create(p->Value());
         for (auto it = p->attributes().cbegin();it!=p->attributes().cend();it++) {
-            m_saved->setAttribute(it->first,it->second);
+            m_saved->setAttribute((*it)->Value(),(*it)->get());
         }
     }
 
@@ -82,7 +82,7 @@ namespace XML_SofaRoot {
             auto new_node = sofaplugin::AssistSofaNode::SPtr(new sofaplugin::AssistSofaNode());
             sofa::core::objectmodel::BaseObjectDescription desc;
             for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-                desc.setAttribute(it->first,it->second);
+                desc.setAttribute((*it)->Value(),(*it)->get());
             }
             new_node->parse(&desc);
 
@@ -96,30 +96,30 @@ namespace XML_SofaRoot {
         } else {
             sofa::core::objectmodel::BaseObjectDescription desc_create;
             desc_create.setAttribute("type",parent->Value());
-            if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
+            if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template")->get());
 
 //            std::vector<std::pair<std::string,std::string>> link_in_sofa;
 //            std::vector<std::pair<std::string,std::string>> link_in_assist;
 
             for (auto it = parent->attributes().begin();it!=parent->attributes().end();it++) {
-//                if (it->second.size() && it->second[0] == BaseConnectionLoading::linkStr()[0]) {
-//                    link_in_assist.push_back(std::pair<std::string,std::string>(it->first,it->second));
+//                if ((*it)->get().size() && (*it)->get()[0] == BaseConnectionLoading::linkStr()[0]) {
+//                    link_in_assist.push_back(std::pair<std::string,std::string>((*it)->Value(),(*it)->get()));
 //                } else
 
                 //if we can find the link in sofa we immediately add it there
-                if (it->second.size() && it->second[0] == BaseConnectionLoading::linkStr()[0]) continue;
-                else desc_create.setAttribute(it->first,it->second);
+                if ((*it)->get().size() && (*it)->get()[0] == BaseConnectionLoading::linkStr()[0]) continue;
+                else desc_create.setAttribute((*it)->Value(),(*it)->get());
 
-//                 if (it->second.size() && it->second[0] == '@') {
-// //                    if (can_link_in_sofa(root,it->first,it->second)) {
-//                         desc_create.setAttribute(it->first,it->second);
+//                 if ((*it)->get().size() && (*it)->get()[0] == '@') {
+// //                    if (can_link_in_sofa(root,(*it)->Value(),(*it)->get())) {
+//                         desc_create.setAttribute((*it)->Value(),(*it)->get());
 //                         it = parent->delAttribute(it);
-// //                        link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
+// //                        link_in_sofa.push_back(std::pair<std::string,std::string>((*it)->Value(),(*it)->get()));
 // //                    }
-//     //                else if (is_link_in_sofa(root->getRootContext(),it->first,it->second)) desc_create.setAttribute(it->first,it->second);
-// //                    else link_in_sofa.push_back(std::pair<std::string,std::string>(it->first,it->second));
+//     //                else if (is_link_in_sofa(root->getRootContext(),(*it)->Value(),(*it)->get())) desc_create.setAttribute((*it)->Value(),(*it)->get());
+// //                    else link_in_sofa.push_back(std::pair<std::string,std::string>((*it)->Value(),(*it)->get()));
 //                 } else it++;
-// //                else desc_create.setAttribute(it->first,it->second);
+// //                else desc_create.setAttribute((*it)->Value(),(*it)->get());
             }
 
             //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
@@ -211,18 +211,18 @@ namespace XML_SofaRoot {
     bool load(sofaplugin::SofaRoot * root,TreeElement * parent) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if (it->first == "namespace") continue;
-            if (it->first == "template") continue;
+            if ((*it)->Value() == "namespace") continue;
+            if ((*it)->Value() == "template") continue;
 
-            if (auto p = root->getParam(it->first)) {
+            if (auto p = root->getParam((*it)->Value())) {
                 xml::XMLLoadFactory::invoke(p,parent);
-            } else if (auto n = getNamedObject(root,it->first)) {
+            } else if (auto n = getNamedObject(root,(*it)->Value())) {
                 xml::XMLLoadFactory::invoke(n,parent);
-            } /*else if (auto n = getTaskObject(root,it->first)) {
+            } /*else if (auto n = getTaskObject(root,(*it)->Value())) {
                 xml::XMLLoadFactory::invoke(n,parent);
             }*/ else {
-                desc.setAttribute(it->first,it->second);
-                //std::cerr << root->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << root->getName() << std::endl;
+                desc.setAttribute((*it)->Value(),(*it)->get());
+                //std::cerr << root->getClassName() << " has no attribute " << (*it)->Value() << ". cannot load attribute in node " << root->getName() << std::endl;
             }
         }
         root->getSofaObject()->parse(&desc);
@@ -258,13 +258,13 @@ namespace XML_SofaRoot {
 
 
     bool save(sofaplugin::SofaRoot * node,TreeElement * root) {
-        root->getParent()->addNewline();
+        root->getParent()->addNewline("\n");
 
         XML_ParamsContainer::save(node,root);
         XML_BaseLinkContainer::save(node,root);
         save_child_nodes(node->getSofaObject(),root);
 
-        root->getParent()->addNewline();
+        root->getParent()->addNewline("\n");
 
         return true;
     }
