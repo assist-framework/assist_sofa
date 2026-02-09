@@ -16,35 +16,35 @@ namespace XML_BaseAssistSofaWrapper {
 
     bool load(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * parent) {
         object->internalData().create<LoadedSofaValue>(parent);
-        parent->delAttribute("template");
-        parent->delAttribute("src");
+        if (auto attr = parent->Attribute("template")) attr->bind(object);
+        if (auto attr = parent->Attribute("src")) attr->bind(object);
 
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
-            if (parent->Attribute((*it)->getName())) {
-                std::string val = parent->Attribute((*it)->getName())->get();
+            if (auto attr = parent->Attribute((*it)->getName())) {
+                std::string val = attr->get();
                 if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                     parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,*it,val)));
                 }
-                parent->delAttribute((*it)->getName());
+                attr->bind(object);
             }
         }
 
         for (auto it=object->getDataAliases().cbegin();it!=object->getDataAliases().cend();it++) {
-            if (parent->Attribute(it->first)) {
-                std::string val = parent->Attribute(it->first)->get();
+            if (auto attr = parent->Attribute(it->first)) {
+                std::string val = attr->get();
                 if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                     parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,it->second,val)));
                 }
-                parent->delAttribute(it->first);
+                attr->bind(object);
             }
         }
 
         for (auto it=object->getSofa()->getLinks().cbegin();it!=object->getSofa()->getLinks().cend();it++) {
-            parent->delAttribute((*it)->getName());
+            if (auto attr = parent->Attribute((*it)->getName())) attr->bind(object);
         }
 
         for (auto it=object->getSofa()->getLinkAliases().cbegin();it!=object->getSofa()->getLinkAliases().cend();it++) {
-            parent->delAttribute(it->first);
+            if (auto attr = parent->Attribute(it->first)) attr->bind(object);
         }
 
         if (auto pc = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(object)) {
@@ -53,8 +53,8 @@ namespace XML_BaseAssistSofaWrapper {
             XML_TaskContainer::load(pc,parent);
         }
 
-        for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            std::cerr << "[XMLLoader] " << object->getClassName() << " has no attribute " << (*it)->Value() << " cannot load attribute in node " << object->getName() << std::endl;
+        for (auto attr : parent->attributes()) {
+            std::cerr << "[XMLLoader] " << object->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << object->getName() << std::endl;
         }
 
         return true;
@@ -63,8 +63,8 @@ namespace XML_BaseAssistSofaWrapper {
     bool save(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * elm) {
         auto loaded = object->internalData().get<LoadedSofaValue>();
         if (loaded != NULL) {
-            for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
-                elm->setAttribute((*it)->Value(),(*it)->get());
+            for (auto attr : loaded->getLoaded()->attributes()) {
+                elm->setAttribute(attr->Value(),attr->get());
             }
         }
 

@@ -37,8 +37,7 @@ namespace XML_SofaRootNodeGui {
 
         XML_BaseNodeGui::load(root,loadedInternalData);
 
-        for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
-            auto c = loadedInternalData->childs()[i];
+        for (auto c : loadedInternalData->childs()) {
             std::string name;
             c->getAttribute("name",name);
             if (name.empty()) {

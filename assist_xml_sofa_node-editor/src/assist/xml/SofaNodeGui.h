@@ -14,7 +14,7 @@ namespace XML_SofaNodeRefGui {
         auto root = gui->getNode();
         if (!root) return false;
 
-        auto elm = baseNodeGui->createChild("Node");
+        auto elm = baseNodeGui->addChild("Node");
 
         XML_BaseNodeGui::save(gui,elm);
         elm->setAttribute("name", root->getName());
@@ -40,8 +40,7 @@ namespace XML_SofaNodeRefGui {
 
         XML_BaseNodeGui::load(gui,loadedInternalData);
 
-        for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
-            auto c = loadedInternalData->childs()[i];
+        for (auto c : loadedInternalData->childs()) {
             std::string name;
             c->getAttribute("name",name);
             if (name.empty()) {

@@ -20,19 +20,19 @@ namespace XML_AssistNode {
     bool save(sofaplugin::AssistSofaNode * node,TreeElement * root) {
         //restore xml attributes
         if (auto loaded = node->internalData().get<LoadedSofaValue>()) {
-            for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
-                root->setAttribute((*it)->Value(),(*it)->get());
+            for (auto attr : loaded->getLoaded()->attributes()) {
+                root->setAttribute(attr->Value(),attr->get());
             }
         }
 
         for (unsigned i=0;i<node->getSofaObject()->object.size();i++) {
             sofaplugin::BaseAssistSofaWrapper * assist = sofaplugin::toAssist(node->getSofaObject()->object[i]);
-            auto sofa = root->createChild(assist->getClassName());
+            auto sofa = root->addChild(assist->getClassName());
             XMLSaveFactory::invoke(assist,sofa);
         }
 
         for (unsigned i=0;i<node->getSofaObject()->child.size();i++) {
-            auto n = root->createChild("Node");
+            auto n = root->addChild("Node");
             XMLSaveFactory::invoke(node->getSofaObject()->child[i].get(),n);
         }
 
