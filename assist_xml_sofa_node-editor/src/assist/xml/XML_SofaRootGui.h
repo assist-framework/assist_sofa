@@ -4,8 +4,8 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaRootNodeGui.h>
-#include <assist/xml/BaseNodeGui.h>
-#include <assist/xml/SofaNodeGui.h>
+#include <assist/xml/XML_BaseNodeGui.h>
+#include <assist/xml/XML_SofaNodeGui.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 
 namespace assist::xml {

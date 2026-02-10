@@ -11,7 +11,7 @@
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/helper/system/Locale.h>
 #include <assist/sofaplugin/SofaRoot.h>
-#include <assist/xml/core/Container.h>
+#include <assist/xml/XML_Container.h>
 
 namespace assist::xml {
 

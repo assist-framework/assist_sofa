@@ -7,8 +7,8 @@
 #include <assist/xml/SofaParamsWrapper.h>
 #include <assist/xml/SofaRoot.h>
 #include <assist/xml/SaveStatus.h>
-#include <assist/xml/core/BaseParams.h>
-#include <assist/xml/core/Container.h>
+#include <assist/xml/XML_BaseParams.h>
+#include <assist/xml/XML_Container.h>
 
 namespace assist::xml {
 
