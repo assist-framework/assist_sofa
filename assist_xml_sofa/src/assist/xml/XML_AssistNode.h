@@ -13,7 +13,22 @@ namespace assist::xml {
 namespace XML_AssistNode {
 
     bool load(sofaplugin::AssistSofaNode * node,TreeElement * parent) {
+
+        for (auto it=node->getDataFields().cbegin();it!=node->getDataFields().cend();it++) {
+            if (auto attr = parent->Attribute((*it)->getName())) {
+                attr->bind(sofaplugin::toAssist(*it));
+            }
+        }
+
+        for (auto it=node->getDataAliases().cbegin();it!=node->getDataAliases().cend();it++) {
+            if (auto attr = parent->Attribute(it->first)) {
+                attr->bind(sofaplugin::toAssist(it->second));
+            }
+        }
+
         node->internalData().create<LoadedSofaValue>(parent);
+        parent->bind(node);
+
         return true;
     }
 
@@ -21,7 +36,7 @@ namespace XML_AssistNode {
         //restore xml attributes
         if (auto loaded = node->internalData().get<LoadedSofaValue>()) {
             for (auto attr : loaded->getLoaded()->attributes()) {
-                root->setAttribute(attr->Value(),attr->get());
+                root->writeAttribute(attr->Value(),attr->get());
             }
         }
 

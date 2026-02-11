@@ -298,7 +298,6 @@ public:
             return; //this should be handeled by sofa
         }
 
-        std::cout << "copyVoidValueFromData" << std::endl;
         data->copyVoidValueToData(this);
     }
 
@@ -308,7 +307,6 @@ public:
             return; //this should be handeled by sofa
         }
 
-        std::cout << "copyVoidValueToData" << std::endl;
         data->copyVoidValueFromData((BaseDataSignal *) this);
     }
 

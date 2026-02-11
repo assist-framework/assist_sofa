@@ -21,7 +21,7 @@ public:
     LoadedSofaValue(TreeElement * p) {
         m_saved = RootTreeElement::create(p->Value());
         for (auto attr : p->attributes(true)) {
-            m_saved->setAttribute(attr->Value(),attr->get());
+            m_saved->writeAttribute(attr->Value(),attr->get());
         }
     }
 
@@ -223,6 +223,7 @@ namespace XML_SofaRoot {
             }
         }
         root->getSofaObject()->parse(&desc);
+        parent->bind(root);
 
         //This set directory set the current dir while loading sofa.
         //At delete it restor the current dir to the previous value
@@ -255,6 +256,8 @@ namespace XML_SofaRoot {
 
 
     bool save(sofaplugin::SofaRoot * node,TreeElement * root) {
+        root->bind(node);
+
         root->getParent()->addNewLine();
 
         XML_ParamsContainer::save(node,root);

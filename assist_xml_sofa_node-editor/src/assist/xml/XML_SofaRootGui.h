@@ -39,7 +39,7 @@ namespace XML_SofaRootNodeGui {
 
         for (auto c : loadedInternalData->childs()) {
             std::string name;
-            c->getAttribute("name",name);
+            c->readAttribute("name",name);
             if (name.empty()) {
                 std::cerr << "Cannot load visual object with empty name param" << std::endl;
                 continue;

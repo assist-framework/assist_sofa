@@ -65,33 +65,30 @@ namespace XML_BaseAssistSofaWrapper {
     }
 
     bool save(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * elm) {
-        auto loaded = object->internalData().get<LoadedSofaValue>();
-        if (loaded != NULL) {
-            for (auto attr : loaded->getLoaded()->attributes()) {
-                elm->setAttribute(attr->Value(),attr->get());
-            }
-        }
-
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
             sofa::core::objectmodel::BaseData* data = *it;
 
             auto wrapper = sofaplugin::toAssist(data);
             if (!wrapper) continue;
 
+//            if (elm->Attribute(wrapper->getName())) {
+//                elm->bind(wrapper);
+//                continue;
+//            }
+
             if (wrapper->getLinked()) {
                 if (data->getParent()) {
-                    if (elm->Attribute("src")) continue;
-                    elm->setAttribute(wrapper->getName(),data->getParent()->getLinkPath());
+                    elm->writeAttribute(wrapper->getName(),data->getParent()->getLinkPath())->bind(wrapper);
                 } else {
                     std::string str_link = BaseConnectionLoading::getPath(wrapper->getLinked());
-                    elm->setAttribute(wrapper->getName(),str_link);
+                    elm->writeAttribute(wrapper->getName(),str_link)->bind(wrapper);
                 }
             } else {
                 auto save = wrapper->internalData().get<xml::SaveStatus>();
                 if (!save) continue;
                 std::ostringstream ss;
                 if (save->save(wrapper,ss)) {
-                    elm->setAttribute(wrapper->getName(),ss.str());
+                    elm->writeAttribute(wrapper->getName(),ss.str())->bind(wrapper);
                 }
             }
         }
@@ -107,6 +104,17 @@ namespace XML_BaseAssistSofaWrapper {
         if (auto tc = dynamic_cast<core::TaskContainer*>(object)) {
             XML_TaskContainer::save(tc,elm);
         }
+
+        auto loaded = object->internalData().get<LoadedSofaValue>();
+        if (loaded != NULL) {
+            for (auto attr : loaded->getLoaded()->attributes()) {
+                if (elm->Attribute(attr->Value())) continue;
+
+                elm->writeAttribute(attr->Value(), attr->get())->bind(object); //reload unused xml values
+            }
+        }
+
+        elm->bind(object);
 
         return true;
     }
