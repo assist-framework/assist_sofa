@@ -19,16 +19,13 @@ class LoadedSofaValue : public core::InternalData {
 public:
 
     LoadedSofaValue(TreeElement * p) {
-        m_saved = RootTreeElement::create(p->Value());
-        for (auto attr : p->attributes(true)) {
-            m_saved->writeAttribute(attr->Value(),attr->get());
-        }
+        m_saved = p;
     }
 
-    TreeElement * getLoaded() { return m_saved.get(); }
+    TreeElement * getLoaded() { return m_saved; }
 
 private:
-    RootTreeElement::SPtr m_saved;
+    TreeElement * m_saved;
 };
 
 namespace XML_SofaRoot {
@@ -258,13 +255,13 @@ namespace XML_SofaRoot {
     bool save(sofaplugin::SofaRoot * node,TreeElement * root) {
         root->bind(node);
 
-        root->getParent()->addNewLine();
+//        root->getParent()->addNewLine();
 
         XML_ParamsContainer::save(node,root);
         XML_BaseLinkContainer::save(node,root);
         save_child_nodes(node->getSofaObject(),root);
 
-        root->getParent()->addNewLine();
+//        root->getParent()->addNewLine();
 
         return true;
     }

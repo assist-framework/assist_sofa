@@ -33,10 +33,35 @@ namespace XML_AssistNode {
     }
 
     bool save(sofaplugin::AssistSofaNode * node,TreeElement * root) {
-        //restore xml attributes
-        if (auto loaded = node->internalData().get<LoadedSofaValue>()) {
+        for (auto it=node->getDataFields().cbegin();it!=node->getDataFields().cend();it++) {
+            sofa::core::objectmodel::BaseData* data = *it;
+
+            auto wrapper = sofaplugin::toAssist(data);
+            if (!wrapper) continue;
+
+            if (wrapper->getLinked()) {
+                if (data->getParent()) {
+                    root->writeAttribute(wrapper->getName(),data->getParent()->getLinkPath())->bind(wrapper);
+                } else {
+                    std::string str_link = BaseConnectionLoading::getPath(wrapper->getLinked());
+                    root->writeAttribute(wrapper->getName(),str_link)->bind(wrapper);
+                }
+            } else {
+                auto save = wrapper->internalData().get<xml::SaveStatus>();
+                if (!save) continue;
+                std::ostringstream ss;
+                if (save->save(wrapper,ss)) {
+                    root->writeAttribute(wrapper->getName(),ss.str())->bind(wrapper);
+                }
+            }
+        }
+
+        auto loaded = node->internalData().get<LoadedSofaValue>();
+        if (loaded != NULL) {
             for (auto attr : loaded->getLoaded()->attributes()) {
-                root->writeAttribute(attr->Value(),attr->get());
+                if (root->Attribute(attr->Value())) continue;
+
+                root->writeAttribute(attr->Value(), attr->get())->bind(node); //reload unused xml values
             }
         }
 
@@ -51,6 +76,7 @@ namespace XML_AssistNode {
             XMLSaveFactory::invoke(node->getSofaObject()->child[i].get(),n);
         }
 
+        root->bind(node);
         return true;
     }
 
