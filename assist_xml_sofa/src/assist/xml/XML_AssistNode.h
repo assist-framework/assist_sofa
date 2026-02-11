@@ -56,14 +56,14 @@ namespace XML_AssistNode {
             }
         }
 
-        auto loaded = node->internalData().get<LoadedSofaValue>();
-        if (loaded != NULL) {
-            for (auto attr : loaded->getLoaded()->attributes()) {
-                if (root->Attribute(attr->Value())) continue;
+//        auto loaded = node->internalData().get<LoadedSofaValue>();
+//        if (loaded != NULL) {
+//            for (auto attr : loaded->getLoaded()->attributes()) {
+//                if (root->Attribute(attr->Value())) continue;
 
-                root->writeAttribute(attr->Value(), attr->get())->bind(node); //reload unused xml values
-            }
-        }
+//                root->writeAttribute(attr->Value(), attr->get())->bind(node); //reload unused xml values
+//            }
+//        }
 
         for (unsigned i=0;i<node->getSofaObject()->object.size();i++) {
             sofaplugin::BaseAssistSofaWrapper * assist = sofaplugin::toAssist(node->getSofaObject()->object[i]);

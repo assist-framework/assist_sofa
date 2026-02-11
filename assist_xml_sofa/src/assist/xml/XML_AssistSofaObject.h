@@ -105,14 +105,14 @@ namespace XML_BaseAssistSofaWrapper {
             XML_TaskContainer::save(tc,elm);
         }
 
-        auto loaded = object->internalData().get<LoadedSofaValue>();
-        if (loaded != NULL) {
-            for (auto attr : loaded->getLoaded()->attributes()) {
-                if (elm->Attribute(attr->Value())) continue;
+//        auto loaded = object->internalData().get<LoadedSofaValue>();
+//        if (loaded != NULL) {
+//            for (auto attr : loaded->getLoaded()->attributes()) {
+//                if (elm->Attribute(attr->Value())) continue;
 
-                elm->writeAttribute(attr->Value(), attr->get())->bind(object); //reload unused xml values
-            }
-        }
+//                elm->writeAttribute(attr->Value(), attr->get())->bind(object); //reload unused xml values
+//            }
+//        }
 
         elm->bind(object);
 
