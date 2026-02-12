@@ -196,5 +196,8 @@ static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObje
     return toAssist(obj.get());
 }
 
+
+
+
 }
 

@@ -81,7 +81,7 @@ private:
     bool m_init;
 };
 
-class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::SignalContainer, public sofa::simulation::MutationListener, public SofaNodeCreator {
+class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::SignalContainer, public sofa::simulation::MutationListener {
 private:
     sofaplugin::AssistSofaNode::SPtr m_node;
 
@@ -186,11 +186,7 @@ public:
 
     std::string getPath() const override { return getName(); }
 
-    sofa::simulation::Node * getSofaObject() override { return m_node.get(); }
-
-    // std::string getClassName() const override {
-    //     return getSofaObject()->getClassName();
-    // }
+    sofa::simulation::Node * getSofaObject() { return m_node.get(); }
 
     void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
