@@ -32,7 +32,7 @@ public:
     // -----------------------------------------------
     VecReader()
         : core::TaskInput_OnAnySignal("signal","Signal running the task")
-        , d_output_positions(initDataOut(&d_output_positions, "positions", "Output positions read from file"))
+        , d_output_positions(_init("positions", "Output positions read from file"))
         , d_file_path(_init("filePath", "Input file path"))
         , d_loop(_init(true, "loop", "Loop back to start when EOF"))
         , d_start_line(_init(1, "startLine", "First line (1-based) in playback window"))
