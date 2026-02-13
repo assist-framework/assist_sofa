@@ -20,7 +20,7 @@ namespace assist::visual {
 
     static NodePinGui * create_sofa_wrapper(sofaplugin::SofaParamsWrapper * sofa) {
         auto res = new SofaWrapperGui(sofa);
-        res->visibility = false;
+        res->setVisible(false);
         return res;
     }
 

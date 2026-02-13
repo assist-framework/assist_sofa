@@ -3,39 +3,18 @@
 #include <assist/visual/drawing/Socket.h>
 #include <assist/visual/drawing/NodePinGui.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::visual {
 
+class SocketSofa_In : public SocketData_In {
+public:
+    SocketSofa_In(core::BaseDataSignal * p, NodePinGui * pin)
+    : SocketData_In(p,pin)
+    {}
 
-// class SocketSofa_In : public SocketData_In {
-// public:
-//     SocketSofa_In(sofaplugin::SofaParamsWrapper * owner, NodePinGui * pin)
-//     : SocketData_In(owner,pin)
-//     , m_sofa_owner(owner)
-//     {}
-
-//     // bool canConnect(BaseSocket * p) override {
-//     //     if (p->canConnect(this)) return false;
-//     //     return sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getTypeInfo(),p->getTypeInfo()); // m_sofa_owner->forward_signal_event();
-//     // }
-
-//     // void connect(BaseSocket * p) override {
-//     //     if (p->canConnect(this)) return;
-//     //     if (sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getTypeInfo(),p->getTypeInfo())) {
-//     //         m_sofa_owner->setForceCast(&p->getTypeInfo());
-//     //         p->connect(this);
-//     //         m_sofa_owner->clearForceCast();
-//     //     }
-//     // }
-
-//     // void disconnect(BaseSocket * ) override {}
-
-//     // void update_links() override {}
-
-// private:
-//     sofaplugin::SofaParamsWrapper * m_sofa_owner;
-// };
-
+    void force_visible(BaseSocket* s) override;
+};
 
 class SocketSofa_Out : public SocketData_Out {
 public:
@@ -63,6 +42,8 @@ public:
 
     void update_links() override {}
 
+    void force_visible(BaseSocket* s) override;
+
 private:
     sofaplugin::SofaParamsWrapper * m_sofa_owner;
 };
@@ -76,6 +57,16 @@ public:
     , m_pin_out(wrapper,this)
     {}
 
+
+    bool isVisible() const override {
+        return m_pin_in.isVisible() || m_pin_out.isVisible();
+    }
+
+    void setVisible(bool b) override {
+        m_pin_in.setVisibility(b);
+        m_pin_out.setVisibility(b);
+    }
+
     const char * getName() { return m_owner->getName(); }
 
     float do_draw(NodeView * fw,unsigned sz) const override {
@@ -84,6 +75,7 @@ public:
 
         double calc = ImGui::CalcTextSize(owner->getName()).x;
         float posX = ImGui::GetCursorPosX();
+
 
         m_pin_in.draw(fw);
         ImGui::SameLine(0);
@@ -100,7 +92,7 @@ public:
 
     const std::type_info & getTypeInfo() const override { return m_owner->getTypeInfo(); }
 
-    SocketData_In * getPinDataIn() { return &m_pin_in; }
+    SocketSofa_In * getPinDataIn() { return &m_pin_in; }
 
     SocketSofa_Out * getPinDataOut() { return &m_pin_out; }
 
@@ -118,7 +110,7 @@ public:
 
 private:
     sofaplugin::SofaParamsWrapper * m_owner;
-    SocketData_In m_pin_in;
+    SocketSofa_In m_pin_in;
     SocketSofa_Out m_pin_out;
 };
 

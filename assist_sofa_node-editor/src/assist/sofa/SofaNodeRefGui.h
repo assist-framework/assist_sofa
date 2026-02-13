@@ -300,19 +300,11 @@ public:
 
             if (  is_internal_socket(link->getInputSocket(),sockets) &&
                 ! is_internal_socket(link->getOutputSocket(),sockets)) {
-                // if (dynamic_cast<SofaWrapperGui*>(link->getInputSocket()->get_pin())) {
-                //     continue;
-                // }
-
                 external_sockets.insert(link->getInputSocket());
             }
 
             if (! is_internal_socket(link->getInputSocket(),sockets) &&
                   is_internal_socket(link->getOutputSocket(),sockets)) {
-                // if (dynamic_cast<SofaWrapperGui*>(link->getOutputSocket()->get_pin())) {
-                //     continue;
-                // }
-
                 external_sockets.insert(link->getOutputSocket());
             }
 
@@ -327,29 +319,34 @@ public:
         for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
             if ((*it)->type()) continue;
 
-            float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
-            (*it)->draw(fw);
-            ImGui::SameLine();
-            ImGui::Text("%s",(*it)->getPinName());
-            sz_in = std::max(sz_in,name_size+40);
+            if ((*it)->isVisible()) {
+                float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
+                (*it)->draw(fw);
+                ImGui::SameLine();
+                ImGui::Text("%s",(*it)->getPinName());
+                sz_in = std::max(sz_in,name_size+40);
+            }
         }
 
         ImGui::SetCursorPosY(py);
         for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
             if (! (*it)->type()) continue;
 
-            float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
-            ImGui::SetCursorPosX(px + sz - name_size - 40);
+            if ((*it)->isVisible()) {
+                float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
+                ImGui::SetCursorPosX(px + sz - name_size - 40);
 
-            ImGui::Text("%s",(*it)->getPinName());
-            ImGui::SameLine();
-            (*it)->draw(fw);
+                ImGui::Text("%s",(*it)->getPinName());
+                ImGui::SameLine();
+                (*it)->draw(fw);
 
-            sz_out = std::max(sz_out,name_size+40);
+                sz_out = std::max(sz_out,name_size+40);
+            }
         }
 
         return sz_in + sz_out;
     }
+
 
     Vec2d draw_in_sofa(NodeView * fw, double x,double y,double sz_x) {
         if (p_detached.getValue()) {
@@ -514,7 +511,8 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
-            node->gather_sockets(sockets);
+            if (! node->p_detached.getValue())
+                node->gather_sockets(sockets);
         }
     }
 

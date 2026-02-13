@@ -19,9 +19,11 @@ public:
     typedef std::weak_ptr<SofaRootNodeGui> WPtr;
 
     Params<bool> p_expanded;
+    // Params<bool> d_force_sofa_pins;
 
     SofaRootNodeGui(sofaplugin::SofaRoot * node)
     : p_expanded(_init(false,"expanded",""))
+    // , d_force_sofa_pins(_init(true,"force_sofa_pin","Force display sofa pins when connected"))
     , m_node(node)
     , m_ID(this)
     {}
@@ -241,6 +243,13 @@ public:
 //                    ImGui::TreePop();
 //                }
             }
+
+            ImGui::Separator();
+
+            for (auto it=getParams().cbegin();it!=getParams().cend();it++) {
+                visual::draw_tree_param(*it);
+            }
+
             ImGui::TreePop();
         }
     }
@@ -569,21 +578,7 @@ public:
     }
 
     void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
-        sofa::simulation::Node * sofa_root = m_node->getSofaObject();
-        auto &obj = sofa_root->object;
-        for (unsigned i=0;i<obj.size();i++) {
-            if (obj[i] == NULL) continue;
-            auto object = getGuiObject(obj[i].get());
-            object->gather_sockets(sockets);
-        }
-
-        auto &child = sofa_root->child;
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-            auto node = getGuiNode(child[i].get());
-            node->gather_sockets(sockets);
-        }
-
+        gather_sofa_sockets(sockets);
 
         if (auto node = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
             for(auto* o : node->getDataOuts()) {
@@ -597,6 +592,24 @@ public:
         }
     }
 
+    void gather_sofa_sockets(std::vector<BaseSocket*> & sockets) const {
+        sofa::simulation::Node * sofa_root = m_node->getSofaObject();
+        auto &obj = sofa_root->object;
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            auto object = getGuiObject(obj[i].get());
+            object->gather_sockets(sockets);
+        }
+
+        auto &child = sofa_root->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+            auto node = getGuiNode(child[i].get());
+            if (! node->p_detached.getValue())
+                node->gather_sockets(sockets);
+        }
+    }
+
     bool is_internal_socket(BaseSocket* s, const std::vector<BaseSocket*> & sockets) {
         for (unsigned i=0;i<sockets.size();i++) {
             if (sockets[i] == s) return true;
@@ -606,7 +619,7 @@ public:
 
     float draw_connected_external_pins(NodeView * fw, double sz) {
         std::vector<BaseSocket*> sockets;
-        gather_sockets(sockets);
+        gather_sofa_sockets(sockets);
 
         std::set<BaseSocket*> external_sockets;
         for (unsigned i=0;i<fw->getLinks().size();i++) {
@@ -621,7 +634,6 @@ public:
                   is_internal_socket(link->getOutputSocket(),sockets)) {
                 external_sockets.insert(link->getOutputSocket());
             }
-
         }
 
         float sz_in = 0;
@@ -633,25 +645,29 @@ public:
         for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
             if ((*it)->type()) continue;
 
-            float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
-            (*it)->draw(fw);
-            ImGui::SameLine();
-            ImGui::Text("%s",(*it)->getPinName());
-            sz_in = std::max(sz_in,name_size+40);
+            if ((*it)->isVisible()) {
+                float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
+                (*it)->draw(fw);
+                ImGui::SameLine();
+                ImGui::Text("%s",(*it)->getPinName());
+                sz_in = std::max(sz_in,name_size+40);
+            }
         }
 
         ImGui::SetCursorPosY(py);
         for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
             if (! (*it)->type()) continue;
 
-            float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
-            ImGui::SetCursorPosX(px + sz - name_size - 40);
+            if ((*it)->isVisible()) {
+                float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
+                ImGui::SetCursorPosX(px + sz - name_size - 40);
 
-            ImGui::Text("%s",(*it)->getPinName());
-            ImGui::SameLine();
-            (*it)->draw(fw);
+                ImGui::Text("%s",(*it)->getPinName());
+                ImGui::SameLine();
+                (*it)->draw(fw);
 
-            sz_out = std::max(sz_out,name_size+40);
+                sz_out = std::max(sz_out,name_size+40);
+            }
         }
 
         return sz_in + sz_out;

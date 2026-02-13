@@ -130,15 +130,19 @@ public:
                     
                     auto pin = NodeEditor::toPinGui(c);
 
-                    if(pin->is_forced_visible)
-                        ImGui::BeginDisabled();
+                    // if(pin->is_forced_visible)
+                    //     ImGui::BeginDisabled();
 
                     ImGui::PushID(c);
-                    ImGui::Checkbox(c->getName(), (bool*)&pin->visibility);
+                    bool b = pin->isVisible();
+                    if (ImGui::Checkbox(c->getName(), &b)) {
+                        pin->setVisible(b);
+                    }
+
                     ImGui::PopID();
 
-                    if(pin->is_forced_visible)
-                        ImGui::EndDisabled();
+                    // if(pin->is_forced_visible)
+                    //     ImGui::EndDisabled();
                     
                     // bool exported = m_show_sofa.contains(c);
                     // if (ImGui::Checkbox((*it)->getName().c_str(), &exported)) {
