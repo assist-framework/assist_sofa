@@ -351,15 +351,6 @@ private:
     const std::type_info * m_force_cast;
 };
 
-static inline SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data) {
-    for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
-        if (auto res = dynamic_cast<SofaParamsWrapper*>(*it)) {
-            return res;
-        }
-    }
 
-    SofaParamsWrapper * assist_id = new SofaParamsWrapper(data);
-    return assist_id;
-}
 
 }

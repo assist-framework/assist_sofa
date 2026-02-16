@@ -6,11 +6,6 @@
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/ObjectFactory.h>
 
-#include <assist/core/model/Base.h>
-#include <assist/core/helper/AdvancedTimer.h>
-#include <assist/core/type/vector.h>
-
-#include <assist/core/type/FileName.h>
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/Node.h>
 #include <sofa/helper/system/FileRepository.h>
@@ -21,34 +16,51 @@
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/core/objectmodel/BaseNode.h>
-#include <assist/core/model/InternalData.h>
 #include <sofa/simulation/MutationListener.h>
-#include <assist/sofaplugin/AssistSofaNode.h>
 #include <sofa/simulation/Simulation.h>
-#include <assist/sofaplugin/AssistSofaObject.h>
-
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/helper/system/Locale.h>
-#include <assist/sofaplugin/AssistSofaTypes.h>
+
+#include <assist/core/model/BaseData.h>
+#include <assist/core/model/nodes/BaseNode.h>
+#include <assist/core/helper/AdvancedTimer.h>
+#include <assist/core/type/vector.h>
+#include <assist/core/type/FileName.h>
+#include <assist/core/model/InternalData.h>
+#include <assist/core/model/links/DataLinks.h>
+#include <assist/core/model/links/Signals.h>
 
 namespace assist::sofaplugin {
+
+class SofaRoot;
+class BaseAssistSofaWrapper;
+class AssistSofaNode;
+class SofaParamsWrapper;
+
+class SofaVisitorEvent {
+public:
+    typedef enum {
+        EVENT_START,
+        EVENT_END
+    } SOFA_TYPE;
+
+    SofaVisitorEvent(sofa::simulation::Visitor* action,SOFA_TYPE type)
+        : m_action(action)
+        , m_type(type) {}
+
+    sofa::simulation::Visitor* m_action;
+    SOFA_TYPE m_type;
+};
 
 class SofaRootAccessor {
 public:
 
-    SofaRootAccessor(sofaplugin::AssistSofaNode * r)
-    : m_root(r)
-    , m_init(false){}
-
-    sofa::simulation::Node * getRoot() const { return m_root->getSofaObject(); }
+    SofaRootAccessor(sofaplugin::SofaRoot * r)
+    : m_root(r) {}
 
     inline friend std::ostream& operator<< (std::ostream& out, const SofaRootAccessor& /*t*/) { return out; }
 
     inline friend std::istream& operator>>(std::istream& in, SofaRootAccessor& /*t*/) { return in; }
-
-    friend inline bool operator<<(const core::DataEvent_Validity & /*dv*/,const SofaRootAccessor & val) { return val.m_init; }
-
-    void setInitialise(bool b) { m_init = b; }
 
     bool isAnimated() const {
         return core::helper::Scheduler::hasSchedulingData(m_root);
@@ -62,10 +74,9 @@ public:
         }
     }
 
-    void step() const {
-        sofa::simulation::node::animate(m_root,
-                                        m_root->getDt());
-    }
+    inline void step() const;
+
+    inline sofa::simulation::Node * getRoot() const;
 
     void stop() const {
         core::helper::Scheduler::removeScheduler(m_root);
@@ -77,17 +88,14 @@ public:
     }
 
 private:
-    sofaplugin::AssistSofaNode * m_root;
-    bool m_init;
+    sofaplugin::SofaRoot * m_root;
 };
 
 class SofaRoot : public core::BaseNode,
                  public core::BaseLinkContainer,
                  public core::SignalContainer,
+                 public sofa::simulation::Node,
                  public sofa::simulation::MutationListener {
-private:
-    sofaplugin::AssistSofaNode::SPtr m_node;
-
 public:
     typedef std::shared_ptr<SofaRoot> SPtr;
     typedef std::weak_ptr<SofaRoot> WPtr;
@@ -99,72 +107,27 @@ public:
     sofa::core::objectmodel::DataCallback c_callback;
 
     SofaRoot()
-        : m_node(AssistSofaNode::SPtr(new AssistSofaNode()))
-        , d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
-        , d_accessor(_init(SofaRootAccessor(m_node.get()), "root", "Root accessor for Sofa node"))
-        , d_visitor(this)
-//        , d_visitor(init("sofa_visitor", "Signal emitted when a visitor executes"))
+    : d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
+    , d_accessor(_init(SofaRootAccessor(this), "root", "Root accessor for Sofa node"))
+    , d_visitor(this)
+    , m_sofa_ownership(this)
     {
-//        sofa::core::objectmodel::BaseObjectDescription desc;
-
-//        m_node->parse(&desc);
-
-//        d_dt.signal_modification.add_callback([this](){ getSofaObject()->setDt(d_dt.getValue()); });
-//        d_name.signal_modification.add_callback([this](){ getSofaObject()->setName(m_node->getName()); });
-
-//        d_sofa_path.signal_modification.add_callback([this](){
-//                std::string path = assist::core::helper::FileRepository::getFullPath(d_sofa_path.getValue());
-
-//                if (! assist::core::helper::FileRepository::exists(path)) {
-//                    std::cerr << "Cannot set sofa path to " << d_sofa_path.getValue() << std::endl;
-//                    return;
-//                }
-
-//                if (assist::core::helper::FileRepository::isDirectory(path)) {
-//                    std::cout << "IS DIRECTORY " << path+"/" << std::endl;
-//                    sofa::helper::system::SetDirectory p(path+"/");
-//                    sofa::helper::system::DataRepository.addLastPath(path+"/");
-//                } else {
-//                    auto parent = assist::core::helper::FileRepository::getParentDirectory(path);
-//                    std::cout << "IS FILE PARENT " << path+"/" << std::endl;
-//                    sofa::helper::system::SetDirectory p(parent+"/");
-//                    sofa::helper::system::DataRepository.addLastPath(parent+"/");
-//                }
-//        });
-
-//        d_filename.signal_modification.add_callback([this](){
-//            init();
-//            if (! d_filename.getValue().empty()) {
-//               load_sofa();
-//            };
-//        });
-
-//        getSofaObject()->setName(core::BaseNode::getName());
-
         d_name.add_callback([this](){
-            if (this->getName() != m_node->getName()) {
-                this->getSofaObject()->setName(this->getName());
+            if (d_name.getValue().getName() != name.getValue()) {
+                name.setValue(d_name.getValue().getName());
             }
         });
 
-        c_callback.addInput(&m_node->name);
+        c_callback.addInput(&name);
         c_callback.addCallback([this](){
-            if (this->getName() != this->getSofaObject()->getName()) {
-                this->setName(this->getSofaObject()->getName());
+            if (d_name.getValue().getName() != name.getValue()) {
+                d_name.beginEdit().update(name.getValue());
+                d_name.endEdit();
             }
         });
 
-        // std::cout << "SCENE PATH="  << assist::core::helper::FileRepository::getScenePath() << std::endl;
-        // sofa::helper::system::SetDirectory chdir (assist::core::helper::FileRepository::getScenePath());
-        //Add scene path in search path of sofa
-//        auto path = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
-//        sofa::helper::system::DataRepository.addLastPath(path);
-        // sofa::helper::system::SetDirectory chdir ( assist::core::helper::FileRepository::getScenePath() );
-        // std::cout << "SET PATH = " << path+"/." << std::endl;
-
-        // sofa::helper::system::TemporaryLocale locale(LC_NUMERIC, "C");
-//        sofa::helper::system::SetDirectory set("/home/hadrien/travail/forge.icube.unistra.fr/sofa/sperry/scenes/Demos/Full-Simu/Shared-Control_FIX_IIWA/Flow");
-        m_node->addListener(this);
+        addListener(this);
+        // initialize();
     }
 
     virtual ~SofaRoot() {
@@ -178,44 +141,89 @@ public:
         //     onBeginRemoveChild(m_node.get(),child[i].get());
         // }
 
-        while (m_node->object.size()) { m_node->removeObject(m_node->object[0]); }
-        while (m_node->child.size()) { m_node->removeChild(m_node->child[0]); }
+        while (object.size()) { removeObject(object[0]); }
+        while (child.size()) { removeChild(child[0]); }
     }
 
     const char * getName() const override {
-        return BaseNode::getName();
-//        return m_node->getName();
+        return d_name.getValue().getName().c_str();
     }
+
+    void setName(const std::string & n) {
+        d_name.beginEdit().update(n);
+        d_name.endEdit();
+    }
+
+    const std::vector<core::BaseLink*> & getLinks() const { return m_links; }
 
     std::string getPath() const override { return getName(); }
 
-    sofa::simulation::Node * getSofaObject() { return m_node.get(); }
+    sofa::simulation::Node * getSofaObject() { return this; }
 
     void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-        m_node->executeVisitor(action,precomputedOrder);
+        executeVisitor(action,precomputedOrder);
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
     }
 
-    void onBeginAddObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
-        toAssist(object)->object_added_in_sofa();
-    }
+    void onBeginAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override;
+
+    void onBeginRemoveChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override;
+
+    void onBeginAddObject(Node *parent,sofa::core::objectmodel::BaseObject *object) override;
+
+    void onBeginRemoveObject(Node *parent, sofa::core::objectmodel::BaseObject *object) override;
+
+    // void onBeginAddObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseObject *object) override {
+        // toAssist(object)->object_added_in_sofa();
+    // }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void initSofa() {
         sofa::simulation::node::initRoot(getSofaObject());
-//        getSofaObject()->init(sofa::core::execparams::defaultInstance());
-//        getSofaObject()->initialize();
-//        sofa::simulation::node::initRoot(getSofaObject());
-//        sofa::simulation::node::initTextures(getSofaObject());
-//        sofa::simulation::node::init(getSofaObject());
-
-        d_accessor.beginEdit().setInitialise(true);
-        d_accessor.endEdit();
     }
 
+    inline void step() {
+        sofa::simulation::node::animate(this,getDt());
+    }
 
+    static BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject * obj);
+
+    static SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data);
+
+    static AssistSofaNode * toAssist(sofa::simulation::Node * obj);
+
+private:
+    std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<BaseAssistSofaWrapper>> m_objects_wrapper;
+    std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<SofaParamsWrapper>> m_data_wrapper;
+    std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNode>> m_nodes_wrapper;
+    sofa::simulation::Node::SPtr m_sofa_ownership;
 };
+
+inline void SofaRootAccessor::step() const { m_root->step(); }
+
+inline sofa::simulation::Node * SofaRootAccessor::getRoot() const { return m_root->getSofaObject(); }
+
+
+static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject * obj) {
+    return SofaRoot::toAssist(obj);
+}
+
+static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    return SofaRoot::toAssist(obj.get());
+}
+
+static inline AssistSofaNode * toAssist(sofa::simulation::Node * obj) {
+    return SofaRoot::toAssist(obj);
+}
+
+static inline AssistSofaNode * toAssist(sofa::simulation::Node::SPtr obj) {
+    return SofaRoot::toAssist(obj.get());
+}
+
+static inline SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data) {
+    return SofaRoot::toAssist(data);
+}
 
 }

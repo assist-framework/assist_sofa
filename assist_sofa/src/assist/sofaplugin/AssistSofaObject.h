@@ -4,6 +4,7 @@
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/core/Context.h>
 #include <boost/intrusive_ptr.hpp>
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::sofaplugin {
 
@@ -171,33 +172,6 @@ public:
         }
     }
 };
-
-
-
-static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject * obj) {
-    if (obj == NULL) return NULL;
-
-    auto res = dynamic_cast<BaseAssistInSofaObject *>(obj);
-    if (res) return res;
-
-    auto & slaves = obj->getSlaves();
-    for (auto it=slaves.cbegin();it!=slaves.cend();it++) {
-        if (auto res = dynamic_cast<BaseAssistSofaWrapper*>((*it).get())) {
-            return res;
-        }
-    }
-
-    SofaObject * new_obj = new SofaObject(obj);
-    obj->addSlave(new_obj);
-    return new_obj;
-}
-
-static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
-    return toAssist(obj.get());
-}
-
-
-
 
 }
 

@@ -19,6 +19,8 @@
 #include <sofa/core/behavior/MultiVec.h>
 #include <assist/gl/visual/VisualFactory.h>
 #include <assist/sofa/gl/SofaDisplayFlag.h>
+#include <assist/sofaplugin/AssistSofaNode.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::sofaplugin {
 
@@ -43,7 +45,7 @@ public:
 
     void update_child_models() override {
         for(auto it = m_object->getSofaObject()->child.begin(); it!=m_object->getSofaObject()->child.end(); ++it) {
-            auto assist = dynamic_cast<AssistSofaNode*>((*it).get());
+            auto assist = sofaplugin::toAssist((*it).get());
             if (! assist) continue;
             auto w = assist->internalData().get<BaseVisualModel>();
             if (w==NULL) {

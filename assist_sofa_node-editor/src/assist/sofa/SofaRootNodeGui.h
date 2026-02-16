@@ -77,6 +77,8 @@ public:
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
 
             auto object = getGuiObject(obj[i].get());
+            if (!object) continue;
+
             object->get_links(links);
         }
 
@@ -85,6 +87,7 @@ public:
             if (child[i] == NULL) continue;
 
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
             node->get_links(links);
         }
 
@@ -340,6 +343,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
             if (node->getGroup()) continue;
             node->draw(fw);
         }
@@ -360,6 +364,7 @@ public:
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getGuiObject(obj[i].get());
+            if (!object) continue;
 
             auto node_sz = object->draw_in_sofa(fw,px,py,node_param.size[0]-size_padding_x());
             ed::SetNodeZPosition(object->getId(),z_group+1);
@@ -372,6 +377,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
 
             ed::SetNodeZPosition(node->getId(),z_group+1);
             auto node_sz = node->draw_in_sofa(fw,px,py,node_param.size[0]-size_padding_x());
@@ -508,6 +514,7 @@ public:
     //     for (unsigned i=0;i<child.size();i++) {
     //         if (child[i] == NULL) continue;
     //         auto node = getGuiNode(child[i].get());
+    //         if (!node) continue;
     //         if (node->p_detached.getValue()) continue;
     //         childs_width = std::max(childs_width,node->drawGroupedPins(fw,sz_x));
     //     }
@@ -547,12 +554,14 @@ public:
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssist(obj);
-        return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
+        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
+        return NULL;
     }
 
     SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
-        auto sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistSofaNode>(obj);
-        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
+        auto sofa_assist = sofaplugin::toAssist(obj);
+        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
+        return NULL;
     }
 
     void export_pin(core::BaseConnectable* c) { m_export.erase(c); }
@@ -573,6 +582,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
             node->fillGrouped(g,res);
         }
     }
@@ -598,6 +608,8 @@ public:
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             auto object = getGuiObject(obj[i].get());
+            if (!object) continue;
+
             object->gather_sockets(sockets);
         }
 
@@ -605,6 +617,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
             if (! node->p_detached.getValue())
                 node->gather_sockets(sockets);
         }

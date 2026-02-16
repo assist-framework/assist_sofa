@@ -26,11 +26,11 @@ public:
             return *boost::dynamic_pointer_cast<T>(obj);
         }
 
-        inline operator sofaplugin::AssistSofaNode &() const {
-            auto obj = sofa::core::objectmodel::New<sofaplugin::AssistSofaNode>();
+        inline operator sofa::simulation::Node &() const {
+            auto obj = sofa::core::objectmodel::New<sofa::simulation::Node>();
             if(name) obj->setName(name);
             parent->addChild(obj);
-            return *boost::dynamic_pointer_cast<sofaplugin::AssistSofaNode>(obj);
+            return *obj.get();
         }
 
         sofa::simulation::Node * parent;
@@ -42,8 +42,8 @@ public:
         return BlockSofaInit(parent.getSofaObject(),name);
     }
 
-    static BlockSofaInit add_sofa(sofaplugin::AssistSofaNode & parent, const char * name = NULL) {
-        return BlockSofaInit(parent.getSofaObject(),name);
+    static BlockSofaInit add_sofa(sofa::simulation::Node & parent, const char * name = NULL) {
+        return BlockSofaInit(&parent,name);
     }
 
 };

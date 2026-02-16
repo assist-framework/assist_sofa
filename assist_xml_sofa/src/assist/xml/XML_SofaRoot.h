@@ -71,41 +71,24 @@ namespace XML_SofaRoot {
         return false;
     }
 
+    void load_xml(sofa::simulation::Node * root,TreeElement * parent);
 
     void load_sofa_object(sofa::simulation::Node * root,TreeElement * parent) {
-        if (parent->Value() == "RequiredPlugin") return;
-
-        if (parent->Value() == "Node") {
-            auto new_node = sofaplugin::AssistSofaNode::SPtr(new sofaplugin::AssistSofaNode());
-            sofa::core::objectmodel::BaseObjectDescription desc;
-            for (auto attr : parent->attributes()) {
-                desc.setAttribute(attr->Value(),attr->get());
-            }
-            new_node->parse(&desc);
-
-            root->addChild(new_node);
-
-            xml::XMLLoadFactory::invoke(new_node.get(),parent);
-
-            for (auto c : parent->childs()) {
-                load_sofa_object(new_node.get(),c);
-            }
-        } else {
-            sofa::core::objectmodel::BaseObjectDescription desc_create;
-            desc_create.setAttribute("type",parent->Value());
-            if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template")->get());
+        sofa::core::objectmodel::BaseObjectDescription desc_create;
+        desc_create.setAttribute("type",parent->Value());
+        if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template")->get());
 
 //            std::vector<std::pair<std::string,std::string>> link_in_sofa;
 //            std::vector<std::pair<std::string,std::string>> link_in_assist;
 
-            for (auto attr : parent->attributes()) {
+        for (auto attr : parent->attributes()) {
 //                if ((*it)->get().size() && (*it)->get()[0] == BaseConnectionLoading::linkStr()[0]) {
 //                    link_in_assist.push_back(std::pair<std::string,std::string>((*it)->Value(),(*it)->get()));
 //                } else
 
-                //if we can find the link in sofa we immediately add it there
-                if (attr->get().size() && attr->get()[0] == BaseConnectionLoading::linkStr()[0]) continue;
-                else desc_create.setAttribute(attr->Value(),attr->get());
+            //if we can find the link in sofa we immediately add it there
+            if (attr->get().size() && attr->get()[0] == BaseConnectionLoading::linkStr()[0]) continue;
+            else desc_create.setAttribute(attr->Value(),attr->get());
 
 //                 if ((*it)->get().size() && (*it)->get()[0] == '@') {
 // //                    if (can_link_in_sofa(root,(*it)->Value(),(*it)->get())) {
@@ -117,30 +100,69 @@ namespace XML_SofaRoot {
 // //                    else link_in_sofa.push_back(std::pair<std::string,std::string>((*it)->Value(),(*it)->get()));
 //                 } else it++;
 // //                else desc_create.setAttribute((*it)->Value(),(*it)->get());
+        }
+
+        //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
+        auto object = sofa::core::ObjectFactory::getInstance()->createObject(root,&desc_create);
+        if (object) {
+            auto assist = sofaplugin::toAssist(object);
+            xml::XMLLoadFactory::invoke(assist,parent);
+        } else {
+            std::cerr << "Cannot create object type " << parent->Value() << " : ";
+            const auto & attrs = desc_create.getAttributeMap();
+            for (auto a = attrs.cbegin();a!=attrs.cend();a++) {
+                std::string val = (std::string) a->second;
+                std::cerr << a->first << "=" << val << " ";
             }
+            std::cerr << std::endl;
+            const auto & err = desc_create.getErrors();
 
-            //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
-            auto object = sofa::core::ObjectFactory::getInstance()->createObject(root,&desc_create);
-            if (object) {
-                auto assist = sofaplugin::toAssist(object);
-                xml::XMLLoadFactory::invoke(assist,parent);
-            } else {
-                std::cerr << "Cannot create object type " << parent->Value() << " : ";
-                const auto & attrs = desc_create.getAttributeMap();
-                for (auto a = attrs.cbegin();a!=attrs.cend();a++) {
-                    std::string val = (std::string) a->second;
-                    std::cerr << a->first << "=" << val << " ";
-                }
-                std::cerr << std::endl;
-                const auto & err = desc_create.getErrors();
+            for(unsigned i=0;i<err.size();i++)
+                std::cerr << err[i] <<  std::endl;
 
-                for(unsigned i=0;i<err.size();i++)
-                    std::cerr << err[i] <<  std::endl;
+        }
+    }
 
+    void load_sofa_node(sofa::simulation::Node * root,TreeElement * parent) {
+        auto new_node = sofa::core::objectmodel::New<sofa::simulation::Node>();
+        sofa::core::objectmodel::BaseObjectDescription desc;
+        for (auto attr : parent->attributes()) {
+            desc.setAttribute(attr->Value(),attr->get());
+        }
+        new_node->parse(&desc);
+
+        root->addChild(new_node);
+
+        for (auto it=new_node->getDataFields().cbegin();it!=new_node->getDataFields().cend();it++) {
+            if (auto attr = parent->Attribute((*it)->getName())) {
+                attr->bind(sofaplugin::toAssist(*it));
             }
+        }
 
+        for (auto it=new_node->getDataAliases().cbegin();it!=new_node->getDataAliases().cend();it++) {
+            if (auto attr = parent->Attribute(it->first)) {
+                attr->bind(sofaplugin::toAssist(it->second));
+            }
+        }
 
+        if (auto assist = sofaplugin::toAssist(new_node)) {
+            assist->internalData().create<LoadedSofaValue>(parent);
+        }
 
+        parent->bind(new_node.get());
+
+        for (auto c : parent->childs()) {
+            load_xml(new_node.get(),c);
+        }
+    }
+
+    void load_xml(sofa::simulation::Node * root,TreeElement * parent) {
+        if (parent->Value() == "RequiredPlugin") return;
+
+        if (parent->Value() == "Node") {
+            load_sofa_node(root,parent);
+        } else {
+            load_sofa_object(root,parent);
         }
     }
 
@@ -227,7 +249,7 @@ namespace XML_SofaRoot {
         auto dir = setSofaCurrentDirectory(root);
         std::cout << "[XMLLoader] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
         for (auto c : parent->childs()) {
-            load_sofa_object(root->getSofaObject(),c);
+            load_xml(root->getSofaObject(),c);
         }
 
         root->initSofa();
@@ -247,7 +269,8 @@ namespace XML_SofaRoot {
 
         for (unsigned i=0;i<node->child.size();i++) {
             auto n = root->addChild("Node");
-            XMLSaveFactory::invoke(node->child[i].get(),n);
+            save_child_nodes(node->child[i].get(),n);
+            n->bind(node->child[i].get());
         }
     }
 

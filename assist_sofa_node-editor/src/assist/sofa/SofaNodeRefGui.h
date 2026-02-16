@@ -110,7 +110,7 @@ public:
         ed::NodeId m_ID;
     };
 
-    SofaNodeRefGui(sofaplugin::AssistSofaNode::SPtr node)
+    SofaNodeRefGui(sofaplugin::AssistSofaNode * node)
     : p_expanded(_init(false, "expand","Expand node gui"))
     , p_detached(_init(false,"detached","attache or detach to sofa root"))
     , m_ID(this)
@@ -176,13 +176,15 @@ public:
     // }
 
     void get_links(std::vector<LinkGui*> & links) override {
-        auto &obj = m_node->object;
-        auto &child = m_node->child;
+        auto &obj = m_node->getSofaObject()->object;
+        auto &child = m_node->getSofaObject()->child;
 
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
             auto object = getGuiObject(obj[i].get());
+            if (!object) continue;
+
             object->get_links(links);
         }
 
@@ -190,6 +192,7 @@ public:
             if (child[i] == NULL) continue;
 
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
             node->get_links(links);
         }
     }
@@ -228,8 +231,8 @@ public:
             float py = y;
 
             if (isExpanded()) {
-                auto &obj = m_node->object;
-                auto &child = m_node->child;
+                auto &obj = m_node->getSofaObject()->object;
+                auto &child = m_node->getSofaObject()->child;
 
                 auto z_group = ed::GetNodeZPosition(getId());
 
@@ -237,6 +240,7 @@ public:
                     if (obj[i] == NULL) continue;
                     if (obj[i]->getClassName()=="RequiredPlugin") continue;
                     auto object = getGuiObject(obj[i].get());
+                    if (!object) continue;
 
                     auto child_sz = object->draw_in_sofa(fw,x,node_sz_y+py,sz_x);
                     ed::SetNodeZPosition(object->getId(),z_group+1);
@@ -249,6 +253,7 @@ public:
                     if (child[i] == NULL) continue;
 
                     auto node = getGuiNode(child[i].get());
+                    if (!node) continue;
                     // if (node->p_detached.getValue()) continue;
 
                     ed::SetNodeZPosition(node->getId(),z_group+1);
@@ -274,10 +279,11 @@ public:
             node_param.size[1] = ImGui::GetCursorPosY() - h_y_sz;
         }
 
-        auto &child = m_node->child;
+        auto &child = m_node->getSofaObject()->child;
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
             if (node->getGroup()) continue;
             node->draw(fw);
         }
@@ -379,8 +385,8 @@ public:
             float py = y;
 
             if (isExpanded()) {
-                auto &obj = m_node->object;
-                auto &child = m_node->child;
+                auto &obj = m_node->getSofaObject()->object;
+                auto &child = m_node->getSofaObject()->child;
 
                 auto z_group = ed::GetNodeZPosition(getId());
 
@@ -388,6 +394,7 @@ public:
                     if (obj[i] == NULL) continue;
                     if (obj[i]->getClassName()=="RequiredPlugin") continue;
                     auto object = getGuiObject(obj[i].get());
+                    if (!object) continue;
 
                     ed::SetNodeZPosition(object->getId(),z_group+1);
                     auto child_sz = object->draw_in_sofa(fw,x+15,node_sz_y+py,sz_x-15);
@@ -400,6 +407,7 @@ public:
                     if (child[i] == NULL) continue;
 
                     auto node = getGuiNode(child[i].get());
+                    if (!node) continue;
                     // if (node->p_detached.getValue()) continue;
 
                     ed::SetNodeZPosition(node->getId(),z_group+1);
@@ -471,16 +479,18 @@ public:
 
     void expand() { p_expanded.setValue(true); }
 
-    sofaplugin::AssistSofaNode::SPtr getNode() { return m_node; }
+    sofaplugin::AssistSofaNode * getNode() { return m_node; }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssist(obj);
-        return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
+        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
+        return NULL;
     }
 
     SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
-        sofaplugin::AssistSofaNode::SPtr sofa_assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistSofaNode>(obj);
-        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
+        auto sofa_assist = sofaplugin::toAssist(obj);
+        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
+        return NULL;
 
 //        auto sofa_assist = sofaplugin::BaseAssistSofaWrapper::toAssist(obj);
 //        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
@@ -490,10 +500,11 @@ public:
         if (getGroup() == g)
             res.insert(this);
 
-        auto &child = m_node->child;
+        auto &child = m_node->getSofaObject()->child;
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
             node->fillGrouped(g,res);
         }
     }
@@ -504,6 +515,8 @@ public:
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             auto object = getGuiObject(obj[i].get());
+            if (!object) continue;
+
             object->gather_sockets(sockets);
         }
 
@@ -511,6 +524,7 @@ public:
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
+            if (!node) continue;
             if (! node->p_detached.getValue())
                 node->gather_sockets(sockets);
         }
@@ -518,7 +532,7 @@ public:
 
 private:
     ed::NodeId m_ID;
-    sofaplugin::AssistSofaNode::SPtr m_node;
+    sofaplugin::AssistSofaNode * m_node;
 };
 
 
