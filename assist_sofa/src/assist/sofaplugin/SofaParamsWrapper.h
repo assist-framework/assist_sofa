@@ -20,7 +20,7 @@ public:
 
     typedef std::shared_ptr<SofaParamsWrapper> SPtr;
 
-    class BaseAssistSofaInput {
+    class BaseAssistSofaInput : public Allocator {
     public:
         typedef std::shared_ptr<BaseAssistSofaInput> SPtr;
 
@@ -30,20 +30,21 @@ public:
 
             m_trampoline = core::make_trampoline<&BaseAssistSofaInput::do_update>(this);
 
-            m_input->allocator()->add_delete_callback(this,[this,d]() { m_owner->delInput(); });
-            m_input->signal_modification.add_requirement_on_event(m_trampoline);
+            m_input->add_delete_callback(this,[this,d]() { m_owner->delInput(); });
+            m_input->signal_modification.add_requirement_on_event(this,m_trampoline);
         }
 
+        Sentinelle destroySentinelle() const override { return Sentinelle(this); }
+
         virtual ~BaseAssistSofaInput() {
-            m_input->allocator()->del_delete_callback(this);
+            destroySentinelle();
+            m_input->del_delete_callback(this);
             m_input->signal_modification.del_requirement_on_event(m_trampoline);
         }
 
         core::BaseDataSignal * getAssistData() { return m_input; }
 
         virtual void update() = 0;
-
-        core::Allocator * allocator() { return m_input->allocator(); }
 
     protected:
         void do_update(core::TaskEvent_Modification *) {
@@ -115,8 +116,10 @@ public:
         addFlag(NO_SAVE);
     }
 
+    Sentinelle destroySentinelle() const override { return Sentinelle(this); }
+
     virtual ~SofaParamsWrapper() {
-        std::cout << "DELETE WRAPPER" << std::endl;
+        destroySentinelle();
         delInput();
         delOutput(NULL);
     }
@@ -169,19 +172,19 @@ public:
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));
             m_link_in_assist->update();
 
-            m_link_in_assist->allocator()->add_delete_callback(this,[this]() { delInput(); });
+            m_link_in_assist->add_delete_callback(this,[this]() { delInput(); });
         } else if (AssistSofaConvFactory::canCast(*m_sofa_data->getValueTypeInfo()->type_info(),getTypeInfo())) {
             delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));
             m_link_in_assist->update();
 
-            m_link_in_assist->allocator()->add_delete_callback(this,[this]() { delInput(); });
+            m_link_in_assist->add_delete_callback(this,[this]() { delInput(); });
         }/* else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
             delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
             m_link_in_assist->update();
 
-            m_link_in_assist->allocator()->add_delete_callback(this,[this]() { delInput(); });
+            m_link_in_assist->add_delete_callback(this,[this]() { delInput(); });
         }*/
     }
 
@@ -240,7 +243,7 @@ public:
         if (m_link_in_assist==NULL) return;
 
         m_sofa_data->parentData.unSet();
-        m_link_in_assist->allocator()->del_delete_callback(this);
+        m_link_in_assist->del_delete_callback(this);
         m_link_in_assist = NULL;
     }
 
@@ -333,8 +336,6 @@ public:
 
     bool updateDataValid() override { return true; }
 
-    core::Allocator * allocator() override { return &m_deallocator; }
-
     void setForceCast(const std::type_info * t) {
         m_force_cast = t;
     }
@@ -348,8 +349,6 @@ private:
     core::InternalDataContainer m_internalData;
     BaseAssistSofaInput::SPtr m_link_in_assist;
     const std::type_info * m_force_cast;
-
-    core::Allocator m_deallocator; //must be define at the end of the child class so that it will be called first during the delete
 };
 
 static inline SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data) {
