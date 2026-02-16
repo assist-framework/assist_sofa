@@ -81,7 +81,10 @@ private:
     bool m_init;
 };
 
-class SofaRoot : public core::BaseNode, public core::BaseLinkContainer, public core::SignalContainer, public sofa::simulation::MutationListener {
+class SofaRoot : public core::BaseNode,
+                 public core::BaseLinkContainer,
+                 public core::SignalContainer,
+                 public sofa::simulation::MutationListener {
 private:
     sofaplugin::AssistSofaNode::SPtr m_node;
 
