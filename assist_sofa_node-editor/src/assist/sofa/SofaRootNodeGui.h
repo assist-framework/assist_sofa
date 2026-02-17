@@ -686,6 +686,8 @@ public:
         return sz_in + sz_out;
     }
 
+    const std::type_info & getOwnerType() { return m_node->getTypeInfo(); }
+
 private:
     sofaplugin::SofaRoot * m_node;
     ed::NodeId m_ID;

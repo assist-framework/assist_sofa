@@ -530,6 +530,8 @@ public:
         }
     }
 
+    const std::type_info & getOwnerType() { return m_node->getTypeInfo(); }
+
 private:
     ed::NodeId m_ID;
     sofaplugin::AssistSofaNode * m_node;
