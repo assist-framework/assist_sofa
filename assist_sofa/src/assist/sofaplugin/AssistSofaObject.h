@@ -130,11 +130,18 @@ public:
 
         return NULL;
     }
+
+    void object_added_in_sofa() override {
+        getSofa()->setName(assist::core::Context::generateUniqueName(getClassName()));
+        for(auto task : getTasks()) {
+            task->finalize_policy(task);
+        }
+    }
 };
 
 
 template<class SOFA_TYPE>
-class AssistSofaObject : public virtual BaseAssistInSofaObject, public virtual core::BaseLocalTask, public SOFA_TYPE {
+class AssistSofaObject : public virtual BaseAssistInSofaObject, public SOFA_TYPE {
 public:
 
     typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;
@@ -142,6 +149,37 @@ public:
     SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistSofaObject,SOFA_TYPE),SOFA_TYPE);
 
     AssistSofaObject()
+    : BaseAssistInSofaObject()
+    , SOFA_TYPE() {}
+
+    sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
+
+    const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
+
+    std::string getPath() const override {
+        return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
+    }
+
+    std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(getTypeInfo()); }
+
+    std::string getPathName() const override { return SOFA_TYPE::getPathName(); }
+
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+
+};
+
+
+template<class SOFA_TYPE>
+class AssistTaskSofaObject : public virtual BaseAssistInSofaObject,
+                             public virtual core::BaseLocalTask,
+                             public SOFA_TYPE {
+public:
+
+    typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;
+
+    SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistTaskSofaObject,SOFA_TYPE),SOFA_TYPE);
+
+    AssistTaskSofaObject()
     : BaseAssistInSofaObject()
     , SOFA_TYPE() {
         register_task(this);
@@ -165,12 +203,6 @@ public:
 
     unsigned execID() override { return 0; }
 
-    void object_added_in_sofa() override {
-        getSofa()->setName(assist::core::Context::generateUniqueName(getClassName()));
-        for(BaseLocalTask * task : getTasks()) {
-            task->finalize_policy(task);
-        }
-    }
 };
 
 }
