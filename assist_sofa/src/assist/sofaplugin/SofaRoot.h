@@ -58,9 +58,9 @@ public:
     SofaRootAccessor(sofaplugin::SofaRoot * r)
     : m_root(r) {}
 
-    inline friend std::ostream& operator<< (std::ostream& out, const SofaRootAccessor& /*t*/) { return out; }
+    friend std::ostream& operator<< (std::ostream& out, const SofaRootAccessor& /*t*/) { return out; }
 
-    inline friend std::istream& operator>>(std::istream& in, SofaRootAccessor& /*t*/) { return in; }
+    friend std::istream& operator>>(std::istream& in, SofaRootAccessor& /*t*/) { return in; }
 
     bool isAnimated() const {
         return core::helper::Scheduler::hasSchedulingData(m_root);
