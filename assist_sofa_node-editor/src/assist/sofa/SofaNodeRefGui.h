@@ -142,8 +142,6 @@ public:
         return name_size+15;
     }
 
-    void showInsight(std::chrono::system_clock::time_point &/*beginHooverTime*/, void *&/*hoover*/) override {}
-
     const char * getName() override { return m_node->getName(); }
 
     void deleteNode() override {}

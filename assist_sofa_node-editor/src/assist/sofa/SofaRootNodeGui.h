@@ -257,10 +257,6 @@ public:
         }
     }
 
-    void showInsight(std::chrono::system_clock::time_point &/*beginHooverTime*/, void *&/*hoover*/) override  {
-
-    }
-
     const char * getName() override{
         return m_node->getName();
     }
@@ -277,7 +273,6 @@ public:
         sofaplugin::SofaRoot * node = m_node;
         if (!node) return;
         ContextParam & node_param = m_params[fw->getContextId()];
-
 
         Vec4f c(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
