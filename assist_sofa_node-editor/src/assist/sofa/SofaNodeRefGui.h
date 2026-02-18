@@ -30,15 +30,15 @@ public:
 
         }
 
-        void dragAction(NodeView * /*fw*/) {
+        void dragAction(NodeView * /*fw*/) override {
 
         }
 
-        void resizeAction(NodeView * /*fw*/) {
+        void resizeAction(NodeView * /*fw*/) override {
 
         }
 
-        void menuAction(NodeView * /*fw*/) {
+        void menuAction(NodeView * /*fw*/) override {
             if (ImGui::BeginPopup("Node Menu")) {
                 if (m_parent->p_detached.getValue()) {
                     if (ImGui::Button("Attach")) {
@@ -57,17 +57,17 @@ public:
             }
         }
 
-        void doubleClickAction(NodeView * /*fw*/) {
+        void doubleClickAction(NodeView * /*fw*/) override {
             ed::ClearSelection();
             ed::SelectNode(m_parent->getId());
             ed::NavigateToSelection(false);
         }
 
-        void showInsight(std::chrono::system_clock::time_point &, void *&) {
+        // void showInsight(std::chrono::system_clock::time_point &, void *&) override {
 
-        }
+        // }
 
-        void drawTreeMenu(NodeView * ) {
+        void drawTreeMenu(NodeView * ) override {
 
         }
 
@@ -103,7 +103,7 @@ public:
             return Vec2d(sz_x,h_y_sz);
         }
 
-        ed::NodeId getId() const  { return m_ID; }
+        ed::NodeId getId() const override { return m_ID; }
 
     private:
         SofaNodeRefGui * m_parent;
@@ -529,6 +529,8 @@ public:
     }
 
     const std::type_info & getOwnerType() { return m_node->getTypeInfo(); }
+
+    // void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {};
 
 private:
     ed::NodeId m_ID;

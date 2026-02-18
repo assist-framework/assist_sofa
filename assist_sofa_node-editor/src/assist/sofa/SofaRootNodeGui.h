@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/sofaplugin/SofaRoot.h>
-#include <assist/visual/drawing/BaseNodeGui.h>
+#include <assist/visual/drawing/GeneralNodeGui.h>
 #include <assist/visual/NodeView.h>
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
@@ -12,7 +12,7 @@
 
 namespace assist::visual {
 
-class SofaRootNodeGui : public BaseNodeGui {
+class SofaRootNodeGui : public GeneralNodeGui {
 public:
 
     typedef std::shared_ptr<SofaRootNodeGui> SPtr;
@@ -22,14 +22,15 @@ public:
     // Params<bool> d_force_sofa_pins;
 
     SofaRootNodeGui(sofaplugin::SofaRoot * node)
-    : p_expanded(_init(false,"expanded",""))
+    : GeneralNodeGui(node)
+    , p_expanded(_init(false,"expanded",""))
     // , d_force_sofa_pins(_init(true,"force_sofa_pin","Force display sofa pins when connected"))
     , m_node(node)
     , m_ID(this)
     {}
 
 
-    sofaplugin::SofaRoot * getNode() { return m_node; }
+    core::BaseNode * getNode() override { return m_node; }
 
     bool isExpanded() const { return p_expanded.getValue(); }
 
@@ -231,16 +232,16 @@ public:
     }
 
     void drawTreeMenu(NodeView * /*fw*/) override {
-        auto root = getNode();
-        if (!root) return;
+        if(!m_node)
+            return;
 
-        auto data_widget = root->internalData().get_or_create<sofaplugin::SofaDataWidget>();
+        auto data_widget = m_node->internalData().get_or_create<sofaplugin::SofaDataWidget>();
         if (ImGui::TreeNodeEx(getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
-            for (auto it=root->getSofaObject()->getDataFields().cbegin();it!=root->getSofaObject()->getDataFields().cend();it++) {
+            for (auto it=m_node->getSofaObject()->getDataFields().cbegin();it!=m_node->getSofaObject()->getDataFields().cend();it++) {
                 data_widget->draw_sofa(*it);
             }
 
-            for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) {
+            for (auto it=m_node->getParams().cbegin();it!=m_node->getParams().cend();it++) {
                 visual::draw_tree_param(*it);
 //                if (ImGui::TreeNodeEx((*it)->getName())) {
 //                    ImGui::TreePop();
@@ -284,7 +285,7 @@ public:
 
         auto posc = ImGui::GetCursorPos();
         m_header_size[0] = drawHeader(node_param.size[0]);
-        drawRootPins(fw,node,node_param.size[0]-size_padding_x());
+        GeneralNodeGui::drawPins(fw);//,node,node_param.size[0]-size_padding_x());
 
         if (! isExpanded()) {
             float sz = draw_connected_external_pins(fw,node_param.size[0]);
@@ -383,90 +384,6 @@ public:
 
 
         return sz_x;
-    }
-
-    void drawRootPins(NodeView * fw,sofaplugin::SofaRoot * sofa_root,double sz_x) {
-        float sz_in = 0;
-        float sz_out = 0;
-        float sz_inout = m_header_size[0];
-
-        ImGui::GetWindowDrawList()->AddRectFilled(
-            ImGui::GetCursorScreenPos(),
-            ImGui::GetCursorScreenPos() + ImVec2(sz_x, 0),
-            ImColor(100, 100, 100), ImGui::GetTextLineHeight() * 0.1f);
-
-        ImGui::Spacing();
-
-        ///INOUT
-        if (fw->show_data_links()) {
-            for (auto it=sofa_root->getLinks().cbegin();it!=sofa_root->getLinks().cend();it++) {
-                core::BaseLink * link = *it;
-                if(!dynamic_cast<core::BaseDataLinkInOut*>(link)) continue;
-                if (! is_hidden(link)) continue;
-
-                auto data_link = NodeEditor::toPinGui(link);
-                float calc = data_link->draw(fw,sz_x);
-                sz_inout = std::max(sz_inout,calc);
-            }
-        }
-
-        double pos_y_inout = ImGui::GetCursorPosY();
-
-        ///INPUT
-        // if (fw->show_signals()) {
-        //     for (auto it = sofa_root->getInputSignals().cbegin(); it != sofa_root->getInputSignals().cend(); it++) {
-        //         core::BaseSignalIn * link = *it;
-        //         if (! is_hidden(link)) continue;
-
-        //         float sz = link->internalData().get_or_create<NodePinGui, SignalInputPin>(link)->draw(fw, sz_x);
-        //         sz_in = std::max(sz_in,sz);
-        //     }
-        // }
-        if (fw->show_data_links()) {
-            for (auto it = sofa_root->getLinks().cbegin(); it != sofa_root->getLinks().cend(); it++) {
-                core::BaseLink * link = *it;
-                if(!dynamic_cast<core::BaseDataListInput*>(link) && !dynamic_cast<core::BaseDataLinkIn*>(link)) continue;
-                if (! is_hidden(link)) continue;
-
-                auto * data_link = NodeEditor::toPinGui(link);
-                float calc = data_link->draw(fw, sz_x);
-                sz_in = std::max(sz_in, calc);
-            }
-        }
-
-        ///OUTPUT
-        ImGui::SetCursorPosY(pos_y_inout);
-//        if (fw->show_signals()) {
-//            for (auto it=sofa_root->getOutputSignals().cbegin();it!=sofa_root->getOutputSignals().cend();it++) {
-//                core::BaseSignalOut * link = *it;
-//                if (! is_hidden(link)) continue;
-
-//                float sz = link->internalData().get_or_create<NodePinGui,SignalOutPin>(link)->draw(fw,sz_x);
-//                sz_out = std::max(sz_out,sz);
-//            }
-//        }
-        if (fw->show_data_links()) {
-            for (auto it=sofa_root->getDataOuts().cbegin();it!=sofa_root->getDataOuts().cend();it++) {
-                core::BaseDataOut * link = *it;
-                if (! is_hidden(link)) continue;
-
-                auto data_link = NodeEditor::toPinGui(link);
-                float calc = data_link->draw(fw,sz_x);
-                sz_out = std::max(sz_out,calc);
-            }
-
-            for (auto it=sofa_root->getLinks().cbegin();it!=sofa_root->getLinks().cend();it++) {
-                core::BaseLink * link = *it;
-                if(!dynamic_cast<core::BaseDataLinkOut*>(link)) continue;
-                if (! is_hidden(link)) continue;
-
-                auto data_link = NodeEditor::toPinGui(link);
-                float calc = data_link->draw(fw,sz_x);
-                sz_out = std::max(sz_out,calc);
-            }
-        }
-
-        m_header_size[0] = std::max(sz_in+sz_out,sz_inout);
     }
 
     // float drawGroupedPins(NodeView * fw, double sz_x) override {
@@ -681,7 +598,7 @@ public:
         return sz_in + sz_out;
     }
 
-    const std::type_info & getOwnerType() { return m_node->getTypeInfo(); }
+    const std::type_info & getOwnerType() override { return m_node->getTypeInfo(); }
 
 private:
     sofaplugin::SofaRoot * m_node;

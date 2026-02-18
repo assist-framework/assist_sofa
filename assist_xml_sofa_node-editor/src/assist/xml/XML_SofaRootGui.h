@@ -13,7 +13,7 @@ namespace assist::xml {
 namespace XML_SofaRootNodeGui {
 
     bool save(visual::SofaRootNodeGui * gui, TreeElement * baseNodeGui) {
-        auto root = gui->getNode();
+        auto root = dynamic_cast<sofaplugin::SofaRoot*>(gui->getNode());
         if (!root) return false;
 
         XML_BaseNodeGui::save(gui,baseNodeGui);
@@ -32,7 +32,7 @@ namespace XML_SofaRootNodeGui {
     }
 
     bool load(visual::SofaRootNodeGui * root, TreeElement * loadedInternalData) {
-        auto n = root->getNode();
+        auto n = dynamic_cast<sofaplugin::SofaRoot*>(root->getNode());
         if (!n) return false;
 
         XML_BaseNodeGui::load(root,loadedInternalData);

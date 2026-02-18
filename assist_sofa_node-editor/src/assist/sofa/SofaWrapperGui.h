@@ -103,7 +103,7 @@ public:
         m_pin_out.get_links(links);
     }
 
-    void gather_sockets(std::vector<BaseSocket*> & sockets) {
+    void gather_sockets(std::vector<BaseSocket*> & sockets) override {
         sockets.push_back(&m_pin_in);
         sockets.push_back(&m_pin_out);
     }

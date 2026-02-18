@@ -30,6 +30,8 @@ public:
         // std::cout << m_node->getName() << " menu action " << std::endl;
     }
 
+    // void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {};
+
     void menuAction(NodeView * /*fw*/) override {
         static char s_filter[256];
         if (ImGui::BeginPopup("Node Menu")) {
