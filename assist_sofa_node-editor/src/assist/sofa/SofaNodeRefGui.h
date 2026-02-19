@@ -430,13 +430,6 @@ public:
         }
     }
 
-    void dragAction(NodeView * fw) override {
-        auto p = ed::GetNodePosition(getId());
-
-        ContextParam & node_param = m_params[fw->getContextId()];
-        node_param.position = Vec2d(p.x,p.y);
-    }
-
     void resizeAction(NodeView * /*fw*/) override {}
 
     void menuAction(NodeView * /*fw*/) override {

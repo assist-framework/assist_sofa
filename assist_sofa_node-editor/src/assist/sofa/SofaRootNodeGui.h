@@ -219,17 +219,6 @@ public:
         // }
     }
 
-    void dragAction(NodeView * fw) override {
-        auto prev_pos = getPosition(fw->getContextId());
-        auto pos = ed::GetNodePosition(getId());
-
-        translate(fw->getContextId(), Vec2d(pos.x,pos.y) - prev_pos);
-
-        // ImGuiIO& io = ImGui::GetIO();
-        // if (io.MouseReleased[ImGuiMouseButton_Left]) fw->do_group_or_ungroup(getId());
-        // else fw->try_group_or_ungroup(getId());
-    }
-
     void drawTreeMenu(NodeView * /*fw*/) override {
         if(!m_node)
             return;
