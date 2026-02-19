@@ -1,7 +1,6 @@
 #pragma once
 
 #include <assist/sofaplugin/SofaRoot.h>
-#include <assist/visual/drawing/GeneralNodeGui.h>
 #include <assist/visual/NodeView.h>
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
@@ -12,18 +11,18 @@
 
 namespace assist::visual {
 
-class SofaRootNodeGui : public GeneralNodeGui {
+class SofaRootNodeGui : public GeneralNodeGui, public ExpandableNodeGui {
 public:
 
     typedef std::shared_ptr<SofaRootNodeGui> SPtr;
     typedef std::weak_ptr<SofaRootNodeGui> WPtr;
 
-    Params<bool> p_expanded;
+    // Params<bool> p_expanded;
     // Params<bool> d_force_sofa_pins;
 
     SofaRootNodeGui(sofaplugin::SofaRoot * node)
     : GeneralNodeGui(node)
-    , p_expanded(_init(false,"expanded",""))
+    // , p_expanded(_init(false,"expanded",""))
     // , d_force_sofa_pins(_init(true,"force_sofa_pin","Force display sofa pins when connected"))
     , m_node(node)
     , m_ID(this)
@@ -32,11 +31,11 @@ public:
 
     core::BaseNode * getNode() override { return m_node; }
 
-    bool isExpanded() const { return p_expanded.getValue(); }
+    // bool isExpanded() const { return p_expanded.getValue(); }
 
-    void group() { p_expanded.setValue(false); }
+    // void group() { p_expanded.setValue(false); }
 
-    void expand() { p_expanded.setValue(true); }
+    // void expand() { p_expanded.setValue(true); }
 
     inline ed::NodeId getId() const override { return m_ID; }
 
@@ -118,7 +117,7 @@ public:
     }
 
     void doubleClickAction(NodeView * /*fw*/) override {
-       if (isExpanded()) group();
+       if (isExpanded()) shrink();//group();
        else expand();
     }
 
@@ -435,33 +434,34 @@ public:
     // }
 
     float drawHeader(float size) override {
-        sofaplugin::SofaRoot * node = m_node;
-        if (!node) return 0.0;
+        // sofaplugin::SofaRoot * node = m_node;
+        if (!m_node) return 0.0;
+        return doDrawHeader(size, m_node->getName(), "SofaRoot");
 
-        std::string taskType = std::string("SofaRoot");
+        // std::string taskType = std::string("SofaRoot");
 
-        double name_size = ImGui::CalcTextSize(node->getName()).x;
-        double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
+        // double name_size = ImGui::CalcTextSize(node->getName()).x;
+        // double class_template_size = ImGui::CalcTextSize(taskType.c_str()).x;
 
-        const ImVec2 & p = ImGui::GetCursorPos();
-        ImGui::PushID(&p_expanded);
-        if (isExpanded()) {
-            if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Down)) group();
-        } else {
-            if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Right)) expand();
-        }
-        ImGui::PopID();
-        ImGui::SameLine();
+        // const ImVec2 & p = ImGui::GetCursorPos();
+        // ImGui::PushID(&p_expanded);
+        // if (isExpanded()) {
+        //     if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Down)) group();
+        // } else {
+        //     if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Right)) expand();
+        // }
+        // ImGui::PopID();
+        // ImGui::SameLine();
 
-        ImGui::SetCursorPosX(p.x + (size - name_size) * 0.5);
-        ImGui::TextUnformatted(node->getName());
+        // ImGui::SetCursorPosX(p.x + (size - name_size) * 0.5);
+        // ImGui::TextUnformatted(node->getName());
 
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
-        ImGui::SetCursorPosX(p.x + (size - class_template_size) * 0.5);
-        ImGui::TextUnformatted(taskType.c_str());
-        ImGui::PopStyleColor();
+        // ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(ImColor(255, 255, 255, 80)));
+        // ImGui::SetCursorPosX(p.x + (size - class_template_size) * 0.5);
+        // ImGui::TextUnformatted(taskType.c_str());
+        // ImGui::PopStyleColor();
 
-        return std::max(name_size,class_template_size);
+        // return std::max(name_size,class_template_size);
     }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {

@@ -8,13 +8,13 @@
 
 namespace assist::visual {
 
-class SofaNodeRefGui : public BaseNodeGui {
+class SofaNodeRefGui : public BaseNodeGui, public ExpandableNodeGui {
 public:
 
     typedef std::shared_ptr<SofaNodeRefGui> SPtr;
     typedef std::weak_ptr<SofaNodeRefGui> WPtr;
 
-    Params<bool> p_expanded;
+    // Params<bool> p_expanded;
     Params<bool> p_detached;
 
     class SofaNodeRefGuiInTree : public NodeActionGui, public core::InternalData {
@@ -111,8 +111,8 @@ public:
     };
 
     SofaNodeRefGui(sofaplugin::AssistSofaNode * node)
-    : p_expanded(_init(false, "expand","Expand node gui"))
-    , p_detached(_init(false,"detached","attache or detach to sofa root"))
+    // : p_expanded(_init(false, "expand","Expand node gui"))
+    : p_detached(_init(false,"detached","attache or detach to sofa root"))
     , m_ID(this)
     , m_node(node)
     {}
@@ -121,25 +121,26 @@ public:
 
     float drawHeader(float size) override {
         std::string name = p_detached.getValue() ? m_node->getSofaObject()->getPathName() : getName();
+        return doDrawHeader(size, name.c_str());
 
-        double name_size = ImGui::CalcTextSize(name.c_str()).x;
+        // double name_size = ImGui::CalcTextSize(name.c_str()).x;
 
-        double posx = ImGui::GetCursorPosX();
-        ImGui::PushID(&p_expanded.getValue());
-        if (isExpanded()) {
-            if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Down)) group();
-        } else {
-            if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Right)) expand();
-        }
-        ImGui::PopID();
-        ImGui::SameLine();
+        // double posx = ImGui::GetCursorPosX();
+        // ImGui::PushID(&p_expanded.getValue());
+        // if (isExpanded()) {
+        //     if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Down)) group();
+        // } else {
+        //     if (ImGui::ArrowButton("##OUTPUT",ImGuiDir_Right)) expand();
+        // }
+        // ImGui::PopID();
+        // ImGui::SameLine();
 
 
-        // double size_x = std::max(name_size,class_template_size);
-        ImGui::SetCursorPosX(posx + (size - name_size) * 0.5);
-        ImGui::TextUnformatted(name.c_str());
+        // // double size_x = std::max(name_size,class_template_size);
+        // ImGui::SetCursorPosX(posx + (size - name_size) * 0.5);
+        // ImGui::TextUnformatted(name.c_str());
 
-        return name_size+15;
+        // return name_size+15;
     }
 
     const char * getName() override { return m_node->getName(); }
@@ -458,7 +459,9 @@ public:
     }
 
     void doubleClickAction(NodeView * /*fw*/) override {
-        p_expanded.setValue(! p_expanded.getValue());
+        if(isExpanded()) shrink();
+        else expand();
+        // p_expanded.setValue(! p_expanded.getValue());
     }
 
     void drawTreeMenu(NodeView * ) override {
@@ -471,11 +474,11 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    bool isExpanded() const { return p_expanded.getValue(); }
+    // bool isExpanded() const { return p_expanded.getValue(); }
 
-    void group() { p_expanded.setValue(false); }
+    // void group() { p_expanded.setValue(false); }
 
-    void expand() { p_expanded.setValue(true); }
+    // void expand() { p_expanded.setValue(true); }
 
     sofaplugin::AssistSofaNode * getNode() { return m_node; }
 
@@ -528,7 +531,7 @@ public:
         }
     }
 
-    const std::type_info & getOwnerType() { return m_node->getTypeInfo(); }
+    const std::type_info & getOwnerType() override { return m_node->getTypeInfo(); }
 
     // void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {};
 
