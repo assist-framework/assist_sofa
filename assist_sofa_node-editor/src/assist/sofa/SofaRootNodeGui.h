@@ -121,7 +121,7 @@ public:
        else expand();
     }
 
-    void resizeAction(NodeView * /*fw*/) override {
+    // void resizeAction(NodeView * /*fw*/) override {
         //    ImGuiIO& io = ImGui::GetIO();
 
         //    auto it=m_params.find(fw->getContextId());
@@ -167,7 +167,7 @@ public:
 
         //    if (size[0] < m_minimum_size[0]) size[0] = m_minimum_size[0];
         //    if (size[1] < m_minimum_size[1]) size[1] = m_minimum_size[1];
-    }
+    // }
 
     // void fit_size_to_childs(NodeView * fw) {
     //     auto node = m_node.lock();
