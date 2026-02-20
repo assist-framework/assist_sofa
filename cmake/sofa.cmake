@@ -64,6 +64,14 @@ macro(sofa_framework_callback TARGET_NAME)
 
     # _export(EXPORT ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Targets.cmake")
     
+    get_target_property(_target_type ${TARGET_NAME} TYPE)
+    if(_target_type STREQUAL "INTERFACE_LIBRARY")
+        target_compile_options(${TARGET_NAME} INTERFACE -w)
+    else()
+        target_compile_options(${TARGET_NAME} PRIVATE -w)
+        target_compile_options(${TARGET_NAME} PRIVATE -fno-var-tracking-assignments)
+    endif()
+
     set_target_properties(${TARGET_NAME} PROPERTIES
         ARCHIVE_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
         LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
