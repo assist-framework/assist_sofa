@@ -323,10 +323,10 @@ public:
             if ((*it)->type()) continue;
 
             if ((*it)->isVisible()) {
-                float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
+                float name_size = ImGui::CalcTextSize((*it)->getName()).x;
                 (*it)->draw(fw);
                 ImGui::SameLine();
-                ImGui::Text("%s",(*it)->getPinName());
+                ImGui::Text("%s",(*it)->getName());
                 sz_in = std::max(sz_in,name_size+40);
             }
         }
@@ -336,10 +336,10 @@ public:
             if (! (*it)->type()) continue;
 
             if ((*it)->isVisible()) {
-                float name_size = ImGui::CalcTextSize((*it)->getPinName()).x;
+                float name_size = ImGui::CalcTextSize((*it)->getName()).x;
                 ImGui::SetCursorPosX(px + sz - name_size - 40);
 
-                ImGui::Text("%s",(*it)->getPinName());
+                ImGui::Text("%s",(*it)->getName());
                 ImGui::SameLine();
                 (*it)->draw(fw);
 
