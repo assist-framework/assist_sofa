@@ -256,9 +256,7 @@ public:
 
     core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
 
-    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode *>  & /*parentMap*/) override {}
-
-    void draw(NodeView * fw) override {
+    void do_draw(NodeView * fw) override {
         sofaplugin::SofaRoot * node = m_node;
         if (!node) return;
         ContextParam & node_param = m_params[fw->getContextId()];
@@ -470,23 +468,6 @@ public:
     void hide_pin(core::BaseConnectable* c) { m_export.insert(c); }
 
     bool is_hidden(core::BaseConnectable* c) { return m_export.find(c) == m_export.cend(); }
-
-    virtual void fillGrouped(size_t g, std::set<BaseNodeGui *> & res) override {
-        sofaplugin::SofaRoot * node = m_node;
-        if (!node) return;
-
-        if (getGroup() == g)
-            res.insert(this);
-
-        sofa::simulation::Node * sofa_root = node->getSofaObject();
-        auto &child = sofa_root->child;
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-            auto node = getGuiNode(child[i].get());
-            if (!node) continue;
-            node->fillGrouped(g,res);
-        }
-    }
 
     void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
         gather_sofa_sockets(sockets);

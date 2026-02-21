@@ -149,8 +149,6 @@ public:
 
     core::BaseNode::SPtr duplicate(NodeView * /*fw*/) override { return NULL; }
 
-    void connect_duplicate(std::map<BaseNodeGui*,core::BaseNode*>  & /*parentMap*/) override {}
-
     void renderWidget(int /*tabs_y*/, NodeView * /*fw*/) override {}
 
     // float drawGroupedPins(NodeView * fw, double sz_x) override {
@@ -196,7 +194,7 @@ public:
         }
     }
 
-    void draw(NodeView * fw) override {
+    void do_draw(NodeView * fw) override {
         if (p_detached.getValue()) {
             ContextParam & node_param = m_params[fw->getContextId()];
 
@@ -488,19 +486,6 @@ public:
 
 //        auto sofa_assist = sofaplugin::BaseAssistSofaWrapper::toAssist(obj);
 //        return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist.get());
-    }
-
-    virtual void fillGrouped(size_t g, std::set<BaseNodeGui *> & res) override {
-        if (getGroup() == g)
-            res.insert(this);
-
-        auto &child = m_node->getSofaObject()->child;
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-            auto node = getGuiNode(child[i].get());
-            if (!node) continue;
-            node->fillGrouped(g,res);
-        }
     }
 
     void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
