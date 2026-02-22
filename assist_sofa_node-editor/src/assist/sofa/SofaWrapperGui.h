@@ -67,7 +67,7 @@ public:
         m_pin_out.setVisibility(b);
     }
 
-    const char * getName() { return m_owner->getName(); }
+    const char * getName() const override { return m_owner->getName(); }
 
     float do_draw(NodeView * fw,unsigned sz) override {
         auto owner = m_owner;
