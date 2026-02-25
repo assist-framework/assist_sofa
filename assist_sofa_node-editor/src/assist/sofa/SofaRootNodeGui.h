@@ -29,7 +29,7 @@ public:
     {}
 
 
-    core::BaseNode * getNode() override { return m_node; }
+    core::BaseNode * getNode() const override { return m_node; }
 
     // bool isExpanded() const { return p_expanded.getValue(); }
 
@@ -246,7 +246,7 @@ public:
         }
     }
 
-    const char * getName() override{
+    const char * getName() const override{
         return m_node->getName();
     }
 
@@ -256,7 +256,7 @@ public:
 
     core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
 
-    void do_draw(NodeView * fw) override {
+    void draw(NodeView * fw) override {
         sofaplugin::SofaRoot * node = m_node;
         if (!node) return;
         ContextParam & node_param = m_params[fw->getContextId()];
@@ -326,7 +326,6 @@ public:
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
             if (!node) continue;
-            if (node->getGroup()) continue;
             node->draw(fw);
         }
     }

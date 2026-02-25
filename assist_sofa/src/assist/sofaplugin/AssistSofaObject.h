@@ -2,7 +2,7 @@
 
 #include <sofa/core/objectmodel/BaseData.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <boost/intrusive_ptr.hpp>
 #include <assist/sofaplugin/SofaRoot.h>
 
@@ -94,7 +94,7 @@ public:
     }
 
     void object_added_in_sofa() override {
-        getSofa()->setName(assist::core::Context::generateUniqueName(getClassName()));
+        getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
     }
 
 private:
@@ -132,7 +132,7 @@ public:
     }
 
     void object_added_in_sofa() override {
-        getSofa()->setName(assist::core::Context::generateUniqueName(getClassName()));
+        getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
         for(auto task : getTasks()) {
             task->finalize_policy(task);
         }

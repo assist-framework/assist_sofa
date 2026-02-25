@@ -43,7 +43,6 @@ public:
                 if (m_parent->p_detached.getValue()) {
                     if (ImGui::Button("Attach")) {
                         m_parent->p_detached.setValue(false);
-                        m_parent->p_group.setValue(0);
                         ImGui::CloseCurrentPopup();
                     }
                 } else {
@@ -143,7 +142,7 @@ public:
         // return name_size+15;
     }
 
-    const char * getName() override { return m_node->getName(); }
+    const char * getName() const override { return m_node->getName(); }
 
     void deleteNode() override {}
 
@@ -194,7 +193,7 @@ public:
         }
     }
 
-    void do_draw(NodeView * fw) override {
+    void draw(NodeView * fw) override {
         if (p_detached.getValue()) {
             ContextParam & node_param = m_params[fw->getContextId()];
 
@@ -281,7 +280,6 @@ public:
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
             if (!node) continue;
-            if (node->getGroup()) continue;
             node->draw(fw);
         }
     }
@@ -435,7 +433,6 @@ public:
             if (p_detached.getValue()) {
                 if (ImGui::Button("Attach")) {
                     p_detached.setValue(false);
-                    p_group.setValue(0);
                     ImGui::CloseCurrentPopup();
                 }
             } else {

@@ -1,4 +1,4 @@
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/pylib/AssistPython.h>
 #include <sofa/core/objectmodel/BaseData.h>
 #include <sofa/core/objectmodel/Data.h>

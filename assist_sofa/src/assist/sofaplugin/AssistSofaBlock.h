@@ -2,7 +2,7 @@
 
 #include <sofa/core/objectmodel/BaseData.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <sofa/simulation/Node.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>
 #include <assist/sofaplugin/AssistSofaObject.h>

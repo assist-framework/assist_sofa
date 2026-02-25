@@ -3,7 +3,7 @@
 // #include <assist/core/type/Vec.h>
 // #include <assist/visual/custom_gui/BaseCustomGUI.h>
 // #include <assist/core/helper/Scheduler.h>
-// #include <assist/core/Context.h>
+// #include <assist/core/model/Context.h>
 // #include <assist/gl/GLContext.h>
 // #include <assist/gl/GLMenu.h>
 // #include <assist/sofaplugin/SofaRoot.h>

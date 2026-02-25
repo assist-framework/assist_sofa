@@ -26,7 +26,7 @@ public:
         auto n = m_link_path.find('.');
         if (n==m_link_path.npos) {
             std::string datanode = m_link_path.substr(1);
-            core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode).lock().get());
+            core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode));
             if (node) {
                 swrapper->connect(node);
                 if (swrapper->isConnected(node)) {
@@ -42,7 +42,7 @@ public:
         } else {
             std::string name_node_dst = m_link_path.substr(1,n-1);
             std::string name_pin_dst = m_link_path.substr(n+1);
-            core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
+            core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst);
 
             if (node) {
                 if (auto pin = dynamic_cast<core::BaseDataSignal*>(node->getConnectable(name_pin_dst))) {

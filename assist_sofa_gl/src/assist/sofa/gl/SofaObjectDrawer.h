@@ -3,7 +3,7 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 
 #include <assist/sofa/gl/SofaDisplayFlag.h>
