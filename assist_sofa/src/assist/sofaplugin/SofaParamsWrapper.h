@@ -125,7 +125,7 @@ public:
     }
 
     const std::string getOwnerPath() const override {
-        return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName();
+        return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName() + "." + getName();
     }
 
     BaseDataSignal * getLinked() const override {
