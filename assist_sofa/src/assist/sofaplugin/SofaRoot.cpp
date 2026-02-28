@@ -42,7 +42,22 @@ SofaParamsWrapper * SofaRoot::toAssist(sofa::core::objectmodel::BaseData * data)
         }
     }
 
-    SofaParamsWrapper * assist_id = new SofaParamsWrapper(data);
+    auto owner = data->getOwner();
+    if (!owner) return NULL;
+
+    auto base = owner->toBaseObject();
+    if (!base) return NULL;
+
+    auto context = base->getContext();
+    if (!context) return NULL;
+
+    auto sofa_root = context->getRootContext();
+    if (!sofa_root) return NULL;
+
+    auto assist_root = dynamic_cast<SofaRoot*>(sofa_root); if (!assist_root) return NULL;
+    if (!assist_root) return NULL;
+
+    SofaParamsWrapper * assist_id = new SofaParamsWrapper(assist_root,data);
     return assist_id;
 }
 
@@ -71,7 +86,7 @@ void SofaRoot::onBeginAddObject(Node */*parent*/,sofa::core::objectmodel::BaseOb
     }
 }
 
-void SofaRoot::onBeginRemoveObject(Node */*parent*/, sofa::core::objectmodel::BaseObject *object) {
+void SofaRoot::onBeginRemoveObject(Node */*parent*/, sofa::core::objectmodel::BaseObject */*object*/) {
 
 }
 

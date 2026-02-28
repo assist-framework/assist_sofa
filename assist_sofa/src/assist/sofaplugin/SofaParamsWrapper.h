@@ -106,8 +106,9 @@ public:
     };
 
 
-    SofaParamsWrapper(sofa::core::objectmodel::BaseData * d)
-        : m_sofa_data(d)
+    SofaParamsWrapper(core::BaseConnectableOwner * o, sofa::core::objectmodel::BaseData * d)
+        : m_owner(o)
+        , m_sofa_data(d)
         , m_internalData(this)
         , m_link_in_assist(NULL)
         , m_force_cast(NULL)
@@ -116,6 +117,7 @@ public:
         addFlag(NO_SAVE);
     }
 
+
     Sentinelle destroySentinelle() const override { return Sentinelle(this); }
 
     virtual ~SofaParamsWrapper() {
@@ -123,6 +125,8 @@ public:
         delInput();
         delOutput(NULL);
     }
+
+    core::BaseConnectableOwner * getConnectableOwner() { return m_owner; }
 
     const std::string getOwnerPath() const override {
         return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName() + "." + getName();
@@ -345,6 +349,7 @@ public:
     }
 
 private:
+    core::BaseConnectableOwner * m_owner;
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     BaseAssistSofaInput::SPtr m_link_in_assist;
