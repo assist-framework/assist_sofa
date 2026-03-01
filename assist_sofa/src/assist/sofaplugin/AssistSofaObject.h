@@ -22,7 +22,7 @@ public:
 
     virtual ~BaseAssistSofaWrapper() {}
 
-    virtual sofa::core::objectmodel::BaseObject * getSofa() = 0;
+    virtual sofa::core::objectmodel::BaseObject * getSofa() const = 0;
 
     virtual std::string getClassName() const = 0;
 
@@ -78,7 +78,7 @@ public:
     : BaseAssistSofaWrapper()
     , m_sofa_object(obj) {}
 
-    sofa::core::objectmodel::BaseObject * getSofa() override { return m_sofa_object; }
+    sofa::core::objectmodel::BaseObject * getSofa() const override { return m_sofa_object; }
 
     const char * getName() const override { return m_sofa_object->getName().c_str(); }
 
@@ -115,7 +115,7 @@ public:
     , core::SignalContainer()
     {}
 
-    core::BaseConnectable * getConnectable(const std::string & name) {
+    core::BaseConnectable * getConnectable(const std::string & name) override {
         auto data = findSofaData(name);
         if (data) return toAssist(data);
 
@@ -139,6 +139,20 @@ public:
             task->finalize_policy(task);
         }
     }
+
+    std::string getConnectablePath(const std::string & c_name) const override {
+        SofaRoot * assist_root = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext());
+        if (! assist_root) return c_name;
+
+        return assist_root->getConnectablePath(getSofa()->getPathName() + "." + c_name);
+    }
+
+    core::ContainerContext * getContainerContext() const override {
+        SofaRoot * assist_root = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext());
+        if (! assist_root) return NULL;
+        return assist_root->getContainerContext();
+    }
+
 };
 
 
@@ -154,7 +168,7 @@ public:
     : BaseAssistInSofaObject()
     , SOFA_TYPE() {}
 
-    sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
+    sofa::core::objectmodel::BaseObject * getSofa() const override { return (sofa::core::objectmodel::BaseObject *) this; }
 
     const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
@@ -187,7 +201,7 @@ public:
         register_task(this);
     }
 
-    sofa::core::objectmodel::BaseObject * getSofa() override { return this; }
+    sofa::core::objectmodel::BaseObject * getSofa() const override { return (sofa::core::objectmodel::BaseObject *) this; }
 
     const char * getHelp() const override { return core::ObjectFactory::getObjectDescription(this); }
 

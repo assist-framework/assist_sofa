@@ -126,11 +126,7 @@ public:
         delOutput(NULL);
     }
 
-    core::BaseConnectableOwner * getConnectableOwner() { return m_owner; }
-
-    const std::string getOwnerPath() const override {
-        return m_sofa_data->getOwner()->toBaseObject()->getContext()->getRootContext()->getName() + "." + m_sofa_data->getOwner()->getPathName() + "." + getName();
-    }
+    core::BaseConnectableOwner * getConnectableOwner() const { return m_owner; }
 
     BaseDataSignal * getLinked() const override {
         //If the shared pointer is not NULL that means that we are connected to an assist data
