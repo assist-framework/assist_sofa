@@ -119,9 +119,12 @@ public:
         auto data = findSofaData(name);
         if (data) return toAssist(data);
 
-#ifdef PARAM_NOT_CONNECTABLE
-        for (auto it=getParams().cbegin();it!=getParams().cend();it++) if ((*it)->getName() == name) return *it;
-#endif
+        for (auto it=getParams().cbegin();it!=getParams().cend();it++) {
+            if ((*it)->getName() == name) {
+                if (auto c = (*it)->getConnectable())
+                    return c;
+            }
+        }
         for (auto it=core::BaseLinkContainer::getLinks().cbegin();it!=core::BaseLinkContainer::getLinks().cend();it++) if ((*it)->getName() == name) return *it;
         for (auto it=getDataOuts().cbegin();it!=getDataOuts().cend();it++) if ((*it)->getName() == name) return *it;
 
