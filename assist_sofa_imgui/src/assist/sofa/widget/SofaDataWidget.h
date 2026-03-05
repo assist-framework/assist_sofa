@@ -30,7 +30,7 @@ public:
         auto assist = sofaplugin::toAssist(d);
 
         auto click = core::Context::getRootContext()->internalData().get<visual::ImguiClickParamUtils>();
-        if (click == NULL)  {
+        if (click == NULL || assist == NULL)  {
             ImGui::Text("%s",d->getName().c_str());
         } else {
             visual::save_status_controller(assist,assist->getName(),click.get());

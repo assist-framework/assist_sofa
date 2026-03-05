@@ -43,19 +43,19 @@ SofaParamsWrapper * SofaRoot::toAssist(sofa::core::objectmodel::BaseData * data)
     }
 
     auto owner = data->getOwner();
-    if (!owner) return NULL;
+    if (!owner) return new SofaParamsWrapper(NULL,data);;
 
     auto base = owner->toBaseObject();
-    if (!base) return NULL;
+    if (!base) return new SofaParamsWrapper(NULL,data);;
 
     auto context = base->getContext();
-    if (!context) return NULL;
+    if (!context) return new SofaParamsWrapper(NULL,data);;
 
     auto sofa_root = context->getRootContext();
-    if (!sofa_root) return NULL;
+    if (!sofa_root) return new SofaParamsWrapper(NULL,data);;
 
-    auto assist_root = dynamic_cast<SofaRoot*>(sofa_root); if (!assist_root) return NULL;
-    if (!assist_root) return NULL;
+    auto assist_root = dynamic_cast<SofaRoot*>(sofa_root);
+    if (!assist_root) return new SofaParamsWrapper(NULL,data);
 
     SofaParamsWrapper * assist_id = new SofaParamsWrapper(assist_root,data);
     return assist_id;
