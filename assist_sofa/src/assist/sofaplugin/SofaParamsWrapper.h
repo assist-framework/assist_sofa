@@ -9,22 +9,23 @@
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/factory/TypeConvFactory.h>
 #include <assist/sofaplugin/AssistSofaConvFactory.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::sofaplugin {
 
 template<class T>
 class ConvTypeWrapper;
 
-class SofaParamsWrapper : public virtual core::BaseDataSignal, public sofa::core::objectmodel::DDGNode {
+class AssistSofaParamsWrapper : public core::BaseDataSignal, public sofa::core::objectmodel::DDGNode {
 public:
 
-    typedef std::shared_ptr<SofaParamsWrapper> SPtr;
+    typedef std::shared_ptr<AssistSofaParamsWrapper> SPtr;
 
     class BaseAssistSofaInput : public Allocator {
     public:
         typedef std::shared_ptr<BaseAssistSofaInput> SPtr;
 
-        BaseAssistSofaInput(SofaParamsWrapper * owner,core::BaseDataSignal * d)
+        BaseAssistSofaInput(AssistSofaParamsWrapper * owner,core::BaseDataSignal * d)
         : m_owner(owner)
         , m_input(d) {
 
@@ -51,7 +52,7 @@ public:
             update();
         }
 
-        SofaParamsWrapper * m_owner;
+        AssistSofaParamsWrapper * m_owner;
         core::BaseDataSignal * m_input;
         core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
         core::Trampoline<core::TaskEvent_Modification> m_trampoline;
@@ -95,7 +96,7 @@ public:
 
         typedef std::shared_ptr<AssistSofaInputCopyFactoryWrapper> SPtr;
 
-        AssistSofaInputCopyFactoryWrapper(SofaParamsWrapper * owner,core::BaseDataSignal * d)
+        AssistSofaInputCopyFactoryWrapper(AssistSofaParamsWrapper * owner,core::BaseDataSignal * d)
         : BaseAssistSofaInput(owner,d) {}
 
         void update() {
@@ -106,7 +107,7 @@ public:
     };
 
 
-    SofaParamsWrapper(core::BaseConnectableOwner * o, sofa::core::objectmodel::BaseData * d)
+    AssistSofaParamsWrapper(AssistSofaObjectWrapper * o, sofa::core::objectmodel::BaseData * d)
         : m_owner(o)
         , m_sofa_data(d)
         , m_internalData(this)
@@ -120,7 +121,7 @@ public:
 
     Sentinelle destroySentinelle() const override { return Sentinelle(this); }
 
-    virtual ~SofaParamsWrapper() {
+    virtual ~AssistSofaParamsWrapper() {
         destroySentinelle();
         delInput();
         delOutput(NULL);
@@ -146,7 +147,7 @@ public:
         if (target == NULL) return NULL;
 
         for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
-            if (SofaParamsWrapper * c = dynamic_cast<SofaParamsWrapper *>(*it))
+            if (AssistSofaParamsWrapper * c = dynamic_cast<AssistSofaParamsWrapper *>(*it))
                 return c;
         }
 
@@ -164,7 +165,7 @@ public:
     void connect(BaseDataSignal * l) override {
         if (l == NULL) return;
 
-        if (SofaParamsWrapper * sofa = dynamic_cast<SofaParamsWrapper*>(l)) {
+        if (AssistSofaParamsWrapper * sofa = dynamic_cast<AssistSofaParamsWrapper*>(l)) {
             delInput();
             m_sofa_data->setParent(sofa->getData());
         } else if (l->getTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
@@ -296,7 +297,7 @@ public:
     }
 
     void copyVoidValueFromData(BaseData * data) override {
-        if (dynamic_cast<SofaParamsWrapper*>(data)) {
+        if (dynamic_cast<AssistSofaParamsWrapper*>(data)) {
             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
             return; //this should be handeled by sofa
         }
@@ -305,7 +306,7 @@ public:
     }
 
     void copyVoidValueToData(BaseData * data) const override {
-        if (dynamic_cast<SofaParamsWrapper*>(data)) {
+        if (dynamic_cast<AssistSofaParamsWrapper*>(data)) {
             std::cerr << "You are trying to copy data(void) in assist to a sofa data. This should be handeled by sofa !" << std::endl;
             return; //this should be handeled by sofa
         }
@@ -330,6 +331,8 @@ public:
 
     sofa::core::objectmodel::BaseData * getData() { return m_sofa_data; }
 
+    inline core::BaseConnectable * asConnectable() { return this; }
+
     std::string getDefaultValueString() const override { return m_sofa_data->getDefaultValueString(); }
 
     BaseAssistSofaInput::SPtr getLinkIn() { return m_link_in_assist; }
@@ -345,7 +348,7 @@ public:
     }
 
 private:
-    core::BaseConnectableOwner * m_owner;
+    AssistSofaObjectWrapper * m_owner;
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     BaseAssistSofaInput::SPtr m_link_in_assist;

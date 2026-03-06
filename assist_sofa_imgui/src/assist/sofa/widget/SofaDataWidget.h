@@ -5,6 +5,7 @@
 #include <imgui_internal.h>
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/visual/Utils.h>
 
 namespace assist::sofaplugin {
@@ -27,7 +28,7 @@ public:
         ImGui::PopItemWidth();
         ImGui::SameLine();
 
-        auto assist = sofaplugin::toAssist(d);
+        auto assist = sofaplugin::toAssistData(d);
 
         auto click = core::Context::getRootContext()->internalData().get<visual::ImguiClickParamUtils>();
         if (click == NULL || assist == NULL)  {
@@ -61,7 +62,7 @@ public:
     }
 
     visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
-        auto assist = sofaplugin::toAssist(d);
+        auto assist = sofaplugin::toAssistData(d);
 
         auto w = assist->internalData().get<visual::BaseWidget>();
         if (w!=NULL) return w;

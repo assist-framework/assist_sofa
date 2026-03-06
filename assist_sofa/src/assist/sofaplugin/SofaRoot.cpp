@@ -7,7 +7,7 @@
 
 namespace assist::sofaplugin {
 
-BaseAssistSofaWrapper * SofaRoot::toAssist(sofa::core::objectmodel::BaseObject * obj) {
+AssistSofaObjectWrapper * SofaRoot::toAssistObject(sofa::core::objectmodel::BaseObject * obj) {
     if (obj == NULL) return NULL;
 
     auto res = dynamic_cast<BaseAssistInSofaObject *>(obj);
@@ -17,7 +17,7 @@ BaseAssistSofaWrapper * SofaRoot::toAssist(sofa::core::objectmodel::BaseObject *
     sofaplugin::SofaRoot * root = dynamic_cast<sofaplugin::SofaRoot *>(obj->getContext()->getRootContext());
     auto it = root->m_objects_wrapper.find(obj);
     if (it == root->m_objects_wrapper.cend()) {
-        std::shared_ptr<BaseAssistSofaWrapper> res(new SofaObject(obj));
+        std::shared_ptr<AssistSofaObjectWrapper> res(new SofaObject(obj));
         root->m_objects_wrapper[obj] = res;
         return res.get();
     }
@@ -35,37 +35,30 @@ BaseAssistSofaWrapper * SofaRoot::toAssist(sofa::core::objectmodel::BaseObject *
     // return new_obj;
 }
 
-SofaParamsWrapper * SofaRoot::toAssist(sofa::core::objectmodel::BaseData * data) {
+AssistSofaParamsWrapper * SofaRoot::toAssistData(sofa::core::objectmodel::BaseData * data) {
     for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
-        if (auto res = dynamic_cast<SofaParamsWrapper*>(*it)) {
+        if (auto res = dynamic_cast<AssistSofaParamsWrapper*>(*it)) {
             return res;
         }
     }
 
     auto owner = data->getOwner();
-    if (!owner) return new SofaParamsWrapper(NULL,data);;
+    if (!owner) return new AssistSofaParamsWrapper(NULL,data);;
 
     auto base = owner->toBaseObject();
-    if (!base) return new SofaParamsWrapper(NULL,data);;
+    if (!base) return new AssistSofaParamsWrapper(NULL,data);;
 
-    auto context = base->getContext();
-    if (!context) return new SofaParamsWrapper(NULL,data);;
+    auto assist = toAssistObject(base);
+    if (!assist) return new AssistSofaParamsWrapper(NULL,data);;
 
-    auto sofa_root = context->getRootContext();
-    if (!sofa_root) return new SofaParamsWrapper(NULL,data);;
-
-    auto assist_root = dynamic_cast<SofaRoot*>(sofa_root);
-    if (!assist_root) return new SofaParamsWrapper(NULL,data);
-
-    SofaParamsWrapper * assist_id = new SofaParamsWrapper(assist_root,data);
-    return assist_id;
+    return new AssistSofaParamsWrapper(assist,data);
 }
 
-AssistSofaNode * SofaRoot::toAssist(sofa::simulation::Node * obj) {
+AssistSofaNodeWrapper * SofaRoot::toAssistNode(sofa::simulation::Node * obj) {
     sofaplugin::SofaRoot * root = dynamic_cast<sofaplugin::SofaRoot *>(obj->getRootContext());
     auto it = root->m_nodes_wrapper.find(obj);
     if (it == root->m_nodes_wrapper.cend()) {
-        std::shared_ptr<AssistSofaNode> res(new AssistSofaNode(obj));
+        std::shared_ptr<AssistSofaNodeWrapper> res(new AssistSofaNodeWrapper(obj));
         root->m_nodes_wrapper[obj] = res;
         return res.get();
     }
@@ -116,7 +109,7 @@ static core::BaseConnectable * getConnectableInSofa(sofa::simulation::Node * roo
 
     // --- cas terminal : champ local ---
     if (rest.empty()) {
-        for (auto it=root->getDataFields().cbegin();it!=root->getDataFields().cend();it++) if ((*it)->getName() == token) return toAssist(*it);
+        for (auto it=root->getDataFields().cbegin();it!=root->getDataFields().cend();it++) if ((*it)->getName() == token) return toAssistData(*it);
         // for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) if ((*it)->getName() == token) return *it;
         // for (auto it=root->getLinks().cbegin();it!=root->getLinks().cend();it++) if ((*it)->getName() == token) return *it;
         // for (auto it=root->getDataOuts().cbegin();it!=root->getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
@@ -129,7 +122,7 @@ static core::BaseConnectable * getConnectableInSofa(sofa::simulation::Node * roo
             if (obj[i]->getClassName() == "RequiredPlugin") continue;
 
             if (obj[i]->getName() == token) {
-                auto object = toAssist(obj[i].get());
+                auto object = toAssistObject(obj[i]);
                 if (! object) return NULL;
                 return object->getConnectable(rest);
             }

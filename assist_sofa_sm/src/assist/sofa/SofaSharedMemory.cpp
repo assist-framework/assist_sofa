@@ -13,7 +13,7 @@ namespace assist::shared_memory {
         return GsmMaster::shm_write(payload, SM_REAL, 1, dims, data->getValue().data(), sizeof(REAL), data->getCounter());
     }
 
-    static int read_sofa_param_sm(sofaplugin::SofaParamsWrapper * wrapper, const char * payload) {
+    static int read_sofa_param_sm(sofaplugin::AssistSofaParamsWrapper * wrapper, const char * payload) {
         return SharedMemoryFactoryRead::invoke(wrapper->getData(),payload);
     }
 
@@ -25,7 +25,7 @@ namespace assist::shared_memory {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        SharedMemoryFactoryRead::add<sofaplugin::SofaParamsWrapper>(&read_sofa_param_sm);
+        SharedMemoryFactoryRead::add<sofaplugin::AssistSofaParamsWrapper>(&read_sofa_param_sm);
 
         add_sofa_vec<sofa::type::vector<sofa::type::Vec3f>,3,float,SHM_TYPE_FLOAT>();
         add_sofa_vec<sofa::type::vector<sofa::type::Vec3d>,3,double,SHM_TYPE_DOUBLE>();

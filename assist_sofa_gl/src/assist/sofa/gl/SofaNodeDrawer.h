@@ -22,22 +22,22 @@
 
 namespace assist::sofaplugin {
 
-class SofaNodeDrawer : public gl::VisualModel<sofaplugin::AssistSofaNode> {
+class SofaNodeDrawer : public gl::VisualModel<sofaplugin::AssistSofaNodeWrapper> {
 public:
 
     typedef std::shared_ptr<SofaNodeDrawer> SPtr;
 
 //    core::Params<SofaDisplayFlag> d_visualParams;
 
-    SofaNodeDrawer(sofaplugin::AssistSofaNode * p,BaseVisualModel * parent)
-    : gl::VisualModel<sofaplugin::AssistSofaNode>(p,parent)
+    SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p,BaseVisualModel * parent)
+    : gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p,parent)
     {
         update_child_models();
     }
 
     void update_child_models() override {
         for(auto it = m_object->getSofaObject()->child.begin(); it!=m_object->getSofaObject()->child.end(); ++it) {
-            auto assist = sofaplugin::toAssist((*it).get());
+            auto assist = sofaplugin::toAssistNode(*it);
             if (! assist) continue;
             auto w = assist->internalData().get<BaseVisualModel>();
             if (w==NULL) {
@@ -49,7 +49,7 @@ public:
         }
 
         for(auto it = m_object->getSofaObject()->object.begin(); it!=m_object->getSofaObject()->object.end(); ++it) {
-            auto assist = sofaplugin::toAssist(*it);
+            auto assist = sofaplugin::toAssistObject(*it);
             auto w = assist->internalData().get<BaseVisualModel>();
             if (w==NULL) {
                 auto widget = gl::VisualFactory::invoke(assist,this);

@@ -109,7 +109,7 @@ public:
         ed::NodeId m_ID;
     };
 
-    SofaNodeRefGui(sofaplugin::AssistSofaNode * node)
+    SofaNodeRefGui(sofaplugin::AssistSofaNodeWrapper * node)
     // : p_expanded(_init(false, "expand","Expand node gui"))
     : p_detached(_init(false,"detached","attache or detach to sofa root"))
     , m_ID(this)
@@ -468,16 +468,16 @@ public:
 
     // void expand() { p_expanded.setValue(true); }
 
-    sofaplugin::AssistSofaNode * getNode() { return m_node; }
+    sofaplugin::AssistSofaNodeWrapper * getNode() { return m_node; }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
-        auto sofa_assist = sofaplugin::toAssist(obj);
+        auto sofa_assist = sofaplugin::toAssistObject(obj);
         if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
         return NULL;
     }
 
     SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
-        auto sofa_assist = sofaplugin::toAssist(obj);
+        auto sofa_assist = sofaplugin::toAssistNode(obj);
         if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
         return NULL;
 
@@ -512,7 +512,7 @@ public:
 
 private:
     ed::NodeId m_ID;
-    sofaplugin::AssistSofaNode * m_node;
+    sofaplugin::AssistSofaNodeWrapper * m_node;
 };
 
 

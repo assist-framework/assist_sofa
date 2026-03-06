@@ -55,7 +55,7 @@ namespace XML_SofaNodeRefGui {
                     continue;
                 }
 
-                auto assist_sofa= sofaplugin::toAssist(obj);
+                auto assist_sofa= sofaplugin::toAssistObject(obj);
                 if (! assist_sofa) {
                     std::cerr << "Cannot get assist_sofa for object " << name << std::endl;
                     continue;
@@ -75,7 +75,7 @@ namespace XML_SofaNodeRefGui {
                     continue;
                 }
 
-                auto assist_sofa = sofaplugin::toAssist(node);
+                auto assist_sofa = sofaplugin::toAssistNode(node);
                 if (! assist_sofa) {
                     std::cerr << "Cannot get assist_sofa for node " << name << std::endl;
                     continue;

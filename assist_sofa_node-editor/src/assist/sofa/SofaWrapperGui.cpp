@@ -3,11 +3,11 @@
 
 namespace assist::visual {
 
-void SocketSofa_In::force_visible(BaseSocket* s) {
+void SocketSofa_In::notify_connected(BaseSocket* s) {
     is_forced_visible = ! dynamic_cast<SocketSofa_Out*>(s);
 }
 
-void SocketSofa_Out::force_visible(BaseSocket* s) {
+void SocketSofa_Out::notify_connected(BaseSocket* s) {
     is_forced_visible = ! dynamic_cast<SocketSofa_In*>(s);
 }
 

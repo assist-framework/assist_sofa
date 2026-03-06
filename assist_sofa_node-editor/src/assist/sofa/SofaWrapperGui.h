@@ -13,12 +13,12 @@ public:
     : SocketData_In(p,pin)
     {}
 
-    void force_visible(BaseSocket* s) override;
+    void notify_connected(BaseSocket* s) override;
 };
 
 class SocketSofa_Out : public SocketData_Out {
 public:
-    SocketSofa_Out(sofaplugin::SofaParamsWrapper * owner, NodePinGui * pin)
+    SocketSofa_Out(sofaplugin::AssistSofaParamsWrapper * owner, NodePinGui * pin)
     : SocketData_Out(owner,pin)
     , m_sofa_owner(owner)
     {}
@@ -42,16 +42,16 @@ public:
 
     void update_links() override {}
 
-    void force_visible(BaseSocket* s) override;
+    void notify_connected(BaseSocket* s) override;
 
 private:
-    sofaplugin::SofaParamsWrapper * m_sofa_owner;
+    sofaplugin::AssistSofaParamsWrapper * m_sofa_owner;
 };
 
 class SofaWrapperGui : public NodePinGui, public OutputPin {
 public:
 
-    SofaWrapperGui(sofaplugin::SofaParamsWrapper * wrapper)
+    SofaWrapperGui(sofaplugin::AssistSofaParamsWrapper * wrapper)
     : m_owner(wrapper)
     , m_pin_in(wrapper,this)
     , m_pin_out(wrapper,this)
@@ -109,7 +109,7 @@ public:
     }
 
 private:
-    sofaplugin::SofaParamsWrapper * m_owner;
+    sofaplugin::AssistSofaParamsWrapper * m_owner;
     SocketSofa_In m_pin_in;
     SocketSofa_Out m_pin_out;
 };

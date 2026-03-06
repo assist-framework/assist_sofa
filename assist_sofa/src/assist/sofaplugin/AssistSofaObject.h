@@ -1,26 +1,25 @@
 #pragma once
 
 #include <sofa/core/objectmodel/BaseData.h>
-#include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/core/model/Context.h>
 #include <boost/intrusive_ptr.hpp>
 #include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::sofaplugin {
 
-class BaseAssistSofaWrapper : public virtual core::InternalDataOwner {
+class AssistSofaObjectWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner {
 protected:
     core::InternalDataContainer m_internalData;
 
 public:
 
-    typedef boost::intrusive_ptr<BaseAssistSofaWrapper> SPtr;
+    typedef boost::intrusive_ptr<AssistSofaObjectWrapper> SPtr;
 
-    BaseAssistSofaWrapper()
+    AssistSofaObjectWrapper()
     : m_internalData(this)
     {}
 
-    virtual ~BaseAssistSofaWrapper() {}
+    virtual ~AssistSofaObjectWrapper() {}
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() const = 0;
 
@@ -67,15 +66,25 @@ public:
     virtual void object_added_in_sofa() = 0;
 
     virtual core::BaseConnectable * getConnectable(const std::string & name) = 0;
+
+    std::string getConnectablePath(const std::string & c_name) const override {
+        return getContainerContext()->getPath(getSofa()->getPathName() + "." + c_name);
+    }
+
+    core::ContainerContext * getContainerContext() const override {
+        if (auto ctx = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext())) return ctx;
+        return core::Context::getRootContext();
+    }
+
 };
 
-class SofaObject : public virtual BaseAssistSofaWrapper, public virtual sofa::core::objectmodel::BaseObject {
+class SofaObject : public virtual AssistSofaObjectWrapper, public virtual sofa::core::objectmodel::BaseObject {
 public:
 
     SOFA_CLASS(SofaObject,sofa::core::objectmodel::BaseObject);
 
     SofaObject(sofa::core::objectmodel::BaseObject * obj)
-    : BaseAssistSofaWrapper()
+    : AssistSofaObjectWrapper()
     , m_sofa_object(obj) {}
 
     sofa::core::objectmodel::BaseObject * getSofa() const override { return m_sofa_object; }
@@ -86,12 +95,7 @@ public:
 
     std::string getPathName() const override { return m_sofa_object->getPathName(); }
 
-    core::BaseConnectable * getConnectable(const std::string & name) override {
-        auto data = findSofaData(name);
-        if (data) return toAssist(data);
-
-        return NULL;
-    }
+    core::BaseConnectable * getConnectable(const std::string & name) override;
 
     void object_added_in_sofa() override {
         getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
@@ -101,7 +105,7 @@ private:
     sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
 };
 
-class BaseAssistInSofaObject : public virtual BaseAssistSofaWrapper,
+class BaseAssistInSofaObject : public virtual AssistSofaObjectWrapper,
                                public virtual core::ParamsContainer,
                                public virtual core::BaseLinkContainer,
                                public virtual core::TaskContainer,
@@ -109,32 +113,13 @@ class BaseAssistInSofaObject : public virtual BaseAssistSofaWrapper,
 public:
 
     BaseAssistInSofaObject()
-    : BaseAssistSofaWrapper()
+    : AssistSofaObjectWrapper()
     , core::BaseLinkContainer()
     , core::TaskContainer()
     , core::SignalContainer()
     {}
 
-    core::BaseConnectable * getConnectable(const std::string & name) override {
-        auto data = findSofaData(name);
-        if (data) return toAssist(data);
-
-        for (auto it=getParams().cbegin();it!=getParams().cend();it++) {
-            if ((*it)->getName() == name) {
-                if (auto c = (*it)->getConnectable())
-                    return c;
-            }
-        }
-        for (auto it=core::BaseLinkContainer::getLinks().cbegin();it!=core::BaseLinkContainer::getLinks().cend();it++) if ((*it)->getName() == name) return *it;
-        for (auto it=getDataOuts().cbegin();it!=getDataOuts().cend();it++) if ((*it)->getName() == name) return *it;
-
-        for (unsigned i=0;i<getTasks().size();i++) {
-            auto task = getTasks()[i];
-            for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) if ((*it)->getName() == name) return *it;
-        }
-
-        return NULL;
-    }
+    core::BaseConnectable * getConnectable(const std::string & name) override;
 
     void object_added_in_sofa() override {
         getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
@@ -165,7 +150,7 @@ public:
 
     typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;
 
-    SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistSofaObject,SOFA_TYPE),SOFA_TYPE);
+    SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistSofaObject,SOFA_TYPE),SOFA_TYPE)
 
     AssistSofaObject()
     : BaseAssistInSofaObject()

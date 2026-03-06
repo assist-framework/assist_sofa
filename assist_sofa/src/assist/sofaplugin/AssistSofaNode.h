@@ -9,13 +9,13 @@
 
 namespace assist::sofaplugin {
 
-class AssistSofaNode : public core::InternalDataOwner {
+class AssistSofaNodeWrapper : public core::InternalDataOwner {
 public:
 
     // typedef boost::intrusive_ptr<AssistSofaNode> SPtr;
 // //    typedef sofa::simulation::graph::DAGNode::SPtr SPtr;
 
-    AssistSofaNode(sofa::simulation::Node * node)
+    AssistSofaNodeWrapper(sofa::simulation::Node * node)
     : m_node(node)
     , m_internalData(this) {}
 

@@ -18,7 +18,7 @@ namespace assist::visual {
 //        return res.get();
     }
 
-    static NodePinGui * create_sofa_wrapper(sofaplugin::SofaParamsWrapper * sofa) {
+    static NodePinGui * create_sofa_wrapper(sofaplugin::AssistSofaParamsWrapper * sofa) {
         auto res = new SofaWrapperGui(sofa);
         res->setVisible(false);
         return res;
@@ -30,7 +30,7 @@ namespace assist::visual {
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         NodeGuiFactory::add<sofaplugin::SofaRoot>(&create_sofa_root);
-        PinFactory::add<sofaplugin::SofaParamsWrapper>(&create_sofa_wrapper);
+        PinFactory::add<sofaplugin::AssistSofaParamsWrapper>(&create_sofa_wrapper);
     }
 
 }

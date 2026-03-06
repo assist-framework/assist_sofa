@@ -19,15 +19,15 @@
 
 namespace assist::sofaplugin {
 
-class SofaObjectDrawer : public gl::VisualModel<sofaplugin::BaseAssistSofaWrapper> {
+class SofaObjectDrawer : public gl::VisualModel<sofaplugin::AssistSofaObjectWrapper> {
 public:
 
     typedef std::shared_ptr<SofaObjectDrawer> SPtr;
 
 //    core::Params<SofaDisplayFlag> d_visualParams;
 
-    SofaObjectDrawer(sofaplugin::BaseAssistSofaWrapper * o, gl::BaseVisualModel * parent)
-    : gl::VisualModel<sofaplugin::BaseAssistSofaWrapper>(o,parent)
+    SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o, gl::BaseVisualModel * parent)
+    : gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o,parent)
 //    , d_visualParams(_init("VisualFlags",  "Visual Params"))
     {
 //        std::map<std::string,bool> & flags = d_visualParams.beginEdit();

@@ -14,7 +14,7 @@ namespace assist::xml {
 
 namespace XML_BaseAssistSofaWrapper {
 
-    bool load(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * parent) {
+    bool load(sofaplugin::AssistSofaObjectWrapper * object,TreeElement * parent) {
         parent->bind(object);
 
         object->internalData().create<LoadedSofaValue>(parent);
@@ -27,7 +27,7 @@ namespace XML_BaseAssistSofaWrapper {
                 if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                     parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,*it,val)));
                 }
-                attr->bind(sofaplugin::toAssist(*it));
+                attr->bind(sofaplugin::toAssistData(*it));
             }
         }
 
@@ -37,7 +37,7 @@ namespace XML_BaseAssistSofaWrapper {
                 if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                     parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,it->second,val)));
                 }
-                attr->bind(sofaplugin::toAssist(it->second));
+                attr->bind(sofaplugin::toAssistData(it->second));
             }
         }
 
@@ -64,11 +64,11 @@ namespace XML_BaseAssistSofaWrapper {
         return true;
     }
 
-    bool save(sofaplugin::BaseAssistSofaWrapper * object,TreeElement * elm) {
+    bool save(sofaplugin::AssistSofaObjectWrapper * object,TreeElement * elm) {
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
             sofa::core::objectmodel::BaseData* data = *it;
 
-            auto wrapper = sofaplugin::toAssist(data);
+            auto wrapper = sofaplugin::toAssistData(data);
             if (!wrapper) continue;
 
 //            if (elm->Attribute(wrapper->getName())) {
@@ -121,8 +121,8 @@ namespace XML_BaseAssistSofaWrapper {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<sofaplugin::BaseAssistSofaWrapper>(&load);
-        XMLSaveFactory::add<sofaplugin::BaseAssistSofaWrapper>(&save);
+        XMLLoadFactory::add<sofaplugin::AssistSofaObjectWrapper>(&load);
+        XMLSaveFactory::add<sofaplugin::AssistSofaObjectWrapper>(&save);
     }
 }
 

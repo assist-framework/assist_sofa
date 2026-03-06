@@ -105,7 +105,7 @@ namespace XML_SofaRoot {
         //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
         auto object = sofa::core::ObjectFactory::getInstance()->createObject(root,&desc_create);
         if (object) {
-            auto assist = sofaplugin::toAssist(object);
+            auto assist = sofaplugin::toAssistObject(object);
             xml::XMLLoadFactory::invoke(assist,parent);
         } else {
             std::cerr << "Cannot create object type " << parent->Value() << " : ";
@@ -135,17 +135,17 @@ namespace XML_SofaRoot {
 
         for (auto it=new_node->getDataFields().cbegin();it!=new_node->getDataFields().cend();it++) {
             if (auto attr = parent->Attribute((*it)->getName())) {
-                attr->bind(sofaplugin::toAssist(*it));
+                attr->bind(sofaplugin::toAssistData(*it));
             }
         }
 
         for (auto it=new_node->getDataAliases().cbegin();it!=new_node->getDataAliases().cend();it++) {
             if (auto attr = parent->Attribute(it->first)) {
-                attr->bind(sofaplugin::toAssist(it->second));
+                attr->bind(sofaplugin::toAssistData(it->second));
             }
         }
 
-        if (auto assist = sofaplugin::toAssist(new_node)) {
+        if (auto assist = sofaplugin::toAssistNode(new_node)) {
             assist->internalData().create<LoadedSofaValue>(parent);
         }
 
@@ -260,7 +260,7 @@ namespace XML_SofaRoot {
 
     void save_child_nodes(sofa::simulation::Node * node,TreeElement * root) {
         for (unsigned i=0;i<node->object.size();i++) {
-            sofaplugin::BaseAssistSofaWrapper * assist = sofaplugin::toAssist(node->object[i]);
+            sofaplugin::AssistSofaObjectWrapper * assist = sofaplugin::toAssistObject(node->object[i]);
             if (assist->getClassName() == "RequiredPlugin") continue;
 
             auto sofa = root->addChild(assist->getClassName());

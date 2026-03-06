@@ -33,9 +33,9 @@
 namespace assist::sofaplugin {
 
 class SofaRoot;
-class BaseAssistSofaWrapper;
-class AssistSofaNode;
-class SofaParamsWrapper;
+class AssistSofaObjectWrapper;
+class AssistSofaNodeWrapper;
+class AssistSofaParamsWrapper;
 
 class SofaVisitorEvent {
 public:
@@ -95,7 +95,8 @@ class SofaRoot : public core::BaseNode,
                  public core::BaseLinkContainer,
                  public core::SignalContainer,
                  public sofa::simulation::Node,
-                 public sofa::simulation::MutationListener {
+                 public sofa::simulation::MutationListener,
+                 public core::ContainerContext {
 public:
     typedef std::shared_ptr<SofaRoot> SPtr;
     typedef std::weak_ptr<SofaRoot> WPtr;
@@ -188,16 +189,40 @@ public:
         sofa::simulation::node::animate(this,getDt());
     }
 
-    static BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject * obj);
+    static AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj);
 
-    static SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data);
+    static AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data);
 
-    static AssistSofaNode * toAssist(sofa::simulation::Node * obj);
+    static AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj);
+
+    bool nameExists(const std::string & n) const {
+
+    }
+
+    std::string getPath(const std::string & c) const {
+
+    }
+
+    std::shared_ptr<core::BaseNode> getNodeSptr(core::BaseNode * node) {
+
+    }
+
+    void addNode(std::shared_ptr<core::BaseNode> n) {
+
+    }
+
+    void delNode(std::shared_ptr<core::BaseNode> n) {
+
+    }
+
+    const std::vector<std::shared_ptr<core::BaseNode> > & getNodes() {
+
+    }
 
 private:
-    std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<BaseAssistSofaWrapper>> m_objects_wrapper;
-    std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<SofaParamsWrapper>> m_data_wrapper;
-    std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNode>> m_nodes_wrapper;
+    std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> m_objects_wrapper;
+    std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>> m_data_wrapper;
+    std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>> m_nodes_wrapper;
     sofa::simulation::Node::SPtr m_sofa_ownership;
 };
 
@@ -206,24 +231,24 @@ inline void SofaRootAccessor::step() const { m_root->step(); }
 inline sofa::simulation::Node * SofaRootAccessor::getRoot() const { return m_root->getSofaObject(); }
 
 
-static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject * obj) {
-    return SofaRoot::toAssist(obj);
+static inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj) {
+    return SofaRoot::toAssistObject(obj);
 }
 
-static inline BaseAssistSofaWrapper * toAssist(sofa::core::objectmodel::BaseObject::SPtr obj) {
-    return SofaRoot::toAssist(obj.get());
+static inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
+    return SofaRoot::toAssistObject(obj.get());
 }
 
-static inline AssistSofaNode * toAssist(sofa::simulation::Node * obj) {
-    return SofaRoot::toAssist(obj);
+static inline AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj) {
+    return SofaRoot::toAssistNode(obj);
 }
 
-static inline AssistSofaNode * toAssist(sofa::simulation::Node::SPtr obj) {
-    return SofaRoot::toAssist(obj.get());
+static inline AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node::SPtr obj) {
+    return SofaRoot::toAssistNode(obj.get());
 }
 
-static inline SofaParamsWrapper * toAssist(sofa::core::objectmodel::BaseData * data) {
-    return SofaRoot::toAssist(data);
+static inline AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data) {
+    return SofaRoot::toAssistData(data);
 }
 
 }

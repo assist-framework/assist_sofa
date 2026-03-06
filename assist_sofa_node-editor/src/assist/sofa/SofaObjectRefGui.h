@@ -16,7 +16,7 @@ public:
     typedef std::shared_ptr<SofaObjectRefGui> SPtr;
     typedef std::weak_ptr<SofaObjectRefGui> WPtr;
 
-    SofaObjectRefGui(sofaplugin::BaseAssistSofaWrapper * node)
+    SofaObjectRefGui(sofaplugin::AssistSofaObjectWrapper * node)
     : m_ID(this)
     , m_node(node)
     {
@@ -48,7 +48,7 @@ public:
                         auto match = visual::to_lower((*it)->getName()).find(filter) != std::string::npos;
                         if (!match) continue;
                     }
-                    auto c = sofaplugin::toAssist(*it);
+                    auto c = sofaplugin::toAssistData(*it);
                     
                     auto pin = NodeEditor::toPinGui(c);
 
@@ -136,7 +136,7 @@ public:
 
         
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::toAssist(*it);
+            auto wrapper = sofaplugin::toAssistData(*it);
             if( wrapper==NULL) continue;
             // if (! m_show_sofa.contains(wrapper)) continue;
 
@@ -242,7 +242,7 @@ public:
     void gather_sockets(std::vector<BaseSocket*> & sockets) const {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             if ((*it) == NULL) continue;
-            auto wrapper = sofaplugin::toAssist(*it);
+            auto wrapper = sofaplugin::toAssistData(*it);
             if( wrapper==NULL) continue;
 
             auto data_link = NodeEditor::toPinGui(wrapper);
@@ -275,7 +275,7 @@ public:
 
     void get_links(std::vector<LinkGui*> & links) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            auto wrapper = sofaplugin::toAssist(*it);
+            auto wrapper = sofaplugin::toAssistData(*it);
             if( wrapper==NULL) continue;
 
             auto data_link = NodeEditor::toPinGui(wrapper);
@@ -371,11 +371,11 @@ public:
 
     bool is_hidden(core::BaseConnectable* c) { return m_hidden_assist.find(c) == m_hidden_assist.cend(); }
 
-    sofaplugin::BaseAssistSofaWrapper * getNode() { return m_node; }
+    sofaplugin::AssistSofaObjectWrapper * getNode() { return m_node; }
 
 private:
     ed::NodeId m_ID;
-    sofaplugin::BaseAssistSofaWrapper * m_node;
+    sofaplugin::AssistSofaObjectWrapper * m_node;
     std::set<core::BaseConnectable*> m_hidden_assist;
     // std::set<sofaplugin::SofaParamsWrapper*> m_show_sofa;
     bool m_has_pin;
