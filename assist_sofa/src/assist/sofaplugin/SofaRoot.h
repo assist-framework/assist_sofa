@@ -159,7 +159,13 @@ public:
 
     std::string getPath() const override { return getName(); }
 
+    ContainerContext * getParent() override { return m_context; }
+
     sofa::simulation::Node * getSofaObject() { return this; }
+
+    core::BaseBlockAccessorInput * exportInput(core::BaseConnectable * ) { return NULL; }
+
+    core::BaseBlockAccessorOutput * exportOutput(core::BaseConnectable * ) { return NULL; }
 
     void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
