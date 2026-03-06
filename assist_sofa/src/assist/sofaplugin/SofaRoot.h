@@ -225,6 +225,12 @@ public:
 
     }
 
+    core::Iterable<core::BaseConnectable>::AnyIterable getConnectable() override {
+        auto params = core::makeTransformIterable<core::BaseConnectable>(m_params,[](core::BaseParams* p){ return p->getConnectable(); });
+
+        return core::makeMultiIterable<core::BaseConnectable>(params,m_links,m_data_out);
+    }
+
 private:
     std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> m_objects_wrapper;
     std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>> m_data_wrapper;
