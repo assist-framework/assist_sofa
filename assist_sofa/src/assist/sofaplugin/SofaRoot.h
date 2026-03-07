@@ -225,10 +225,11 @@ public:
 
     }
 
-    core::Iterable<core::BaseConnectable>::AnyIterable getConnectable() override {
-        auto params = core::makeTransformIterable<core::BaseConnectable>(m_params,[](core::BaseParams* p){ return p->getConnectable(); });
-
-        return core::makeMultiIterable<core::BaseConnectable>(params,m_links,m_data_out);
+    Iterable<core::BaseConnectable> getConnectable() override {
+        return core::makeMultiIterable<core::BaseConnectable>()
+                .addTransform(m_params,[](core::BaseParams* p){ return p->getConnectable(); })
+                .addContainer(m_links)
+                .addContainer(m_data_out);
     }
 
 private:
