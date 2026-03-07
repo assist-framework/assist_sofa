@@ -95,8 +95,9 @@ class SofaRoot : public core::BaseNode,
                  public core::BaseLinkContainer,
                  public core::SignalContainer,
                  public sofa::simulation::Node,
-                 public sofa::simulation::MutationListener,
-                 public core::ContainerContext {
+                 public sofa::simulation::MutationListener
+                 // public core::ContainerContext
+                 {
 public:
     typedef std::shared_ptr<SofaRoot> SPtr;
     typedef std::weak_ptr<SofaRoot> WPtr;
@@ -159,8 +160,6 @@ public:
 
     std::string getPath() const override { return getName(); }
 
-    ContainerContext * getParent() override { return m_context; }
-
     sofa::simulation::Node * getSofaObject() { return this; }
 
     core::BaseBlockAccessorInput * exportInput(core::BaseConnectable * ) { return NULL; }
@@ -200,30 +199,6 @@ public:
     static AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data);
 
     static AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj);
-
-    bool nameExists(const std::string & n) const {
-
-    }
-
-    std::string getPath(const std::string & c) const {
-
-    }
-
-    std::shared_ptr<core::BaseNode> getNodeSptr(core::BaseNode * node) {
-
-    }
-
-    void addNode(std::shared_ptr<core::BaseNode> n) {
-
-    }
-
-    void delNode(std::shared_ptr<core::BaseNode> n) {
-
-    }
-
-    const std::vector<std::shared_ptr<core::BaseNode> > & getNodes() {
-
-    }
 
     Iterable<core::BaseConnectable> getConnectable() override {
         return core::makeMultiIterable<core::BaseConnectable>()

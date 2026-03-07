@@ -67,12 +67,8 @@ public:
 
     virtual core::BaseConnectable * getConnectable(const std::string & name) = 0;
 
-    std::string getConnectablePath(const std::string & c_name) const override {
-        return getContainerContext()->getPath(getSofa()->getPathName() + "." + c_name);
-    }
-
     core::ContainerContext * getContainerContext() const override {
-        if (auto ctx = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext())) return ctx;
+        if (auto ctx = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext())) return ctx->getContainerContext();
         return core::Context::getRootContext();
     }
 
@@ -126,13 +122,6 @@ public:
         for(auto task : getTasks()) {
             task->finalize_policy(task);
         }
-    }
-
-    std::string getConnectablePath(const std::string & c_name) const override {
-        SofaRoot * assist_root = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext());
-        if (! assist_root) return c_name;
-
-        return assist_root->getConnectablePath(getSofa()->getPathName() + "." + c_name);
     }
 
     core::ContainerContext * getContainerContext() const override {

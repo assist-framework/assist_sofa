@@ -45,7 +45,7 @@ public:
             core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst);
 
             if (node) {
-                if (auto pin = dynamic_cast<core::BaseDataSignal*>(node->getConnectable(name_pin_dst))) {
+                if (auto pin = dynamic_cast<core::BaseDataSignal*>(XMLGetConnectableFactory::invoke(node,name_pin_dst))) {
                     swrapper->connect(pin);
                     if (swrapper->isConnected(pin)) {
                         return true;
