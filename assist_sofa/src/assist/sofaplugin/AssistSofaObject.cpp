@@ -9,6 +9,14 @@ core::BaseConnectable * SofaObject::getConnectable(const std::string & name) {
     return NULL;
 }
 
+Iterable<core::BaseConnectable> AssistSofaObjectWrapper::getSofaConnectable() {
+    sofa::type::vector<sofa::core::objectmodel::BaseData*> & data = *((sofa::type::vector<sofa::core::objectmodel::BaseData*> *) &getSofa()->getDataFields());
+    return core::makeMultiIterable<core::BaseConnectable>()
+                    .addFilter(data,[](sofa::core::objectmodel::BaseData* data) {
+                        return sofaplugin::toAssistData(data);
+                    });
+}
+
 core::BaseConnectable * BaseAssistInSofaObject::getConnectable(const std::string & name) {
     auto data = findSofaData(name);
     if (data) return toAssistData(data);
@@ -24,11 +32,14 @@ core::BaseConnectable * BaseAssistInSofaObject::getConnectable(const std::string
 
     for (unsigned i=0;i<getTasks().size();i++) {
         auto task = getTasks()[i];
-        for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=task->getOutputSignals().begin();it!=task->getOutputSignals().end();++it) if ((*it)->getName() == name) return *it;
     }
 
     return NULL;
 }
+
+
+
 
 }
 

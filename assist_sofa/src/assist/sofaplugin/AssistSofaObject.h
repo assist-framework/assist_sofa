@@ -29,6 +29,10 @@ public:
 
     virtual const char * getName() const = 0;
 
+    virtual Iterable<core::BaseConnectable> getConnectable() { return getSofaConnectable(); }
+
+    Iterable<core::BaseConnectable> getSofaConnectable();
+
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
 
     const std::multimap<std::string, sofa::core::objectmodel::BaseData*>& getDataAliases() { return getSofa()->getDataAliases(); }
@@ -128,6 +132,26 @@ public:
         SofaRoot * assist_root = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext());
         if (! assist_root) return NULL;
         return assist_root->getContainerContext();
+    }
+
+    Iterable<core::BaseConnectable> getConnectable() override {
+        auto res = core::makeMultiIterable<core::BaseConnectable>();
+        res.add(getSofaConnectable());
+        res.addTransform(m_params,[](core::BaseParams* p){ return p->getConnectable(); });
+        res.addContainer(m_links);
+        res.addContainer(m_data_out);
+
+        for (unsigned i=0;i<getTasks().size();i++) {
+            auto task = getTasks()[i];
+
+            auto input = task->get_inputs();
+            res.addFilter(input,[](core::BaseTaskInput * in) { return dynamic_cast<core::BaseConnectable*>(in); });
+
+            auto out_signals = task->getOutputSignals();
+            res.addTransform(out_signals,[](core::BaseSignalOut* s) { return s; });
+        }
+
+        return res;
     }
 
 };

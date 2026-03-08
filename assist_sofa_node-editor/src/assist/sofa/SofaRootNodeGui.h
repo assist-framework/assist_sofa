@@ -468,22 +468,9 @@ public:
 
     bool is_hidden(core::BaseConnectable* c) { return m_export.find(c) == m_export.cend(); }
 
-    void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
-        gather_sofa_sockets(sockets);
+    Iterable<BaseSocket> input_sockets() override {
+        auto res = core::makeMultiIterable<BaseSocket>();
 
-        if (auto node = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
-            for(auto* o : node->getDataOuts()) {
-                if(auto * pin = NodeEditor::toPinGui<DataOutPin>(o))
-                    pin->gather_sockets(sockets);
-            }
-            for(auto* o : node->getLinks()) {
-                if(auto * pin = NodeEditor::toPinGui(o))
-                    pin->gather_sockets(sockets);
-            }
-        }
-    }
-
-    void gather_sofa_sockets(std::vector<BaseSocket*> & sockets) const {
         sofa::simulation::Node * sofa_root = m_node->getSofaObject();
         auto &obj = sofa_root->object;
         for (unsigned i=0;i<obj.size();i++) {
@@ -491,7 +478,7 @@ public:
             auto object = getGuiObject(obj[i].get());
             if (!object) continue;
 
-            object->gather_sockets(sockets);
+            res.add(object->input_sockets());
         }
 
         auto &child = sofa_root->child;
@@ -499,10 +486,90 @@ public:
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
             if (!node) continue;
-            if (! node->p_detached.getValue())
-                node->gather_sockets(sockets);
+            if (! node->p_detached.getValue()) {
+                res.add(node->input_sockets());
+            }
         }
+
+        for (auto c : m_node->getConnectable()) {
+            if (auto pin = NodeEditor::toPinGui(c)) {
+                res.add(pin->input_sockets());
+            }
+        }
+
+        return res;
     }
+
+    Iterable<BaseSocket> output_sockets() override {
+        auto res = core::makeMultiIterable<BaseSocket>();
+
+        sofa::simulation::Node * sofa_root = m_node->getSofaObject();
+        auto &obj = sofa_root->object;
+        for (unsigned i=0;i<obj.size();i++) {
+            if (obj[i] == NULL) continue;
+            auto object = getGuiObject(obj[i].get());
+            if (!object) continue;
+
+            res.add(object->output_sockets());
+        }
+
+        auto &child = sofa_root->child;
+        for (unsigned i=0;i<child.size();i++) {
+            if (child[i] == NULL) continue;
+            auto node = getGuiNode(child[i].get());
+            if (!node) continue;
+            if (! node->p_detached.getValue()) {
+                res.add(node->output_sockets());
+            }
+        }
+
+        for (auto c : m_node->getConnectable()) {
+            if (auto pin = NodeEditor::toPinGui(c)) {
+                res.add(pin->output_sockets());
+            }
+        }
+        return res;
+    }
+
+/*
+ *
+    // void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
+    //     gather_sofa_sockets(sockets);
+
+    //     if (auto node = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
+    //         for(auto* o : node->getDataOuts()) {
+    //             if(auto * pin = NodeEditor::toPinGui<DataOutPin>(o))
+    //                 pin->gather_sockets(sockets);
+    //         }
+    //         for(auto* o : node->getLinks()) {
+    //             if(auto * pin = NodeEditor::toPinGui(o))
+    //                 pin->gather_sockets(sockets);
+    //         }
+    //     }
+    // }
+
+    // void gather_sofa_sockets(std::vector<BaseSocket*> & sockets) const {
+    //     sofa::simulation::Node * sofa_root = m_node->getSofaObject();
+    //     auto &obj = sofa_root->object;
+    //     for (unsigned i=0;i<obj.size();i++) {
+    //         if (obj[i] == NULL) continue;
+    //         auto object = getGuiObject(obj[i].get());
+    //         if (!object) continue;
+
+    //         object->gather_sockets(sockets);
+    //     }
+
+    //     auto &child = sofa_root->child;
+    //     for (unsigned i=0;i<child.size();i++) {
+    //         if (child[i] == NULL) continue;
+    //         auto node = getGuiNode(child[i].get());
+    //         if (!node) continue;
+    //         if (! node->p_detached.getValue())
+    //             node->gather_sockets(sockets);
+    //     }
+    // }
+*/
+
 
     bool is_internal_socket(BaseSocket* s, const std::vector<BaseSocket*> & sockets) {
         for (unsigned i=0;i<sockets.size();i++) {
@@ -513,7 +580,8 @@ public:
 
     float draw_connected_external_pins(NodeView * fw, double sz) {
         std::vector<BaseSocket*> sockets;
-        gather_sofa_sockets(sockets);
+        for (auto s : input_sockets()) sockets.push_back(s);
+        for (auto s : output_sockets()) sockets.push_back(s);
 
         std::set<BaseSocket*> external_sockets;
         for (unsigned i=0;i<fw->getLinks().size();i++) {

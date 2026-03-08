@@ -239,6 +239,30 @@ public:
         return std::max(std::max(sz_task, sz_inout),sz_in + sz_out + 10);
     }
 
+    Iterable<BaseSocket> input_sockets() {
+        auto res = core::makeMultiIterable<BaseSocket>();
+
+        for (auto s : m_node->getSofaConnectable()) {
+            if (auto pin = NodeEditor::toPinGui(s)) {
+                res.add(pin->input_sockets());
+            }
+        }
+
+        return res;
+    }
+
+    Iterable<BaseSocket> output_sockets() {
+        auto res = core::makeMultiIterable<BaseSocket>();
+
+        for (auto s : m_node->getSofaConnectable()) {
+            if (auto pin = NodeEditor::toPinGui(s)) {
+                res.add(pin->output_sockets());
+            }
+        }
+
+        return res;
+    }
+/*
     void gather_sockets(std::vector<BaseSocket*> & sockets) const {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             if ((*it) == NULL) continue;
@@ -272,6 +296,7 @@ public:
             }
         }
     }
+*/
 
     void get_links(std::vector<LinkGui*> & links) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
