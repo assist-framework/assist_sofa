@@ -154,6 +154,10 @@ public:
         return NULL;
     }
 
+    bool isConnectedTo(const BaseConnectable * c) const override {
+        return false;
+    }
+
     bool canConnect(BaseDataSignal * l) const override {
         if (l == NULL) return false;
         else if (l->getTypeInfo() == getTypeInfo()) return true;
@@ -197,7 +201,7 @@ public:
         return true;
     }
 
-    bool isConnected(BaseDataSignal * l) const {
+    bool isConnected(const BaseDataSignal * l) const {
         return getLinked() == l;
     }
 

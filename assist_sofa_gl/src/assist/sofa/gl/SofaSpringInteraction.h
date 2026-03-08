@@ -253,9 +253,9 @@ public:
     }
 
 private:
-    SofaRoot::SPtr getRoot() {
-        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-            if (SofaRoot::SPtr root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
+    SofaRoot * getRoot() {
+        for (auto n : core::Context::getRootContext()->getNodes()) {
+            if (SofaRoot * root = dynamic_cast<SofaRoot*>(n)) {
                 return root;
             }
         }
@@ -268,8 +268,8 @@ private:
     }
 
     void add_picking_to_sofa() {
-        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-            if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
+        for (auto n : core::Context::getRootContext()->getNodes()) {
+            if (SofaRoot * root = dynamic_cast<SofaRoot*>(n)) {
                 PickingVisitor v(getForceField()->m_picked_origin,
                                  getForceField()->m_picked_dir);
                 v.execute(root->getSofaObject());
