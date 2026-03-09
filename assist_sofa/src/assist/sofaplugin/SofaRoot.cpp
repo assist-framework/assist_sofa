@@ -92,56 +92,5 @@ int SofaRootClass = assist::core::RegisterObject()
                  * serves as the main entry point for integrating and managing SOFA
                  * simulations within an Assist graph.)");
 
-// static core::BaseConnectable * getConnectableInSofa(sofa::simulation::Node * root,const std::string & path) {
-//     // --- normalisation : enlever les séparateurs initiaux ---
-//     std::string p = path;
-//     while (!p.empty() && (p[0] == '/' || p[0] == '.'))
-//         p.erase(p.begin());
-
-//     // --- découpe premier token ---
-//     size_t pos = std::min(
-//         p.find('.') == std::string::npos ? p.size() : p.find('.'),
-//         p.find('/') == std::string::npos ? p.size() : p.find('/')
-//     );
-
-//     std::string token = (pos == p.size()) ? p : p.substr(0, pos);
-//     std::string rest  = (pos == p.size()) ? "" : p.substr(pos + 1);
-
-//     // --- cas terminal : champ local ---
-//     if (rest.empty()) {
-//         for (auto it=root->getDataFields().cbegin();it!=root->getDataFields().cend();it++) if ((*it)->getName() == token) return toAssistData(*it);
-//         // for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) if ((*it)->getName() == token) return *it;
-//         // for (auto it=root->getLinks().cbegin();it!=root->getLinks().cend();it++) if ((*it)->getName() == token) return *it;
-//         // for (auto it=root->getDataOuts().cbegin();it!=root->getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
-//     }
-//     else {
-//         // --- recherche objet ---
-//         auto& obj = root->object;
-//         for (unsigned i = 0; i < obj.size(); i++) {
-//             if (!obj[i]) continue;
-//             if (obj[i]->getClassName() == "RequiredPlugin") continue;
-
-//             if (obj[i]->getName() == token) {
-//                 auto object = toAssistObject(obj[i]);
-//                 if (! object) return NULL;
-//                 return object->getConnectable(rest);
-//             }
-//         }
-
-//         // --- recherche node enfant ---
-//         auto& child = root->child;
-//         for (unsigned i = 0; i < child.size(); i++) {
-//             auto childNode = child[i].get();
-//             if (!childNode) continue;
-
-//             if (childNode->getName() == token) {
-//                 return getConnectableInSofa(childNode,rest);
-//             }
-//         }
-//     }
-
-//     return NULL;
-
-// }
 
 }
