@@ -59,38 +59,6 @@ public:
 
     };
 
-    // class AssistSofaInputTypeConvWrapper : public BaseAssistSofaInput {
-    // public:
-
-    //     typedef std::shared_ptr<AssistSofaInputTypeConvWrapper> SPtr;
-
-    //     AssistSofaInputTypeConvWrapper(SofaParamsWrapper * owner,core::BaseDataSignal * d)
-    //         : BaseAssistSofaInput(owner,d) {
-    //         m_entry = core::TypeConvFactory::getEntry(m_input->getTypeInfo(),
-    //                                                   m_owner->getTypeInfo());
-    //     }
-    //     void update() override {
-    //         m_entry->conv(m_input->getTypeInfo(),m_input->getValueVoid(),
-    //                       m_owner->getTypeInfo(),m_owner->beginEditVoid());
-    //         m_owner->endEdit();
-    //     }
-    // private:
-    //     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
-    // };
-
-    // class AssistSofaInputCopyWrapper : public BaseAssistSofaInput {
-    // public:
-
-    //     typedef std::shared_ptr<AssistSofaInputCopyWrapper> SPtr;
-
-    //     AssistSofaInputCopyWrapper(SofaParamsWrapper * owner,core::BaseDataSignal * d)
-    //         : BaseAssistSofaInput(owner,d) {}
-
-    //     void update() {
-    //         m_input->copyVoidValueToData(m_owner);
-    //     }
-    // };
-
     class AssistSofaInputCopyFactoryWrapper : public BaseAssistSofaInput {
     public:
 
@@ -106,8 +74,7 @@ public:
         }
     };
 
-
-    AssistSofaParamsWrapper(AssistSofaObjectWrapper * o, sofa::core::objectmodel::BaseData * d)
+    AssistSofaParamsWrapper(core::BaseConnectableOwner * o, sofa::core::objectmodel::BaseData * d)
         : m_owner(o)
         , m_sofa_data(d)
         , m_internalData(this)
@@ -352,7 +319,7 @@ public:
     }
 
 private:
-    AssistSofaObjectWrapper * m_owner;
+    core::BaseConnectableOwner * m_owner;
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     BaseAssistSofaInput::SPtr m_link_in_assist;

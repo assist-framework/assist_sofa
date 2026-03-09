@@ -7,32 +7,32 @@
 
 namespace assist::sofaplugin {
 
+Iterable<core::BaseConnectable> SofaRoot::getConnectable() const {
+    return core::makeMultiIterable<core::BaseConnectable>()
+            .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
+            .add(getConnectableParams())
+            .addContainer(m_links)
+            .addContainer(m_data_out)
+            ;
+}
+
 AssistSofaObjectWrapper * SofaRoot::toAssistObject(sofa::core::objectmodel::BaseObject * obj) {
     if (obj == NULL) return NULL;
 
-    auto res = dynamic_cast<BaseAssistInSofaObject *>(obj);
-    if (res) return res;
-
+    if (auto res = dynamic_cast<BaseAssistInSofaObject *>(obj)) return res;
 
     sofaplugin::SofaRoot * root = dynamic_cast<sofaplugin::SofaRoot *>(obj->getContext()->getRootContext());
-    auto it = root->m_objects_wrapper.find(obj);
-    if (it == root->m_objects_wrapper.cend()) {
-        std::shared_ptr<AssistSofaObjectWrapper> res(new SofaObject(obj));
-        root->m_objects_wrapper[obj] = res;
-        return res.get();
+    if (! root) {
+        std::cerr << "Cannot find SofaRoot for object " << obj->getName() << std::endl;
+        return NULL;
     }
-    return it->second.get();
 
-    // auto & slaves = obj->getSlaves();
-    // for (auto it=slaves.cbegin();it!=slaves.cend();it++) {
-    //     if (auto res = dynamic_cast<BaseAssistSofaWrapper*>((*it).get())) {
-    //         return res;
-    //     }
-    // }
+    auto it = root->m_objects_wrapper.find(obj);
+    if (it != root->m_objects_wrapper.cend()) return it->second.get();
 
-    // SofaObject * new_obj = new SofaObject(obj);
-    // obj->addSlave(new_obj);
-    // return new_obj;
+    std::shared_ptr<AssistSofaObjectWrapper> sofa_res(new SofaObject(obj));
+    root->m_objects_wrapper[obj] = sofa_res;
+    return sofa_res.get();
 }
 
 AssistSofaParamsWrapper * SofaRoot::toAssistData(sofa::core::objectmodel::BaseData * data) {
@@ -43,15 +43,32 @@ AssistSofaParamsWrapper * SofaRoot::toAssistData(sofa::core::objectmodel::BaseDa
     }
 
     auto owner = data->getOwner();
-    if (!owner) return new AssistSofaParamsWrapper(NULL,data);;
+    if (!owner) {
+        std::cerr << "AssistSofaParamsWrapper::owner is null" << std::endl;
+        return NULL;
+    }
 
-    auto base = owner->toBaseObject();
-    if (!base) return new AssistSofaParamsWrapper(NULL,data);;
+    if (auto base = dynamic_cast<sofa::core::objectmodel::BaseObject*>(owner)) {
+        auto assist = toAssistObject(base);
+        if (!assist) {
+            std::cerr << "toAssistObject base is null" << std::endl;
+            return NULL;
+        }
 
-    auto assist = toAssistObject(base);
-    if (!assist) return new AssistSofaParamsWrapper(NULL,data);;
+        return new AssistSofaParamsWrapper(assist,data);
+    } else if(auto node = dynamic_cast<sofa::simulation::Node*>(owner)) {
+        auto assist = toAssistNode(node);
+        if (!assist) {
+            std::cerr << "toAssistObject node is null" << std::endl;
+            return NULL;
+        }
 
-    return new AssistSofaParamsWrapper(assist,data);
+        return new AssistSofaParamsWrapper(assist,data);
+    }
+
+    std::cerr << "AssistSofaParamsWrapper::base is null : " << core::helper::NameDecoder::decodeFullName(typeid(*owner)) << std::endl;
+    return NULL;
+
 }
 
 AssistSofaNodeWrapper * SofaRoot::toAssistNode(sofa::simulation::Node * obj) {

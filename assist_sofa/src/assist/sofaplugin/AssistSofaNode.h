@@ -9,7 +9,7 @@
 
 namespace assist::sofaplugin {
 
-class AssistSofaNodeWrapper : public core::InternalDataOwner {
+class AssistSofaNodeWrapper :  public virtual core::BaseConnectableOwner, public core::InternalDataOwner {
 public:
 
     // typedef boost::intrusive_ptr<AssistSofaNode> SPtr;
@@ -40,7 +40,12 @@ public:
 
     sofa::simulation::Node * getSofaObject() { return m_node; }
 
-    const char * getName() { return m_node->getName().c_str(); }
+    const char * getName() const { return m_node->getName().c_str(); }
+
+    core::ContainerContext * getContainerContext() const override {
+        if (auto ctx = dynamic_cast<SofaRoot*>(m_node->getContext()->getRootContext())) return ctx->getContainerContext();
+        return core::Context::getRootContext();
+    }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 

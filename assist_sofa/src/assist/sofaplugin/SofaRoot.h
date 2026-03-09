@@ -95,9 +95,7 @@ class SofaRoot : public core::BaseNode,
                  public core::BaseLinkContainer,
                  public core::SignalContainer,
                  public sofa::simulation::Node,
-                 public sofa::simulation::MutationListener
-                 // public core::ContainerContext
-                 {
+                 public sofa::simulation::MutationListener {
 public:
     typedef std::shared_ptr<SofaRoot> SPtr;
     typedef std::weak_ptr<SofaRoot> WPtr;
@@ -200,12 +198,7 @@ public:
 
     static AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj);
 
-    Iterable<core::BaseConnectable> getConnectable() const override {
-        return core::makeMultiIterable<core::BaseConnectable>()
-                .add(getConnectableParams())
-                .addContainer(m_links)
-                .addContainer(m_data_out);
-    }
+    Iterable<core::BaseConnectable> getConnectable() const override;
 
 private:
     std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> m_objects_wrapper;
