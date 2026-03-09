@@ -137,7 +137,7 @@ public:
     Iterable<core::BaseConnectable> getConnectable() override {
         auto res = core::makeMultiIterable<core::BaseConnectable>();
         res.add(getSofaConnectable());
-        res.addTransform(m_params,[](core::BaseParams* p){ return p->getConnectable(); });
+        res.add(getConnectableParams());
         res.addContainer(m_links);
         res.addContainer(m_data_out);
 

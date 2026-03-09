@@ -200,9 +200,9 @@ public:
 
     static AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj);
 
-    Iterable<core::BaseConnectable> getConnectable() override {
+    Iterable<core::BaseConnectable> getConnectable() const override {
         return core::makeMultiIterable<core::BaseConnectable>()
-                .addTransform(m_params,[](core::BaseParams* p){ return p->getConnectable(); })
+                .add(getConnectableParams())
                 .addContainer(m_links)
                 .addContainer(m_data_out);
     }

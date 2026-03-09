@@ -229,8 +229,8 @@ public:
                 data_widget->draw_sofa(*it);
             }
 
-            for (auto it=m_node->getParams().cbegin();it!=m_node->getParams().cend();it++) {
-                visual::draw_tree_param(*it);
+            for (auto p : m_node->getParams()) {
+                visual::draw_tree_param(p);
 //                if (ImGui::TreeNodeEx((*it)->getName())) {
 //                    ImGui::TreePop();
 //                }
@@ -238,8 +238,8 @@ public:
 
             ImGui::Separator();
 
-            for (auto it=getParams().cbegin();it!=getParams().cend();it++) {
-                visual::draw_tree_param(*it);
+            for (auto p : getParams()) {
+                visual::draw_tree_param(p);
             }
 
             ImGui::TreePop();
