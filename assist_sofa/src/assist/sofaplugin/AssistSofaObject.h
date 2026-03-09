@@ -29,9 +29,9 @@ public:
 
     virtual const char * getName() const = 0;
 
-    virtual Iterable<core::BaseConnectable> getConnectable() { return getSofaConnectable(); }
+    virtual Iterable<core::BaseConnectable> getConnectable() const { return getSofaConnectable(); }
 
-    Iterable<core::BaseConnectable> getSofaConnectable();
+    Iterable<core::BaseConnectable> getSofaConnectable() const;
 
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
 
@@ -134,7 +134,7 @@ public:
         return assist_root->getContainerContext();
     }
 
-    Iterable<core::BaseConnectable> getConnectable() override {
+    Iterable<core::BaseConnectable> getConnectable() const override {
         auto res = core::makeMultiIterable<core::BaseConnectable>();
         res.add(getSofaConnectable());
         res.add(getConnectableParams());

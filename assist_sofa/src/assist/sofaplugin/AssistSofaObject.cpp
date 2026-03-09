@@ -9,7 +9,7 @@ core::BaseConnectable * SofaObject::getConnectable(const std::string & name) {
     return NULL;
 }
 
-Iterable<core::BaseConnectable> AssistSofaObjectWrapper::getSofaConnectable() {
+Iterable<core::BaseConnectable> AssistSofaObjectWrapper::getSofaConnectable() const {
     return core::makeMultiIterable<core::BaseConnectable>()
                     .addFilter(getSofa()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
                         return sofaplugin::toAssistData(data);
