@@ -194,12 +194,17 @@ public:
 
     typedef AssistSofaObject<SOFA_TYPE> ASSIST_SOFA;
 
-    SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistTaskSofaObject,SOFA_TYPE),SOFA_TYPE);
+    SOFA_ABSTRACT_CLASS(SOFA_TEMPLATE(AssistTaskSofaObject,SOFA_TYPE),SOFA_TYPE)
 
     AssistTaskSofaObject()
     : BaseAssistInSofaObject()
     , SOFA_TYPE() {
         register_task(this);
+    }
+
+    Sentinelle destroySentinelle() const override { return Sentinelle(this); }
+    virtual ~AssistTaskSofaObject() {
+        destroySentinelle();
     }
 
     sofa::core::objectmodel::BaseObject * getSofa() const override { return (sofa::core::objectmodel::BaseObject *) this; }
