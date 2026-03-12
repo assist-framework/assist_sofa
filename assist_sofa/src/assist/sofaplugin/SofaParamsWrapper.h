@@ -121,8 +121,9 @@ public:
         return NULL;
     }
 
-    bool isConnectedTo(const BaseConnectable * c) const override {
-        return false;
+    Iterable<BaseConnectable> connectedTo() const override {
+        if (getLinked()) return core::makeSingleIterable<BaseConnectable>(getLinked());
+        else return core::makeEmptyIterable<BaseConnectable>();
     }
 
     bool canConnect(BaseDataSignal * l) const override {
