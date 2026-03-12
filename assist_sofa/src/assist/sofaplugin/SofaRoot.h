@@ -156,8 +156,6 @@ public:
 
     const std::vector<core::BaseLink*> & getLinks() const { return m_links; }
 
-    std::string getPath() const override { return getName(); }
-
     sofa::simulation::Node * getSofaObject() { return this; }
 
     void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder) {

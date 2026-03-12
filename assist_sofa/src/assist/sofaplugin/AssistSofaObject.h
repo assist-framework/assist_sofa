@@ -25,8 +25,6 @@ public:
 
     virtual std::string getClassName() const = 0;
 
-    virtual std::string getPathName() const = 0;
-
     virtual const char * getName() const = 0;
 
     virtual Iterable<core::BaseConnectable> getConnectable() const { return getSofaConnectable(); }
@@ -92,8 +90,6 @@ public:
     const char * getName() const override { return m_sofa_object->getName().c_str(); }
 
     std::string getClassName() const override { return m_sofa_object->getClassName(); }
-
-    std::string getPathName() const override { return m_sofa_object->getPathName(); }
 
     core::BaseConnectable * getConnectable(const std::string & name) override;
 
@@ -173,13 +169,7 @@ public:
 
     const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
-    std::string getPath() const override {
-        return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
-    }
-
     std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(getTypeInfo()); }
-
-    std::string getPathName() const override { return SOFA_TYPE::getPathName(); }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -213,13 +203,7 @@ public:
 
     const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
-    std::string getPath() const override {
-        return this->getContext()->getRootContext()->getName() + "." + this->getPathName();
-    }
-
     std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(getTypeInfo()); }
-
-    std::string getPathName() const override { return SOFA_TYPE::getPathName(); }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 

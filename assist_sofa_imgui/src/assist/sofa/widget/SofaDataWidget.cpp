@@ -64,7 +64,7 @@ static void draw_sofa_as_tree(AssistSofaObjectWrapper * obj) {
 static void draw_sofa_as_tab(AssistSofaObjectWrapper * assist_obj) {
     auto data_widget = assist_obj->internalData().get_or_create<SofaDataWidget>();
 
-    if (ImGui::BeginTabBar(assist_obj->getPathName().c_str())) {
+    if (ImGui::BeginTabBar(assist_obj->getSofa()->getPathName().c_str())) {
         if (ImGui::BeginTabItem("Data")) {
             for (auto it=assist_obj->getDataFields().cbegin();it!=assist_obj->getDataFields().cend();it++) {
                 data_widget->draw_sofa(*it);
