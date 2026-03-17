@@ -30,7 +30,7 @@ public:
 
         }
 
-        void dragAction(NodeView * /*fw*/) override {
+        void dragAction(NodeView * /*fw*/, Vec2d) override {
 
         }
 
