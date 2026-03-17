@@ -197,27 +197,27 @@ public:
     //     //    if (maxsz[1]>node_param.size[1]-node_param.header_size[1]) node_param.size[1] = maxsz[1]+node_param.header_size[1]+30;
     // }
 
-    void translate(const std::string & cid,const Vec2d & t) override {
-        auto node = m_node;
-        if (!node) return;
+    // void translate(const Vec2d & t) override {
+    //     auto node = m_node;
+    //     if (!node) return;
 
-        auto & params = m_params[cid];
-        params.position += t;
+    //     auto & params = m_params[cid];
+    //     params.position += t;
 
-        // std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(node->getId());
-        // for (auto it=model_grouped_nodes.cbegin();it!=model_grouped_nodes.cend();it++) {
-        //     auto gui = NodeGuiFactory::create(*it);
-        //     if (gui==NULL) continue;
+    //     // std::set<core::BaseNode::SPtr> model_grouped_nodes = core::Context::getRootContext()->getGroupedNodes(node->getId());
+    //     // for (auto it=model_grouped_nodes.cbegin();it!=model_grouped_nodes.cend();it++) {
+    //     //     auto gui = NodeGuiFactory::create(*it);
+    //     //     if (gui==NULL) continue;
 
-        //     Vec2d translation = t;
+    //     //     Vec2d translation = t;
 
-        //     //        Vec2d pos = gui->getPosition(cid);
-        //     //        if (pos[0]+t[0]<params.position[0]+10) translation[0] = 0;
-        //     //        if (pos[1]+t[1]<params.position[1]+params.header_size[1]+10) translation[1] = 0;
+    //     //     //        Vec2d pos = gui->getPosition(cid);
+    //     //     //        if (pos[0]+t[0]<params.position[0]+10) translation[0] = 0;
+    //     //     //        if (pos[1]+t[1]<params.position[1]+params.header_size[1]+10) translation[1] = 0;
 
-        //     gui->translate(cid,translation);
-        // }
-    }
+    //     //     gui->translate(cid,translation);
+    //     // }
+    // }
 
     void drawTreeMenu(NodeView * /*fw*/) override {
         if(!m_node)
@@ -259,7 +259,7 @@ public:
     void draw(NodeView * fw) override {
         sofaplugin::SofaRoot * node = m_node;
         if (!node) return;
-        ContextParam & node_param = m_params[fw->getContextId()];
+        ContextParam & node_param = p_params.beginEdit();
 
         Vec4f c(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
@@ -301,10 +301,11 @@ public:
         }
 
         show_nodes_detached(node,fw);
+        p_params.endEdit();
     }
 
     void draw_sofa_rectangle(NodeView * fw,float sz_x,float sz_y) {
-        ContextParam & node_param = m_params[fw->getContextId()];
+        ContextParam const& node_param = p_params.getValue();
         ImVec2 pos(node_param.position[0],node_param.position[1] + ed::GetNodeSize(getId()).y);
 
         ImVec2 posHeader = pos;
@@ -331,7 +332,7 @@ public:
     }
 
     float show_nodes_in_sofa(sofaplugin::SofaRoot * node,NodeView * fw) {
-        ContextParam & node_param = m_params[fw->getContextId()];
+        ContextParam const& node_param = p_params.getValue();
 
         double sz_x=0.0;
         float px = node_param.position[0] + 5;

@@ -195,7 +195,7 @@ public:
 
     void draw(NodeView * fw) override {
         if (p_detached.getValue()) {
-            ContextParam & node_param = m_params[fw->getContextId()];
+            ContextParam & node_param = p_params.beginEdit();
 
             double x = node_param.position[0];
             double y = node_param.position[1];
@@ -273,6 +273,8 @@ public:
             // m_header_size[0] = h_sz;
             node_param.size[0] = h_sz;
             node_param.size[1] = ImGui::GetCursorPosY() - h_y_sz;
+            
+            p_params.endEdit();
         }
 
         auto &child = m_node->getSofaObject()->child;
