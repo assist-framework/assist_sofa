@@ -194,10 +194,12 @@ public:
 
     Iterable<core::BaseConnectable> getConnectable() const override;
 
+    Iterable<core::Connection> getConnections() const override;
+
 private:
-    std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> m_objects_wrapper;
-    std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>> m_data_wrapper;
-    std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>> m_nodes_wrapper;
+    mutable std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> m_objects_wrapper;
+    mutable std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>> m_data_wrapper;
+    mutable std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>> m_nodes_wrapper;
     sofa::simulation::Node::SPtr m_sofa_ownership;
 };
 

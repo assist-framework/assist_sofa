@@ -38,7 +38,7 @@ public:
 //         return getContext()->getRootContext()->getName() + "." + getPathName();
 //     }
 
-    sofa::simulation::Node * getSofaObject() { return m_node; }
+    sofa::simulation::Node * getSofaObject() const { return m_node; }
 
     const char * getName() const { return m_node->getName().c_str(); }
 
@@ -116,6 +116,26 @@ public:
 
 //         return NULL;
 //     }
+
+    Iterable<core::Connection> getConnections() const {
+        auto res = core::makeMultiIterable<core::Connection>();
+
+        for (unsigned i=0;i<m_node->object.size();i++) {
+            auto assist = toAssistObject(this->getSofaObject()->object[i]);
+            if (assist == NULL) continue;
+            auto c_child = assist->getConnections();
+            if (!c_child.empty()) res.add(c_child);
+        }
+
+        for (unsigned i=0;i<m_node->child.size();i++) {
+            auto assist = toAssistNode(this->getSofaObject()->child[i]);
+            if (assist == NULL) continue;
+            auto c_child = assist->getConnections();
+            if (!c_child.empty()) res.add(c_child);
+        }
+
+        return res;
+    }
 
 private:
     sofa::simulation::Node * m_node;

@@ -16,6 +16,36 @@ Iterable<core::BaseConnectable> SofaRoot::getConnectable() const {
             ;
 }
 
+Iterable<core::Connection> SofaRoot::getConnections() const {
+    std::vector<core::Connection> connections;
+    for (auto c : this->getConnectable()) {
+        for (auto c_to : c->connectedTo()) {
+            connections.push_back({c,c_to});
+        }
+    }
+
+    auto res = core::makeMultiIterable<core::Connection>();
+
+    if (!connections.empty())
+        res.addContainer(std::move(connections));
+
+    for (unsigned i=0;i<this->object.size();i++) {
+        auto assist = toAssistObject(this->object[i].get());
+        if (assist == NULL) continue;
+        auto c_child = assist->getConnections();
+        if (!c_child.empty()) res.add(c_child);
+    }
+
+    for (unsigned i=0;i<this->child.size();i++) {
+        auto assist = toAssistNode(this->child[i].get());
+        if (assist == NULL) continue;
+        auto c_child = assist->getConnections();
+        if (!c_child.empty()) res.add(c_child);
+    }
+
+    return res;
+}
+
 AssistSofaObjectWrapper * SofaRoot::toAssistObject(sofa::core::objectmodel::BaseObject * obj) {
     if (obj == NULL) return NULL;
 

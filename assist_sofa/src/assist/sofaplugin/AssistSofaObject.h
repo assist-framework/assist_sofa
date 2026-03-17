@@ -31,6 +31,18 @@ public:
 
     Iterable<core::BaseConnectable> getSofaConnectable() const;
 
+    Iterable<core::Connection> getConnections() const {
+        std::vector<core::Connection> connections;
+        for (auto c : this->getConnectable()) {
+            for (auto c_to : c->connectedTo()) {
+                connections.push_back({c,c_to});
+            }
+        }
+
+        if (!connections.empty()) return core::makeContainerIterable<core::Connection>(std::move(connections));
+        else return core::makeEmptyIterable<core::Connection>();
+    }
+
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
 
     const std::multimap<std::string, sofa::core::objectmodel::BaseData*>& getDataAliases() { return getSofa()->getDataAliases(); }
