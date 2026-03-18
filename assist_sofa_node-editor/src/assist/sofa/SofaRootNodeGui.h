@@ -259,7 +259,9 @@ public:
     void draw(NodeView * fw) override {
         sofaplugin::SofaRoot * node = m_node;
         if (!node) return;
-        ContextParam & node_param = p_params.beginEdit();
+
+        Vec2d const& pos = p_position.getValue();
+        double width = p_size.getValue()[0];
 
         Vec4f c(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
@@ -267,20 +269,20 @@ public:
 
 
         ed::BeginNode(getId());
-        ed::SetNodePosition(getId(), ImVec2(node_param.position[0],node_param.position[1]));
+        ed::SetNodePosition(getId(), ImVec2(pos[0], pos[1]));
 
         auto posc = ImGui::GetCursorPos();
-        m_header_size[0] = drawHeader(node_param.size[0]);
+        m_header_size[0] = drawHeader(width);
         GeneralNodeGui::drawPins(fw);//,node,node_param.size[0]-size_padding_x());
 
         if (! isExpanded()) {
-            float sz = draw_connected_external_pins(fw,node_param.size[0]);
+            float sz = draw_connected_external_pins(fw,width);
             m_header_size[0] = std::max((float) m_header_size[0],sz-16);
         }
 
         m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
 
-        ImGui::Dummy(ImVec2(node_param.size[0]-size_padding_x(),0));
+        ImGui::Dummy(ImVec2(width-size_padding_x(),0));
         ed::EndNode();
 
         ImGui::PopStyleVar();
@@ -291,22 +293,25 @@ public:
             float child_sz = show_nodes_in_sofa(node,fw);
             draw_sofa_rectangle(fw,child_sz,ImGui::GetCursorPosY()-py);
 
-            node_param.size[0] = std::max(m_header_size[0],(double) child_sz) + size_padding_x();
-            node_param.size[1] = ImGui::GetCursorPosY() - posc.y + size_padding_y();
+            p_size.beginEdit() = {
+                std::max(m_header_size[0],(double) child_sz) + size_padding_x(),
+                ImGui::GetCursorPosY() - posc.y + size_padding_y()
+            }; p_size.endEdit();
         } else {
             // float sz = draw_connected_external_pins(fw,m_header_size[0]);
 
-            node_param.size[0] = m_header_size[0] + size_padding_x();
-            node_param.size[1] = m_header_size[1] + size_padding_y();
+            p_size.beginEdit() = {
+                m_header_size[0] + size_padding_x(),
+                m_header_size[1] + size_padding_y()
+            }; p_size.endEdit();
         }
 
         show_nodes_detached(node,fw);
-        p_params.endEdit();
     }
 
     void draw_sofa_rectangle(NodeView * fw,float sz_x,float sz_y) {
-        ContextParam const& node_param = p_params.getValue();
-        ImVec2 pos(node_param.position[0],node_param.position[1] + ed::GetNodeSize(getId()).y);
+        Vec2d const& position = p_position.getValue();
+        ImVec2 pos(position[0], position[1] + ed::GetNodeSize(getId()).y);
 
         ImVec2 posHeader = pos;
 
@@ -332,11 +337,12 @@ public:
     }
 
     float show_nodes_in_sofa(sofaplugin::SofaRoot * node,NodeView * fw) {
-        ContextParam const& node_param = p_params.getValue();
+        Vec2d const& pos = p_position.getValue();
+        double width = p_size.getValue()[0];
 
         double sz_x=0.0;
-        float px = node_param.position[0] + 5;
-        float py = node_param.position[1] + ed::GetNodeSize(getId()).y + 5;
+        float px = pos[0] + 5;
+        float py = pos[1] + ed::GetNodeSize(getId()).y + 5;
 
         auto z_group = ed::GetNodeZPosition(getId());
 
@@ -348,7 +354,7 @@ public:
             auto object = getGuiObject(obj[i].get());
             if (!object) continue;
 
-            auto node_sz = object->draw_in_sofa(fw,px,py,node_param.size[0]-size_padding_x());
+            auto node_sz = object->draw_in_sofa(fw,px,py,width-size_padding_x());
             ed::SetNodeZPosition(object->getId(),z_group+1);
 
             sz_x = std::max(sz_x,node_sz[0]);
@@ -362,7 +368,7 @@ public:
             if (!node) continue;
 
             ed::SetNodeZPosition(node->getId(),z_group+1);
-            auto node_sz = node->draw_in_sofa(fw,px,py,node_param.size[0]-size_padding_x());
+            auto node_sz = node->draw_in_sofa(fw,px,py,width-size_padding_x());
 
             sz_x = std::max(sz_x,node_sz[0]);
             py+=node_sz[1]+2;

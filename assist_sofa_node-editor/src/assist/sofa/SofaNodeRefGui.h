@@ -195,18 +195,15 @@ public:
 
     void draw(NodeView * fw) override {
         if (p_detached.getValue()) {
-            ContextParam & node_param = p_params.beginEdit();
-
-            double x = node_param.position[0];
-            double y = node_param.position[1];
-            double sz_x = node_param.size[0];
+            Vec2d pos = p_position.getValue();
+            double sz_x = p_size.getValue()[0];
 
             Vec4f c(0.9,0.2,0.0,0.7);// = fw->getColor(getId());
             ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
 
             ed::BeginNode(m_ID);
-            ed::SetNodePosition(getId(), ImVec2(x,y));
+            ed::SetNodePosition(getId(), ImVec2(pos[0], pos[1]));
             float h_y_sz = ImGui::GetCursorPosY();
             double h_sz = drawHeader(sz_x);
 
@@ -224,7 +221,7 @@ public:
             ed::PopStyleColor();
 
             float node_sz_y = ed::GetNodeSize(getId()).y;
-            float py = y;
+            float py = pos[1];
 
             if (isExpanded()) {
                 auto &obj = m_node->getSofaObject()->object;
@@ -238,7 +235,7 @@ public:
                     auto object = getGuiObject(obj[i].get());
                     if (!object) continue;
 
-                    auto child_sz = object->draw_in_sofa(fw,x,node_sz_y+py,sz_x);
+                    auto child_sz = object->draw_in_sofa(fw,pos[0],node_sz_y+py,sz_x);
                     ed::SetNodeZPosition(object->getId(),z_group+1);
 
                     h_sz = std::max(h_sz,child_sz[0]+15);
@@ -253,14 +250,14 @@ public:
                     // if (node->p_detached.getValue()) continue;
 
                     ed::SetNodeZPosition(node->getId(),z_group+1);
-                    auto child_sz = node->draw_in_sofa(fw,x,node_sz_y+py,sz_x);
+                    auto child_sz = node->draw_in_sofa(fw,pos[0],node_sz_y+py,sz_x);
 
                     h_sz = std::max(h_sz,child_sz[0]+15);
                     py += child_sz[1] + 2;
                 }
 
-                ImVec2 pos0(x,y+node_sz_y);
-                ImVec2 pos_end(x+sz_x+5,node_sz_y+py+5);
+                ImVec2 pos0(pos[0],pos[1]+node_sz_y);
+                ImVec2 pos_end(pos[0]+sz_x+5,node_sz_y+py+5);
 
                 auto drawList  = ImGui::GetWindowDrawList();
                  auto& editorStyle = ed::GetStyle();
@@ -271,10 +268,11 @@ public:
             }
 
             // m_header_size[0] = h_sz;
-            node_param.size[0] = h_sz;
-            node_param.size[1] = ImGui::GetCursorPosY() - h_y_sz;
-            
-            p_params.endEdit();
+            p_size.beginEdit() = {
+                h_sz,
+                ImGui::GetCursorPosY() - h_y_sz
+            };
+            p_size.endEdit();
         }
 
         auto &child = m_node->getSofaObject()->child;
