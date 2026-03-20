@@ -49,7 +49,9 @@ Iterable<core::Connection> SofaRoot::getConnections() const {
 AssistSofaObjectWrapper * SofaRoot::toAssistObject(sofa::core::objectmodel::BaseObject * obj) {
     if (obj == NULL) return NULL;
 
-    if (auto res = dynamic_cast<BaseAssistInSofaObject *>(obj)) return res;
+    auto res = dynamic_cast<BaseAssistInSofaObject *>(obj);
+    
+    if (res) return res;
 
     sofaplugin::SofaRoot * root = dynamic_cast<sofaplugin::SofaRoot *>(obj->getContext()->getRootContext());
     if (! root) {
