@@ -29,6 +29,7 @@ extern void setCurRecords(type::vector<Record>* ptr);
 namespace sofa::simulation {
 
 extern void registerDefaultVisualManagerLoop(sofa::core::ObjectFactory* factory);
+extern void registerDefaultAnimationLoop(sofa::core::ObjectFactory* factory);
 
 }
 
@@ -191,6 +192,10 @@ static void initPlugin(void) {
     // plugin_core->d_pluginName.endEdit();
     // plugin_core->loadPlugin();
     sofa::simulation::registerDefaultVisualManagerLoop(sofa::core::ObjectFactory::getInstance());
+    sofa::simulation::registerDefaultAnimationLoop(sofa::core::ObjectFactory::getInstance());
+
+//    sofa::simulation::registerDefaultVisualManagerLoop(sofa::core::ObjectFactory::getInstance());
+
 
 //    assist::core::helper::PluginRepository::load_plugin("Sofa.Component");
 //    sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin("Sofa.Component");

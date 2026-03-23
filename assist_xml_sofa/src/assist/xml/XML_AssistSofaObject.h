@@ -27,7 +27,10 @@ namespace XML_BaseAssistSofaWrapper {
                 if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                     parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,*it,val)));
                 }
-                attr->bind(sofaplugin::toAssistData(*it));
+                auto wrapper = sofaplugin::toAssistData(*it);
+                if (!wrapper) continue;
+                wrapper->internalData().get_or_create<xml::SaveStatus>(val);
+                attr->bind(wrapper);
             }
         }
 
@@ -37,7 +40,10 @@ namespace XML_BaseAssistSofaWrapper {
                 if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                     parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(object,it->second,val)));
                 }
-                attr->bind(sofaplugin::toAssistData(it->second));
+                auto wrapper = sofaplugin::toAssistData(it->second);
+                if (!wrapper) continue;
+                wrapper->internalData().get_or_create<xml::SaveStatus>(val);
+                attr->bind(wrapper);
             }
         }
 

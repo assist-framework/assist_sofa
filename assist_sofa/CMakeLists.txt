@@ -40,7 +40,7 @@ find_package(Sofa.Simulation.Core REQUIRED)
 #find_package(Sofa.Simulation.Graph REQUIRED)
 #find_package(Sofa.Simulation.Common REQUIRED)
 #find_package(Sofa.Component.Constraint.Lagrangian REQUIRED)
-#find_package(Sofa.Component.StateContainer REQUIRED)
+find_package(Sofa.Component.StateContainer REQUIRED)
 #find_package(Sofa.Component.Topology.Container.Grid REQUIRED)
 #find_package(Sofa.Component.Topology.Mapping REQUIRED)
 #find_package(Sofa.Component.AnimationLoop REQUIRED)
@@ -55,6 +55,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_PLUGIN_DI
 target_link_libraries(${PROJECT_NAME}
     Sofa.Framework
     Sofa.Simulation.Core
+    Sofa.Component.StateContainer
 #    Sofa.Component.LinearSystem
 #    Sofa.Component.LinearSolver
 #    Sofa.Component.LinearSolver.Direct
