@@ -9,7 +9,7 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/core/helper/NameDecoder.h>
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/core/objectmodel/BaseComponent.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::sofaplugin {

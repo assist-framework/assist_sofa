@@ -24,7 +24,7 @@ public:
     }
     virtual ~SofaObjectRefGui() { }
 
-    void dragAction(NodeView * /*fw*/, Vec2d displacement) override {}
+    void dragAction(NodeView * /*fw*/, Vec2d /*displacement*/) override {}
 
     void resizeAction(NodeView * /*fw*/) override {
         // std::cout << m_node->getName() << " menu action " << std::endl;

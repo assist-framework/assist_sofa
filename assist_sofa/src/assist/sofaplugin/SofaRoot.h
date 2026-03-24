@@ -9,7 +9,7 @@
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/Node.h>
 #include <sofa/helper/system/FileRepository.h>
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/core/objectmodel/BaseComponent.h>
 #include <sofa/simulation/common/init.h>
 #include <sofa/simulation/Node.h>
 #include <sofa/simulation/graph/init.h>

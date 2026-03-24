@@ -8,7 +8,7 @@
 //#define private public
 //#define protected public
 
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/core/objectmodel/BaseComponent.h>
 
 //#undef protected
 //#undef private
