@@ -1,0 +1,946 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/initPlugin.cpp": {
+        "factory": null,
+        "file_timestamp": 1774274530,
+        "include_path": "assist/initPlugin.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaBlock.h": {
+        "classes": {
+            "AssistSofaBlock": {
+                "bases": [
+                    "core::BlockNode"
+                ],
+                "methods": [
+                    "BlockSofaInit(sofa::simulation::Node * p,const char * n)",
+                    "operator T &() const",
+                    "operator sofa::simulation::Node &() const",
+                    "BlockSofaInit add_sofa(OWNER & parent, const char * name = NULL)",
+                    "BlockSofaInit add_sofa(sofa::simulation::Node & parent, const char * name = NULL)"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "BlockSofaInit": {
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "parent(p)",
+                            "name(n)"
+                        ]
+                    }
+                ],
+                "internal-class": "AssistSofaBlock",
+                "methods": [
+                    "BlockSofaInit(sofa::simulation::Node * p,const char * n)",
+                    "operator T &() const",
+                    "operator sofa::simulation::Node &() const"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "file_timestamp": 1772437435,
+        "include_path": "assist/sofaplugin/AssistSofaBlock.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaConvFactory.cpp": {
+        "factory": {
+            "add": {
+                "assist::Vec3d,sofa::type::Vec3d": {
+                    "docs": []
+                },
+                "bool,int": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1765265906,
+        "include_path": "assist/sofaplugin/AssistSofaConvFactory.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaConvFactory.h": {
+        "classes": {
+            "AssistSofaConvFactory": {
+                "members": {
+                    "m_compat": {
+                        "type": "std::map<std::type_index,std::set<std::type_index>>"
+                    }
+                },
+                "methods": [
+                    "Register add()",
+                    "operator int()",
+                    "bool canCast(const std::type_info & t1,const std::type_info & t2)",
+                    "AssistSofaConvFactory()",
+                    "void add()",
+                    "bool internalCanCast(const std::type_info & t1,const std::type_info & t2)"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "Register": {
+                "internal-class": "AssistSofaConvFactory",
+                "methods": [
+                    "Register add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1765265906,
+        "include_path": "assist/sofaplugin/AssistSofaConvFactory.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaNode.cpp": {
+        "file_timestamp": 1770888149,
+        "include_path": "assist/sofaplugin/AssistSofaNode.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaNode.h": {
+        "classes": {
+            "AssistSofaNodeWrapper": {
+                "bases": [
+                    "core::BaseConnectableOwner",
+                    "core::InternalDataOwner"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_node(node)",
+                            "m_internalData(this)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_internalData": {
+                        "type": "core::InternalDataContainer"
+                    }
+                },
+                "methods": [
+                    "AssistSofaNodeWrapper(sofa::simulation::Node * node)",
+                    "core::InternalDataContainer & internalData() override",
+                    "sofa::simulation::Node * getSofaObject() const",
+                    "char * getName() const",
+                    "core::ContainerContext * getContainerContext() const override",
+                    "std::type_info & getTypeInfo() const override",
+                    "Iterable<core::Connection> getConnections() const"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1773907300,
+        "include_path": "assist/sofaplugin/AssistSofaNode.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaObject.cpp": {
+        "factory": null,
+        "file_timestamp": 1773217248,
+        "include_path": "assist/sofaplugin/AssistSofaObject.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaObject.h": {
+        "classes": {
+            "AssistSofaObject": {
+                "bases": [
+                    "BaseAssistInSofaObject",
+                    "SOFA_TYPE"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseAssistInSofaObject()",
+                            "SOFA_TYPE()"
+                        ],
+                        "initializers": []
+                    }
+                ],
+                "methods": [
+                    "AssistSofaObject()",
+                    "sofa::core::objectmodel::BaseObject * getSofa() const override",
+                    "char * getName() const override",
+                    "std::string getClassName() const override",
+                    "std::type_info & getTypeInfo() const override"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "AssistSofaObjectWrapper": {
+                "bases": [
+                    "core::BaseConnectableOwner",
+                    "core::InternalDataOwner"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_internalData(this)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_internalData": {
+                        "type": "core::InternalDataContainer"
+                    }
+                },
+                "methods": [
+                    "AssistSofaObjectWrapper()",
+                    "~AssistSofaObjectWrapper()",
+                    "Iterable<core::BaseConnectable> getConnectable() const",
+                    "Iterable<core::Connection> getConnections() const",
+                    "sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields()",
+                    "std::multimap<std::string, sofa::core::objectmodel::BaseData*> & getDataAliases()",
+                    "sofa::type::vector<sofa::core::objectmodel::BaseLink*> & getLinks()",
+                    "std::multimap<std::string, sofa::core::objectmodel::BaseLink*> & getLinkAliases()",
+                    "std::type_info & getTypeInfo() const override",
+                    "core::InternalDataContainer & internalData() override",
+                    "sofa::core::objectmodel::BaseData * findSofaData(const std::string & name)",
+                    "sofa::core::objectmodel::BaseLink * findSofaLink(const std::string & name)",
+                    "core::ContainerContext * getContainerContext() const override"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "AssistTaskSofaObject": {
+                "bases": [
+                    "BaseAssistInSofaObject",
+                    "core::BaseLocalTask",
+                    "SOFA_TYPE"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseAssistInSofaObject()",
+                            "SOFA_TYPE()"
+                        ],
+                        "initializers": []
+                    }
+                ],
+                "methods": [
+                    "AssistTaskSofaObject()",
+                    "Sentinelle destroySentinelle() const override",
+                    "~AssistTaskSofaObject()",
+                    "sofa::core::objectmodel::BaseObject * getSofa() const override",
+                    "char * getHelp() const override",
+                    "char * getName() const override",
+                    "std::string getClassName() const override",
+                    "std::type_info & getTypeInfo() const override",
+                    "unsigned execID() override",
+                    "core::TaskContainer * getTaskContainer() override"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "BaseAssistInSofaObject": {
+                "bases": [
+                    "AssistSofaObjectWrapper",
+                    "core::ParamsContainer",
+                    "core::BaseLinkContainer",
+                    "core::TaskContainer",
+                    "core::SignalContainer"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "AssistSofaObjectWrapper()"
+                        ],
+                        "initializers": [
+                            "core::BaseLinkContainer()",
+                            "core::TaskContainer()",
+                            "core::SignalContainer()"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "BaseAssistInSofaObject()",
+                    "void object_added_in_sofa() override",
+                    "core::ContainerContext * getContainerContext() const override",
+                    "Iterable<core::BaseConnectable> getConnectable() const override"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "SofaObject": {
+                "bases": [
+                    "AssistSofaObjectWrapper",
+                    "sofa::core::objectmodel::BaseObject"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "AssistSofaObjectWrapper()"
+                        ],
+                        "initializers": [
+                            "m_sofa_object(obj)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "SofaObject(sofa::core::objectmodel::BaseObject * obj)",
+                    "sofa::core::objectmodel::BaseObject * getSofa() const override",
+                    "char * getName() const override",
+                    "std::string getClassName() const override",
+                    "void object_added_in_sofa() override"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1773907300,
+        "include_path": "assist/sofaplugin/AssistSofaObject.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaTypes.cpp": {
+        "factory": {
+            "add": {
+                "Rigid3dTypes,RigidDeriv3d": {
+                    "docs": []
+                },
+                "Vec2i,sofa::core::topology::BaseMeshTopology::Edge": {
+                    "docs": []
+                },
+                "Vec3i,sofa::core::topology::BaseMeshTopology::Triangle": {
+                    "docs": []
+                },
+                "Vec4i,sofa::core::topology::BaseMeshTopology::Tetra": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1750403885,
+        "include_path": "assist/sofaplugin/AssistSofaTypes.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaTypes.h": {
+        "classes": {
+            "RegisterSofaTypeConversion": {
+                "methods": [
+                    "RegisterSofaTypeConversion add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1769415239,
+        "include_path": "assist/sofaplugin/AssistSofaTypes.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaAnimate.cpp": {
+        "factory": {
+            "add_task": {
+                "SofaAnimate": {
+                    "docs": [
+                        "md(\nAnimates the Sofa simulation using the current frequency parameter.\n\n**Inputs**\n- `freq`: Time step for simulation update.\n\n**Outputs**\n- `root`: The Sofa simulation accessor.\n)m"
+                    ]
+                },
+                "SofaStep": {
+                    "docs": [
+                        "md(\nPerforms one or more steps of the Sofa simulation in response to a signal.\n\n**Inputs**\n- `steps`: Number of simulation steps to perform.\n\n**Outputs**\n- `root`: The Sofa simulation accessor.\n)m"
+                    ]
+                }
+            },
+            "before_call": "int SofaAnimateClass = core::RegisterObject()\n"
+        },
+        "file_timestamp": 1765265906,
+        "include_path": "assist/sofaplugin/SofaAnimate.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaAnimate.h": {
+        "classes": {
+            "SofaAnimate": {
+                "bases": [
+                    "core::SimpleTaskNode",
+                    "core::TaskRequirement_Connected",
+                    "core::TaskInput_OnTaskValidation"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "d_simulation(_init(\"root\", \"Simulation data\"))",
+                            "d_freq(_init(0.0, \"freq\", \"Elapsed time between Sofa updates\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_freq": {
+                        "type": "core::Params<double>"
+                    },
+                    "d_simulation": {
+                        "type": "core::DataLinkOut<SofaRootAccessor>"
+                    }
+                },
+                "methods": [
+                    "SofaAnimate()",
+                    "void on_validation(core::TaskEvent_TaskValidation* ) override"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "SofaStep": {
+                "bases": [
+                    "core::SimpleTaskNode",
+                    "core::TaskRequirement_Connected",
+                    "core::TaskInput_OnAnySignal"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "core::TaskInput_OnAnySignal(\"signal\",\"Signal running the task\")",
+                            "d_simulation(_init(\"root\", \"Simulation data\"))",
+                            "d_nbSteps(_init((unsigned) 1, \"steps\", \"Number of performed simulation steps\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_nbSteps": {
+                        "type": "core::Params<unsigned int>"
+                    },
+                    "d_simulation": {
+                        "type": "core::DataLinkOut<SofaRootAccessor>"
+                    }
+                },
+                "methods": [
+                    "SofaStep()",
+                    "void on_any_signal() override"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1774427721,
+        "include_path": "assist/sofaplugin/SofaAnimate.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaData.cpp": {
+        "factory": {
+            "add_data": {
+                "RigidCoord3d": {
+                    "docs": [
+                        "Assist data for a rigid 3D coordinate using SOFA types."
+                    ]
+                },
+                "RigidDeriv3d": {
+                    "docs": [
+                        "Assist data for a rigid 3D derivative using SOFA types."
+                    ]
+                },
+                "sofa::type::Quatd": {
+                    "docs": [
+                        "Assist data for a quaternion using SOFA types."
+                    ]
+                },
+                "sofa::type::Vec3": {
+                    "docs": [
+                        "Assist data for a 3D vector using SOFA types."
+                    ]
+                },
+                "sofa::type::vector<RigidCoord3d>": {
+                    "docs": [
+                        "Assist data for a vector of rigid 3D coordinates using SOFA types."
+                    ]
+                },
+                "sofa::type::vector<RigidDeriv3d>": {
+                    "docs": [
+                        "Assist data for a vector of rigid 3D derivatives using SOFA types."
+                    ]
+                },
+                "sofa::type::vector<double>": {
+                    "docs": [
+                        "Assist data for a vector of doubles using SOFA types."
+                    ]
+                },
+                "sofa::type::vector<sofa::type::Vec3>": {
+                    "docs": [
+                        "Assist data for a vector of 3D vectors using SOFA types."
+                    ]
+                },
+                "sofa::type::vector<unsigned>": {
+                    "docs": [
+                        "Assist data for a vector of unsigned integers using SOFA types."
+                    ]
+                }
+            },
+            "before_call": "int SofaVectorDouble = core::RegisterObject()\n    "
+        },
+        "file_timestamp": 1750403885,
+        "include_path": "assist/sofaplugin/SofaData.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaFactory.cpp": {
+        "file_timestamp": 1750403885,
+        "include_path": "assist/sofaplugin/SofaFactory.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaFactory.h": {
+        "classes": {
+            "SofaEntry": {
+                "members": {
+                    "m_className": {
+                        "type": "std::string"
+                    },
+                    "m_sofa_creator": {
+                        "type": "sofa::core::ObjectFactory::Creator::SPtr"
+                    },
+                    "m_templateName": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "std::string getNamespaceName()",
+                    "std::string getClassName()",
+                    "std::string getTemplateName()"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "SofaFactoryIterator": {
+                "bases": [
+                    "core::FactoryIterator<SofaEntry>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_sofa_entries(sofa_entries)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_entry_id": {
+                        "type": "unsigned"
+                    },
+                    "m_iterator": {
+                        "type": "std::map<std::string, sofa::core::ObjectFactory::Creator::SPtr>::const_iterator"
+                    }
+                },
+                "methods": [
+                    "SofaFactoryIterator(const std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> & sofa_entries)",
+                    "void next() override",
+                    "bool end() override",
+                    "std::shared_ptr<SofaEntry> getEntry() override"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "file_timestamp": 1774427721,
+        "include_path": "assist/sofaplugin/SofaFactory.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaParamsWrapper.h": {
+        "classes": {
+            "AssistSofaInputCopyFactoryWrapper": {
+                "bases": [
+                    "BaseAssistSofaInput"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseAssistSofaInput(owner,d)"
+                        ],
+                        "initializers": []
+                    }
+                ],
+                "internal-class": "AssistSofaParamsWrapper",
+                "methods": [
+                    "AssistSofaInputCopyFactoryWrapper(AssistSofaParamsWrapper * owner,core::BaseDataSignal * d)",
+                    "void update()"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "AssistSofaParamsWrapper": {
+                "bases": [
+                    "core::BaseDataSignal",
+                    "sofa::core::objectmodel::DDGNode",
+                    "Allocator",
+                    "BaseAssistSofaInput"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_owner(owner)",
+                            "m_input(d)"
+                        ]
+                    },
+                    {
+                        "base_calls": [
+                            "BaseAssistSofaInput(owner,d)"
+                        ],
+                        "initializers": []
+                    },
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_owner(o)",
+                            "m_sofa_data(d)",
+                            "m_internalData(this)",
+                            "m_link_in_assist(NULL)",
+                            "m_force_cast(NULL)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_entry": {
+                        "type": "core::TypeConvFactory::TypeConvEntry::SPtr"
+                    },
+                    "m_internalData": {
+                        "type": "core::InternalDataContainer"
+                    },
+                    "m_link_in_assist": {
+                        "type": "BaseAssistSofaInput::SPtr"
+                    },
+                    "m_trampoline": {
+                        "type": "core::Trampoline<core::TaskEvent_Modification>"
+                    }
+                },
+                "methods": [
+                    "BaseAssistSofaInput(AssistSofaParamsWrapper * owner,core::BaseDataSignal * d)",
+                    "Sentinelle destroySentinelle() const override",
+                    "~BaseAssistSofaInput()",
+                    "core::BaseDataSignal * getAssistData()",
+                    "void do_update(core::TaskEvent_Modification *)",
+                    "AssistSofaInputCopyFactoryWrapper(AssistSofaParamsWrapper * owner,core::BaseDataSignal * d)",
+                    "void update()",
+                    "AssistSofaParamsWrapper(core::BaseConnectableOwner * o, sofa::core::objectmodel::BaseData * d)",
+                    "~AssistSofaParamsWrapper()",
+                    "core::BaseConnectableOwner * getConnectableOwner() const",
+                    "BaseDataSignal * getLinked() const override",
+                    "Iterable<BaseConnectable> connectedTo() const override",
+                    "bool canConnect(BaseDataSignal * l) const override",
+                    "void connect(BaseDataSignal * l) override",
+                    "void disconnect(BaseDataSignal * ) override",
+                    "bool isLocalValid() const",
+                    "bool isConnected(const BaseDataSignal * l) const",
+                    "void doDelInput(DDGNode* n) override",
+                    "void doDelOutput(DDGNode* n) override",
+                    "void update_from_assist()",
+                    "void delInput()",
+                    "char * getHelp() const override",
+                    "void notifyEndEdit() override",
+                    "char * getName() const override",
+                    "std::string getValueString() const override",
+                    "void setValueString(const char * str) override",
+                    "void * getValueVoid() const override",
+                    "void * beginEditVoid() override",
+                    "long getNbModification() const override",
+                    "void copyVoidValueFromData(BaseData * data) override",
+                    "void copyVoidValueToData(BaseData * data) const override",
+                    "core::InternalDataContainer & internalData() override",
+                    "std::type_info & getTypeInfo() const override",
+                    "void endEdit() override",
+                    "void update() override",
+                    "sofa::core::objectmodel::BaseData * getData()",
+                    "core::BaseConnectable * asConnectable()",
+                    "std::string getDefaultValueString() const override",
+                    "BaseAssistSofaInput::SPtr getLinkIn()",
+                    "bool updateDataValid() override",
+                    "void setForceCast(const std::type_info * t)",
+                    "void clearForceCast()"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "BaseAssistSofaInput": {
+                "bases": [
+                    "Allocator"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_owner(owner)",
+                            "m_input(d)"
+                        ]
+                    }
+                ],
+                "internal-class": "AssistSofaParamsWrapper",
+                "members": {
+                    "m_entry": {
+                        "type": "core::TypeConvFactory::TypeConvEntry::SPtr"
+                    },
+                    "m_trampoline": {
+                        "type": "core::Trampoline<core::TaskEvent_Modification>"
+                    }
+                },
+                "methods": [
+                    "BaseAssistSofaInput(AssistSofaParamsWrapper * owner,core::BaseDataSignal * d)",
+                    "Sentinelle destroySentinelle() const override",
+                    "~BaseAssistSofaInput()",
+                    "core::BaseDataSignal * getAssistData()",
+                    "void do_update(core::TaskEvent_Modification *)"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1773324714,
+        "include_path": "assist/sofaplugin/SofaParamsWrapper.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaRoot.cpp": {
+        "factory": {
+            "add_task": {
+                "SofaRoot": {
+                    "docs": [
+                        "(* The `SofaRoot` component provides a bridge between the Assist framework\n                 * and a SOFA simulation root node. It exposes access to the underlying\n                 * SOFA scene, synchronizes names and state, and offers control utilities\n                 * such as animation, stepping, and visitor execution. This component\n                 * serves as the main entry point for integrating and managing SOFA\n                 * simulations within an Assist graph."
+                    ]
+                }
+            },
+            "before_call": "int SofaRootClass = assist::core::RegisterObject()\n"
+        },
+        "file_timestamp": 1774023222,
+        "include_path": "assist/sofaplugin/SofaRoot.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaRoot.h": {
+        "classes": {
+            "SofaRoot": {
+                "bases": [
+                    "core::BaseNode",
+                    "core::BaseLinkContainer",
+                    "core::SignalContainer",
+                    "sofa::simulation::Node",
+                    "sofa::simulation::MutationListener"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "d_sofa_path(_init(\"sofa_path\", \"External path to search for sofa data\"))",
+                            "d_accessor(_init(SofaRootAccessor(this), \"root\", \"Root accessor for Sofa node\"))",
+                            "d_visitor(this)",
+                            "m_sofa_ownership(this)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "c_callback": {
+                        "type": "sofa::core::objectmodel::DataCallback"
+                    },
+                    "d_accessor": {
+                        "type": "DataLinkInOut<SofaRootAccessor >"
+                    },
+                    "d_sofa_path": {
+                        "type": "Params<std::string>"
+                    },
+                    "d_visitor": {
+                        "type": "core::Signal<SofaVisitorEvent>"
+                    },
+                    "m_data_wrapper": {
+                        "type": "std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>>"
+                    },
+                    "m_nodes_wrapper": {
+                        "type": "std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>>"
+                    },
+                    "m_objects_wrapper": {
+                        "type": "std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>>"
+                    },
+                    "m_sofa_ownership": {
+                        "type": "sofa::simulation::Node::SPtr"
+                    }
+                },
+                "methods": [
+                    "SofaRoot()",
+                    "~SofaRoot()",
+                    "char * getName() const override",
+                    "void setName(const std::string & n)",
+                    "std::vector<core::BaseLink*> & getLinks() const",
+                    "sofa::simulation::Node * getSofaObject()",
+                    "void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder)",
+                    "std::type_info & getTypeInfo() const override",
+                    "void initSofa()",
+                    "void step()"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "SofaRootAccessor": {
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_root(r)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "SofaRootAccessor(sofaplugin::SofaRoot * r)",
+                    "std::ostream & operator<< (std::ostream& out, const SofaRootAccessor& )",
+                    "std::istream & operator>>(std::istream& in, SofaRootAccessor& )",
+                    "bool isAnimated() const",
+                    "void animate(double freq) const",
+                    "void stop() const",
+                    "double getFPS() const"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "SofaVisitorEvent": {
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_action(action)",
+                            "m_type(type)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_type": {
+                        "type": "SOFA_TYPE"
+                    }
+                },
+                "methods": [
+                    "SofaVisitorEvent(sofa::simulation::Visitor* action,SOFA_TYPE type)"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1774427721,
+        "include_path": "assist/sofaplugin/SofaRoot.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/VecReader.cpp": {
+        "factory": {
+            "before_call": "int VecReaderClass = core::RegisterObject()\n\n"
+        },
+        "file_timestamp": 1765265906,
+        "include_path": "assist/sofaplugin/VecReader.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/VecReader.h": {
+        "classes": {
+            "VecReader": {
+                "bases": [
+                    "SimpleTaskNode",
+                    "core::TaskInput_OnModification",
+                    "core::TaskInput_OnAnySignal",
+                    "core::TaskInput_OnTaskValidation"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "core::TaskInput_OnAnySignal(\"signal\",\"Signal running the task\")",
+                            "d_output_positions(_init(\"positions\", \"Output positions read from file\"))",
+                            "d_file_path(_init(\"filePath\", \"Input file path\"))",
+                            "d_loop(_init(true, \"loop\", \"Loop back to start when EOF\"))",
+                            "d_start_line(_init(1, \"startLine\", \"First line (1-based) in playback window\"))",
+                            "d_end_line(_init(-1, \"endLine\", \"Last line (1-based, -1 = auto last)\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_end_line": {
+                        "type": "core::Params<int>"
+                    },
+                    "d_file_path": {
+                        "type": "core::Params<core::Filename>"
+                    },
+                    "d_loop": {
+                        "type": "core::Params<bool>"
+                    },
+                    "d_output_positions": {
+                        "type": "core::DataOut<VecType<T>>"
+                    },
+                    "d_start_line": {
+                        "type": "core::Params<int>"
+                    },
+                    "m_currentIdx": {
+                        "type": "size_t"
+                    },
+                    "m_frames": {
+                        "type": "std::vector<VecType<T>>"
+                    },
+                    "m_loaded": {
+                        "type": "bool"
+                    },
+                    "m_mutex": {
+                        "type": "std::mutex"
+                    }
+                },
+                "methods": [
+                    "VecReader()",
+                    "void on_any_signal() override",
+                    "void on_modification(core::TaskEvent_Modification* ) override",
+                    "void on_validation(core::TaskEvent_TaskValidation *) override",
+                    "~VecReader() override",
+                    "void execute()",
+                    "void initReader()",
+                    "void computeRange(size_t& startIdx, size_t& endIdx)",
+                    "void advanceRange(size_t startIdx, size_t endIdx)",
+                    "bool parseLine(const std::string& line, VecType<T>& positions)",
+                    "std::string trim(const std::string& s)",
+                    "void clearCache()"
+                ],
+                "namespace": "assist::core"
+            }
+        },
+        "file_timestamp": 1770911038,
+        "include_path": "assist/sofaplugin/VecReader.h",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/VecWriter.cpp": {
+        "factory": {
+            "before_call": "int VecWriterClass = core::RegisterObject()\n"
+        },
+        "file_timestamp": 1765265906,
+        "include_path": "assist/sofaplugin/VecWriter.cpp",
+        "module": "assist_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/VecWriter.h": {
+        "classes": {
+            "VecWriter": {
+                "bases": [
+                    "SimpleTaskNode",
+                    "core::TaskRequirement_Connected",
+                    "core::TaskInput_OnModification",
+                    "core::TaskInput_OnAnySignal"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "core::TaskInput_OnAnySignal(\"signal\",\"Signal running the task\")",
+                            "d_input_positions(_init(\"positions\", \"Link to positions (vector<T>)\"))",
+                            "d_file_path(_init(\"filePath\", \"Output file path\"))",
+                            "d_flush(_init(true, \"flush\", \"Flush after each write\"))",
+                            "d_signalOnly(_init(false, \"signalOnly\", \"Write only when triggered by signal\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_file_path": {
+                        "type": "core::Params<std::string>"
+                    },
+                    "d_flush": {
+                        "type": "core::Params<bool>"
+                    },
+                    "d_input_positions": {
+                        "type": "core::DataLinkIn<VecType<T>>"
+                    },
+                    "d_signalOnly": {
+                        "type": "core::Params<bool>"
+                    },
+                    "m_mutex": {
+                        "type": "std::mutex"
+                    },
+                    "m_openedPath": {
+                        "type": "std::string"
+                    },
+                    "m_out": {
+                        "type": "std::ofstream"
+                    }
+                },
+                "methods": [
+                    "VecWriter()",
+                    "void on_modification(core::TaskEvent_Modification* ) override",
+                    "void on_any_signal() override",
+                    "~VecWriter() override",
+                    "void write()",
+                    "void ensureFileOpen()",
+                    "void closeFile()"
+                ],
+                "namespace": "assist::core"
+            }
+        },
+        "file_timestamp": 1770309307,
+        "include_path": "assist/sofaplugin/VecWriter.h",
+        "module": "assist_sofa"
+    }
+}

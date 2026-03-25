@@ -1,0 +1,380 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaDisplayFlag.h": {
+        "classes": {
+            "SofaDisplayFlag": {
+                "bases": [
+                    "gl::DisplayFlag"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "d_showAll(_init(true,  \"showAll\", \"show all models\"))",
+                            "d_showVisual(_init(true,  \"showVisual\", \"show visual components\"))",
+                            "d_showVisualModels(_init(true,  \"showVisualModels\", \"show visual models\"))",
+                            "d_showBehavior(_init(false, \"showBehavior\", \"show behavior components\"))",
+                            "d_showBehaviorModels(_init(false, \"showBehaviorModels\", \"show behavior models\"))",
+                            "d_showForceFields(_init(false, \"showForceFields\", \"show force fields\"))",
+                            "d_showInteractionForceFields(_init(false, \"showInteractionForceFields\", \"show interaction force fields\"))",
+                            "d_showCollision(_init(false, \"showCollision\", \"show collision components\"))",
+                            "d_showCollisionModels(_init(false, \"showCollisionModels\", \"show collision models\"))",
+                            "d_showBoundingCollisionModels(_init(false, \"showBoundingCollisionModels\", \"show bounding collision models\"))",
+                            "d_showDetectionOutputs(_init(false, \"showDetectionOutputs\", \"show collision detection outputs\"))",
+                            "d_showMapping(_init(false, \"showMapping\", \"show mapping components\"))",
+                            "d_showMappings(_init(false, \"showMappings\", \"show mappings\"))",
+                            "d_showMechanicalMappings(_init(false, \"showMechanicalMappings\", \"show mechanical mappings\"))",
+                            "d_showOptions(_init(false, \"showOptions\", \"show display options\"))",
+                            "d_showAdvancedRendering(_init(false, \"showAdvancedRendering\", \"show advanced rendering options\"))",
+                            "d_showWireFrame(_init(false, \"showWireFrame\", \"show wireframe\"))",
+                            "d_showNormals(_init(false, \"showNormals\", \"show normals\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_showAdvancedRendering": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showAll": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showBehavior": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showBehaviorModels": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showBoundingCollisionModels": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showCollision": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showCollisionModels": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showDetectionOutputs": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showForceFields": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showInteractionForceFields": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showMapping": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showMappings": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showMechanicalMappings": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showNormals": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showOptions": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showVisual": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showVisualModels": {
+                        "type": "Params<bool>"
+                    },
+                    "d_showWireFrame": {
+                        "type": "Params<bool>"
+                    },
+                    "m_vparams": {
+                        "type": "sofa::core::visual::VisualParams"
+                    }
+                },
+                "methods": [
+                    "SofaDisplayFlag()",
+                    "char * getName() override",
+                    "sofa::core::visual::VisualParams * getVParams()",
+                    "void update_sofa_params()",
+                    "sofa::gl::DrawToolGL * getDrawTools()"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "file_timestamp": 1767600814,
+        "include_path": "assist/sofa/gl/SofaDisplayFlag.h",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaNodeDrawer.cpp": {
+        "factory": {
+            "add_gl": {
+                "SofaNodeDrawer": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1765265906,
+        "include_path": "assist/sofa/gl/SofaNodeDrawer.cpp",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaNodeDrawer.h": {
+        "classes": {
+            "SofaNodeDrawer": {
+                "bases": [
+                    "gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p,parent)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_vparams": {
+                        "type": "sofa::core::visual::VisualParams"
+                    }
+                },
+                "methods": [
+                    "SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p,BaseVisualModel * parent)",
+                    "void update_child_models() override"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "file_timestamp": 1773217248,
+        "include_path": "assist/sofa/gl/SofaNodeDrawer.h",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaObjectDrawer.cpp": {
+        "factory": {
+            "add_gl": {
+                "SofaObjectDrawer": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1765265906,
+        "include_path": "assist/sofa/gl/SofaObjectDrawer.cpp",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaObjectDrawer.h": {
+        "classes": {
+            "SofaObjectDrawer": {
+                "bases": [
+                    "gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o,parent)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o, gl::BaseVisualModel * parent)",
+                    "void computeBBox(assist::gl::BoundingBox & bbox) override",
+                    "std::string getClassName() const override",
+                    "void init() override",
+                    "void preDraw(gl::VisualFlags * flag) override",
+                    "void draw(gl::VisualFlags * flag) override",
+                    "void drawTransparent(gl::VisualFlags * flag) override",
+                    "void postDraw(gl::VisualFlags * flag) override",
+                    "sofa::gl::DrawToolGL * getDrawTools()"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "file_timestamp": 1773217248,
+        "include_path": "assist/sofa/gl/SofaObjectDrawer.h",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaRootDrawer.cpp": {
+        "factory": {
+            "add_gl": {
+                "SofaRootDrawer": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1765265906,
+        "include_path": "assist/sofa/gl/SofaRootDrawer.cpp",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaRootDrawer.h": {
+        "classes": {
+            "SofaRootDrawer": {
+                "bases": [
+                    "gl::VisualModel<SofaRoot>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "gl::VisualModel<SofaRoot>(p,parent)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "SofaRootDrawer(SofaRoot * p,BaseVisualModel * parent)",
+                    "void update_child_models() override",
+                    "void init() override",
+                    "void preDraw(gl::VisualFlags * flag) override"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "file_timestamp": 1773217248,
+        "include_path": "assist/sofa/gl/SofaRootDrawer.h",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaSpringInteraction.cpp": {
+        "factory": {
+            "add": {
+                "SofaSpringInteraction": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1750403885,
+        "include_path": "assist/sofa/gl/SofaSpringInteraction.cpp",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/gl/SofaSpringInteraction.h": {
+        "classes": {
+            "MouseForceField": {
+                "bases": [
+                    "sofa::core::behavior::BaseForceField"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "sofa::core::behavior::BaseForceField()",
+                            "m_state(NULL)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_force": {
+                        "type": "std::vector<double>"
+                    },
+                    "m_indice": {
+                        "type": "int"
+                    },
+                    "m_picked_dir": {
+                        "type": "sofa::type::Vec3d"
+                    },
+                    "m_picked_origin": {
+                        "type": "sofa::type::Vec3d"
+                    },
+                    "m_stiffness": {
+                        "type": "double"
+                    }
+                },
+                "methods": [
+                    "MouseForceField()",
+                    "void addForce(const sofa::core::MechanicalParams* , sofa::core::MultiVecDerivId fId ) override",
+                    "void addDForce(const sofa::core::MechanicalParams* , sofa::core::MultiVecDerivId  ) override",
+                    "SReal getPotentialEnergy( const sofa::core::MechanicalParams* ) const override",
+                    "void addKToMatrix(const sofa::core::MechanicalParams* , const sofa::core::behavior::MultiMatrixAccessor* ) override",
+                    "void draw(const sofa::core::visual::VisualParams * vparams)",
+                    "void addToSofa(sofa::core::behavior::BaseMechanicalState * s, int i)",
+                    "void removeFromSofa()",
+                    "bool hasPickedState()",
+                    "void setStiffness(double d)"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "PickingVisitor": {
+                "bases": [
+                    "sofa::simulation::Visitor"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "sofa::simulation::Visitor(sofa::core::ExecParams::defaultInstance())",
+                            "m_picked_origin(o)",
+                            "m_picked_dir(d)",
+                            "m_state(NULL)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_index": {
+                        "type": "int"
+                    },
+                    "m_min_dist": {
+                        "type": "double"
+                    },
+                    "m_picked_dir": {
+                        "type": "sofa::type::Vec3d"
+                    },
+                    "m_picked_origin": {
+                        "type": "sofa::type::Vec3d"
+                    }
+                },
+                "methods": [
+                    "PickingVisitor(const sofa::type::Vec3d & o,const sofa::type::Vec3d & d)",
+                    "void try_picking(sofa::core::behavior::BaseMechanicalState * mstate)",
+                    "sofa::simulation::Visitor::Result processNodeTopDown(sofa::simulation::Node* node)",
+                    "sofa::simulation::Visitor::Result processMstate(sofa::simulation::Node *, sofa::core::behavior::BaseMechanicalState * obj)",
+                    "sofa::core::behavior::BaseMechanicalState * getPickedState()",
+                    "int getPickedIndex()"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "SofaSpringInteraction": {
+                "bases": [
+                    "gl::BaseInteraction",
+                    "core::ParamsContainer"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "d_stiffness(_init(1.0,\"stiffness\",\"Striffness of the strping\"))",
+                            "m_mouse_forcefield(NULL)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_stiffness": {
+                        "type": "Params<double>"
+                    },
+                    "m_mouse_forcefield": {
+                        "type": "MouseForceField::SPtr"
+                    }
+                },
+                "methods": [
+                    "SofaSpringInteraction()",
+                    "std::string getClassName() const",
+                    "Iterable<core::BaseParams> getInteractionParams() const override",
+                    "size_t getInteractionId() const",
+                    "void mouseLeftPressed(int x, int y) override",
+                    "void mouseRightPressed(int , int ) override",
+                    "void mouseLeftReleased() override",
+                    "void mouseRightReleased() override",
+                    "void mouseMoveEvent(int x, int y) override",
+                    "void wheelEvent(double ,bool ) override",
+                    "void update_picking_org(int mouse_x, int mouse_y)",
+                    "SofaRoot * getRoot()",
+                    "void removeFromSofa()",
+                    "void add_picking_to_sofa()",
+                    "bool hasPickedState()",
+                    "MouseForceField::SPtr getForceField()"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "file_timestamp": 1773217248,
+        "include_path": "assist/sofa/gl/SofaSpringInteraction.h",
+        "module": "assist_sofa_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_gl/src/assist/sofa/initPlugin.cpp": {
+        "file_timestamp": 1770377190,
+        "include_path": "assist/sofa/initPlugin.cpp",
+        "module": "assist_sofa_gl"
+    }
+}

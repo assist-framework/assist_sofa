@@ -1,14 +1,14 @@
 <p>This page is generated automatically.</p><p>Here you can find all the components listed in the factory for the plugin <strong>assist_sofa</strong>.</p>
 
- + \ref ComponentassistsofapluginSofaRoot
+ + \ref ComponentassistsofapluginSofaAnimate
 
  + \ref ComponentassistsofapluginSofaStep
+
+ + \ref ComponentassistsofapluginSofaRoot
 
  + \ref ComponentassistcoreVecReaderassistcoreVec3doublestdvector
 
  + \ref ComponentassistcoreVecWritersofatypeVec3udoublesofatypevector
-
- + \ref ComponentassistsofapluginSofaAnimate
 
 
 \defgroup Component Component
@@ -116,7 +116,7 @@ Writes vector positions to a file, either on modification or on external trigger
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>filePath</strong> (<em>std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> ></em>): Output file path</li><li><strong>flush</strong> (<em>bool</em>): Flush after each write</li><li><strong>signalOnly</strong> (<em>bool</em>): Write only when triggered by signal</li></ul><h3>Input Links:</h3><ul><li><strong>positions</strong>: Link to positions (vector<T>)</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>filePath</strong> (<em>std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> ></em>): Output file path</li><li><strong>flush</strong> (<em>bool</em>): Flush after each write</li><li><strong>signalOnly</strong> (<em>bool</em>): Write only when triggered by signal</li></ul><h3>Input Links:</h3><ul><li><strong>positions</strong>: Link to positions (vector<T>)</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -183,7 +183,7 @@ Animates the Sofa simulation using the current frequency parameter.
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>freq</strong> (<em>double</em>): Elapsed time between Sofa updates</li></ul><h3>Output Links:</h3><ul><li><strong>root</strong>: Simulation data</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>freq</strong> (<em>double</em>): Elapsed time between Sofa updates</li></ul><h3>Input Links:</h3><ul></ul><h3>Output Links:</h3><ul><li><strong>root</strong>: Simulation data</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -251,6 +251,34 @@ Animates the Sofa simulation using the current frequency parameter.
 </ul>
 <p><strong>Methods</strong></p>
 <ul>
+<li><b>activate(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get the gravity of the node</li>
+<li><b>createObject(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Create an object</li>
+<li><b>getAnimateStatus(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get the animate status of the scene</li>
+<li><b>getContext(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get a node from the graph</li>
+<li><b>getDt(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get the dt parameter of the node</li>
+<li><b>getGravity(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get the gravity of the node</li>
+<li><b>getObject(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get an object from the graph</li>
+<li><b>getSofa(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get Sofa pyhton object</li>
+<li><b>getState(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get a node from the graph</li>
+<li><b>getTime(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get the time of the simulation</li>
+<li><b>listObjects(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Set the dt parameter of the node</li>
+<li><b>propagateTopologicalChanges(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Send topological change visitor</li>
+<li><b>setDt(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Set the dt parameter of the node</li>
+<li><b>setGravity(ARGS...) </b> : from <i>assist_pylib_sofa</i><br>
+ Get the gravity of the node</li>
 </ul>
 </details>
 
@@ -271,7 +299,7 @@ Performs one or more steps of the Sofa simulation in response to a signal.
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>steps</strong> (<em>unsigned int</em>): Number of performed simulation steps</li></ul><h3>Output Links:</h3><ul><li><strong>root</strong>: Simulation data</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>steps</strong> (<em>unsigned int</em>): Number of performed simulation steps</li></ul><h3>Input Links:</h3><ul></ul><h3>Output Links:</h3><ul><li><strong>root</strong>: Simulation data</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>

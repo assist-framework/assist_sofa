@@ -1,0 +1,116 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaDataWidget.cpp": {
+        "factory": {
+            "get_or_create": {
+                "SofaDataWidget": {
+                    "docs": []
+                },
+                "sofaplugin::SofaDataWidget": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1773302865,
+        "include_path": "assist/sofa/widget/SofaDataWidget.cpp",
+        "module": "assist_sofa_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaDataWidget.h": {
+        "classes": {
+            "SofaDataWidget": {
+                "bases": [
+                    "core::InternalData"
+                ],
+                "methods": [
+                    "void draw_sofa(sofa::core::objectmodel::BaseData * d)",
+                    "visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d)"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "SofaVecDataTypeWidget": {
+                "bases": [
+                    "assist::visual::TBaseWidgetData<VecDataTypes>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "assist::visual::TBaseWidgetData<VecDataTypes>(d)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "SofaVecDataTypeWidget(core::ConnectableData<VecDataTypes> * d)",
+                    "void draw(float , float ) override"
+                ],
+                "namespace": "assist::sofaplugin"
+            },
+            "SofaVisualParamsWidget": {
+                "bases": [
+                    "assist::visual::TBaseWidgetData<std::map<std::string,bool>>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "assist::visual::TBaseWidgetData<std::map<std::string,bool>>(d)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "SofaVisualParamsWidget(core::ConnectableData<std::map<std::string,bool>> * d)",
+                    "void draw(float , float ) override"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "file_timestamp": 1773217248,
+        "include_path": "assist/sofa/widget/SofaDataWidget.h",
+        "module": "assist_sofa_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaEventWidget.h": {
+        "file_timestamp": 1750403885,
+        "include_path": "assist/sofa/widget/SofaEventWidget.h",
+        "module": "assist_sofa_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaParamExporter.cpp": {
+        "file_timestamp": 1750403885,
+        "include_path": "assist/sofa/widget/SofaParamExporter.cpp",
+        "module": "assist_sofa_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaParamExporter.h": {
+        "file_timestamp": 1758005224,
+        "include_path": "assist/sofa/widget/SofaParamExporter.h",
+        "module": "assist_sofa_imgui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/initPlugin.cpp": {
+        "classes": {
+            "MenuSofa": {
+                "bases": [
+                    "visual::SubMenuBar"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "visual::SubMenuBar(\"Sofa\")"
+                        ]
+                    }
+                ],
+                "members": {
+                    "nbSteps": {
+                        "type": "int"
+                    }
+                },
+                "methods": [
+                    "MenuSofa()",
+                    "void draw_menu() override"
+                ],
+                "namespace": "assist::sofaplugin"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1770133661,
+        "include_path": "assist/sofa/widget/initPlugin.cpp",
+        "module": "assist_sofa_imgui"
+    }
+}

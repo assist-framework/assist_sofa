@@ -1,0 +1,179 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/initPlugin.cpp": {
+        "file_timestamp": 1765265906,
+        "include_path": "assist/initPlugin.cpp",
+        "module": "assist_pylib_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/BaseObjectBinding.cpp": {
+        "factory": null,
+        "file_timestamp": 1774427721,
+        "include_path": "assist/pybinding/BaseObjectBinding.cpp",
+        "module": "assist_pylib_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/ConstraintResolutionBinding.cpp": {
+        "file_timestamp": 1772437435,
+        "include_path": "assist/pybinding/ConstraintResolutionBinding.cpp",
+        "module": "assist_pylib_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/ContextBinding.cpp": {
+        "factory": null,
+        "file_timestamp": 1767600814,
+        "include_path": "assist/pybinding/ContextBinding.cpp",
+        "module": "assist_pylib_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/DataBinding.cpp": {
+        "classes": {
+            "RegisterAdvancedDataCommand": {
+                "methods": [
+                    "RegisterAdvancedDataCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            },
+            "RegisterSimpleDataCommand": {
+                "methods": [
+                    "RegisterSimpleDataCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            }
+        },
+        "factory": {
+            "add": {
+                "bool": {
+                    "docs": []
+                },
+                "double": {
+                    "docs": []
+                },
+                "int": {
+                    "docs": []
+                },
+                "sofa::defaulttype::Rigid3dTypes::Coord": {
+                    "docs": []
+                },
+                "sofa::defaulttype::Rigid3dTypes::Deriv": {
+                    "docs": []
+                },
+                "sofa::defaulttype::Rigid3fTypes::Coord": {
+                    "docs": []
+                },
+                "sofa::defaulttype::Rigid3fTypes::Deriv": {
+                    "docs": []
+                },
+                "sofa::type::Vec3d": {
+                    "docs": []
+                },
+                "sofa::type::Vec3f": {
+                    "docs": []
+                },
+                "sofa::type::Vec3i": {
+                    "docs": []
+                },
+                "sofa::type::Vec3u": {
+                    "docs": []
+                },
+                "sofa::type::Vec6d": {
+                    "docs": []
+                },
+                "sofa::type::Vec6f": {
+                    "docs": []
+                },
+                "sofa::type::vector<double>": {
+                    "docs": []
+                },
+                "sofa::type::vector<float>": {
+                    "docs": []
+                },
+                "sofa::type::vector<int>": {
+                    "docs": []
+                },
+                "sofa::type::vector<sofa::type::Vec3d>": {
+                    "docs": []
+                },
+                "sofa::type::vector<sofa::type::Vec3f>": {
+                    "docs": []
+                },
+                "sofa::type::vector<sofa::type::Vec3i>": {
+                    "docs": []
+                },
+                "sofa::type::vector<unsigned>": {
+                    "docs": []
+                },
+                "std::string": {
+                    "docs": []
+                },
+                "unsigned": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1772437435,
+        "include_path": "assist/pybinding/DataBinding.cpp",
+        "module": "assist_pylib_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/NodeBinding.cpp": {
+        "factory": null,
+        "file_timestamp": 1750403885,
+        "include_path": "assist/pybinding/NodeBinding.cpp",
+        "module": "assist_pylib_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/SofaModule.cpp": {
+        "file_timestamp": 1750403885,
+        "include_path": "assist/pybinding/SofaModule.cpp",
+        "module": "assist_pylib_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/SofaModule.h": {
+        "classes": {
+            "SofaModule": {
+                "methods": [
+                    "PyModuleDef * getModule()"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "file_timestamp": 1750403885,
+        "include_path": "assist/pybinding/SofaModule.h",
+        "module": "assist_pylib_sofa"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/TypeConversion.cpp": {
+        "classes": {
+            "RegisterSofaTypeAdvanced": {
+                "methods": [
+                    "RegisterSofaTypeAdvanced & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            },
+            "RegisterSofaVecAdvanced": {
+                "methods": [
+                    "RegisterSofaVecAdvanced & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            }
+        },
+        "factory": {
+            "add": {
+                "sofa::defaulttype::Rigid3dTypes::Coord": {
+                    "docs": []
+                },
+                "sofa::defaulttype::Rigid3dTypes::Deriv": {
+                    "docs": []
+                },
+                "sofa::type::Vec3": {
+                    "docs": []
+                },
+                "sofa::type::Vec3i": {
+                    "docs": []
+                },
+                "sofa::type::Vec6": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1750403885,
+        "include_path": "assist/pybinding/TypeConversion.cpp",
+        "module": "assist_pylib_sofa"
+    }
+}

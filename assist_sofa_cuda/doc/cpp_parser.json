@@ -1,0 +1,17 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_cuda/src/assist/sofa/SofaData.cpp": {
+        "factory": {
+            "add_data": {
+                "sofa::gpu::cuda::CudaVector<sofa::type::Vec3d>": {
+                    "docs": []
+                },
+                "sofa::gpu::cuda::CudaVector<sofa::type::Vec3f>": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1770383755,
+        "include_path": "assist/sofa/SofaData.cpp",
+        "module": "assist_sofa_cuda"
+    }
+}
