@@ -1,22 +1,22 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_node-editor/src/assist/xml/XML_SofaNodeGui.h": {
-        "file_timestamp": 1773217248,
-        "include_path": "assist/xml/XML_SofaNodeGui.h",
-        "module": "assist_xml_sofa_node-editor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_node-editor/src/assist/xml/XML_SofaObjectGui.h": {
-        "file_timestamp": 1770807051,
-        "include_path": "assist/xml/XML_SofaObjectGui.h",
-        "module": "assist_xml_sofa_node-editor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_node-editor/src/assist/xml/XML_SofaRootGui.h": {
-        "file_timestamp": 1773217248,
-        "include_path": "assist/xml/XML_SofaRootGui.h",
-        "module": "assist_xml_sofa_node-editor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_node-editor/src/assist/xml/initPlugin.cpp": {
-        "file_timestamp": 1770725220,
-        "include_path": "assist/xml/initPlugin.cpp",
-        "module": "assist_xml_sofa_node-editor"
+    "dependencies": "assist_core;assist_xml;assist_xml_core;assist_node-editor;assist_sofa;assist_sofa_node-editor;assist_xml_node-editor",
+    "module": "assist_xml_sofa_node-editor",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_node-editor/src/assist/xml/XML_SofaNodeGui.h": {
+            "file_timestamp": 1773217248,
+            "include_path": "assist/xml/XML_SofaNodeGui.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_node-editor/src/assist/xml/XML_SofaObjectGui.h": {
+            "file_timestamp": 1770807051,
+            "include_path": "assist/xml/XML_SofaObjectGui.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_node-editor/src/assist/xml/XML_SofaRootGui.h": {
+            "file_timestamp": 1773217248,
+            "include_path": "assist/xml/XML_SofaRootGui.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_node-editor/src/assist/xml/initPlugin.cpp": {
+            "file_timestamp": 1770725220,
+            "include_path": "assist/xml/initPlugin.cpp"
+        }
     }
 }

@@ -1,22 +1,22 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui_gl/src/assist/sofa/SofaCustomGui.cpp": {
-        "file_timestamp": 1767600814,
-        "include_path": "assist/sofa/SofaCustomGui.cpp",
-        "module": "assist_sofa_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui_gl/src/assist/sofa/SofaCustomGui.h": {
-        "file_timestamp": 1772437435,
-        "include_path": "assist/sofa/SofaCustomGui.h",
-        "module": "assist_sofa_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui_gl/src/assist/sofa/SofaGlMenu.cpp": {
-        "file_timestamp": 1767600814,
-        "include_path": "assist/sofa/SofaGlMenu.cpp",
-        "module": "assist_sofa_imgui_gl"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui_gl/src/assist/sofa/SofaGlMenu.h": {
-        "file_timestamp": 1772437435,
-        "include_path": "assist/sofa/SofaGlMenu.h",
-        "module": "assist_sofa_imgui_gl"
+    "dependencies": "assist_core;assist_sofa;assist_gl;assist_sofa_imgui;assist_sofa_gl;assist_imgui;assist_imgui_gl",
+    "module": "assist_sofa_imgui_gl",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui_gl/src/assist/sofa/SofaCustomGui.cpp": {
+            "file_timestamp": 1767600814,
+            "include_path": "assist/sofa/SofaCustomGui.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui_gl/src/assist/sofa/SofaCustomGui.h": {
+            "file_timestamp": 1772437435,
+            "include_path": "assist/sofa/SofaCustomGui.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui_gl/src/assist/sofa/SofaGlMenu.cpp": {
+            "file_timestamp": 1767600814,
+            "include_path": "assist/sofa/SofaGlMenu.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui_gl/src/assist/sofa/SofaGlMenu.h": {
+            "file_timestamp": 1772437435,
+            "include_path": "assist/sofa/SofaGlMenu.h"
+        }
     }
 }

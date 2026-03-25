@@ -1,7 +1,10 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_sm/src/assist/sofa/SofaSharedMemory.cpp": {
-        "file_timestamp": 1774023222,
-        "include_path": "assist/sofa/SofaSharedMemory.cpp",
-        "module": "assist_sofa_sm"
+    "dependencies": "assist_sofa;SofaCUDA;assist_shared_memory",
+    "module": "assist_sofa_sm",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_sm/src/assist/sofa/SofaSharedMemory.cpp": {
+            "file_timestamp": 1774023222,
+            "include_path": "assist/sofa/SofaSharedMemory.cpp"
+        }
     }
 }
