@@ -44,10 +44,12 @@ target_link_libraries(${PROJECT_NAME}
     assist_core
     assist_sofa
     SofaCUDA
+    # Sofa.GUI.Component
 )
 
 assist_create_autoload(${PROJECT_NAME}
     assist_sofa
-    SofaCUDA
+    SofaCUDA.Core
+    SofaCUDA.Component
 )
             
