@@ -2,23 +2,23 @@
     "dependencies": "assist_pylib;assist_sofa",
     "module": "assist_pylib_sofa",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/initPlugin.cpp": {
+        "src/assist/initPlugin.cpp": {
             "file_timestamp": 1765265906,
             "include_path": "assist/initPlugin.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/BaseObjectBinding.cpp": {
+        "src/assist/pybinding/BaseObjectBinding.cpp": {
             "file_timestamp": 1774427721,
             "include_path": "assist/pybinding/BaseObjectBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/ConstraintResolutionBinding.cpp": {
+        "src/assist/pybinding/ConstraintResolutionBinding.cpp": {
             "file_timestamp": 1772437435,
             "include_path": "assist/pybinding/ConstraintResolutionBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/ContextBinding.cpp": {
+        "src/assist/pybinding/ContextBinding.cpp": {
             "file_timestamp": 1767600814,
             "include_path": "assist/pybinding/ContextBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/DataBinding.cpp": {
+        "src/assist/pybinding/DataBinding.cpp": {
             "classes": {
                 "RegisterAdvancedDataCommand": {
                     "methods": [
@@ -108,15 +108,15 @@
             "file_timestamp": 1772437435,
             "include_path": "assist/pybinding/DataBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/NodeBinding.cpp": {
+        "src/assist/pybinding/NodeBinding.cpp": {
             "file_timestamp": 1750403885,
             "include_path": "assist/pybinding/NodeBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/SofaModule.cpp": {
+        "src/assist/pybinding/SofaModule.cpp": {
             "file_timestamp": 1750403885,
             "include_path": "assist/pybinding/SofaModule.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/SofaModule.h": {
+        "src/assist/pybinding/SofaModule.h": {
             "classes": {
                 "SofaModule": {
                     "methods": [
@@ -128,7 +128,7 @@
             "file_timestamp": 1750403885,
             "include_path": "assist/pybinding/SofaModule.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_pylib_sofa/src/assist/pybinding/TypeConversion.cpp": {
+        "src/assist/pybinding/TypeConversion.cpp": {
             "classes": {
                 "RegisterSofaTypeAdvanced": {
                     "methods": [

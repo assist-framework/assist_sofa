@@ -2,11 +2,11 @@
     "dependencies": "Sofa.Framework;Sofa.Simulation.Core;Sofa.Component.StateContainer;assist_core",
     "module": "assist_sofa",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/initPlugin.cpp": {
+        "src/assist/initPlugin.cpp": {
             "file_timestamp": 1774274530,
             "include_path": "assist/initPlugin.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaBlock.h": {
+        "src/assist/sofaplugin/AssistSofaBlock.h": {
             "classes": {
                 "AssistSofaBlock": {
                     "bases": [
@@ -43,7 +43,7 @@
             "file_timestamp": 1772437435,
             "include_path": "assist/sofaplugin/AssistSofaBlock.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaConvFactory.cpp": {
+        "src/assist/sofaplugin/AssistSofaConvFactory.cpp": {
             "factory": {
                 "add": {
                     "assist::Vec3d,sofa::type::Vec3d": {
@@ -57,7 +57,7 @@
             "file_timestamp": 1765265906,
             "include_path": "assist/sofaplugin/AssistSofaConvFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaConvFactory.h": {
+        "src/assist/sofaplugin/AssistSofaConvFactory.h": {
             "classes": {
                 "AssistSofaConvFactory": {
                     "members": {
@@ -85,11 +85,11 @@
             "file_timestamp": 1765265906,
             "include_path": "assist/sofaplugin/AssistSofaConvFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaNode.cpp": {
+        "src/assist/sofaplugin/AssistSofaNode.cpp": {
             "file_timestamp": 1770888149,
             "include_path": "assist/sofaplugin/AssistSofaNode.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaNode.h": {
+        "src/assist/sofaplugin/AssistSofaNode.h": {
             "classes": {
                 "AssistSofaNodeWrapper": {
                     "bases": [
@@ -123,11 +123,11 @@
             "file_timestamp": 1773907300,
             "include_path": "assist/sofaplugin/AssistSofaNode.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaObject.cpp": {
+        "src/assist/sofaplugin/AssistSofaObject.cpp": {
             "file_timestamp": 1773217248,
             "include_path": "assist/sofaplugin/AssistSofaObject.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaObject.h": {
+        "src/assist/sofaplugin/AssistSofaObject.h": {
             "classes": {
                 "AssistSofaObject": {
                     "bases": [
@@ -270,7 +270,7 @@
             "file_timestamp": 1773907300,
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaTypes.cpp": {
+        "src/assist/sofaplugin/AssistSofaTypes.cpp": {
             "factory": {
                 "add": {
                     "Rigid3dTypes,RigidDeriv3d": {
@@ -290,7 +290,7 @@
             "file_timestamp": 1750403885,
             "include_path": "assist/sofaplugin/AssistSofaTypes.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/AssistSofaTypes.h": {
+        "src/assist/sofaplugin/AssistSofaTypes.h": {
             "classes": {
                 "RegisterSofaTypeConversion": {
                     "methods": [
@@ -303,7 +303,7 @@
             "file_timestamp": 1769415239,
             "include_path": "assist/sofaplugin/AssistSofaTypes.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaAnimate.cpp": {
+        "src/assist/sofaplugin/SofaAnimate.cpp": {
             "factory": {
                 "add_task": {
                     "SofaAnimate": {
@@ -321,7 +321,7 @@
             "file_timestamp": 1765265906,
             "include_path": "assist/sofaplugin/SofaAnimate.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaAnimate.h": {
+        "src/assist/sofaplugin/SofaAnimate.h": {
             "classes": {
                 "SofaAnimate": {
                     "bases": [
@@ -378,7 +378,7 @@
             "file_timestamp": 1774427721,
             "include_path": "assist/sofaplugin/SofaAnimate.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaData.cpp": {
+        "src/assist/sofaplugin/SofaData.cpp": {
             "factory": {
                 "add_data": {
                     "RigidCoord3d": {
@@ -431,11 +431,11 @@
             "file_timestamp": 1750403885,
             "include_path": "assist/sofaplugin/SofaData.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaFactory.cpp": {
+        "src/assist/sofaplugin/SofaFactory.cpp": {
             "file_timestamp": 1750403885,
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaFactory.h": {
+        "src/assist/sofaplugin/SofaFactory.h": {
             "classes": {
                 "SofaEntry": {
                     "members": {
@@ -478,7 +478,7 @@
             "file_timestamp": 1774427721,
             "include_path": "assist/sofaplugin/SofaFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaParamsWrapper.h": {
+        "src/assist/sofaplugin/SofaParamsWrapper.h": {
             "classes": {
                 "AssistSofaInputCopyFactoryWrapper": {
                     "bases": [
@@ -614,7 +614,7 @@
             "file_timestamp": 1773324714,
             "include_path": "assist/sofaplugin/SofaParamsWrapper.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaRoot.cpp": {
+        "src/assist/sofaplugin/SofaRoot.cpp": {
             "factory": {
                 "add_task": {
                     "SofaRoot": {
@@ -627,7 +627,7 @@
             "file_timestamp": 1774023222,
             "include_path": "assist/sofaplugin/SofaRoot.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/SofaRoot.h": {
+        "src/assist/sofaplugin/SofaRoot.h": {
             "classes": {
                 "SofaRoot": {
                     "bases": [
@@ -714,11 +714,11 @@
             "file_timestamp": 1774427721,
             "include_path": "assist/sofaplugin/SofaRoot.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/VecReader.cpp": {
+        "src/assist/sofaplugin/VecReader.cpp": {
             "file_timestamp": 1765265906,
             "include_path": "assist/sofaplugin/VecReader.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/VecReader.h": {
+        "src/assist/sofaplugin/VecReader.h": {
             "classes": {
                 "VecReader": {
                     "bases": [
@@ -771,11 +771,11 @@
             "file_timestamp": 1770911038,
             "include_path": "assist/sofaplugin/VecReader.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/VecWriter.cpp": {
+        "src/assist/sofaplugin/VecWriter.cpp": {
             "file_timestamp": 1765265906,
             "include_path": "assist/sofaplugin/VecWriter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa/src/assist/sofaplugin/VecWriter.h": {
+        "src/assist/sofaplugin/VecWriter.h": {
             "classes": {
                 "VecWriter": {
                     "bases": [

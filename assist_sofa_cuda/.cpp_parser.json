@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_sofa;SofaCUDA",
     "module": "assist_sofa_cuda",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_cuda/src/assist/sofa/SofaData.cpp": {
+        "src/assist/sofa/SofaData.cpp": {
             "factory": {
                 "add_data": {
                     "sofa::gpu::cuda::CudaVector<sofa::type::Vec3d>": {

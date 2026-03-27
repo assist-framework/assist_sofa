@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_imgui;assist_sofa",
     "module": "assist_sofa_imgui",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaDataWidget.cpp": {
+        "src/assist/sofa/widget/SofaDataWidget.cpp": {
             "factory": {
                 "get_or_create": {
                     "SofaDataWidget": {
@@ -16,7 +16,7 @@
             "file_timestamp": 1773302865,
             "include_path": "assist/sofa/widget/SofaDataWidget.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaDataWidget.h": {
+        "src/assist/sofa/widget/SofaDataWidget.h": {
             "classes": {
                 "SofaDataWidget": {
                     "bases": [
@@ -68,19 +68,19 @@
             "file_timestamp": 1773217248,
             "include_path": "assist/sofa/widget/SofaDataWidget.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaEventWidget.h": {
+        "src/assist/sofa/widget/SofaEventWidget.h": {
             "file_timestamp": 1750403885,
             "include_path": "assist/sofa/widget/SofaEventWidget.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaParamExporter.cpp": {
+        "src/assist/sofa/widget/SofaParamExporter.cpp": {
             "file_timestamp": 1750403885,
             "include_path": "assist/sofa/widget/SofaParamExporter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/SofaParamExporter.h": {
+        "src/assist/sofa/widget/SofaParamExporter.h": {
             "file_timestamp": 1758005224,
             "include_path": "assist/sofa/widget/SofaParamExporter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_imgui/src/assist/sofa/widget/initPlugin.cpp": {
+        "src/assist/sofa/widget/initPlugin.cpp": {
             "classes": {
                 "MenuSofa": {
                     "bases": [

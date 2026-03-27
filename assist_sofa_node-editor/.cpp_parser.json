@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_sofa;assist_sofa_imgui;assist_node-editor",
     "module": "assist_sofa_node-editor",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_node-editor/src/assist/sofa/SofaNodeRefGui.h": {
+        "src/assist/sofa/SofaNodeRefGui.h": {
             "classes": {
                 "SofaNodeRefGui": {
                     "bases": [
@@ -97,7 +97,7 @@
             "file_timestamp": 1773907300,
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_node-editor/src/assist/sofa/SofaObjectRefGui.h": {
+        "src/assist/sofa/SofaObjectRefGui.h": {
             "classes": {
                 "SofaObjectRefGui": {
                     "bases": [
@@ -146,11 +146,11 @@
             "file_timestamp": 1774427721,
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_node-editor/src/assist/sofa/SofaRootNodeGui.cpp": {
+        "src/assist/sofa/SofaRootNodeGui.cpp": {
             "file_timestamp": 1773217248,
             "include_path": "assist/sofa/SofaRootNodeGui.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_node-editor/src/assist/sofa/SofaRootNodeGui.h": {
+        "src/assist/sofa/SofaRootNodeGui.h": {
             "classes": {
                 "SofaRootNodeGui": {
                     "bases": [
@@ -213,11 +213,11 @@
             "file_timestamp": 1773907300,
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_node-editor/src/assist/sofa/SofaWrapperGui.cpp": {
+        "src/assist/sofa/SofaWrapperGui.cpp": {
             "file_timestamp": 1773217248,
             "include_path": "assist/sofa/SofaWrapperGui.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_sofa_node-editor/src/assist/sofa/SofaWrapperGui.h": {
+        "src/assist/sofa/SofaWrapperGui.h": {
             "classes": {
                 "SocketSofa_In": {
                     "bases": [

@@ -2,11 +2,11 @@
     "dependencies": "assist_core;assist_xml;assist_sofa_gl",
     "module": "assist_xml_sofa_gl",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_gl/src/assist/xml/SofaCustomGui.h": {
+        "src/assist/xml/SofaCustomGui.h": {
             "file_timestamp": 1750403873,
             "include_path": "assist/xml/SofaCustomGui.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa_gl/src/assist/xml/initPlugin.cpp": {
+        "src/assist/xml/initPlugin.cpp": {
             "file_timestamp": 1750403873,
             "include_path": "assist/xml/initPlugin.cpp"
         }

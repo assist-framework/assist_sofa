@@ -2,15 +2,15 @@
     "dependencies": "assist_core;assist_xml;assist_sofa;assist_xml_core",
     "module": "assist_xml_sofa",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa/src/assist/xml/XML_AssistNode.h": {
+        "src/assist/xml/XML_AssistNode.h": {
             "file_timestamp": 1771314847,
             "include_path": "assist/xml/XML_AssistNode.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa/src/assist/xml/XML_AssistSofaObject.h": {
+        "src/assist/xml/XML_AssistSofaObject.h": {
             "file_timestamp": 1774274101,
             "include_path": "assist/xml/XML_AssistSofaObject.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa/src/assist/xml/XML_SofaParamsWrapper.h": {
+        "src/assist/xml/XML_SofaParamsWrapper.h": {
             "classes": {
                 "AssistSofaConnectionLoading": {
                     "bases": [
@@ -111,7 +111,7 @@
             "file_timestamp": 1773217248,
             "include_path": "assist/xml/XML_SofaParamsWrapper.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa/src/assist/xml/XML_SofaRoot.h": {
+        "src/assist/xml/XML_SofaRoot.h": {
             "classes": {
                 "LoadedSofaValue": {
                     "bases": [
@@ -127,7 +127,7 @@
             "file_timestamp": 1773217248,
             "include_path": "assist/xml/XML_SofaRoot.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/assist_xml_sofa/src/assist/xml/initPlugin.cpp": {
+        "src/assist/xml/initPlugin.cpp": {
             "file_timestamp": 1773217248,
             "include_path": "assist/xml/initPlugin.cpp"
         }
