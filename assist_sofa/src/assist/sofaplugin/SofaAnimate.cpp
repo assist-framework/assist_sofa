@@ -4,8 +4,8 @@
 
 namespace assist::sofaplugin {
 
-int SofaAnimateClass = core::RegisterObject()
-.add_task<SofaAnimate>(R"md(
+int SofaAnimateClass = core::ObjectFactory::RegisterObject()
+.add<SofaAnimate>(R"md(
 Animates the Sofa simulation using the current frequency parameter.
 
 **Inputs**
@@ -15,7 +15,7 @@ Animates the Sofa simulation using the current frequency parameter.
 - `root`: The Sofa simulation accessor.
 )md")
 
-.add_task<SofaStep>(R"md(
+.add<SofaStep>(R"md(
 Performs one or more steps of the Sofa simulation in response to a signal.
 
 **Inputs**

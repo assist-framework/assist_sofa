@@ -6,8 +6,8 @@
 namespace assist::core
 {
 
-int VecWriterClass = core::RegisterObject()
-.add_task<VecWriter<sofa::type::Vec3d, sofa::type::vector>>(R"md(
+int VecWriterClass = core::ObjectFactory::RegisterObject()
+.add<VecWriter<sofa::type::Vec3d, sofa::type::vector>>(R"md(
 Writes vector positions to a file, either on modification or on external trigger.
 
 **Inputs**

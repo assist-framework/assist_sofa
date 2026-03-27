@@ -133,8 +133,8 @@ void SofaRoot::onBeginRemoveObject(Node */*parent*/, sofa::core::objectmodel::Ba
 }
 
 
-int SofaRootClass = assist::core::RegisterObject()
-.add_task<SofaRoot>(R"(* The `SofaRoot` component provides a bridge between the Assist framework
+int SofaRootClass = assist::core::ObjectFactory::RegisterObject()
+.add<SofaRoot>(R"(* The `SofaRoot` component provides a bridge between the Assist framework
                  * and a SOFA simulation root node. It exposes access to the underlying
                  * SOFA scene, synchronizes names and state, and offers control utilities
                  * such as animation, stepping, and visitor execution. This component

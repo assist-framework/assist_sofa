@@ -5,7 +5,7 @@
 namespace assist::sofaplugin::gl {
 
 int SofaRootDrawerClass = assist::gl::VisualFactory::RegisterClass()
-.add_gl<SofaRootDrawer>();
+.add<SofaRootDrawer>();
 
 
 

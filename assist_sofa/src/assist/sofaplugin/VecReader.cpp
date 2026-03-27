@@ -5,9 +5,9 @@
 namespace assist::core
 {
 
-int VecReaderClass = core::RegisterObject()
+int VecReaderClass = core::ObjectFactory::RegisterObject()
 // .add_task<VecReader<sofa::type::Vec3d, sofa::type::vector>>();
-.add_task<VecReader<assist::Vec3d, std::vector>>(R"md(
+.add<VecReader<assist::Vec3d, std::vector>>(R"md(
 Reads frames of vector data from a file and outputs them sequentially.
 
 **Inputs**
