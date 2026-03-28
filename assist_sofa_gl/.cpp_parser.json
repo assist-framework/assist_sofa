@@ -64,18 +64,21 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1767600814,
+            "file_timestamp": 1766224304,
             "include_path": "assist/sofa/gl/SofaDisplayFlag.h"
         },
         "src/assist/sofa/gl/SofaNodeDrawer.cpp": {
-            "factory": {
-                "add_gl": {
-                    "SofaNodeDrawer": {
-                        "docs": []
-                    }
+            "factories": {
+                "assist::gl::VisualFactory": {
+                    "RegisterGL": [
+                        {
+                            "class": "SofaNodeDrawer",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1765265906,
+            "file_timestamp": 1774702252,
             "include_path": "assist/sofa/gl/SofaNodeDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaNodeDrawer.h": {
@@ -102,18 +105,21 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1772793750,
             "include_path": "assist/sofa/gl/SofaNodeDrawer.h"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.cpp": {
-            "factory": {
-                "add_gl": {
-                    "SofaObjectDrawer": {
-                        "docs": []
-                    }
+            "factories": {
+                "assist::gl::VisualFactory": {
+                    "RegisterGL": [
+                        {
+                            "class": "SofaObjectDrawer",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1765265906,
+            "file_timestamp": 1774702252,
             "include_path": "assist/sofa/gl/SofaObjectDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.h": {
@@ -144,18 +150,21 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1772793797,
             "include_path": "assist/sofa/gl/SofaObjectDrawer.h"
         },
         "src/assist/sofa/gl/SofaRootDrawer.cpp": {
-            "factory": {
-                "add_gl": {
-                    "SofaRootDrawer": {
-                        "docs": []
-                    }
+            "factories": {
+                "assist::gl::VisualFactory": {
+                    "RegisterGL": [
+                        {
+                            "class": "SofaRootDrawer",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1765265906,
+            "file_timestamp": 1774702252,
             "include_path": "assist/sofa/gl/SofaRootDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaRootDrawer.h": {
@@ -181,18 +190,21 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1772793783,
             "include_path": "assist/sofa/gl/SofaRootDrawer.h"
         },
         "src/assist/sofa/gl/SofaSpringInteraction.cpp": {
-            "factory": {
-                "add": {
-                    "SofaSpringInteraction": {
-                        "docs": []
-                    }
+            "factories": {
+                "gl::InteractionFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "SofaSpringInteraction",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403885,
+            "file_timestamp": 1763158899,
             "include_path": "assist/sofa/gl/SofaSpringInteraction.cpp"
         },
         "src/assist/sofa/gl/SofaSpringInteraction.h": {
@@ -301,11 +313,11 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1773059711,
             "include_path": "assist/sofa/gl/SofaSpringInteraction.h"
         },
         "src/assist/sofa/initPlugin.cpp": {
-            "file_timestamp": 1770377190,
+            "file_timestamp": 1770398972,
             "include_path": "assist/sofa/initPlugin.cpp"
         }
     }

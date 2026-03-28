@@ -3,17 +3,29 @@
     "module": "assist_sofa_cuda",
     "sources": {
         "src/assist/sofa/SofaData.cpp": {
-            "factory": {
-                "add_data": {
-                    "sofa::gpu::cuda::CudaVector<sofa::type::Vec3d>": {
-                        "docs": []
-                    },
-                    "sofa::gpu::cuda::CudaVector<sofa::type::Vec3f>": {
-                        "docs": []
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "CudaVector",
+                            "namespace": "sofa::gpu::cuda",
+                            "params": [
+                                "R\"(* The `CudaTypes` header defines GPU-accelerated vector and rigid body types for SOFA.     * It provides `CudaVector<T>` for device vectors, specialized 1D/2D/3D/6D vectors,     * and rigid body types (`CudaRigidTypes<2/3,T>`) with position, orientation, and     * derivative support. Utility functions include `set`, `get`, `add`, and `interpolate`,     * along with host read/write accessors and type traits for seamless integration     * with SOFA's linear algebra and mass components.)\""
+                            ],
+                            "template": "sofa::type::Vec3f"
+                        },
+                        {
+                            "class": "CudaVector",
+                            "namespace": "sofa::gpu::cuda",
+                            "params": [
+                                "R\"(* The `CudaTypes` header defines GPU-accelerated vector and rigid body types for SOFA.     * It provides `CudaVector<T>` for device vectors, specialized 1D/2D/3D/6D vectors,     * and rigid body types (`CudaRigidTypes<2/3,T>`) with position, orientation, and     * derivative support. Utility functions include `set`, `get`, `add`, and `interpolate`,     * along with host read/write accessors and type traits for seamless integration     * with SOFA's linear algebra and mass components.)\""
+                            ],
+                            "template": "sofa::type::Vec3d"
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1774510717,
+            "file_timestamp": 1774641102,
             "include_path": "assist/sofa/SofaData.cpp"
         }
     }

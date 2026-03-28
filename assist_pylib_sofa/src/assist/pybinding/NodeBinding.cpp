@@ -9,7 +9,7 @@
 
 namespace assist::pylib::binding {
 
-int bind_node = AssistPython::RegisterCommand()
+int bind_node = AssistPython::RegisterPyBinding()
 .add<sofa::simulation::Node>("getObject", "Get an object from the graph",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     sofa::simulation::Node * node = AssistPython::reinterpret_self<sofa::simulation::Node>(self);

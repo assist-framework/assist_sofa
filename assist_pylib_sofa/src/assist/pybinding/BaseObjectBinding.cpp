@@ -16,7 +16,7 @@
 
 namespace assist::pylib::binding {
 
-int bind_baseObject = AssistPython::RegisterCommand()
+int bind_baseObject = AssistPython::RegisterPyBinding()
 .add<sofa::core::objectmodel::BaseObject>("reinit", "Reinit an object",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     if (AssistPython::size(args)) return AssistPython::returnError("the function does not take any argument");

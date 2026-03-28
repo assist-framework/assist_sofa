@@ -3,17 +3,27 @@
     "module": "assist_sofa_imgui",
     "sources": {
         "src/assist/sofa/widget/SofaDataWidget.cpp": {
-            "factory": {
-                "get_or_create": {
-                    "SofaDataWidget": {
-                        "docs": []
-                    },
-                    "sofaplugin::SofaDataWidget": {
-                        "docs": []
-                    }
+            "factories": {
+                "visual::WidgetFactory": {
+                    "RegisterWidget": [
+                        {
+                            "class": "SofaVisualParamsWidget ",
+                            "params": []
+                        },
+                        {
+                            "class": "SofaVecDataTypeWidget",
+                            "params": [],
+                            "template": "sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord"
+                        },
+                        {
+                            "class": "SofaVecDataTypeWidget",
+                            "params": [],
+                            "template": "sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord"
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1773302865,
+            "file_timestamp": 1774702213,
             "include_path": "assist/sofa/widget/SofaDataWidget.cpp"
         },
         "src/assist/sofa/widget/SofaDataWidget.h": {
@@ -65,19 +75,19 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1772793862,
             "include_path": "assist/sofa/widget/SofaDataWidget.h"
         },
         "src/assist/sofa/widget/SofaEventWidget.h": {
-            "file_timestamp": 1750403885,
+            "file_timestamp": 1763158899,
             "include_path": "assist/sofa/widget/SofaEventWidget.h"
         },
         "src/assist/sofa/widget/SofaParamExporter.cpp": {
-            "file_timestamp": 1750403885,
+            "file_timestamp": 1763158899,
             "include_path": "assist/sofa/widget/SofaParamExporter.cpp"
         },
         "src/assist/sofa/widget/SofaParamExporter.h": {
-            "file_timestamp": 1758005224,
+            "file_timestamp": 1763158899,
             "include_path": "assist/sofa/widget/SofaParamExporter.h"
         },
         "src/assist/sofa/widget/initPlugin.cpp": {
@@ -104,7 +114,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1770133661,
+            "file_timestamp": 1770146469,
             "include_path": "assist/sofa/widget/initPlugin.cpp"
         }
     }

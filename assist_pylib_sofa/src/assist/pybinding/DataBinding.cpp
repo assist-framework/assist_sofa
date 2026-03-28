@@ -6,7 +6,7 @@
 namespace assist::pylib::binding {
 
 
-int bind_data = AssistPython::RegisterCommand()
+int bind_data = AssistPython::RegisterPyBinding()
 .add<sofa::core::objectmodel::BaseData>("print", "Get an object from the graph",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
     sofa::core::objectmodel::BaseData * data = AssistPython::reinterpret_self<sofa::core::objectmodel::BaseData>(self);
@@ -19,7 +19,7 @@ struct RegisterSimpleDataCommand {
     template<class TDATA>
     RegisterSimpleDataCommand & add() {
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<sofa::core::objectmodel::Data<TDATA> >("get_value", "Get an object from the graph",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             sofa::core::objectmodel::Data<TDATA> * data = AssistPython::reinterpret_self<sofa::core::objectmodel::Data<TDATA> >(self);
@@ -30,7 +30,7 @@ struct RegisterSimpleDataCommand {
             return AssistPython::makePy(data->getValue());
         });
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<sofa::core::objectmodel::Data<TDATA> >("set_value", "Get an object from the graph",
         [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
 
@@ -67,7 +67,7 @@ struct RegisterAdvancedDataCommand {
     template<class TDATA>
     RegisterAdvancedDataCommand & add() {
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<sofa::core::objectmodel::Data<TDATA> >("get_value", "Get an object from the graph",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             sofa::core::objectmodel::Data<TDATA> * data = AssistPython::reinterpret_self<sofa::core::objectmodel::Data<TDATA> >(self);
@@ -78,7 +78,7 @@ struct RegisterAdvancedDataCommand {
             return AssistPython::makePyPtr(&data->getValue());
         });
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<sofa::core::objectmodel::Data<TDATA> >("set_value", "Get an object from the graph",
         [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
 

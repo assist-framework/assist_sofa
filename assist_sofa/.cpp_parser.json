@@ -3,7 +3,7 @@
     "module": "assist_sofa",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_timestamp": 1774274530,
+            "file_timestamp": 1774288568,
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/sofaplugin/AssistSofaBlock.h": {
@@ -40,21 +40,44 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1772437435,
+            "file_timestamp": 1772057550,
             "include_path": "assist/sofaplugin/AssistSofaBlock.h"
         },
         "src/assist/sofaplugin/AssistSofaConvFactory.cpp": {
-            "factory": {
-                "add": {
-                    "assist::Vec3d,sofa::type::Vec3d": {
-                        "docs": []
-                    },
-                    "bool,int": {
-                        "docs": []
-                    }
+            "factories": {
+                "AssistSofaConvFactory": {
+                    "Register": [
+                        {
+                            "class": "bool,int",
+                            "params": []
+                        },
+                        {
+                            "class": "Vec3d",
+                            "namespace": "assist::Vec3d,sofa::type",
+                            "params": []
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "assist::Vec3d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "assist::Vec3u"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "assist::Rigid3d"
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1765265906,
+            "file_timestamp": 1765220111,
             "include_path": "assist/sofaplugin/AssistSofaConvFactory.cpp"
         },
         "src/assist/sofaplugin/AssistSofaConvFactory.h": {
@@ -82,11 +105,11 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1765265906,
+            "file_timestamp": 1765220111,
             "include_path": "assist/sofaplugin/AssistSofaConvFactory.h"
         },
         "src/assist/sofaplugin/AssistSofaNode.cpp": {
-            "file_timestamp": 1770888149,
+            "file_timestamp": 1770916201,
             "include_path": "assist/sofaplugin/AssistSofaNode.cpp"
         },
         "src/assist/sofaplugin/AssistSofaNode.h": {
@@ -120,11 +143,11 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773907300,
+            "file_timestamp": 1773738103,
             "include_path": "assist/sofaplugin/AssistSofaNode.h"
         },
         "src/assist/sofaplugin/AssistSofaObject.cpp": {
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1773084587,
             "include_path": "assist/sofaplugin/AssistSofaObject.cpp"
         },
         "src/assist/sofaplugin/AssistSofaObject.h": {
@@ -267,27 +290,150 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773907300,
+            "file_timestamp": 1773738103,
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
-            "factory": {
-                "add": {
-                    "Rigid3dTypes,RigidDeriv3d": {
-                        "docs": []
-                    },
-                    "Vec2i,sofa::core::topology::BaseMeshTopology::Edge": {
-                        "docs": []
-                    },
-                    "Vec3i,sofa::core::topology::BaseMeshTopology::Triangle": {
-                        "docs": []
-                    },
-                    "Vec4i,sofa::core::topology::BaseMeshTopology::Tetra": {
-                        "docs": []
-                    }
+            "factories": {
+                "": {
+                    "RegisterSofaTypeConversion": [
+                        {
+                            "class": "Edge",
+                            "namespace": "Vec2i,sofa::core::topology::BaseMeshTopology",
+                            "params": []
+                        },
+                        {
+                            "class": "Triangle",
+                            "namespace": "Vec3i,sofa::core::topology::BaseMeshTopology",
+                            "params": []
+                        },
+                        {
+                            "class": "Tetra",
+                            "namespace": "Vec4i,sofa::core::topology::BaseMeshTopology",
+                            "params": []
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec3d"
+                        },
+                        {
+                            "class": "Rigid, RigidCoord3d",
+                            "params": []
+                        },
+                        {
+                            "class": "Quatd",
+                            "namespace": "Quatd, sofa::type",
+                            "params": []
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Rigid"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "double"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "std::vector<double"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Index"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "unsigned"
+                        },
+                        {
+                            "class": "Vec3d",
+                            "namespace": "Vec3d, sofa::type",
+                            "params": []
+                        },
+                        {
+                            "class": "Vec6d",
+                            "namespace": "Vec6d, sofa::type",
+                            "params": []
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec2i"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec3i"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec4i"
+                        },
+                        {
+                            "class": "Rigid3dTypes,RigidDeriv3d",
+                            "params": []
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Rigid3dTypes"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "Rigid, sofa::type",
+                            "params": [],
+                            "template": "RigidCoord3d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec2u"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "Eigen::VectorXd, sofa::type",
+                            "params": [],
+                            "template": "double"
+                        },
+                        {
+                            "class": "string",
+                            "namespace": "core::Filename, std",
+                            "params": []
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "Vec6d, sofa::type",
+                            "params": [],
+                            "template": "double"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "float"
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403885,
+            "file_timestamp": 1763158899,
             "include_path": "assist/sofaplugin/AssistSofaTypes.cpp"
         },
         "src/assist/sofaplugin/AssistSofaTypes.h": {
@@ -300,25 +446,47 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1769415239,
+            "factories": {
+                "core::TypeConvFactory": {
+                    "RegisterConversion": [
+                        {
+                            "class": "FLOW_T,SOFA_T",
+                            "params": [
+                                "[](const FLOW_T * in,SOFA_T * out) {            toSofa<FLOW_T,SOFA_T>(*in,*out);        }"
+                            ]
+                        },
+                        {
+                            "class": "SOFA_T,FLOW_T",
+                            "params": [
+                                "[](const SOFA_T * in,FLOW_T * out) {            fromSofa<FLOW_T,SOFA_T>(*out,*in);        }"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1769112019,
             "include_path": "assist/sofaplugin/AssistSofaTypes.h"
         },
         "src/assist/sofaplugin/SofaAnimate.cpp": {
-            "factory": {
-                "add_task": {
-                    "SofaAnimate": {
-                        "docs": [
-                            "md(\nAnimates the Sofa simulation using the current frequency parameter.\n\n**Inputs**\n- `freq`: Time step for simulation update.\n\n**Outputs**\n- `root`: The Sofa simulation accessor.\n)m"
-                        ]
-                    },
-                    "SofaStep": {
-                        "docs": [
-                            "md(\nPerforms one or more steps of the Sofa simulation in response to a signal.\n\n**Inputs**\n- `steps`: Number of simulation steps to perform.\n\n**Outputs**\n- `root`: The Sofa simulation accessor.\n)m"
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "SofaAnimate",
+                            "params": [
+                                "R\"md(Animates the Sofa simulation using the current frequency parameter.**Inputs**- `freq`: Time step for simulation update.**Outputs**- `root`: The Sofa simulation accessor.)md\""
+                            ]
+                        },
+                        {
+                            "class": "SofaStep",
+                            "params": [
+                                "R\"md(Performs one or more steps of the Sofa simulation in response to a signal.**Inputs**- `steps`: Number of simulation steps to perform.**Outputs**- `root`: The Sofa simulation accessor.)md\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1765265906,
+            "file_timestamp": 1774640916,
             "include_path": "assist/sofaplugin/SofaAnimate.cpp"
         },
         "src/assist/sofaplugin/SofaAnimate.h": {
@@ -375,64 +543,87 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1774427721,
+            "file_timestamp": 1774385692,
             "include_path": "assist/sofaplugin/SofaAnimate.h"
         },
         "src/assist/sofaplugin/SofaData.cpp": {
-            "factory": {
-                "add_data": {
-                    "RigidCoord3d": {
-                        "docs": [
-                            "Assist data for a rigid 3D coordinate using SOFA types."
-                        ]
-                    },
-                    "RigidDeriv3d": {
-                        "docs": [
-                            "Assist data for a rigid 3D derivative using SOFA types."
-                        ]
-                    },
-                    "sofa::type::Quatd": {
-                        "docs": [
-                            "Assist data for a quaternion using SOFA types."
-                        ]
-                    },
-                    "sofa::type::Vec3": {
-                        "docs": [
-                            "Assist data for a 3D vector using SOFA types."
-                        ]
-                    },
-                    "sofa::type::vector<RigidCoord3d>": {
-                        "docs": [
-                            "Assist data for a vector of rigid 3D coordinates using SOFA types."
-                        ]
-                    },
-                    "sofa::type::vector<RigidDeriv3d>": {
-                        "docs": [
-                            "Assist data for a vector of rigid 3D derivatives using SOFA types."
-                        ]
-                    },
-                    "sofa::type::vector<double>": {
-                        "docs": [
-                            "Assist data for a vector of doubles using SOFA types."
-                        ]
-                    },
-                    "sofa::type::vector<sofa::type::Vec3>": {
-                        "docs": [
-                            "Assist data for a vector of 3D vectors using SOFA types."
-                        ]
-                    },
-                    "sofa::type::vector<unsigned>": {
-                        "docs": [
-                            "Assist data for a vector of unsigned integers using SOFA types."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a vector of doubles using SOFA types.\""
+                            ],
+                            "template": "double"
+                        },
+                        {
+                            "class": "Vec3",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a 3D vector using SOFA types.\""
+                            ]
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a vector of 3D vectors using SOFA types.\""
+                            ],
+                            "template": "sofa::type::Vec3"
+                        },
+                        {
+                            "class": "RigidCoord3d",
+                            "params": [
+                                "\"Assist data for a rigid 3D coordinate using SOFA types.\""
+                            ]
+                        },
+                        {
+                            "class": "Quatd",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a quaternion using SOFA types.\""
+                            ]
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a vector of rigid 3D coordinates using SOFA types.\""
+                            ],
+                            "template": "RigidCoord3d"
+                        },
+                        {
+                            "class": "RigidDeriv3d",
+                            "params": [
+                                "\"Assist data for a rigid 3D derivative using SOFA types.\""
+                            ]
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a vector of rigid 3D derivatives using SOFA types.\""
+                            ],
+                            "template": "RigidDeriv3d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a vector of unsigned integers using SOFA types.\""
+                            ],
+                            "template": "unsigned"
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403885,
+            "file_timestamp": 1774640818,
             "include_path": "assist/sofaplugin/SofaData.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.cpp": {
-            "file_timestamp": 1750403885,
+            "file_timestamp": 1763158899,
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.h": {
@@ -475,7 +666,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1774427721,
+            "file_timestamp": 1774385691,
             "include_path": "assist/sofaplugin/SofaFactory.h"
         },
         "src/assist/sofaplugin/SofaParamsWrapper.h": {
@@ -611,20 +802,23 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773324714,
+            "file_timestamp": 1773342676,
             "include_path": "assist/sofaplugin/SofaParamsWrapper.h"
         },
         "src/assist/sofaplugin/SofaRoot.cpp": {
-            "factory": {
-                "add_task": {
-                    "SofaRoot": {
-                        "docs": [
-                            "(* The `SofaRoot` component provides a bridge between the Assist framework\n                 * and a SOFA simulation root node. It exposes access to the underlying\n                 * SOFA scene, synchronizes names and state, and offers control utilities\n                 * such as animation, stepping, and visitor execution. This component\n                 * serves as the main entry point for integrating and managing SOFA\n                 * simulations within an Assist graph."
-                        ]
-                    }
+            "factories": {
+                "assist::core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "SofaRoot",
+                            "params": [
+                                "R\"(* The `SofaRoot` component provides a bridge between the Assist framework                 * and a SOFA simulation root node. It exposes access to the underlying                 * SOFA scene, synchronizes names and state, and offers control utilities                 * such as animation, stepping, and visitor execution. This component                 * serves as the main entry point for integrating and managing SOFA                 * simulations within an Assist graph.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1774023222,
+            "file_timestamp": 1774640846,
             "include_path": "assist/sofaplugin/SofaRoot.cpp"
         },
         "src/assist/sofaplugin/SofaRoot.h": {
@@ -711,11 +905,24 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1774427721,
+            "file_timestamp": 1774385692,
             "include_path": "assist/sofaplugin/SofaRoot.h"
         },
         "src/assist/sofaplugin/VecReader.cpp": {
-            "file_timestamp": 1765265906,
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "VecReader",
+                            "params": [
+                                "R\"md(Reads frames of vector data from a file and outputs them sequentially.**Inputs**- `filePath`: Path to the input file.- `tick`: Signal to read the next frame.- `loop`: Whether to loop back at the end.- `startLine`, `endLine`: Playback range.**Outputs**- `positions`: Vector of positions for the current frame.)md\""
+                            ],
+                            "template": "assist::Vec3d, std::vector"
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640805,
             "include_path": "assist/sofaplugin/VecReader.cpp"
         },
         "src/assist/sofaplugin/VecReader.h": {
@@ -768,11 +975,24 @@
                     "namespace": "assist::core"
                 }
             },
-            "file_timestamp": 1770911038,
+            "file_timestamp": 1774364890,
             "include_path": "assist/sofaplugin/VecReader.h"
         },
         "src/assist/sofaplugin/VecWriter.cpp": {
-            "file_timestamp": 1765265906,
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "VecWriter",
+                            "params": [
+                                "R\"md(Writes vector positions to a file, either on modification or on external trigger.**Inputs**- `positions`: Vector of positions to write.- `filePath`: Output file path.- `flush`: Whether to flush after each write.- `signalOnly`: If true, writes only when externally triggered.**Outputs**- (None))md\""
+                            ],
+                            "template": "sofa::type::Vec3d, sofa::type::vector"
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640797,
             "include_path": "assist/sofaplugin/VecWriter.cpp"
         },
         "src/assist/sofaplugin/VecWriter.h": {
@@ -817,7 +1037,7 @@
                     "namespace": "assist::core"
                 }
             },
-            "file_timestamp": 1770309307,
+            "file_timestamp": 1774364890,
             "include_path": "assist/sofaplugin/VecWriter.h"
         }
     }

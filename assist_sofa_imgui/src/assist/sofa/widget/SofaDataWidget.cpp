@@ -113,7 +113,7 @@ static int initialize_widget() {
     visual::TabViewFactory::add<AssistSofaObjectWrapper>(&draw_sofa_as_tab);
 
 
-    visual::WidgetFactory::RegisterObject()
+    visual::WidgetFactory::RegisterWidget()
     .add<SofaVisualParamsWidget >()
     //.add<SofaSimulationWidget >()
     .add<SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord>, sofa::defaulttype::Vec3dTypes::Coord, double >  >()

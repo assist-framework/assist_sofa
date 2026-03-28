@@ -17,7 +17,7 @@
 //
 //namespace assist::pylib::binding {
 //
-//int bind_constraintResolution = AssistPython::RegisterCommand()
+//int bind_constraintResolution = AssistPython::RegisterPyBinding()
 //.add<sofa::component::constraint::lagrangian::solver::GenericConstraintSolver>("getW", "Reinit an object",
 //[] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
 //    if (AssistPython::size(args)) return AssistPython::returnError("the function does not take any argument");

@@ -10,7 +10,7 @@ struct RegisterSofaVecAdvanced {
     template<typename T>
     RegisterSofaVecAdvanced & add() {
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<std::vector<T>>("from_numpy_sofa_vec", "Convert from Numpy",
         [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
             _import_array();
@@ -50,7 +50,7 @@ struct RegisterSofaVecAdvanced {
             return AssistPython::makePyPtr(vec);
         });
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<std::vector<T> >("from_numpy", "Get an object from the graph",
         [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
             _import_array();
@@ -91,7 +91,7 @@ struct RegisterSofaVecAdvanced {
             return AssistPython::returnNone();
         });
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<std::vector<T> >("to_numpy", "Get an object from the graph",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             _import_array();
@@ -132,7 +132,7 @@ struct RegisterSofaTypeAdvanced {
 
     template<typename T>
     RegisterSofaTypeAdvanced & add() {
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<T>("to_tuple", "Get an object from the graph",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             T * data = AssistPython::reinterpret_self<T>(self);
@@ -148,7 +148,7 @@ struct RegisterSofaTypeAdvanced {
             return Py_BuildValue(parse.c_str(),(*data)[0],(*data)[1],(*data)[2]);
         });
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<T>("from_numpy_single", "Get an object from the graph",
         [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
             _import_array();

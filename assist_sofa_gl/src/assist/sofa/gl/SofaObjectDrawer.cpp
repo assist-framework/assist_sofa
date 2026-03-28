@@ -4,7 +4,7 @@
 
 namespace assist::sofaplugin::gl {
 
-int SofaObjectDrawerClass = assist::gl::VisualFactory::RegisterClass()
+int SofaObjectDrawerClass = assist::gl::VisualFactory::RegisterGL()
 .add<SofaObjectDrawer>();
 
 

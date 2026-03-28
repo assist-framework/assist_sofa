@@ -3,11 +3,11 @@
     "module": "assist_xml_sofa",
     "sources": {
         "src/assist/xml/XML_AssistNode.h": {
-            "file_timestamp": 1771314847,
+            "file_timestamp": 1771276362,
             "include_path": "assist/xml/XML_AssistNode.h"
         },
         "src/assist/xml/XML_AssistSofaObject.h": {
-            "file_timestamp": 1774274101,
+            "file_timestamp": 1774288568,
             "include_path": "assist/xml/XML_AssistSofaObject.h"
         },
         "src/assist/xml/XML_SofaParamsWrapper.h": {
@@ -108,7 +108,7 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1772911172,
             "include_path": "assist/xml/XML_SofaParamsWrapper.h"
         },
         "src/assist/xml/XML_SofaRoot.h": {
@@ -124,11 +124,11 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1772793765,
             "include_path": "assist/xml/XML_SofaRoot.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_timestamp": 1773217248,
+            "file_timestamp": 1773054244,
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }
