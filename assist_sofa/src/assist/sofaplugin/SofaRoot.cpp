@@ -16,6 +16,24 @@ Iterable<core::BaseConnectable> SofaRoot::getConnectable() const {
             ;
 }
 
+bool SofaRoot::isChild(core::BaseConnectableOwner * o) {
+    if (o == this) return true;
+
+    for (unsigned i=0;i<this->object.size();i++) {
+        auto assist = toAssistObject(this->object[i].get());
+        if (assist == NULL) continue;
+        if (assist->isChild(o)) return true;
+    }
+
+    for (unsigned i=0;i<this->child.size();i++) {
+        auto assist = toAssistNode(this->child[i].get());
+        if (assist == NULL) continue;
+        if (assist->isChild(o)) return true;
+    }
+
+    return false;
+}
+
 Iterable<core::Connection> SofaRoot::getConnections() const {
     std::vector<core::Connection> connections;
     for (auto c : this->getConnectable()) {

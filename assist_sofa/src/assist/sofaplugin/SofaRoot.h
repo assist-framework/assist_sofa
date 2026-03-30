@@ -196,6 +196,8 @@ public:
 
     Iterable<core::Connection> getConnections() const override;
 
+    bool isChild(core::BaseConnectableOwner * o) override;
+
 private:
     mutable std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> m_objects_wrapper;
     mutable std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>> m_data_wrapper;

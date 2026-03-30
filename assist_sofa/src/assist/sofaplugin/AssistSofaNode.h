@@ -137,6 +137,25 @@ public:
         return res;
     }
 
+    bool isChild(core::BaseConnectableOwner * o) {
+        if (o == this) return true;
+
+        for (unsigned i=0;i<this->getSofaObject()->object.size();i++) {
+            auto assist = toAssistObject(this->getSofaObject()->object[i].get());
+            if (assist == NULL) continue;
+            if (assist->isChild(o)) return true;
+        }
+
+        for (unsigned i=0;i<this->getSofaObject()->child.size();i++) {
+            auto assist = toAssistNode(this->getSofaObject()->child[i].get());
+            if (assist == NULL) continue;
+            if (assist->isChild(o)) return true;
+        }
+
+        return false;
+    }
+
+
 private:
     sofa::simulation::Node * m_node;
     core::InternalDataContainer m_internalData;

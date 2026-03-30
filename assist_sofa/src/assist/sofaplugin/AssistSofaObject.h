@@ -86,6 +86,10 @@ public:
         return core::Context::getRootContext();
     }
 
+    bool isChild(core::BaseConnectableOwner * o) {
+        return o == this;
+    }
+
 };
 
 class SofaObject : public virtual AssistSofaObjectWrapper, public virtual sofa::core::objectmodel::BaseObject {
