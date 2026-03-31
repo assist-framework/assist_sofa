@@ -137,6 +137,27 @@ namespace assist::shared_memory {
     }
 
 
+    enum class SofaRootCommand {
+        SOFAROOT_STEP,
+        SOFAROOT_STOP,
+        SOFAROOT_ANIMATE,
+        SOFAROOT_UNKNOWN
+    };
+
+    SofaRootCommand parseCommand(const std::string& s) {
+        if (s == "step") {
+            return SofaRootCommand::SOFAROOT_STEP;
+        }
+        if (s == "stop") {
+            return SofaRootCommand::SOFAROOT_STOP;
+        }
+        if (s == "animate") {
+            return SofaRootCommand::SOFAROOT_ANIMATE;
+        }
+        return SofaRootCommand::SOFAROOT_UNKNOWN;
+    }
+
+
     int write_sofa_root(assist::sofaplugin::SofaRoot* data, const char * payload, void* buffer, uint32_t ndims, uint32_t* dims, shm_data_type_t type, size_t elem_size, int version){
         std::string received = static_cast<char*>(buffer);
         auto n = received.find('.');
@@ -149,8 +170,8 @@ namespace assist::shared_memory {
             args = received.substr(n+1);
         }
 
-        switch(data->parseCommand(cmd_str)){
-            case sofaplugin::SofaRoot::SofaRootCommand::SOFAROOT_STEP:
+        switch(parseCommand(cmd_str)){
+            case SofaRootCommand::SOFAROOT_STEP:
             {
                 int nb_step = 1;
                 if (!args.empty()){
@@ -164,17 +185,17 @@ namespace assist::shared_memory {
                 // data->step();
                 break;
             }
-            case sofaplugin::SofaRoot::SofaRootCommand::SOFAROOT_STOP:
+            case SofaRootCommand::SOFAROOT_STOP:
             {
                 data->d_accessor.getValue().stop();
                 break;
             }
-            case sofaplugin::SofaRoot::SofaRootCommand::SOFAROOT_ANIMATE:
+            case SofaRootCommand::SOFAROOT_ANIMATE:
             {
                 data->d_accessor.getValue().animate(0);
                 break;
             }
-            case sofaplugin::SofaRoot::SofaRootCommand::SOFAROOT_UNKNOWN:
+            case SofaRootCommand::SOFAROOT_UNKNOWN:
             {
                 msg_warning("Unknown command sent through Shared Memory to SofaRoot");
                 return -1;

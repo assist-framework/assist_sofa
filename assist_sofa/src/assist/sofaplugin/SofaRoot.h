@@ -32,13 +32,6 @@
 
 namespace assist::sofaplugin {
 
-#define COMMAND_LIST \
-    X(SOFAROOT_STEP, "step") \
-    X(SOFAROOT_STOP,  "stop")  \
-    X(SOFAROOT_ANIMATE, "animate") \
-    X(SOFAROOT_UNKNOWN, "unknown")
-
-
 class SofaRoot;
 class AssistSofaObjectWrapper;
 class AssistSofaNodeWrapper;
@@ -204,20 +197,6 @@ public:
     Iterable<core::Connection> getConnections() const override;
 
     bool isChild(core::BaseConnectableOwner * o) override;
-
-    enum class SofaRootCommand {
-        #define X(name, str) name,
-                COMMAND_LIST
-        #undef X
-    };
-
-    SofaRootCommand parseCommand(const std::string& s) {
-        #define X(name, str) if (s == str) return SofaRootCommand::name;
-                COMMAND_LIST
-        #undef X
-            return SofaRootCommand::SOFAROOT_UNKNOWN;
-    }
-
 
 private:
     mutable std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> m_objects_wrapper;
