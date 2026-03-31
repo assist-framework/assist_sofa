@@ -70,6 +70,8 @@ static core::BaseConnectable * getConnectableInSofaNode(sofa::simulation::Node *
 }
 
 static core::BaseConnectable * getConnectableInSofaRoot(sofaplugin::SofaRoot * root,const std::string & path) {
+    if(path == root->d_accessor.getName())
+        return &root->d_accessor;
     return getConnectableInSofaNode(root->getSofaObject(),path);
 }
 
