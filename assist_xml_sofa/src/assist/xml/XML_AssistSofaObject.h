@@ -86,7 +86,7 @@ namespace XML_BaseAssistSofaWrapper {
                 if (data->getParent()) {
                     elm->writeAttribute(wrapper->getName(),data->getParent()->getLinkPath())->bind(wrapper);
                 } else {
-                    std::string str_link = BaseConnectionLoading::getPath(wrapper->getLinked());
+                    std::string str_link = BaseConnectionLoading::getToOutputPath(wrapper->getConnectableOwner()->getContainerContext(),wrapper->getLinked());
                     elm->writeAttribute(wrapper->getName(),str_link)->bind(wrapper);
                 }
             } else {
