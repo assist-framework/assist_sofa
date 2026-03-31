@@ -3,7 +3,7 @@
     "module": "assist_sofa",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_timestamp": 1774288568,
+            "file_hash": "48eab33f6a9c94e5",
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/sofaplugin/AssistSofaBlock.h": {
@@ -40,7 +40,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1772057550,
+            "file_hash": "1ae2a89f5eb686dc",
             "include_path": "assist/sofaplugin/AssistSofaBlock.h"
         },
         "src/assist/sofaplugin/AssistSofaConvFactory.cpp": {
@@ -77,7 +77,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1765220111,
+            "file_hash": "f9b71e2a9a77e754",
             "include_path": "assist/sofaplugin/AssistSofaConvFactory.cpp"
         },
         "src/assist/sofaplugin/AssistSofaConvFactory.h": {
@@ -105,11 +105,11 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1765220111,
+            "file_hash": "d73179052c31cdc",
             "include_path": "assist/sofaplugin/AssistSofaConvFactory.h"
         },
         "src/assist/sofaplugin/AssistSofaNode.cpp": {
-            "file_timestamp": 1770916201,
+            "file_hash": "f48f5b40d9b7ac8c",
             "include_path": "assist/sofaplugin/AssistSofaNode.cpp"
         },
         "src/assist/sofaplugin/AssistSofaNode.h": {
@@ -138,16 +138,17 @@
                         "char * getName() const",
                         "core::ContainerContext * getContainerContext() const override",
                         "std::type_info & getTypeInfo() const override",
-                        "Iterable<core::Connection> getConnections() const"
+                        "Iterable<core::Connection> getConnections() const",
+                        "bool isChild(core::BaseConnectableOwner * o)"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773738103,
+            "file_hash": "32937c75285fa74f",
             "include_path": "assist/sofaplugin/AssistSofaNode.h"
         },
         "src/assist/sofaplugin/AssistSofaObject.cpp": {
-            "file_timestamp": 1773084587,
+            "file_hash": "a3382bb799ec89ae",
             "include_path": "assist/sofaplugin/AssistSofaObject.cpp"
         },
         "src/assist/sofaplugin/AssistSofaObject.h": {
@@ -204,7 +205,8 @@
                         "core::InternalDataContainer & internalData() override",
                         "sofa::core::objectmodel::BaseData * findSofaData(const std::string & name)",
                         "sofa::core::objectmodel::BaseLink * findSofaLink(const std::string & name)",
-                        "core::ContainerContext * getContainerContext() const override"
+                        "core::ContainerContext * getContainerContext() const override",
+                        "bool isChild(core::BaseConnectableOwner * o)"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -290,7 +292,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773738103,
+            "file_hash": "436e85e650809011",
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
@@ -433,7 +435,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763158899,
+            "file_hash": "1bf94bd58e9812ef",
             "include_path": "assist/sofaplugin/AssistSofaTypes.cpp"
         },
         "src/assist/sofaplugin/AssistSofaTypes.h": {
@@ -464,7 +466,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1769112019,
+            "file_hash": "273c3c054fcbeb90",
             "include_path": "assist/sofaplugin/AssistSofaTypes.h"
         },
         "src/assist/sofaplugin/SofaAnimate.cpp": {
@@ -486,7 +488,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774640916,
+            "file_hash": "36918616deec4d4",
             "include_path": "assist/sofaplugin/SofaAnimate.cpp"
         },
         "src/assist/sofaplugin/SofaAnimate.h": {
@@ -543,7 +545,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1774385692,
+            "file_hash": "fdfb00efb731b48e",
             "include_path": "assist/sofaplugin/SofaAnimate.h"
         },
         "src/assist/sofaplugin/SofaData.cpp": {
@@ -619,11 +621,11 @@
                     ]
                 }
             },
-            "file_timestamp": 1774640818,
+            "file_hash": "a2d8c4a53b9a7fe2",
             "include_path": "assist/sofaplugin/SofaData.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.cpp": {
-            "file_timestamp": 1763158899,
+            "file_hash": "b2acc677a482ba9e",
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.h": {
@@ -666,7 +668,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1774385691,
+            "file_hash": "7b0a6f51d2e4340e",
             "include_path": "assist/sofaplugin/SofaFactory.h"
         },
         "src/assist/sofaplugin/SofaParamsWrapper.h": {
@@ -802,7 +804,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773342676,
+            "file_hash": "d37a9e7e478fd0d3",
             "include_path": "assist/sofaplugin/SofaParamsWrapper.h"
         },
         "src/assist/sofaplugin/SofaRoot.cpp": {
@@ -818,7 +820,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774640846,
+            "file_hash": "7f32f6526227e670",
             "include_path": "assist/sofaplugin/SofaRoot.cpp"
         },
         "src/assist/sofaplugin/SofaRoot.h": {
@@ -862,7 +864,8 @@
                         "void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder)",
                         "std::type_info & getTypeInfo() const override",
                         "void initSofa()",
-                        "void step()"
+                        "void step()",
+                        "SofaRootCommand parseCommand(const std::string& s)"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -905,7 +908,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1774385692,
+            "file_hash": "d0737721a02e7ae8",
             "include_path": "assist/sofaplugin/SofaRoot.h"
         },
         "src/assist/sofaplugin/VecReader.cpp": {
@@ -922,7 +925,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774640805,
+            "file_hash": "278b950e23715971",
             "include_path": "assist/sofaplugin/VecReader.cpp"
         },
         "src/assist/sofaplugin/VecReader.h": {
@@ -975,7 +978,7 @@
                     "namespace": "assist::core"
                 }
             },
-            "file_timestamp": 1774364890,
+            "file_hash": "3141cebe532ff110",
             "include_path": "assist/sofaplugin/VecReader.h"
         },
         "src/assist/sofaplugin/VecWriter.cpp": {
@@ -992,7 +995,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774640797,
+            "file_hash": "3a268dc95166dbe2",
             "include_path": "assist/sofaplugin/VecWriter.cpp"
         },
         "src/assist/sofaplugin/VecWriter.h": {
@@ -1037,7 +1040,7 @@
                     "namespace": "assist::core"
                 }
             },
-            "file_timestamp": 1774364890,
+            "file_hash": "21ee7e65a58a2d12",
             "include_path": "assist/sofaplugin/VecWriter.h"
         }
     }

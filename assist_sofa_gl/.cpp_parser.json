@@ -64,7 +64,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1766224304,
+            "file_hash": "f5483cc35bdf7808",
             "include_path": "assist/sofa/gl/SofaDisplayFlag.h"
         },
         "src/assist/sofa/gl/SofaNodeDrawer.cpp": {
@@ -78,7 +78,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702252,
+            "file_hash": "bb1b582f1d58de03",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaNodeDrawer.h": {
@@ -105,7 +105,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1772793750,
+            "file_hash": "67ccb51242906d92",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.h"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.cpp": {
@@ -119,7 +119,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702252,
+            "file_hash": "a4aa5825ca289f0d",
             "include_path": "assist/sofa/gl/SofaObjectDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.h": {
@@ -150,7 +150,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1772793797,
+            "file_hash": "75dea4ef6dc5fc86",
             "include_path": "assist/sofa/gl/SofaObjectDrawer.h"
         },
         "src/assist/sofa/gl/SofaRootDrawer.cpp": {
@@ -164,7 +164,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702252,
+            "file_hash": "daf3cff0565ae007",
             "include_path": "assist/sofa/gl/SofaRootDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaRootDrawer.h": {
@@ -190,7 +190,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1772793783,
+            "file_hash": "380eb2bae7edaa92",
             "include_path": "assist/sofa/gl/SofaRootDrawer.h"
         },
         "src/assist/sofa/gl/SofaSpringInteraction.cpp": {
@@ -204,7 +204,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763158899,
+            "file_hash": "704506352e6e5fc6",
             "include_path": "assist/sofa/gl/SofaSpringInteraction.cpp"
         },
         "src/assist/sofa/gl/SofaSpringInteraction.h": {
@@ -313,11 +313,11 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1773059711,
+            "file_hash": "d09479ff452c64c3",
             "include_path": "assist/sofa/gl/SofaSpringInteraction.h"
         },
         "src/assist/sofa/initPlugin.cpp": {
-            "file_timestamp": 1770398972,
+            "file_hash": "e58bb5af25058f9b",
             "include_path": "assist/sofa/initPlugin.cpp"
         }
     }

@@ -3,11 +3,11 @@
     "module": "assist_xml_sofa_gl",
     "sources": {
         "src/assist/xml/SofaCustomGui.h": {
-            "file_timestamp": 1763158899,
+            "file_hash": "c019e416186cace",
             "include_path": "assist/xml/SofaCustomGui.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_timestamp": 1763158899,
+            "file_hash": "1601c933b72dd11d",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }

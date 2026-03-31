@@ -3,7 +3,7 @@
     "module": "assist_pylib_sofa",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_timestamp": 1765220111,
+            "file_hash": "908f613474d1b536",
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/pybinding/BaseObjectBinding.cpp": {
@@ -67,11 +67,11 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702441,
+            "file_hash": "5afd237c211fa06a",
             "include_path": "assist/pybinding/BaseObjectBinding.cpp"
         },
         "src/assist/pybinding/ConstraintResolutionBinding.cpp": {
-            "file_timestamp": 1774702441,
+            "file_hash": "b36e0a4916a054b",
             "include_path": "assist/pybinding/ConstraintResolutionBinding.cpp"
         },
         "src/assist/pybinding/ContextBinding.cpp": {
@@ -90,7 +90,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702441,
+            "file_hash": "188eb24938ad320f",
             "include_path": "assist/pybinding/ContextBinding.cpp"
         },
         "src/assist/pybinding/DataBinding.cpp": {
@@ -294,7 +294,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702441,
+            "file_hash": "34d38be31983d95c",
             "include_path": "assist/pybinding/DataBinding.cpp"
         },
         "src/assist/pybinding/NodeBinding.cpp": {
@@ -421,11 +421,11 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702441,
+            "file_hash": "5523a207f2d4cdcf",
             "include_path": "assist/pybinding/NodeBinding.cpp"
         },
         "src/assist/pybinding/SofaModule.cpp": {
-            "file_timestamp": 1763158899,
+            "file_hash": "6cf70533f1bbdaeb",
             "include_path": "assist/pybinding/SofaModule.cpp"
         },
         "src/assist/pybinding/SofaModule.h": {
@@ -437,7 +437,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1763158899,
+            "file_hash": "dae58d869653d503",
             "include_path": "assist/pybinding/SofaModule.h"
         },
         "src/assist/pybinding/TypeConversion.cpp": {
@@ -525,7 +525,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702441,
+            "file_hash": "97eb5544eb48a41",
             "include_path": "assist/pybinding/TypeConversion.cpp"
         }
     }

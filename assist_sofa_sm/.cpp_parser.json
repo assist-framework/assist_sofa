@@ -3,7 +3,7 @@
     "module": "assist_sofa_sm",
     "sources": {
         "src/assist/sofa/SofaSharedMemory.cpp": {
-            "file_timestamp": 1774288568,
+            "file_hash": "890a736a4ca8b327",
             "include_path": "assist/sofa/SofaSharedMemory.cpp"
         }
     }

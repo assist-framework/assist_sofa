@@ -94,7 +94,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1773848811,
+            "file_hash": "4d539bd398008678",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.h": {
@@ -143,11 +143,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1774385779,
+            "file_hash": "b8ce19a261486ce9",
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
         "src/assist/sofa/SofaRootNodeGui.cpp": {
-            "file_timestamp": 1772794034,
+            "file_hash": "279ac4a869998782",
             "include_path": "assist/sofa/SofaRootNodeGui.cpp"
         },
         "src/assist/sofa/SofaRootNodeGui.h": {
@@ -203,11 +203,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1773848811,
+            "file_hash": "8fbedb32a0fc9703",
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
         "src/assist/sofa/SofaWrapperGui.cpp": {
-            "file_timestamp": 1772788913,
+            "file_hash": "d4db586a5cb5fe8b",
             "include_path": "assist/sofa/SofaWrapperGui.cpp"
         },
         "src/assist/sofa/SofaWrapperGui.h": {
@@ -288,7 +288,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1773001253,
+            "file_hash": "9928241ac9117a92",
             "include_path": "assist/sofa/SofaWrapperGui.h"
         }
     }

@@ -83,6 +83,7 @@ public:
 
     core::ContainerContext * getContainerContext() const override {
         if (auto ctx = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext())) return ctx->getContainerContext();
+        std::cout << "CANNOT FIND Sofa ROOT" << std::endl;
         return core::Context::getRootContext();
     }
 
