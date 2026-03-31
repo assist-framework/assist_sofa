@@ -70,33 +70,81 @@ namespace XML_BaseAssistSofaWrapper {
         return true;
     }
 
+
+    std::string save_value(core::BaseData * c) {
+        std::string value = c->getValueString();
+        if (value == c->getDefaultValueString()) return "";
+
+        if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
+            std::ostringstream is;
+            if (s->save(c,is)) return is.str();
+            else return "";
+        }
+
+        if (c->getNbModification() == 0) return "";
+        return value;
+    }
+
+    static void save_value(sofaplugin::AssistSofaParamsWrapper * c, TreeElement * parent) {
+        std::string link = c->getLinked() ? "" : save_value(c);
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsInput(c)) {
+                link = std::string("#in:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}in:") + m->getName();
+                }
+            }
+            if (auto p = node->findExportedAsOutput(c)) {
+                if (!link.empty()) link+= ";";
+                link = std::string("#out:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}out:") + m->getName();
+                }
+            }
+        }
+
+        if (c->getLinked()) {
+            //Connection in context
+            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+        }
+
+        if (! link.empty())
+            parent->addAttribute(c->getName(),link)->bind(c);
+    }
+
     bool save(sofaplugin::AssistSofaObjectWrapper * object,TreeElement * elm) {
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
             sofa::core::objectmodel::BaseData* data = *it;
 
             auto wrapper = sofaplugin::toAssistData(data);
-            if (!wrapper) continue;
+            if (wrapper) save_value(wrapper,elm);
 
 //            if (elm->Attribute(wrapper->getName())) {
 //                elm->bind(wrapper);
 //                continue;
 //            }
 
-            if (wrapper->getLinked()) {
-                if (data->getParent()) {
-                    elm->writeAttribute(wrapper->getName(),data->getParent()->getLinkPath())->bind(wrapper);
-                } else {
-                    std::string str_link = BaseConnectionLoading::getToOutputPath(wrapper->getConnectableOwner()->getContainerContext(),wrapper->getLinked());
-                    elm->writeAttribute(wrapper->getName(),str_link)->bind(wrapper);
-                }
-            } else {
-                auto save = wrapper->internalData().get<xml::SaveStatus>();
-                if (!save) continue;
-                std::ostringstream ss;
-                if (save->save(wrapper,ss)) {
-                    elm->writeAttribute(wrapper->getName(),ss.str())->bind(wrapper);
-                }
-            }
+//            if (wrapper->getLinked()) {
+//                if (data->getParent()) {
+//                    elm->writeAttribute(wrapper->getName(),data->getParent()->getLinkPath())->bind(wrapper);
+//                } else {
+//                    std::string str_link = BaseConnectionLoading::getToOutputPath(wrapper->getConnectableOwner()->getContainerContext(),wrapper->getLinked());
+//                    elm->writeAttribute(wrapper->getName(),str_link)->bind(wrapper);
+//                }
+//            } else {
+//                auto save = wrapper->internalData().get<xml::SaveStatus>();
+//                if (!save) continue;
+//                std::ostringstream ss;
+//                if (save->save(wrapper,ss)) {
+//                    elm->writeAttribute(wrapper->getName(),ss.str())->bind(wrapper);
+//                }
+//            }
         }
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(object)) {

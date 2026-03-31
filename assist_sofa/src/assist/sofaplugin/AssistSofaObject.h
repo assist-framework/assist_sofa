@@ -87,7 +87,7 @@ public:
         return core::Context::getRootContext();
     }
 
-    bool isChild(core::BaseConnectableOwner * o) {
+    virtual bool isChild(core::BaseConnectableOwner * o) {
         return o == this;
     }
 
@@ -165,6 +165,14 @@ public:
         }
 
         return res;
+    }
+
+    bool isChild(core::BaseConnectableOwner * o) override {
+        if (o == this) return true;
+        for (auto t : getTasks()) {
+            if (o == t) return true;
+        }
+        return false;
     }
 
 };
