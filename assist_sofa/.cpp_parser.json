@@ -263,7 +263,8 @@
                         "BaseAssistInSofaObject()",
                         "void object_added_in_sofa() override",
                         "core::ContainerContext * getContainerContext() const override",
-                        "Iterable<core::BaseConnectable> getConnectable() const override"
+                        "Iterable<core::BaseConnectable> getConnectable() const override",
+                        "bool isChild(core::BaseConnectableOwner * o) override"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -292,7 +293,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "436e85e650809011",
+            "file_hash": "29e87ebd3edc2138",
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
@@ -864,8 +865,7 @@
                         "void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder)",
                         "std::type_info & getTypeInfo() const override",
                         "void initSofa()",
-                        "void step()",
-                        "SofaRootCommand parseCommand(const std::string& s)"
+                        "void step()"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -908,7 +908,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "d0737721a02e7ae8",
+            "file_hash": "14687fd9c0aa42ba",
             "include_path": "assist/sofaplugin/SofaRoot.h"
         },
         "src/assist/sofaplugin/VecReader.cpp": {

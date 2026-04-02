@@ -158,10 +158,10 @@ public:
             auto task = getTasks()[i];
 
             auto input = task->get_inputs();
-            res.addFilter(input,[](core::BaseTaskInput * in) { return dynamic_cast<core::BaseConnectable*>(in); });
+            res.addFilter(std::move(input),[](core::BaseTaskInput * in) { return dynamic_cast<core::BaseConnectable*>(in); });
 
             auto out_signals = task->getOutputSignals();
-            res.addTransform(out_signals,[](core::BaseSignalOut* s) { return s; });
+            res.addTransform(std::move(out_signals),[](core::BaseSignalOut* s) { return s; });
         }
 
         return res;

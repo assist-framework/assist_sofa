@@ -7,7 +7,7 @@
             "include_path": "assist/xml/XML_AssistNode.h"
         },
         "src/assist/xml/XML_AssistSofaObject.h": {
-            "file_hash": "690f361a5be75c2d",
+            "file_hash": "5e3a0e6135bc6c03",
             "include_path": "assist/xml/XML_AssistSofaObject.h"
         },
         "src/assist/xml/XML_SofaParamsWrapper.h": {
@@ -128,7 +128,7 @@
             "include_path": "assist/xml/XML_SofaRoot.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_hash": "e62de4408fc81be9",
+            "file_hash": "4470e7c539176a84",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }
