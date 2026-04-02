@@ -21,7 +21,9 @@ namespace XML_SofaObjectRefGui {
         return true;
     }
 
-    bool load(visual::SofaObjectRefGui * /*gui*/, TreeElement * /*loadedInternalData*/) {
+    bool load(visual::SofaObjectRefGui * sofa, TreeElement * loadedInternalData) {
+        // XML_InternalData::load(sofa,loadedInternalData);
+
         return true;
     }
 

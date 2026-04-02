@@ -36,14 +36,6 @@ public:
         } else {
             visual::save_status_controller(assist,assist->getName(),click.get());
         }
-        // auto save = assist->internalData().get<xml::SaveStatus>();
-        // if (save == NULL)  {
-        //     if (ImGui::Button(d->getName().c_str())) {
-        //         assist->internalData().create<core::SaveStatus,core::DefaultSaveStatus>();
-        //     }
-        // } else {
-        //     visual::save_status_controller(d->getName().c_str(),save.get());
-        // }
 
         ImGui::Separator();
 

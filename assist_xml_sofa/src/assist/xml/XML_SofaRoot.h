@@ -15,19 +15,6 @@
 
 namespace assist::xml {
 
-class LoadedSofaValue : public core::InternalData {
-public:
-
-    LoadedSofaValue(TreeElement * p) {
-        m_saved = p;
-    }
-
-    TreeElement * getLoaded() { return m_saved; }
-
-private:
-    TreeElement * m_saved;
-};
-
 namespace XML_SofaRoot {
 
     bool can_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
@@ -143,10 +130,6 @@ namespace XML_SofaRoot {
             if (auto attr = parent->Attribute(it->first)) {
                 attr->bind(sofaplugin::toAssistData(it->second));
             }
-        }
-
-        if (auto assist = sofaplugin::toAssistNode(new_node)) {
-            assist->internalData().create<LoadedSofaValue>(parent);
         }
 
         parent->bind(new_node.get());
