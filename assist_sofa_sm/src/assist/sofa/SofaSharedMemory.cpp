@@ -11,7 +11,7 @@ namespace assist::shared_memory {
     template<class SOFA_VEC,int N_ELMT,typename REAL,shm_data_type_t SM_REAL>
     static int read_sofa_vector_sm(sofa::core::objectmodel::Data<SOFA_VEC> * data, const char * payload, const int) {
         uint32_t dims[1] = { static_cast<uint32_t>(data->getValue().size() * N_ELMT) };
-        return GsmMaster::shm_write(payload, SM_REAL, 1, dims, data->getValue().data(), sizeof(REAL), data->getCounter());
+        return shm_write(payload, SM_REAL, 1, dims, data->getValue().data(), sizeof(REAL), data->getCounter());
     }
 
     static int read_sofa_param_sm(sofaplugin::AssistSofaParamsWrapper * wrapper, const char * payload, const int) {
@@ -48,14 +48,14 @@ namespace assist::shared_memory {
                 buff[i*dims[0] + j]= data->element(j,i);
             }
         }
-        return shared_memory::GsmMaster::shm_write(payload, SHM_TYPE_DOUBLE, 2, dims, static_cast<const void*>(buff.data()), sizeof(double), 1);
+        return shm_write(payload, SHM_TYPE_DOUBLE, 2, dims, static_cast<const void*>(buff.data()), sizeof(double), 1);
     }
 
     static int read_sofa_base_vec(sofa::linearalgebra::BaseVector* data, const char * payload, const int&){
         uint32_t dims[1] = {static_cast<uint32_t>(data->size())};
         std::vector<double> buff(data->size());
         const void* data_ptr = static_cast<const void*>(data->elements(0, data->size(),buff.data()));
-        return shared_memory::GsmMaster::shm_write(payload, SHM_TYPE_DOUBLE, 1, dims, data_ptr, sizeof(double), 1);
+        return shm_write(payload, SHM_TYPE_DOUBLE, 1, dims, data_ptr, sizeof(double), 1);
     }
 
     static core::BaseData* getConnectableFromSofaNode(sofa::simulation::Node* node,const char * payload) {
