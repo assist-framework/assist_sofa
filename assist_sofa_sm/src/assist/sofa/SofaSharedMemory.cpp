@@ -128,15 +128,6 @@ namespace assist::shared_memory {
         return getConnectableFromSofaNode(node, payload);
     }
 
-    void step_root(assist::sofaplugin::SofaRoot* root, SmCallMethodFactory::sm_Args * args,SmCallMethodFactory::sm_Return * /*ret*/){
-        int step = 1;
-
-        args->read(step);
-
-        for (int i=0;i<step;i++) root->step();
-    }
-
-
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         SharedMemoryFactoryRead::add<sofaplugin::AssistSofaParamsWrapper>(&read_sofa_param_sm);
@@ -153,8 +144,11 @@ namespace assist::shared_memory {
         SharedMemoryFactoryRead::add<sofa::core::objectmodel::BaseData>(&read_sofa_base_data);
 
         SmCallMethodFactory::RegisterObjectMethod()
-            .add<assist::sofaplugin::SofaRoot>("step",&step_root)
-            ;
+        .add<assist::sofaplugin::SofaRoot>("step",[](assist::sofaplugin::SofaRoot* root, SmCallMethodFactory::sm_Args * args,SmCallMethodFactory::sm_Return * /*ret*/){
+            int step = 1;
+            args->read(step);
+            for (int i=0;i<step;i++) root->step();
+        });
 
 
         // GetBaseFromPayload::add<sofa::simulation::Node>(&getConnectableFromSofaNode);
