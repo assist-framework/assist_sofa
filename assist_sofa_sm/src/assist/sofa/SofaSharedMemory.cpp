@@ -90,7 +90,7 @@ namespace assist::shared_memory {
                 if (obj[i]->getName() == token) {
                     auto object = sofaplugin::toAssistObject(obj[i].get());
                     if (! object) return NULL;
-                    return GetConnectableFromName::invoke(object,rest.c_str());
+                    return GetDataFromName::invoke(object,rest.c_str());
                 }
             }
 
@@ -217,11 +217,13 @@ namespace assist::shared_memory {
         add_sofa_vec<sofa::type::vector<sofa::topology::Triangle>,3,unsigned,SHM_TYPE_UINT32>();
         add_sofa_vec<sofa::type::vector<sofa::topology::Quad>,4,unsigned,SHM_TYPE_UINT32>();
         add_sofa_vec<sofa::type::vector<sofa::topology::Edge>,2,unsigned,SHM_TYPE_UINT32>();
+
         SharedMemoryFactoryRead::add<sofa::core::objectmodel::BaseData>(&read_sofa_base_data);
         SharedMemoryFactoryWrite::add<assist::sofaplugin::SofaRoot>(&write_sofa_root);
-        GetConnectableFromName::add<sofa::simulation::Node>(&getConnectableFromSofaNode);
-        GetConnectableFromName::add<sofaplugin::SofaRoot>(&getConnectableFromSofaRoot);
-        GetConnectableFromName::add<assist::sofaplugin::BaseAssistInSofaObject>(&getConnectableFromBaseAssistInSofaObject);
+
+        GetDataFromName::add<sofa::simulation::Node>(&getConnectableFromSofaNode);
+        GetDataFromName::add<sofaplugin::SofaRoot>(&getConnectableFromSofaRoot);
+        GetDataFromName::add<assist::sofaplugin::BaseAssistInSofaObject>(&getConnectableFromBaseAssistInSofaObject);
 
         // SharedMemoryFactoryRead::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3u>>>(&read_sofa_vector_sm<unsigned,SHM_TYPE_UINT32>);
     }
