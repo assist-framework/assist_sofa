@@ -18,6 +18,7 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(assist_sofa REQUIRED)
 find_package(assist_shared_memory REQUIRED)
+find_package(SofaSolvers REQUIRED)
 find_package(SofaCUDA REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${CUDA_SOURCES})
@@ -25,12 +26,14 @@ add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${CUDA_SOURCE
 target_link_libraries(${PROJECT_NAME}
     assist_sofa
     SofaCUDA
+    SofaSolvers
     assist_shared_memory
 )
 
 assist_create_autoload(${PROJECT_NAME}
     assist_sofa
     SofaCUDA
+    SofaSolvers
     assist_shared_memory
 )
             

@@ -58,78 +58,8 @@ namespace assist::shared_memory {
         return shm_write(payload, SHM_TYPE_DOUBLE, 1, dims, data_ptr, sizeof(double), 1);
     }
 
-    static core::Base * getConnectableFromSofaNode(sofa::simulation::Node* node,const char * payload) {
-        // --- normalisation : enlever les séparateurs initiaux ---
-        std::string p = payload;
-        while (!p.empty() && (p[0] == '/' || p[0] == '.'))
-            p.erase(p.begin());
-
-        // --- découpe premier token ---
-        size_t pos = std::min(
-            p.find('.') == std::string::npos ? p.size() : p.find('.'),
-            p.find('/') == std::string::npos ? p.size() : p.find('/')
-        );
-
-        std::string token = (pos == p.size()) ? p : p.substr(0, pos);
-        std::string rest  = (pos == p.size()) ? "" : p.substr(pos + 1);
-
-        // --- cas terminal : champ local ---
-        if (rest.empty()) {
-            for (auto it=node->getDataFields().cbegin();it!=node->getDataFields().cend();it++) if ((*it)->getName() == token) return sofaplugin::toAssistData(*it);
-            // for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) if ((*it)->getName() == token) return *it;
-            // for (auto it=root->getLinks().cbegin();it!=root->getLinks().cend();it++) if ((*it)->getName() == token) return *it;
-            // for (auto it=root->getDataOuts().cbegin();it!=root->getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
-        }
-        else {
-            // --- recherche objet ---
-            auto& obj = node->object;
-            for (unsigned i = 0; i < obj.size(); i++) {
-                if (!obj[i]) continue;
-                if (obj[i]->getClassName() == "RequiredPlugin") continue;
-
-                if (obj[i]->getName() == token) {
-                    auto object = sofaplugin::toAssistObject(obj[i].get());
-                    if (! object) return NULL;
-                    return GetBaseFromPayload::invoke(object,rest.c_str());
-                }
-            }
-
-            // --- recherche node enfant ---
-            auto& child = node->child;
-            for (unsigned i = 0; i < child.size(); i++) {
-                auto childNode = child[i].get();
-                if (!childNode) continue;
-
-                if (childNode->getName() == token) {
-                    return getConnectableFromSofaNode(childNode,rest.c_str());
-                }
-            }
-        }
-
-        return NULL;
-    }
-
-    core::Base * getConnectableFromBaseAssistInSofaObject(assist::sofaplugin::BaseAssistInSofaObject* node,const char * payload){
-        std::string name = payload;
-        for (auto c : node->getConnectable()) {
-            if (std::string(name) == std::string(c->getName())) {
-                return c;
-            }
-        }
-        return NULL;
-    }
-
-    core::Base * getConnectableFromSofaRoot(sofaplugin::SofaRoot* node,const char * payload) {
-        for (auto c : node->getConnectable()) {
-            if (std::string(c->getName()) == std::string(payload) ) {
-                return c;
-            }
-        }
-        return getConnectableFromSofaNode(node, payload);
-    }
-
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
+    static void initSofaDataPlugin(void) __attribute__((constructor));
+    static void initSofaDataPlugin(void) {
         SharedMemoryFactoryRead::add<sofaplugin::AssistSofaParamsWrapper>(&read_sofa_param_sm);
 
         add_sofa_vec<sofa::type::vector<sofa::type::Vec3f>,3,float,SHM_TYPE_FLOAT>();
@@ -142,20 +72,6 @@ namespace assist::shared_memory {
         add_sofa_vec<sofa::type::vector<sofa::topology::Edge>,2,unsigned,SHM_TYPE_UINT32>();
 
         SharedMemoryFactoryRead::add<sofa::core::objectmodel::BaseData>(&read_sofa_base_data);
-
-        SmCallMethodFactory::RegisterObjectMethod()
-        .add<assist::sofaplugin::SofaRoot>("step",[](assist::sofaplugin::SofaRoot* root, SmCallMethodFactory::sm_Args * args,SmCallMethodFactory::sm_Return * /*ret*/){
-            int step = 1;
-            args->read(step);
-            for (int i=0;i<step;i++) root->step();
-        });
-
-
-        // GetBaseFromPayload::add<sofa::simulation::Node>(&getConnectableFromSofaNode);
-        GetBaseFromPayload::add<assist::sofaplugin::BaseAssistInSofaObject>(&getConnectableFromBaseAssistInSofaObject);
-        GetBaseFromPayload::add<sofaplugin::SofaRoot>(&getConnectableFromSofaRoot);
-
-        // SharedMemoryFactoryRead::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3u>>>(&read_sofa_vector_sm<unsigned,SHM_TYPE_UINT32>);
     }
 
 }
