@@ -58,7 +58,7 @@ namespace assist::shared_memory {
         return shm_write(payload, SHM_TYPE_DOUBLE, 1, dims, data_ptr, sizeof(double), 1);
     }
 
-    static core::BaseData* getConnectableFromSofaNode(sofa::simulation::Node* node,const char * payload) {
+    static core::Base * getConnectableFromSofaNode(sofa::simulation::Node* node,const char * payload) {
         // --- normalisation : enlever les séparateurs initiaux ---
         std::string p = payload;
         while (!p.empty() && (p[0] == '/' || p[0] == '.'))
@@ -90,7 +90,7 @@ namespace assist::shared_memory {
                 if (obj[i]->getName() == token) {
                     auto object = sofaplugin::toAssistObject(obj[i].get());
                     if (! object) return NULL;
-                    return GetDataFromName::invoke(object,rest.c_str());
+                    return GetBaseFromPayload::invoke(object,rest.c_str());
                 }
             }
 
@@ -109,17 +109,17 @@ namespace assist::shared_memory {
         return NULL;
     }
 
-    core::BaseData* getConnectableFromBaseAssistInSofaObject(assist::sofaplugin::BaseAssistInSofaObject* node,const char * payload){
-        std::string name = payload;
-        for (auto c : node->getConnectable()) {
-            if (name == c->getName()) {
-                if (auto pin = dynamic_cast<core::BaseDataSignal*>(c)) {
-                    return pin;
-                }
-            }
-        }
-        return NULL;
-    }
+    // core::BaseData* getConnectableFromBaseAssistInSofaObject(assist::sofaplugin::BaseAssistInSofaObject* node,const char * payload){
+    //     std::string name = payload;
+    //     for (auto c : node->getConnectable()) {
+    //         if (name == c->getName()) {
+    //             if (auto pin = dynamic_cast<core::BaseDataSignal*>(c)) {
+    //                 return pin;
+    //             }
+    //         }
+    //     }
+    //     return NULL;
+    // }
 
     // static core::BaseData* getRootAccessorFromSofaRoot(assist::sofaplugin::SofaRoot* node,const char * payload) {
     //     if (payload == "root"){
@@ -130,80 +130,78 @@ namespace assist::shared_memory {
     //         return node->d_accessor
     // }
 
-    static core::BaseData* getConnectableFromSofaRoot(sofa::simulation::Node* node,const char * payload) {
+    // static core::Base * getConnectableFromSofaRoot(sofa::simulation::Node* node,const char * payload) {
+    //     return getConnectableFromSofaNode(node, payload);
+    // }
 
 
-        return getConnectableFromSofaNode(node, payload);
-    }
+    // enum class SofaRootCommand {
+    //     SOFAROOT_STEP,
+    //     SOFAROOT_STOP,
+    //     SOFAROOT_ANIMATE,
+    //     SOFAROOT_UNKNOWN
+    // };
+
+    // SofaRootCommand parseCommand(const std::string& s) {
+    //     if (s == "step") {
+    //         return SofaRootCommand::SOFAROOT_STEP;
+    //     }
+    //     if (s == "stop") {
+    //         return SofaRootCommand::SOFAROOT_STOP;
+    //     }
+    //     if (s == "animate") {
+    //         return SofaRootCommand::SOFAROOT_ANIMATE;
+    //     }
+    //     return SofaRootCommand::SOFAROOT_UNKNOWN;
+    // }
 
 
-    enum class SofaRootCommand {
-        SOFAROOT_STEP,
-        SOFAROOT_STOP,
-        SOFAROOT_ANIMATE,
-        SOFAROOT_UNKNOWN
-    };
+    // int write_sofa_root(assist::sofaplugin::SofaRoot* data, const char * payload, void* buffer, uint32_t ndims, uint32_t* dims, shm_data_type_t type, size_t elem_size, int version){
+    //     std::string received = static_cast<char*>(buffer);
+    //     auto n = received.find('.');
+    //     std::string cmd_str, args;
+    //     if (n==received.npos) {
+    //         cmd_str = received;
+    //         args = "";
+    //     } else {
+    //         cmd_str = received.substr(0,n);
+    //         args = received.substr(n+1);
+    //     }
 
-    SofaRootCommand parseCommand(const std::string& s) {
-        if (s == "step") {
-            return SofaRootCommand::SOFAROOT_STEP;
-        }
-        if (s == "stop") {
-            return SofaRootCommand::SOFAROOT_STOP;
-        }
-        if (s == "animate") {
-            return SofaRootCommand::SOFAROOT_ANIMATE;
-        }
-        return SofaRootCommand::SOFAROOT_UNKNOWN;
-    }
+    //     switch(parseCommand(cmd_str)){
+    //         case SofaRootCommand::SOFAROOT_STEP:
+    //         {
+    //             int nb_step = 1;
+    //             if (!args.empty()){
+    //                 auto [ptr, ec] = std::from_chars(args.data(), args.data() + args.size(), nb_step);
+    //                 if (ec != std::errc() || ptr != args.data() + args.size()) nb_step = 1;
+    //                 if (nb_step < 1) nb_step = 1;
+    //             }
+    //             for (int i = 0; i < nb_step; ++i) {
+    //                 data->d_accessor.getValue().step();
+    //             }
+    //             // data->step();
+    //             break;
+    //         }
+    //         case SofaRootCommand::SOFAROOT_STOP:
+    //         {
+    //             data->d_accessor.getValue().stop();
+    //             break;
+    //         }
+    //         case SofaRootCommand::SOFAROOT_ANIMATE:
+    //         {
+    //             data->d_accessor.getValue().animate(0);
+    //             break;
+    //         }
+    //         case SofaRootCommand::SOFAROOT_UNKNOWN:
+    //         {
+    //             msg_warning("Unknown command sent through Shared Memory to SofaRoot");
+    //             return -1;
+    //         }
+    //     }
 
-
-    int write_sofa_root(assist::sofaplugin::SofaRoot* data, const char * payload, void* buffer, uint32_t ndims, uint32_t* dims, shm_data_type_t type, size_t elem_size, int version){
-        std::string received = static_cast<char*>(buffer);
-        auto n = received.find('.');
-        std::string cmd_str, args;
-        if (n==received.npos) {
-            cmd_str = received;
-            args = "";
-        } else {
-            cmd_str = received.substr(0,n);
-            args = received.substr(n+1);
-        }
-
-        switch(parseCommand(cmd_str)){
-            case SofaRootCommand::SOFAROOT_STEP:
-            {
-                int nb_step = 1;
-                if (!args.empty()){
-                    auto [ptr, ec] = std::from_chars(args.data(), args.data() + args.size(), nb_step);
-                    if (ec != std::errc() || ptr != args.data() + args.size()) nb_step = 1;
-                    if (nb_step < 1) nb_step = 1;
-                }
-                for (int i = 0; i < nb_step; ++i) {
-                    data->d_accessor.getValue().step();
-                }
-                // data->step();
-                break;
-            }
-            case SofaRootCommand::SOFAROOT_STOP:
-            {
-                data->d_accessor.getValue().stop();
-                break;
-            }
-            case SofaRootCommand::SOFAROOT_ANIMATE:
-            {
-                data->d_accessor.getValue().animate(0);
-                break;
-            }
-            case SofaRootCommand::SOFAROOT_UNKNOWN:
-            {
-                msg_warning("Unknown command sent through Shared Memory to SofaRoot");
-                return -1;
-            }
-        }
-
-        return 1;
-    }
+    //     return 1;
+    // }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
@@ -219,11 +217,12 @@ namespace assist::shared_memory {
         add_sofa_vec<sofa::type::vector<sofa::topology::Edge>,2,unsigned,SHM_TYPE_UINT32>();
 
         SharedMemoryFactoryRead::add<sofa::core::objectmodel::BaseData>(&read_sofa_base_data);
-        SharedMemoryFactoryWrite::add<assist::sofaplugin::SofaRoot>(&write_sofa_root);
 
-        GetDataFromName::add<sofa::simulation::Node>(&getConnectableFromSofaNode);
-        GetDataFromName::add<sofaplugin::SofaRoot>(&getConnectableFromSofaRoot);
-        GetDataFromName::add<assist::sofaplugin::BaseAssistInSofaObject>(&getConnectableFromBaseAssistInSofaObject);
+        // SharedMemoryFactoryWrite::add<assist::sofaplugin::SofaRoot>(&write_sofa_root);
+
+        // GetBaseFromPayload::add<sofa::simulation::Node>(&getConnectableFromSofaNode);
+        // GetBaseFromPayload::add<sofaplugin::SofaRoot>(&getConnectableFromSofaRoot);
+        // GetBaseFromPayload::add<assist::sofaplugin::BaseAssistInSofaObject>(&getConnectableFromBaseAssistInSofaObject);
 
         // SharedMemoryFactoryRead::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3u>>>(&read_sofa_vector_sm<unsigned,SHM_TYPE_UINT32>);
     }
