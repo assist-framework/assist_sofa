@@ -14,7 +14,7 @@ namespace XML_SofaObjectRefGui {
         auto object = gui->getNode();
         if (!object) return false;
 
-        auto elm = baseNodeGui->addChild("Object");
+        auto elm = baseNodeGui->addChild(object->getClassName());
         elm->writeAttribute("name",object->getName());
         XML_InternalData::save(gui,elm);
 
