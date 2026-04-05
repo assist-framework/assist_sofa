@@ -117,7 +117,12 @@ namespace XML_AssistSofaParamsWrapper {
 
         if (c->getLinked()) {
             //Connection in context
-            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+            // if (dynamic_cast<sofa::core::objectmodel::BaseData*>(c->getLinked()))
+            if (auto w = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(c->getLinked())) {
+                link += std::string("@") + w->getData()->getPathName();
+            } else {
+                BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+            }
         }
 
         if (! link.empty())

@@ -7,7 +7,7 @@
 
 namespace assist::sofaplugin {
 
-class AssistSofaObjectWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner {
+class AssistSofaObjectWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner, public virtual core::ParamsContainer {
 protected:
     core::InternalDataContainer m_internalData;
 

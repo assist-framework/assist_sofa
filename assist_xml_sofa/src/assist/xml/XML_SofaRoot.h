@@ -252,6 +252,7 @@ namespace XML_SofaRoot {
 
         for (unsigned i=0;i<node->child.size();i++) {
             auto n = root->addChild("Node");
+            n->addAttribute("name",node->child[i]->getName());
             save_child_nodes(node->child[i].get(),n);
             n->bind(node->child[i].get());
         }

@@ -14,6 +14,18 @@ namespace assist::xml {
 
 namespace XML_BaseAssistSofaWrapper {
 
+    class SofaNodeLoaded : public core::InternalData {
+    public:
+        SofaNodeLoaded(TreeElement * e) {
+            m_loaded.clear();
+            for (auto a : e->attributes(true)) {
+                m_loaded[a->Value()] = a->get();
+            }
+        }
+
+        std::unordered_map<std::string,std::string> m_loaded;
+    };
+
     bool load(sofaplugin::AssistSofaObjectWrapper * object,TreeElement * parent) {
         if (auto attr = parent->Attribute("template")) attr->bind(object);
         if (auto attr = parent->Attribute("src")) attr->bind(object);
@@ -48,6 +60,7 @@ namespace XML_BaseAssistSofaWrapper {
             std::cerr << "[XMLLoader] " << object->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << object->getName() << std::endl;
         }
 
+        object->internalData().get_or_create<SofaNodeLoaded>(parent);
         parent->bind(object);
         return true;
     }
@@ -73,6 +86,13 @@ namespace XML_BaseAssistSofaWrapper {
         }
 
         elm->bind(object);
+
+        if (auto loaded = object->internalData().get<SofaNodeLoaded>()) {
+            for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
+                if (elm->Attribute(it->first)) continue;
+                elm->addAttribute(it->first,it->second);
+            }
+        }
 
         return true;
     }

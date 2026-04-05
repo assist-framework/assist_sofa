@@ -8,14 +8,13 @@ namespace assist::xml {
 std::string compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrapper * sofa) {
     auto assist_root = dynamic_cast<sofaplugin::SofaRoot*>(sofa->getSofa()->getContext()->getRootContext());
     if (!assist_root) return "";
-
-    return XMLGetConnectablePathFactory::invoke(assist_root);
+    return XMLGetConnectablePathFactory::invoke(assist_root) + sofa->getSofa()->getPathName();
 
 }
 
 std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * sofa) {
     return (sofa->getConnectableOwner()) ?
-        XMLGetConnectablePathFactory::invoke(sofa->getConnectableOwner()) + "." + sofa->getData()->getPathName() : sofa->getData()->getPathName();
+        XMLGetConnectablePathFactory::invoke(sofa->getConnectableOwner()) + "." + sofa->getName() : sofa->getName();
 
 }
 
