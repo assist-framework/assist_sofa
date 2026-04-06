@@ -19,7 +19,9 @@ namespace XML_BaseAssistSofaWrapper {
         SofaNodeLoaded(TreeElement * e) {
             m_loaded.clear();
             for (auto a : e->attributes(true)) {
-                m_loaded[a->Value()] = a->get();
+                if (a->Value() == "template") m_loaded["template"] = a->get();
+                else if (a->Value() == "src") m_loaded["src"] = a->get();
+                else if (! a->getBind()) m_loaded[a->Value()] = a->get();
             }
         }
 

@@ -21,7 +21,7 @@ namespace assist::shared_memory {
     template<class SOLVER>
     void addSolver() {
         SmCallMethodFactory::RegisterObjectMethod()
-        .add<SOLVER>("getMatrix",&getMatrixFromSolver<SOLVER>);
+        .add<SOLVER>("getMatrix","Return the matric in shared memory",&getMatrixFromSolver<SOLVER>);
     }
 
     static void initSofaSolversPlugin(void) {

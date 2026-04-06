@@ -3,7 +3,6 @@
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
-#include <sofa/gpu/cuda/CudaTypes.h>
 #include <assist/shared_memory/gsm_master.h>
 
 namespace assist::shared_memory {
@@ -75,7 +74,7 @@ namespace assist::shared_memory {
     static void initSofaAccessorPlugin(void) __attribute__((constructor));
     static void initSofaAccessorPlugin(void) {
         SmCallMethodFactory::RegisterObjectMethod()
-        .add<assist::sofaplugin::SofaRoot>("step",[](assist::sofaplugin::SofaRoot* root, SmCallMethodFactory::sm_Args * args,SmCallMethodFactory::sm_Return * /*ret*/){
+        .add<assist::sofaplugin::SofaRoot>("step","perform one step in sofa. It takes on optional argument with is the number of step",[](assist::sofaplugin::SofaRoot* root, SmCallMethodFactory::sm_Args * args,SmCallMethodFactory::sm_Return * /*ret*/){
             int step = 1;
             args->read(step);
             for (int i=0;i<step;i++) root->step();
