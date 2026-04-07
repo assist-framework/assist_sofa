@@ -1,7 +1,11 @@
 {
-    "dependencies": "assist_sofa;SofaCUDA;assist_shared_memory",
-    "module": "assist_sofa_sm",
+    "dependencies": "assist_sofa;assist_sofa_sm;SofaCUDA;assist_shared_memory",
+    "module": "assist_sofa_sm_SOFACUDA",
     "sources": {
+        "src/assist/sofa/SM_SofaCudaData.cpp": {
+            "file_hash": "d1f85fcd6b09459a",
+            "include_path": "assist/sofa/SM_SofaCudaData.cpp"
+        },
         "src/assist/sofa/SofaSharedMemory.cpp": {
             "file_hash": "890a736a4ca8b327",
             "include_path": "assist/sofa/SofaSharedMemory.cpp"

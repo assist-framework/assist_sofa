@@ -1,7 +1,25 @@
 {
-    "dependencies": "assist_sofa;SofaCUDA;assist_shared_memory",
-    "module": "assist_sofa_sm",
+    "dependencies": "assist_sofa;SofaSolvers;assist_shared_memory",
+    "module": "assist_sofa_sm_SofaSolvers",
     "sources": {
+        "src/assist/sofa/SM_SofaSolvers.cpp": {
+            "factories": {
+                "SmCallMethodFactory": {
+                    "RegisterObjectMethod": [
+                        {
+                            "class": "SOLVER",
+                            "params": [
+                                "\"getMatrix\"",
+                                "\"Return the matrix\"",
+                                "&getMatrixFromSolver<SOLVER>"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "1755222cc80d1c5e",
+            "include_path": "assist/sofa/SM_SofaSolvers.cpp"
+        },
         "src/assist/sofa/SofaSharedMemory.cpp": {
             "file_hash": "890a736a4ca8b327",
             "include_path": "assist/sofa/SofaSharedMemory.cpp"

@@ -7,7 +7,21 @@
             "include_path": "assist/xml/XML_AssistNode.h"
         },
         "src/assist/xml/XML_AssistSofaObject.h": {
-            "file_hash": "5e3a0e6135bc6c03",
+            "classes": {
+                "SofaNodeLoaded": {
+                    "bases": [
+                        "core::InternalData"
+                    ],
+                    "members": {
+                        "m_loaded": "std::unordered_map<std::string,std::string>"
+                    },
+                    "methods": [
+                        "SofaNodeLoaded(TreeElement * e)"
+                    ],
+                    "namespace": "XML_BaseAssistSofaWrapper"
+                }
+            },
+            "file_hash": "83c2c7a9f4d32c1a",
             "include_path": "assist/xml/XML_AssistSofaObject.h"
         },
         "src/assist/xml/XML_SofaParamsWrapper.h": {
@@ -20,7 +34,6 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_node(node)",
                                 "m_data(data)",
                                 "m_link_path(val)"
                             ]
@@ -30,105 +43,21 @@
                         "m_link_path": "std::string"
                     },
                     "methods": [
-                        "AssistSofaConnectionLoading(sofaplugin::AssistSofaObjectWrapper * node,sofa::core::objectmodel::BaseData * data,const std::string & val)",
+                        "AssistSofaConnectionLoading(sofaplugin::AssistSofaParamsWrapper * data,const std::string & val)",
                         "bool load() override"
                     ],
-                    "namespace": "assist::xml"
-                },
-                "SofaDataLoading": {
-                    "bases": [
-                        "BaseConnectionLoading"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "m_owner(owner)",
-                                "m_data(data)",
-                                "m_link_path(val)"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "m_link_path": "std::string"
-                    },
-                    "methods": [
-                        "SofaDataLoading(sofa::core::objectmodel::BaseObject * owner,sofa::core::objectmodel::BaseData * data,const std::string & val)",
-                        "std::string toString()",
-                        "bool load()"
-                    ],
-                    "namespace": "assist::xml"
-                },
-                "SofaLinkLoading": {
-                    "bases": [
-                        "BaseConnectionLoading"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "m_link(link)",
-                                "m_link_path(val)"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "m_link_path": "std::string"
-                    },
-                    "methods": [
-                        "SofaLinkLoading(sofa::core::objectmodel::BaseLink * link,const std::string & val)",
-                        "std::string toString()",
-                        "bool load()"
-                    ],
-                    "namespace": "assist::xml"
-                },
-                "SofaSRCLoading": {
-                    "bases": [
-                        "BaseConnectionLoading"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "m_node(node)",
-                                "m_link_path(path)"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "m_link_path": "std::string",
-                        "m_to_link": "std::vector<sofa::core::objectmodel::BaseData *>"
-                    },
-                    "methods": [
-                        "SofaSRCLoading(sofaplugin::AssistSofaObjectWrapper * node, const std::string & path)",
-                        "std::string toString()",
-                        "void add_src_link(sofa::core::objectmodel::BaseData * d)",
-                        "bool load()"
-                    ],
-                    "namespace": "assist::xml"
+                    "namespace": "XML_AssistSofaParamsWrapper"
                 }
             },
-            "file_hash": "99d5b0a73a83c513",
+            "file_hash": "7431054b33954c2b",
             "include_path": "assist/xml/XML_SofaParamsWrapper.h"
         },
         "src/assist/xml/XML_SofaRoot.h": {
-            "classes": {
-                "LoadedSofaValue": {
-                    "bases": [
-                        "core::InternalData"
-                    ],
-                    "methods": [
-                        "LoadedSofaValue(TreeElement * p)",
-                        "TreeElement * getLoaded()"
-                    ],
-                    "namespace": "assist::xml"
-                }
-            },
-            "file_hash": "cddfc7033a924ec8",
+            "file_hash": "bb68ca12f5b21b61",
             "include_path": "assist/xml/XML_SofaRoot.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_hash": "4470e7c539176a84",
+            "file_hash": "ced563baff98b3a1",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }

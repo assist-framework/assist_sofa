@@ -179,7 +179,8 @@
                 "AssistSofaObjectWrapper": {
                     "bases": [
                         "core::BaseConnectableOwner",
-                        "core::InternalDataOwner"
+                        "core::InternalDataOwner",
+                        "core::ParamsContainer"
                     ],
                     "constructors": [
                         {
@@ -293,7 +294,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "29e87ebd3edc2138",
+            "file_hash": "5ba0f67ce7da151d",
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
@@ -765,6 +766,7 @@
                         "void copyVoidValueToData(BaseData * data) const override",
                         "core::InternalDataContainer & internalData() override",
                         "std::type_info & getTypeInfo() const override",
+                        "std::type_info & getDataTypeInfo() const override",
                         "void endEdit() override",
                         "void update() override",
                         "sofa::core::objectmodel::BaseData * getData()",
@@ -805,7 +807,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "d37a9e7e478fd0d3",
+            "file_hash": "f1c714d8becbbfdc",
             "include_path": "assist/sofaplugin/SofaParamsWrapper.h"
         },
         "src/assist/sofaplugin/SofaRoot.cpp": {

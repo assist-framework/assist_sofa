@@ -1,7 +1,34 @@
 {
-    "dependencies": "assist_sofa;SofaCUDA;assist_shared_memory",
+    "dependencies": "assist_sofa;assist_shared_memory",
     "module": "assist_sofa_sm",
     "sources": {
+        "src/assist/sofa/SM_SofaAccessor.cpp": {
+            "factories": {
+                "SmCallMethodFactory": {
+                    "RegisterObjectMethod": [
+                        {
+                            "class": "SofaRoot",
+                            "namespace": "assist::sofaplugin",
+                            "params": [
+                                "\"step\"",
+                                "\"perform one step in sofa. It takes on optional argument with is the number of step\"",
+                                "[](assist::sofaplugin::SofaRoot* root, SmCallMethodFactory::sm_Args * args,SmCallMethodFactory::sm_Return * ){            int step = 1;            args->read(step);            for (int i=0;i<step;i++) root->step();        }"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "500d1839f2760bbc",
+            "include_path": "assist/sofa/SM_SofaAccessor.cpp"
+        },
+        "src/assist/sofa/SM_SofaData.cpp": {
+            "file_hash": "d6700262b3446d6c",
+            "include_path": "assist/sofa/SM_SofaData.cpp"
+        },
+        "src/assist/sofa/SM_SofaData.h": {
+            "file_hash": "8a419d3b81fa4603",
+            "include_path": "assist/sofa/SM_SofaData.h"
+        },
         "src/assist/sofa/SofaSharedMemory.cpp": {
             "file_hash": "890a736a4ca8b327",
             "include_path": "assist/sofa/SofaSharedMemory.cpp"

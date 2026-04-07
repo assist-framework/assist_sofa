@@ -52,11 +52,15 @@ namespace assist::shared_memory {
         return {NULL,NULL};
     }
 
-    PayloadObject getConnectableFromBaseAssistInSofaObject(assist::sofaplugin::BaseAssistInSofaObject* node,const char * payload){
+    PayloadObject getConnectableFromBaseAssistInSofaObject(sofa::core::objectmodel::BaseComponent* sofa,const char * payload){
+        auto wrapper = sofaplugin::toAssistObject(sofa);
+        if (!wrapper) return {NULL,NULL};
+
         std::string name = payload;
-        for (auto c : node->getConnectable()) {
+        for (auto c : wrapper->getConnectable()) {
             if (std::string(name) == std::string(c->getName())) {
-                return {c,&c->getTypeInfo()};
+                void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(c,typeid(core::BaseConnectable),c->getTypeInfo());
+                return {cast_ptr,&c->getTypeInfo()}; // on a trouvé le nœud
             }
         }
         return {NULL,NULL};
@@ -65,7 +69,8 @@ namespace assist::shared_memory {
     PayloadObject getConnectableFromSofaRoot(sofaplugin::SofaRoot* node,const char * payload) {
         for (auto c : node->getConnectable()) {
             if (std::string(c->getName()) == std::string(payload) ) {
-                return {c,&c->getTypeInfo()};
+                void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(c,typeid(core::BaseConnectable),c->getTypeInfo());
+                return {cast_ptr,&c->getTypeInfo()}; // on a trouvé le nœud
             }
         }
         return getConnectableFromSofaNode(node, payload);
@@ -80,9 +85,29 @@ namespace assist::shared_memory {
             for (int i=0;i<step;i++) root->step();
         });
 
+        SmCallMethodFactory::RegisterModuleMethod()
+            .add("setSchedulerEllapsed","Set the ellapsed time for a scheduler. Args : (time[MANDATORY], name[Optional]). If name is not provided, AssistSharedMemory Scheduler is modified",[](SmCallMethodFactory::sm_Args * args,SmCallMethodFactory::sm_Return * /*ret*/){
+                std::string name;
+                double ellapsed = -1;
+                if(!args->read(ellapsed, name))
+                {
+                    if (ellapsed < 0) return;
+                    name = "AssistSharedMemory";
+                }
 
+                for (auto &kv : core::helper::Scheduler::getData()) {
+                    const void* key = kv.first;
+                    const core::helper::Scheduler::SchedulingData & data = kv.second;
+                    if (data.m_name == name){
+                        if (auto editable = core::helper::Scheduler::getSchedulingData(key)) {
+                            editable->m_desiredEllapsedTime = ellapsed;
+                        }
+                    }
+                }
+
+            });
         // GetBaseFromPayload::add<sofa::simulation::Node>(&getConnectableFromSofaNode);
-        GetBaseFromPayload::add<assist::sofaplugin::BaseAssistInSofaObject>(&getConnectableFromBaseAssistInSofaObject);
+        GetBaseFromPayload::add<sofa::core::objectmodel::BaseComponent>(&getConnectableFromBaseAssistInSofaObject);
         GetBaseFromPayload::add<sofaplugin::SofaRoot>(&getConnectableFromSofaRoot);
 
         // SharedMemoryFactoryRead::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3u>>>(&read_sofa_vector_sm<unsigned,SHM_TYPE_UINT32>);

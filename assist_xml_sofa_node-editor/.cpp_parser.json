@@ -3,15 +3,15 @@
     "module": "assist_xml_sofa_node-editor",
     "sources": {
         "src/assist/xml/XML_SofaNodeGui.h": {
-            "file_hash": "85267f018ef9a33",
+            "file_hash": "7f1880dafb57a992",
             "include_path": "assist/xml/XML_SofaNodeGui.h"
         },
         "src/assist/xml/XML_SofaObjectGui.h": {
-            "file_hash": "950cedc24bccd96",
+            "file_hash": "e39f4d50d66c12d8",
             "include_path": "assist/xml/XML_SofaObjectGui.h"
         },
         "src/assist/xml/XML_SofaRootGui.h": {
-            "file_hash": "ed9d7744319864ba",
+            "file_hash": "a639309f54039cfa",
             "include_path": "assist/xml/XML_SofaRootGui.h"
         },
         "src/assist/xml/initPlugin.cpp": {
