@@ -26,8 +26,8 @@ public:
 
 //    core::Params<SofaDisplayFlag> d_visualParams;
 
-    SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o, gl::BaseVisualModel * parent)
-    : gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o,parent)
+    SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o)
+    : gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o)
 //    , d_visualParams(_init("VisualFlags",  "Visual Params"))
     {
 //        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
@@ -134,7 +134,7 @@ public:
 
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
             v->drawVisual(flag->get<SofaDisplayFlag>()->getVParams());
-//            v->drawShadow(&m_vparams);
+//            v->drawShadow(flag->get<SofaDisplayFlag>()->getVParams());
         } else {
             sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
         }
@@ -145,7 +145,8 @@ public:
 
         if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
             v->drawTransparent(flag->get<SofaDisplayFlag>()->getVParams());
-        } else sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
+        }
+//        else sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
     }
 
     void postDraw(gl::VisualFlags * flag) override {

@@ -1,10 +1,10 @@
-#include <assist/gl/visual/VisualFactory.h>
+#include <assist/gl/visual/OpenglFactory.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/sofa/gl/SofaRootDrawer.h>
 
 namespace assist::sofaplugin::gl {
 
-int SofaRootDrawerClass = assist::gl::VisualFactory::RegisterGL()
+int SofaRootDrawerClass = assist::gl::OpenglFactory::RegisterGL()
 .add<SofaRootDrawer>();
 
 

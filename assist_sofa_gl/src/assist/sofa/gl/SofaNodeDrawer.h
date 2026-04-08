@@ -18,7 +18,7 @@
 #include <sofa/core/behavior/BaseMechanicalState.h>
 #include <sofa/simulation/VectorOperations.h>
 #include <sofa/core/behavior/MultiVec.h>
-#include <assist/gl/visual/VisualFactory.h>
+#include <assist/gl/visual/OpenglFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -29,35 +29,49 @@ public:
 
 //    core::Params<SofaDisplayFlag> d_visualParams;
 
-    SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p,BaseVisualModel * parent)
-    : gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p,parent)
-    {
-        update_child_models();
-    }
+    SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p)
+    : gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p)
+    {}
 
-    void update_child_models() override {
-        for(auto it = m_object->getSofaObject()->child.begin(); it!=m_object->getSofaObject()->child.end(); ++it) {
-            auto assist = sofaplugin::toAssistNode(*it);
-            if (! assist) continue;
-            auto w = assist->internalData().get<BaseVisualModel>();
-            if (w==NULL) {
-                auto widget = gl::VisualFactory::invoke(assist,this);
-                if (widget != NULL) {
-                    assist->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
-                }
-            }
-        }
+    Iterable<BaseVisualModel> getChilds() override {
+        auto res = core::makeMultiIterable<BaseVisualModel>();
 
-        for(auto it = m_object->getSofaObject()->object.begin(); it!=m_object->getSofaObject()->object.end(); ++it) {
-            auto assist = sofaplugin::toAssistObject(*it);
-            auto w = assist->internalData().get<BaseVisualModel>();
-            if (w==NULL) {
-                auto widget = gl::VisualFactory::invoke(assist,this);
-                if (widget != NULL) {
-                    assist->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
-                }
-            }
-        }
+        res.addFilter(m_object->getSofaObject()->child,[](auto sofa) -> BaseVisualModel * {
+            auto assist = sofaplugin::toAssistNode(sofa);
+            if (! assist) return NULL;
+            return assist::gl::to_gl(assist);
+        });
+
+        res.addFilter(m_object->getSofaObject()->object,[](auto sofa) -> BaseVisualModel * {
+            auto assist = sofaplugin::toAssistObject(sofa);
+            if (! assist) return NULL;
+            return assist::gl::to_gl(assist);
+        });
+
+        return res;
+
+//        for(auto it = m_object->getSofaObject()->child.begin(); it!=m_object->getSofaObject()->child.end(); ++it) {
+//            auto assist = sofaplugin::toAssistNode(*it);
+//            if (! assist) continue;
+//            auto w = assist->internalData().get<BaseVisualModel>();
+//            if (w==NULL) {
+//                auto widget = gl::VisualFactory::invoke(assist,this);
+//                if (widget != NULL) {
+//                    assist->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
+//                }
+//            }
+//        }
+
+//        for(auto it = m_object->getSofaObject()->object.begin(); it!=m_object->getSofaObject()->object.end(); ++it) {
+//            auto assist = sofaplugin::toAssistObject(*it);
+//            auto w = assist->internalData().get<BaseVisualModel>();
+//            if (w==NULL) {
+//                auto widget = gl::VisualFactory::invoke(assist,this);
+//                if (widget != NULL) {
+//                    assist->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
+//                }
+//            }
+//        }
     }
 
 //     void computeBBox(assist::gl::BoundingBox & bbox) override {
