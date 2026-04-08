@@ -81,6 +81,10 @@ endmacro()
 macro(sofa_plugin_callback TARGET_NAME)
     set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
 
+    if ("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
+        target_compile_definitions(${TARGET_NAME} PRIVATE SOFACUDA_HAVE_SOFA_GL=1)
+    endif()
+
     assist_target_link_library(${TARGET_NAME})
 
     set(TARGET_FILE "$<TARGET_FILE:${TARGET_NAME}>")
