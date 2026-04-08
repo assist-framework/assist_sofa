@@ -74,7 +74,7 @@ public:
 class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:
 
-    SofaVisualParamsWidget(core::ConnectableData<std::map<std::string,bool>> * d)
+    SofaVisualParamsWidget(core::TBaseData<std::map<std::string,bool>> * d)
     : assist::visual::TBaseWidgetData<std::map<std::string,bool>>(d) {}
 
     void draw(float , float ) override {
@@ -211,7 +211,7 @@ template<class VecDataTypes,class DataTypes, class T>
 class SofaVecDataTypeWidget : public assist::visual::TBaseWidgetData<VecDataTypes> {
 public:
 
-    SofaVecDataTypeWidget(core::ConnectableData<VecDataTypes> * d)
+    SofaVecDataTypeWidget(core::TBaseData<VecDataTypes> * d)
     : assist::visual::TBaseWidgetData<VecDataTypes>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
