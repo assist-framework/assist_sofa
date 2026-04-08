@@ -18,12 +18,12 @@ public:
 
         ImGui::BeginChild(id,ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle|ImGuiChildFlags_ResizeY);
 
-        bool show_widget = false;
+//        bool show_widget = false;
         ImGui::PushItemWidth(10);
         ImGui::PushID(this);
-        if (ImGui::TreeNodeEx("",0)) {
-            show_widget = true;
-        }
+//        if (ImGui::TreeNodeEx("",0)) {
+//            show_widget = true;
+//        }
         ImGui::PopID();
         ImGui::PopItemWidth();
         ImGui::SameLine();
@@ -44,37 +44,37 @@ public:
             ImGui::Text("%s",d->getParent()->getLinkPath().c_str());
         }
 
-        if (show_widget) {
-            auto widget = getWidget(d);
-            if (widget) widget->draw();
-            ImGui::TreePop(); // for the hidden tree push above
-        }
+//        if (show_widget) {
+//            auto widget = getWidget(d);
+//            if (widget) widget->draw();
+//            ImGui::TreePop(); // for the hidden tree push above
+//        }
 
         ImGui::EndChild();
     }
 
-    visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
-        auto assist = sofaplugin::toAssistData(d);
+//    visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d) {
+//        auto assist = sofaplugin::toAssistData(d);
 
-        auto w = assist->internalData().get<visual::BaseWidget>();
-        if (w!=NULL) return w;
+//        auto w = assist->internalData().get<visual::BaseWidget>();
+//        if (w!=NULL) return w;
 
-        // SofaParamsWrapperWidget::SPtr data_wrapper = assist->internalData().get_or_create<SofaParamsWrapperWidget>(d);
-        auto widget = visual::WidgetFactory::invoke(assist);
-        if (widget != NULL) {
-            visual::BaseWidget::SPtr sptr(widget);
-            assist->internalData().set<visual::BaseWidget>(sptr);
-            return sptr;
-        }
+//        // SofaParamsWrapperWidget::SPtr data_wrapper = assist->internalData().get_or_create<SofaParamsWrapperWidget>(d);
+//        auto widget = visual::WidgetFactory::invoke(assist);
+//        if (widget != NULL) {
+//            visual::BaseWidget::SPtr sptr(widget);
+//            assist->internalData().set<visual::BaseWidget>(sptr);
+//            return sptr;
+//        }
 
-        return NULL;
-    }
+//        return NULL;
+//    }
 };
 
 class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:
 
-    SofaVisualParamsWidget(core::TBaseData<std::map<std::string,bool>> * d)
+    SofaVisualParamsWidget(core::BaseData * d)
     : assist::visual::TBaseWidgetData<std::map<std::string,bool>>(d) {}
 
     void draw(float , float ) override {
@@ -211,7 +211,7 @@ template<class VecDataTypes,class DataTypes, class T>
 class SofaVecDataTypeWidget : public assist::visual::TBaseWidgetData<VecDataTypes> {
 public:
 
-    SofaVecDataTypeWidget(core::TBaseData<VecDataTypes> * d)
+    SofaVecDataTypeWidget(core::BaseData * d)
     : assist::visual::TBaseWidgetData<VecDataTypes>(d) {}
 
     void draw(float /*width*/, float /*height*/) override {
