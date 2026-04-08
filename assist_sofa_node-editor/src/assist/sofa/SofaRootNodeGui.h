@@ -220,30 +220,7 @@ public:
     // }
 
     void drawTreeMenu(NodeView * /*fw*/) override {
-        if(!m_node)
-            return;
-
-        auto data_widget = m_node->internalData().get_or_create<sofaplugin::SofaDataWidget>();
-        if (ImGui::TreeNodeEx(getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
-            for (auto it=m_node->getSofaObject()->getDataFields().cbegin();it!=m_node->getSofaObject()->getDataFields().cend();it++) {
-                data_widget->draw_sofa(*it);
-            }
-
-            for (auto p : m_node->getParams()) {
-                visual::draw_tree_param(p);
-//                if (ImGui::TreeNodeEx((*it)->getName())) {
-//                    ImGui::TreePop();
-//                }
-            }
-
-            ImGui::Separator();
-
-            for (auto p : getParams()) {
-                visual::draw_tree_param(p);
-            }
-
-            ImGui::TreePop();
-        }
+        visual::TreeViewFactory::invoke(m_node);
     }
 
     const char * getName() const override{
