@@ -469,7 +469,9 @@ public:
 
     // void expand() { p_expanded.setValue(true); }
 
-    sofaplugin::AssistSofaNodeWrapper * getNode() { return m_node; }
+    core::BaseNode* getNode() const override { return nullptr; }
+
+    sofaplugin::AssistSofaNodeWrapper * getSofaNode() const { return m_node; }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssistObject(obj);

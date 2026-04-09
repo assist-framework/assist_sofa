@@ -11,7 +11,7 @@ namespace assist::xml {
 namespace XML_SofaNodeRefGui {
 
     bool save(visual::SofaNodeRefGui * gui, TreeElement * baseNodeGui) {
-        auto root = gui->getNode();
+        auto root = gui->getSofaNode();
         if (!root) return false;
 
         auto elm = baseNodeGui->addChild("Node");
@@ -35,7 +35,7 @@ namespace XML_SofaNodeRefGui {
     }
 
     bool load(visual::SofaNodeRefGui * gui, TreeElement * loadedInternalData) {
-        auto n = gui->getNode();
+        auto n = gui->getSofaNode();
         if (!n) return false;
 
         XML_BaseNodeGui::load(gui,loadedInternalData);

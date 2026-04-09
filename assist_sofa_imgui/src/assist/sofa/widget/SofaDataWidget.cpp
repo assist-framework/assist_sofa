@@ -178,8 +178,8 @@ static int initialize_widget() {
     visual::WidgetFactory::RegisterWidget()
     .add<SofaVisualParamsWidget >()
     //.add<SofaSimulationWidget >()
-    .add<SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord>, sofa::defaulttype::Vec3dTypes::Coord, double >  >()
-    .add<SofaVecDataTypeWidget<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord>, sofa::defaulttype::Rigid3dTypes::Coord, double >  >()
+    .add<visual::VectorDataWidgetTemplate<sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord>, double, 3>>()
+    .add<visual::VectorDataWidgetTemplate<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord>, double, 7>>()
     //.add_widget<SofaEventWidget>()
     ;
 

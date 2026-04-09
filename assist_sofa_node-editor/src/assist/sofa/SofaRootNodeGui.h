@@ -286,7 +286,7 @@ public:
         show_nodes_detached(node,fw);
     }
 
-    void draw_sofa_rectangle(NodeView * fw,float sz_x,float sz_y) {
+    void draw_sofa_rectangle(NodeView * /*fw*/,float sz_x,float sz_y) {
         Vec2d const& position = p_position.getValue();
         ImVec2 pos(position[0], position[1] + ed::GetNodeSize(getId()).y);
 
