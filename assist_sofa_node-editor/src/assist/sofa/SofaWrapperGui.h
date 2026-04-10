@@ -23,14 +23,33 @@ public:
     , m_sofa_owner(owner)
     {}
 
-    bool canConnect(BaseSocket * p) override {
-        if(dynamic_cast<SocketSofa_Out*>(p)) return false; // prevent infinite loop
-        if (p->canConnect(this)) return false;
-        return sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getTypeInfo(),p->getTypeInfo()); // m_sofa_owner->forward_signal_event();
+    bool canConnect(BaseSocket *p, std::stringstream* err) override {
+        if (dynamic_cast<SocketSofa_Out*>(p)) {
+            if (err) *err << "Connection failed: SocketSofa_Out rejected.";
+            return false;
+        }
+
+        if (p->canConnect(this, NULL)) return false; //only create connection in out if the type is not accepted by the socket
+
+        if (sofaplugin::AssistSofaConvFactory::canCast(
+                m_sofa_owner->getTypeInfo(),
+                p->getTypeInfo())) {
+            return true;
+        }
+
+        if (err) {
+            *err << "Connection failed: no valid connection path or cast found. "
+                 << "sourceType=" << m_sofa_owner->getTypeInfo().name()
+                 << ", socketType=" << p->getTypeInfo().name()
+                 << ".";
+        }
+
+        return false;
     }
 
     void connect(BaseSocket * p) override {
-        if (p->canConnect(this)) return;
+        if (p->canConnect(this, NULL)) return; //only create connection in out if the type is not accepted by the socket
+
         if (sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getTypeInfo(),p->getTypeInfo())) {
             m_sofa_owner->setForceCast(&p->getTypeInfo());
             p->connect(this);

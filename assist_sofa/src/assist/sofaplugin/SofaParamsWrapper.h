@@ -126,11 +126,29 @@ public:
         else return core::makeEmptyIterable<BaseConnectable>();
     }
 
-    bool canConnect(BaseDataSignal * l) const override {
-        if (l == NULL) return false;
-        else if (l->getTypeInfo() == getTypeInfo()) return true;
-        else if (AssistSofaConvFactory::canCast(*m_sofa_data->getValueTypeInfo()->type_info(),getTypeInfo())) return true;
-        // else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) return true;
+    bool canConnect(BaseDataSignal *l, std::stringstream* err = nullptr) const override {
+        if (l == NULL) {
+            if (err) *err << "Connection failed: source signal is null.";
+            return false;
+        }
+
+        if (l->getTypeInfo() == getTypeInfo()) {
+            return true;
+        }
+
+        if (AssistSofaConvFactory::canCast(
+                *m_sofa_data->getValueTypeInfo()->type_info(),
+                getTypeInfo())) {
+            return true;
+        }
+
+        if (err) {
+            *err << "Connection failed: incompatible signal types. "
+                 << "sourceType=" << l->getTypeInfo().name()
+                 << ", targetType=" << getTypeInfo().name()
+                 << ". No valid cast or direct match found.";
+        }
+
         return false;
     }
 
