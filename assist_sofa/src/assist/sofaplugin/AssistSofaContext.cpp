@@ -2,6 +2,8 @@
 
 namespace assist::sofaplugin {
 
+// int AssistSofaContextClass = core::ObjectFactory::RegisterObject()
+// .add<AssistSofaContext>();
 
 }
 

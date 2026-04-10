@@ -9,43 +9,16 @@
 
 namespace assist::sofaplugin {
 
-class AssistSofaContext : public core::BaseNodeContext {
+class AssistSofaContext : public core::BaseNodeContext, public sofa::simulation::Node {
 public:
 
-    struct BlockSofaInit {
+    static const char * getDescription() { return R"md("Assist Context Sofa accepting sofa nodes")md"; }
 
-        BlockSofaInit(sofa::simulation::Node * p,const char * n)
-        : parent(p)
-        , name(n)
-        {}
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
-        template<class T>
-        inline operator T &() const {
-            auto obj = sofa::core::objectmodel::New<T>();
-            if(name) obj->setName(name);
-            parent->addObject(obj);
-            return *boost::dynamic_pointer_cast<T>(obj);
-        }
+    const char * getName() const override { return assist::core::BaseNode::getName(); }
 
-        inline operator sofa::simulation::Node &() const {
-            auto obj = sofa::core::objectmodel::New<sofa::simulation::Node>();
-            if(name) obj->setName(name);
-            parent->addChild(obj);
-            return *obj.get();
-        }
-
-        sofa::simulation::Node * parent;
-        const char * name;
-    };
-
-    template<class OWNER>
-    static BlockSofaInit add_sofa(OWNER & parent, const char * name = NULL) {
-        return BlockSofaInit(parent.getSofaObject(),name);
-    }
-
-    static BlockSofaInit add_sofa(sofa::simulation::Node & parent, const char * name = NULL) {
-        return BlockSofaInit(&parent,name);
-    }
+    ContainerContext * getParent() const override { return m_context; }
 
 };
 

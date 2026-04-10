@@ -14,8 +14,20 @@ class SofaAnimate : public core::SimpleTaskNode
                   , public core::TaskRequirement_Connected
                   , public core::TaskInput_OnTaskValidation {
 public:
-    core::DataLinkOut<SofaRootAccessor> d_simulation;
+    core::DataLinkOut<SofaRoot::SofaRootAccessor> d_simulation;
     core::Params<double> d_freq;
+
+    static const char * getDescription() {
+        return R"md(
+        Animates the Sofa simulation using the current frequency parameter.
+
+        **Inputs**
+        - `freq`: Time step for simulation update.
+
+        **Outputs**
+        - `root`: The Sofa simulation accessor.
+        )md";
+    }
 
     // -----------------------------------------------
     // Constructor
@@ -46,8 +58,20 @@ class SofaStep : public core::SimpleTaskNode
                , public core::TaskRequirement_Connected
                , public core::TaskInput_OnAnySignal {
 public:
-    core::DataLinkOut<SofaRootAccessor> d_simulation;
+    core::DataLinkOut<SofaRoot::SofaRootAccessor> d_simulation;
     core::Params<unsigned int> d_nbSteps;
+
+    static const char * getDescription() {
+        return R"md(
+        Performs one or more steps of the Sofa simulation in response to a signal.
+
+        **Inputs**
+        - `steps`: Number of simulation steps to perform.
+
+        **Outputs**
+        - `root`: The Sofa simulation accessor.
+        )md";
+    }
 
     // -----------------------------------------------
     // Constructor
@@ -65,5 +89,28 @@ public:
             d_simulation.getValue().step();
     }
 };
+
+
+
+class SofaSignal : public core::SimpleTaskNode
+                 , public core::TaskInput_OnSignal<SofaVisitorEvent> {
+public:
+
+    static const char * getDescription() {
+        return R"md("print the signal sent from sofa")md";
+    }
+
+    // -----------------------------------------------
+    // Constructor
+    // -----------------------------------------------
+    SofaSignal()
+    : core::TaskInput_OnSignal<SofaVisitorEvent>("signal","Signal from sofanode")
+    {}
+
+    void on_signal(SofaVisitorEvent * v) override {
+        std::cout << core::helper::NameDecoder::decodeFullName(typeid(*v->m_action)) << std::endl;
+    }
+};
+
 
 }

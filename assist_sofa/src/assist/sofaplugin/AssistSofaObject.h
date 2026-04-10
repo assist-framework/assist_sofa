@@ -234,7 +234,7 @@ public:
 
     unsigned execID() override { return 0; }
 
-    core::TaskContainer * getTaskContainer() override { return this; }
+    BaseConnectableOwner * getConnectableOwner() const override { return this; }
 
 };
 
