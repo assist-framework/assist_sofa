@@ -7,6 +7,70 @@
 
 namespace assist::sofaplugin {
 
+static std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> s_objects_wrapper;
+static std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>> s_data_wrapper;
+static std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>> s_nodes_wrapper;
+
+AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj) {
+    if (obj == NULL) return NULL;
+
+    auto res = dynamic_cast<BaseAssistInSofaObject *>(obj);
+    if (res) return res;
+
+    auto it = s_objects_wrapper.find(obj);
+    if (it != s_objects_wrapper.cend()) return it->second.get();
+
+    std::shared_ptr<AssistSofaObjectWrapper> sofa_res(new SofaObject(obj));
+    s_objects_wrapper[obj] = sofa_res;
+    return sofa_res.get();
+}
+
+AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data) {
+    for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
+        if (auto res = dynamic_cast<AssistSofaParamsWrapper*>(*it)) {
+            return res;
+        }
+    }
+
+    auto owner = data->getOwner();
+    if (!owner) {
+        std::cerr << "AssistSofaParamsWrapper::owner is null" << std::endl;
+        return NULL;
+    }
+
+    if (auto base = dynamic_cast<sofa::core::objectmodel::BaseObject*>(owner)) {
+        auto assist = toAssistObject(base);
+        if (!assist) {
+            std::cerr << "toAssistObject base is null" << std::endl;
+            return NULL;
+        }
+
+        return new AssistSofaParamsWrapper(assist,data);
+    } else if(auto node = dynamic_cast<sofa::simulation::Node*>(owner)) {
+        auto assist = toAssistNode(node);
+        if (!assist) {
+            std::cerr << "toAssistObject node is null" << std::endl;
+            return NULL;
+        }
+
+        return new AssistSofaParamsWrapper(assist,data);
+    }
+
+    std::cerr << "AssistSofaParamsWrapper::base is null : " << core::helper::NameDecoder::decodeFullName(typeid(*owner)) << std::endl;
+    return NULL;
+
+}
+
+AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj) {
+    auto it = s_nodes_wrapper.find(obj);
+    if (it == s_nodes_wrapper.cend()) {
+        std::shared_ptr<AssistSofaNodeWrapper> res(new AssistSofaNodeWrapper(obj));
+        s_nodes_wrapper[obj] = res;
+        return res.get();
+    }
+    return it->second.get();
+}
+
 Iterable<core::BaseConnectable> SofaRoot::getConnectable() const {
     return core::makeMultiIterable<core::BaseConnectable>()
             .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
@@ -62,74 +126,6 @@ Iterable<core::Connection> SofaRoot::getConnections() const {
     }
 
     return res;
-}
-
-AssistSofaObjectWrapper * SofaRoot::toAssistObject(sofa::core::objectmodel::BaseObject * obj) {
-    if (obj == NULL) return NULL;
-
-    auto res = dynamic_cast<BaseAssistInSofaObject *>(obj);
-    
-    if (res) return res;
-
-    sofaplugin::SofaRoot * root = dynamic_cast<sofaplugin::SofaRoot *>(obj->getContext()->getRootContext());
-    if (! root) {
-        std::cerr << "Cannot find SofaRoot for object " << obj->getName() << std::endl;
-        return NULL;
-    }
-
-    auto it = root->m_objects_wrapper.find(obj);
-    if (it != root->m_objects_wrapper.cend()) return it->second.get();
-
-    std::shared_ptr<AssistSofaObjectWrapper> sofa_res(new SofaObject(obj));
-    root->m_objects_wrapper[obj] = sofa_res;
-    return sofa_res.get();
-}
-
-AssistSofaParamsWrapper * SofaRoot::toAssistData(sofa::core::objectmodel::BaseData * data) {
-    for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
-        if (auto res = dynamic_cast<AssistSofaParamsWrapper*>(*it)) {
-            return res;
-        }
-    }
-
-    auto owner = data->getOwner();
-    if (!owner) {
-        std::cerr << "AssistSofaParamsWrapper::owner is null" << std::endl;
-        return NULL;
-    }
-
-    if (auto base = dynamic_cast<sofa::core::objectmodel::BaseObject*>(owner)) {
-        auto assist = toAssistObject(base);
-        if (!assist) {
-            std::cerr << "toAssistObject base is null" << std::endl;
-            return NULL;
-        }
-
-        return new AssistSofaParamsWrapper(assist,data);
-    } else if(auto node = dynamic_cast<sofa::simulation::Node*>(owner)) {
-        auto assist = toAssistNode(node);
-        if (!assist) {
-            std::cerr << "toAssistObject node is null" << std::endl;
-            return NULL;
-        }
-
-        return new AssistSofaParamsWrapper(assist,data);
-    }
-
-    std::cerr << "AssistSofaParamsWrapper::base is null : " << core::helper::NameDecoder::decodeFullName(typeid(*owner)) << std::endl;
-    return NULL;
-
-}
-
-AssistSofaNodeWrapper * SofaRoot::toAssistNode(sofa::simulation::Node * obj) {
-    sofaplugin::SofaRoot * root = dynamic_cast<sofaplugin::SofaRoot *>(obj->getRootContext());
-    auto it = root->m_nodes_wrapper.find(obj);
-    if (it == root->m_nodes_wrapper.cend()) {
-        std::shared_ptr<AssistSofaNodeWrapper> res(new AssistSofaNodeWrapper(obj));
-        root->m_nodes_wrapper[obj] = res;
-        return res.get();
-    }
-    return it->second.get();
 }
 
 void SofaRoot::onBeginAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {

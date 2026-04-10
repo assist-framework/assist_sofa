@@ -9,14 +9,17 @@
 
 namespace assist::sofaplugin {
 
-class AssistSofaNodeWrapper :  public virtual core::BaseConnectableOwner, public core::InternalDataOwner {
+class AssistSofaNodeWrapper :  public virtual core::BaseConnectableOwner, public core::InternalDataOwner, public virtual core::ParamsContainer {
 public:
+
+    Params<bool> d_test;
 
     // typedef boost::intrusive_ptr<AssistSofaNode> SPtr;
 // //    typedef sofa::simulation::graph::DAGNode::SPtr SPtr;
 
     AssistSofaNodeWrapper(sofa::simulation::Node * node)
     : m_node(node)
+    , d_test(_init("test","ceci est un test"))
     , m_internalData(this) {}
 
 //     AssistSofaNode(std::string const& name)

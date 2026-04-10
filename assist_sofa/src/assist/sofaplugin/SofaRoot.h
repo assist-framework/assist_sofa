@@ -186,12 +186,6 @@ public:
         sofa::simulation::node::animate(this,getDt());
     }
 
-    static AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj);
-
-    static AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data);
-
-    static AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj);
-
     Iterable<core::BaseConnectable> getConnectable() const override;
 
     Iterable<core::Connection> getConnections() const override;
@@ -199,9 +193,6 @@ public:
     bool isChild(core::BaseConnectableOwner * o) override;
 
 private:
-    mutable std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> m_objects_wrapper;
-    mutable std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>> m_data_wrapper;
-    mutable std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>> m_nodes_wrapper;
     sofa::simulation::Node::SPtr m_sofa_ownership;
 };
 
@@ -209,25 +200,12 @@ inline void SofaRootAccessor::step() const { m_root->step(); }
 
 inline sofa::simulation::Node * SofaRootAccessor::getRoot() const { return m_root->getSofaObject(); }
 
+AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj);
+inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject::SPtr obj) { return toAssistObject(obj.get()); }
 
-static inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj) {
-    return SofaRoot::toAssistObject(obj);
-}
+AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj);
+inline AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node::SPtr obj) { return toAssistNode(obj.get()); }
 
-static inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject::SPtr obj) {
-    return SofaRoot::toAssistObject(obj.get());
-}
-
-static inline AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj) {
-    return SofaRoot::toAssistNode(obj);
-}
-
-static inline AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node::SPtr obj) {
-    return SofaRoot::toAssistNode(obj.get());
-}
-
-static inline AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data) {
-    return SofaRoot::toAssistData(data);
-}
+AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data);
 
 }

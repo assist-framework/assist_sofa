@@ -8,7 +8,8 @@
 #include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::sofaplugin {
-class AssistSofaBlock : public core::BlockNode {
+
+class AssistSofaContext : public core::BaseNodeContext {
 public:
 
     struct BlockSofaInit {
@@ -47,6 +48,7 @@ public:
     }
 
 };
+
 
 }
 

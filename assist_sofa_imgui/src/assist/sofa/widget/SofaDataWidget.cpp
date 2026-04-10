@@ -3,6 +3,7 @@
 #include <assist/sofa/widget/SofaEventWidget.h>
 #include <assist/visual/VisualFactory.h>
 #include <assist/visual/Utils.h>
+#include <assist/sofaplugin/AssistSofaNode.h>
 
 namespace assist::sofaplugin {
 
@@ -168,12 +169,68 @@ static void draw_sofaroot_as_tab(SofaRoot * assist_obj) {
 }
 
 
+
+static void draw_sofanode_as_tree(sofaplugin::AssistSofaNodeWrapper* obj) {
+    if (ImGui::TreeNodeEx(obj->getSofaObject()->getPathName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
+        for (auto it=obj->getSofaObject()->getDataFields().cbegin();it!=obj->getSofaObject()->getDataFields().cend();it++) {
+            auto assist = sofaplugin::toAssistData(*it);
+            if (assist) visual::draw_tree_param(assist);
+        }
+
+        if (auto lc = dynamic_cast<core::BaseLinkContainer*>(obj)) {
+            for (auto it=lc->getLinks().cbegin();it!=lc->getLinks().cend();it++) {
+                if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
+                    visual::draw_tree_param(link);
+            }
+
+            for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
+                visual::draw_tree_param(*it);
+            }
+        }
+
+        ImGui::TreePop();
+    }
+}
+
+static void draw_sofanode_as_tab(sofaplugin::AssistSofaNodeWrapper * assist_obj) {
+
+    if (ImGui::BeginTabBar(assist_obj->getSofaObject()->getPathName().c_str())) {
+        if (ImGui::BeginTabItem("Data")) {
+            for (auto it=assist_obj->getSofaObject()->getDataFields().cbegin();it!=assist_obj->getSofaObject()->getDataFields().cend();it++) {
+                auto assist = sofaplugin::toAssistData(*it);
+                if (assist) visual::draw_tree_param(assist);
+            }
+
+            if (auto lc = dynamic_cast<core::BaseLinkContainer*>(assist_obj)) {
+                for (auto it=lc->getLinks().cbegin();it!=lc->getLinks().cend();it++) {
+                    if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
+                        visual::draw_tree_param(link);
+                }
+
+                for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
+                    visual::draw_tree_param(*it);
+                }
+            }
+
+            ImGui::EndTabItem();
+        }
+
+
+        ImGui::EndTabBar();
+    }
+}
+
+
 static int initialize_widget() {
     visual::TreeViewFactory::add<AssistSofaObjectWrapper>(&draw_sofa_as_tree);
     visual::TabViewFactory::add<AssistSofaObjectWrapper>(&draw_sofa_as_tab);
 
     visual::TreeViewFactory::add<SofaRoot>(&draw_sofaroot_as_tree);
     visual::TabViewFactory::add<SofaRoot>(&draw_sofaroot_as_tab);
+
+    visual::TreeViewFactory::add<AssistSofaNodeWrapper>(&draw_sofanode_as_tree);
+    visual::TabViewFactory::add<AssistSofaNodeWrapper>(&draw_sofanode_as_tab);
+
 
     visual::WidgetFactory::RegisterWidget()
     .add<SofaVisualParamsWidget >()

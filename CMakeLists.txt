@@ -1,4 +1,5 @@
 add_assist_plugin(assist_sofa)
+add_assist_plugin(assist_sofa_utils)
 add_assist_plugin(assist_sofa_imgui)
 add_assist_plugin(assist_sofa_gl)
 add_assist_plugin(assist_sofa_imgui_gl)

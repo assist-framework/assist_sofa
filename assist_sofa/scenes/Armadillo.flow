@@ -57,6 +57,11 @@
             <MechanicalObject template="CudaVec3f" />
             <CudaVisualModel computeNormals="true" diffuse="1.0 1.0 1.0 1.0" template="CudaVec3f" useVBO="false" />
         </Node>
+        
+        
+        <AssistNode name="Toto">
+            <MechanicalObject template="CudaVec3f" />
+        </AssistNode>    
     </SofaRoot>
 
 </Node>
