@@ -30,6 +30,8 @@ namespace assist::shared_memory::SM_SofaData {
         const std::type_info& type = *data->getValueTypeInfo()->type_info();
         int version = data->getCounter();
 
+        std::cerr << "READ SOFA BASE DATA TYPE = " << core::helper::NameDecoder::decodeFullName(type) << std::endl;
+
         if (!value_ptr)
             return -1;
 
