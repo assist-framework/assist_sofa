@@ -62,6 +62,10 @@ AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data)
 }
 
 AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj) {
+    // if (auto w = dynamic_cast<AssistSofaNodeOwner*>(obj)) {
+    //     return w;
+    // }
+
     auto it = s_nodes_wrapper.find(obj);
     if (it == s_nodes_wrapper.cend()) {
         std::shared_ptr<AssistSofaNodeWrapper> res(new AssistSofaNodeWrapper(obj));
