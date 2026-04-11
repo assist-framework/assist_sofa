@@ -1,0 +1,58 @@
+#pragma once
+
+#include <assist/visual/drawing/ContextNodeGui.h>
+#include <assist/visual/drawing/Socket.h>
+#include <assist/visual/node-editor.h>
+#include <imgui_node_editor.h>
+#include <imgui_node_editor_internal.h>
+#include <assist/core/model/nodes/BlockNode.h>
+#include <assist/visual/NodeEditor.h>
+#include <assist/visual/drawing/NodePinGui.h>
+#include <assist/sofaplugin/AssistSofaContext.h>
+
+namespace assist::visual {
+
+class AssistSofaContextGui : public ContextNodeGui {
+public:
+
+    typedef std::shared_ptr<AssistSofaContextGui> SPtr;
+
+    AssistSofaContextGui(sofaplugin::AssistSofaContext * node)
+    : ContextNodeGui(node)
+    , m_ID(this)
+    , m_node(node)
+    {
+        // visual::BlockPositionFactory::invoke(m_node);
+    }
+
+    virtual ~AssistSofaContextGui() { }
+
+    Vec4f getColor(NodeView * fw) override;
+
+    void menuAction(NodeView * fw) override;
+
+    void drawTreeMenu(NodeView * fw) override;
+
+    const char * getName() const override { return m_node->getName(); }
+
+    void deleteNode() override;
+
+    core::BaseNode::SPtr duplicate(NodeView * /*fw*/) override { return NULL; }
+
+    inline ed::NodeId getId() const override{ return m_ID; }
+
+    // AssistSofaContextGui * can_group(ax::NodeEditor::NodeId id,  NodeView * fw);
+    ContextNodeGui * can_group(ax::NodeEditor::NodeId,  NodeView *) override { return nullptr; }
+
+    const std::type_info & getOwnerType() override { return m_node->getTypeInfo(); }
+
+    core::BaseNode* getNode() const override { return m_node; }
+
+private:
+    ed::NodeId m_ID;
+    sofaplugin::AssistSofaContext * m_node;
+
+};
+
+}
+

@@ -1,0 +1,86 @@
+#include <assist/sofa/AssistSofaContextGui.h>
+#include <assist/visual/NodeView.h>
+#include <assist/visual/drawing/BaseNodeGui.h>
+#include <assist/visual/BlockPositionFactory.h>
+#include <assist/visual/VisualFactory.h>
+#include <assist/visual/drawing/ExportedPins.h>
+
+namespace assist::visual {
+
+void AssistSofaContextGui::drawTreeMenu(NodeView * ) {
+    if(!m_node) return;
+    TreeViewFactory::invoke(m_node);
+}
+
+void AssistSofaContextGui::deleteNode() {
+    m_node->setContainerContext(NULL);
+}
+
+
+void AssistSofaContextGui::menuAction(NodeView * /*fw*/) {
+    if(!m_node) return;
+    if (ImGui::BeginPopup("Node Menu")) {
+        ImGui::Text("%s", m_node->getName());
+        ImGui::Separator();
+
+        if(ImGui::Button("Edit")) {
+            auto group = std::make_shared<core::GroupNode>();
+            auto group_context = std::dynamic_pointer_cast<core::BaseNodeContext>(group);
+            auto group_gui = NodeEditor::toGui<ContextNodeGui>(group);
+            auto parent_context = m_node->getContainerContext();
+            
+            group_gui->p_position.beginEdit() = p_position.getValue();
+            group_gui->p_position.endEdit();
+            group_gui->is_expanded = is_expanded;
+
+            std::vector<core::BaseConnectable*> to_export_in;
+            std::vector<core::BaseConnectable*> to_export_out;
+
+            for(auto socket : this->input_sockets()) {
+                auto pin = dynamic_cast<ProxyInputPin*>(socket->get_pin());
+                if(!pin) continue;
+                to_export_in.push_back(pin->get_proxy()->getConnectable());
+            }
+            for(auto socket : this->output_sockets()) {
+                auto pin = dynamic_cast<ProxyOutputPin*>(socket->get_pin());
+                if(!pin) continue;
+                to_export_out.push_back(pin->get_proxy()->getConnectable());
+            }
+
+            auto range = m_node->getNodes();
+            std::vector<core::BaseNode*> to_move(range.begin(), range.end());
+            for(auto n : to_move)
+                n->setContainerContext(group_context.get());
+
+            parent_context->moveNode(group);
+            group->setName(m_node->getName());
+
+            for(auto c : to_export_in)
+                c->exportInputToContext(group.get());
+            for(auto c : to_export_out)
+                c->exportOutputToContext(group.get());
+            
+            // ed::DeleteNode(m_ID); // TODO : Segfault I don't know why
+
+            ImGui::CloseCurrentPopup();
+        }
+
+        ImGui::EndPopup();
+    }
+}
+
+
+Vec4f AssistSofaContextGui::getColor(NodeView * fw) {
+    if (!getTag().empty()) {
+        auto node_editor = core::Context::getRootContext()->internalData().get_or_create<NodeEditor>();
+        auto it = node_editor->getTagColors().find(getTag());
+        if (it!=node_editor->getTagColors().cend()) {
+            return it->second;
+        }
+    }
+
+    return Vec4f(1.0,0.3,0.0,0.9);// = fw->getColor(getId());
+
+}
+
+}

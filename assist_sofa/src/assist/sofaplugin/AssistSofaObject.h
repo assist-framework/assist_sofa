@@ -234,7 +234,7 @@ public:
 
     unsigned execID() override { return 0; }
 
-    BaseConnectableOwner * getConnectableOwner() const override { return this; }
+    BaseConnectableOwner * getConnectableOwner() const override { return (BaseConnectableOwner *) this; }
 
 };
 

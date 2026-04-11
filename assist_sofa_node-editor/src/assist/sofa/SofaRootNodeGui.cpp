@@ -1,6 +1,8 @@
 #include <assist/visual/NodeGuiFactory.h>
 #include <assist/visual/PinFactory.h>
 #include <assist/sofa/SofaRootNodeGui.h>
+#include <assist/sofaplugin/AssistSofaContext.h>
+#include <assist/sofa/AssistSofaContextGui.h>
 
 namespace assist::visual {
 
@@ -24,11 +26,21 @@ namespace assist::visual {
         return res;
     }
 
+    static BaseNodeGui * create_sofa_context(sofaplugin::AssistSofaContext * root) {
+        return new AssistSofaContextGui(root);
+//        BaseNodeGui::SPtr gui = root->internalData().get<BaseNodeGui>();
+//        if (gui) return gui.get();
 
+//        BaseNodeGui::SPtr res();
+//        root->internalData().set<BaseNodeGui>(res);
+//        return res.get();
+    }
 
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
+        NodeGuiFactory::add<sofaplugin::AssistSofaContext>(&create_sofa_context);
+
         NodeGuiFactory::add<sofaplugin::SofaRoot>(&create_sofa_root);
         PinFactory::add<sofaplugin::AssistSofaParamsWrapper>(&create_sofa_wrapper);
     }

@@ -20,6 +20,12 @@ public:
 
     ContainerContext * getParent() const override { return m_context; }
 
+    bool isDynamicExport() override { return false; }
+
+    Iterable<core::BaseConnectable> getConnectable() const override {
+        return core::makeEmptyIterable<core::BaseConnectable>();
+    }
+
 };
 
 
