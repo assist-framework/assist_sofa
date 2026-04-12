@@ -28,15 +28,6 @@ public:
     , m_ID(this)
     {}
 
-
-    core::BaseNode * getNode() const override { return m_node; }
-
-    // bool isExpanded() const { return p_expanded.getValue(); }
-
-    // void group() { p_expanded.setValue(false); }
-
-    // void expand() { p_expanded.setValue(true); }
-
     inline ed::NodeId getId() const override { return m_ID; }
 
     void renderWidget(int ,NodeView * ) override {}

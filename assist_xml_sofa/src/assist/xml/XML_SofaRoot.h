@@ -150,7 +150,7 @@ namespace XML_SofaRoot {
             }
             new_node->parse(&desc);
             root->addChild(new_node);
-        } if (parent->Value() == "Node") {
+        } else if (parent->Value() == "Node") {
             load_sofa_node(root,parent);
         } else {
             load_sofa_object(root,parent);

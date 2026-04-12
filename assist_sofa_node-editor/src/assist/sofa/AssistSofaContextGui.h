@@ -19,13 +19,10 @@ public:
 
     AssistSofaContextGui(sofaplugin::AssistSofaContext * node)
     : ContextNodeGui(node)
-    , m_ID(this)
-    , m_node(node)
+    , m_sofa(node)
     {
-        // visual::BlockPositionFactory::invoke(m_node);
+        // visual::BlockPositionFactory::invoke(m_sofa);
     }
-
-    virtual ~AssistSofaContextGui() { }
 
     Vec4f getColor(NodeView * fw) override;
 
@@ -33,24 +30,14 @@ public:
 
     void drawTreeMenu(NodeView * fw) override;
 
-    const char * getName() const override { return m_node->getName(); }
-
     void deleteNode() override;
 
     core::BaseNode::SPtr duplicate(NodeView * /*fw*/) override { return NULL; }
 
-    inline ed::NodeId getId() const override{ return m_ID; }
-
-    // AssistSofaContextGui * can_group(ax::NodeEditor::NodeId id,  NodeView * fw);
     ContextNodeGui * can_group(ax::NodeEditor::NodeId,  NodeView *) override { return nullptr; }
 
-    const std::type_info & getOwnerType() override { return m_node->getTypeInfo(); }
-
-    core::BaseNode* getNode() const override { return m_node; }
-
 private:
-    ed::NodeId m_ID;
-    sofaplugin::AssistSofaContext * m_node;
+    sofaplugin::AssistSofaContext * m_sofa;
 
 };
 

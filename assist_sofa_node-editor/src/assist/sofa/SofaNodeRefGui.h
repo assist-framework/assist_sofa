@@ -507,8 +507,6 @@ public:
 
     // void expand() { p_expanded.setValue(true); }
 
-    core::BaseNode* getNode() const override { return nullptr; }
-
     sofaplugin::AssistSofaNodeWrapper * getSofaNode() const { return m_node; }
 
     SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
@@ -614,6 +612,14 @@ public:
     const std::type_info & getOwnerType() override { return m_node->getTypeInfo(); }
 
     // void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {};
+
+    virtual core::ContainerContext * getContext() const {
+        if(auto node = dynamic_cast<core::BaseNode*>(m_node->getSofaObject()->getRootContext()))  {
+            return node->getContainerContext();
+        }
+        return NULL;
+    }
+
 
 private:
     ed::NodeId m_ID;
