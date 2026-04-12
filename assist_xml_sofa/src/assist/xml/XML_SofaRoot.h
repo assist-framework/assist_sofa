@@ -142,7 +142,15 @@ namespace XML_SofaRoot {
     void load_xml(sofa::simulation::Node * root,TreeElement * parent) {
         if (parent->Value() == "RequiredPlugin") return;
 
-        if (parent->Value() == "Node") {
+        if (parent->Value() == "AssistNode") {
+            auto new_node = sofa::core::objectmodel::New<sofaplugin::AssistSofaNodeOwner>();
+            sofa::core::objectmodel::BaseObjectDescription desc;
+            for (auto attr : parent->attributes()) {
+                desc.setAttribute(attr->Value(),attr->get());
+            }
+            new_node->parse(&desc);
+            root->addChild(new_node);
+        } if (parent->Value() == "Node") {
             load_sofa_node(root,parent);
         } else {
             load_sofa_object(root,parent);
