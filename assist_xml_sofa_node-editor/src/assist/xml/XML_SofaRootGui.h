@@ -58,7 +58,7 @@ namespace XML_SofaRootNodeGui {
                     continue;
                 }
 
-                visual::SofaNodeRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::SofaNodeRefGui>(assist_sofa);
+                visual::SofaNodeRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::SofaNodeRefGui>(assist_sofa->getSofaObject(),n);
                 if (! ogui) {
                     std::cerr << "Cannot create NodeGui for sofa node " << name << std::endl;
                     continue;

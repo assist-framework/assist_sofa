@@ -9,6 +9,7 @@
 #include <assist/visual/NodeEditor.h>
 #include <assist/visual/drawing/NodePinGui.h>
 #include <assist/sofaplugin/AssistSofaContext.h>
+#include <assist/sofa/SofaNodeRefGui.h>
 
 namespace assist::visual {
 
@@ -19,10 +20,7 @@ public:
 
     AssistSofaContextGui(sofaplugin::AssistSofaContext * node)
     : ContextNodeGui(node)
-    , m_sofa(node)
-    {
-        // visual::BlockPositionFactory::invoke(m_sofa);
-    }
+    , m_sofa(node) {}
 
     Vec4f getColor(NodeView * fw) override;
 
@@ -38,7 +36,6 @@ public:
 
 private:
     sofaplugin::AssistSofaContext * m_sofa;
-
 };
 
 }

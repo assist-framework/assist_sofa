@@ -36,10 +36,17 @@ namespace assist::visual {
 //        return res.get();
     }
 
+    static BaseNodeGui * create_sofa_internal_context(sofaplugin::AssistSofaContext::InternalSofaContext * root) {
+        auto res = new SofaNodeRefGui(root,root);
+        res->p_detached.setValue(true);
+        return res;
+    }
+
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        NodeGuiFactory::add<sofaplugin::AssistSofaContext>(&create_sofa_context);
+        NodeGuiFactory::add<sofaplugin::AssistSofaContext>(&create_sofa_context);        
+        NodeGuiFactory::add<sofaplugin::AssistSofaContext::InternalSofaContext>(&create_sofa_internal_context);
 
         NodeGuiFactory::add<sofaplugin::SofaRoot>(&create_sofa_root);
         PinFactory::add<sofaplugin::AssistSofaParamsWrapper>(&create_sofa_wrapper);

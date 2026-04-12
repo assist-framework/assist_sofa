@@ -19,13 +19,13 @@ namespace XML_SofaNodeRefGui {
         XML_BaseNodeGui::save(gui,elm);
         elm->writeAttribute("name", root->getName());
 
-        auto & objects = root->getSofaObject()->object;
+        auto & objects = root->object;
         for (auto it=objects.begin();it!=objects.end();it++) {
             auto assist = gui->getGuiObject(*it).get();
             xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
         }
 
-        auto & childs = root->getSofaObject()->child;
+        auto & childs = root->child;
         for (auto it=childs.begin();it!=childs.end();it++) {
             auto assist = gui->getGuiNode(*it).get();
             xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
@@ -49,7 +49,7 @@ namespace XML_SofaNodeRefGui {
             }
 
             if (c->Value() == "Node") {
-                sofa::simulation::Node::SPtr node =n->getSofaObject()->getChild(name);
+                sofa::simulation::Node::SPtr node =n->getChild(name);
                 if (!node) {
                     std::cerr << "Cannot find node with name = " << name << std::endl;
                     continue;
@@ -61,7 +61,7 @@ namespace XML_SofaNodeRefGui {
                     continue;
                 }
 
-                visual::SofaNodeRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::SofaNodeRefGui>(assist_sofa);
+                visual::SofaNodeRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::SofaNodeRefGui>(assist_sofa->getSofaObject(),gui->getOwner());
                 if (! ogui) {
                     std::cerr << "Cannot create NodeGui for sofa node " << name << std::endl;
                     continue;
@@ -69,7 +69,7 @@ namespace XML_SofaNodeRefGui {
 
                 xml::XMLLoadFactory::invoke(ogui,c);
             } else {
-                sofa::core::objectmodel::BaseObject * obj = n->getSofaObject()->getObject(name);
+                sofa::core::objectmodel::BaseObject * obj = n->getObject(name);
                 if (!obj) {
                     std::cerr << "Cannot find object with name = " << name << std::endl;
                     continue;

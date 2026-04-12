@@ -289,7 +289,7 @@ public:
 
     SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssistNode(obj);
-        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
+        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist->getSofaObject(),m_node);
         return NULL;
     }
 
