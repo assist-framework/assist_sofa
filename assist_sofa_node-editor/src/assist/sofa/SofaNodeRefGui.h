@@ -239,6 +239,8 @@ public:
             if (!node) continue;
             node->draw_detached(fw);
         }
+
+        m_absolute_position = ed::GetNodePosition(getId());
     }
 
     void draw_detached(NodeView * fw) {
@@ -332,6 +334,8 @@ public:
             if (!node) continue;
             node->draw_detached(fw);
         }
+
+        m_absolute_position = ed::GetNodePosition(getId());
     }
 
 
