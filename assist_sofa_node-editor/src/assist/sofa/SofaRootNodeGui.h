@@ -50,6 +50,16 @@ public:
             if (auto entry = draw_menu_tree<sofaplugin::SofaEntry>("Create Sofa Object",parse, "")) {
                 entry->create(node->getSofaObject());
             }
+            if(ImGui::BeginMenu("Create Node")) {
+                std::string name;
+                if(ImGui::InputTextWithHint("", "Node's name", &name, ImGuiInputTextFlags_EnterReturnsTrue)) {
+                    if(name.empty())
+                        name = "Node";
+                    m_node->createChild(name);
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::EndMenu();
+            }
 
             static char s_filter[256];
             ImGui::InputText("Filter", s_filter, 256);

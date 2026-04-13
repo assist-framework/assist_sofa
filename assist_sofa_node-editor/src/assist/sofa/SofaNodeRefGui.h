@@ -395,6 +395,30 @@ public:
 
     void menuAction(NodeView * /*fw*/) override {
         if (ImGui::BeginPopup("Node Menu")) {
+            ImGui::Text("%s",getName());
+            ImGui::Separator();
+
+            // ActionMenuFactory::draw_as_tree(m_node);
+
+            std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> sofa_entries;
+            sofa::core::ObjectFactory::getInstance()->getAllEntries(sofa_entries);
+            core::FactoryIterator<sofaplugin::SofaEntry>::SPtr iterator(new sofaplugin::SofaFactoryIterator(sofa_entries));
+
+            auto parse = NamespaceMapEntries<sofaplugin::SofaEntry>::parse(iterator);
+            if (auto entry = draw_menu_tree<sofaplugin::SofaEntry>("Create Sofa Object",parse, "")) {
+                entry->create(getSofaNode());
+            }
+            if(ImGui::BeginMenu("Create Node")) {
+                std::string name;
+                if(ImGui::InputTextWithHint("", "Node's name", &name, ImGuiInputTextFlags_EnterReturnsTrue)) {
+                    if(name.empty())
+                        name = "Node";
+                    m_node->createChild(name);
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::EndMenu();
+            }
+            
             if (p_detached.getValue()) {
                 if (ImGui::Button("Attach")) {
                     p_detached.setValue(false);
