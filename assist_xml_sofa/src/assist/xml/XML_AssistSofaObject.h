@@ -14,6 +14,7 @@ namespace assist::xml {
 
 namespace XML_BaseAssistSofaWrapper {
 
+    //Capture all unbinded data in the XML to restore value at save time
     class SofaNodeLoaded : public core::InternalData {
     public:
         SofaNodeLoaded(TreeElement * e) {
@@ -42,28 +43,35 @@ namespace XML_BaseAssistSofaWrapper {
             if (wrapper) XMLLoadFactory::invoke(wrapper,parent);
         }
 
-        for (auto it=object->getSofa()->getLinks().cbegin();it!=object->getSofa()->getLinks().cend();it++) {
-            if (auto attr = parent->Attribute((*it)->getName())) {
-                attr->bind(object);
-            }
-        }
-
-        for (auto it=object->getSofa()->getLinkAliases().cbegin();it!=object->getSofa()->getLinkAliases().cend();it++) {
-            if (auto attr = parent->Attribute(it->first)) attr->bind(object);
-        }
-
         if (auto pc = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(object)) {
             XML_ParamsContainer::load(pc,parent);
             XML_BaseLinkContainer::load(pc,parent);
             XML_TaskContainer::load(pc,parent);
         }
 
+        //Capture all the data that are not loaded by params/data/tasks/assist-links...
+        //If data are captured the XML value is stored in the SaveStatus internal data
+        //It not we store it in the SofaNodeLoaded of the component in order to restore all XML params
+        //This is iomportant since sofa has specific xml tags that are not data or anything but used in canCreate methods
+        object->internalData().get_or_create<SofaNodeLoaded>(parent);
+
+        //Process sofa links AFTER the creation of SofaNodeLoaded structure
+        //This enforces that links set from XML will be restored in saved files !
+        for (auto it=object->getSofa()->getLinks().cbegin();it!=object->getSofa()->getLinks().cend();it++) {
+            if (auto attr = parent->Attribute((*it)->getName())) attr->bind(object);
+        }
+
+        for (auto it=object->getSofa()->getLinkAliases().cbegin();it!=object->getSofa()->getLinkAliases().cend();it++) {
+            if (auto attr = parent->Attribute(it->first)) attr->bind(object);
+        }
+
+        //Process error for non captured data
         for (auto attr : parent->attributes()) {
             std::cerr << "[XMLLoader] " << object->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << object->getName() << std::endl;
         }
 
-        object->internalData().get_or_create<SofaNodeLoaded>(parent);
         parent->bind(object);
+
         return true;
     }
 
