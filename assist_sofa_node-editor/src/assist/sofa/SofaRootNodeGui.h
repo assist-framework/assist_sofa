@@ -239,7 +239,7 @@ public:
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
             if (!node) continue;
-            node->draw(fw);
+            node->draw_detached(fw);
         }
     }
 

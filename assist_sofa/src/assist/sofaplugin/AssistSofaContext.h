@@ -15,7 +15,9 @@ public:
     class InternalSofaContext : public core::BaseNode, public sofa::simulation::Node {
     public:
         InternalSofaContext()
-        : m_sofa_ownership(this){}
+        : m_sofa_ownership(this){
+            m_sofa_ownership->setName("Sofa");
+        }
 
     private:
         sofa::simulation::Node::SPtr m_sofa_ownership;
