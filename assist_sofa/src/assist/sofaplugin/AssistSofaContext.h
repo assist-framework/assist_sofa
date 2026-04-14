@@ -43,6 +43,14 @@ public:
         return res.get();
     }
 
+    template<class... ARGS>
+    sofa::simulation::Node* add_node(const char* name, ARGS... args)
+    {
+        auto node = sofa::core::objectmodel::New<sofa::simulation::Node>(args...);
+        node->setName(name);
+        m_sofa.addChild(node);
+        return node.get();
+    }
 
     template<class T,class... ARGS>
     T * add_assist(const char * name,ARGS... args) {
