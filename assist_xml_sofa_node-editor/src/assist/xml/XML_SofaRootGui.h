@@ -25,7 +25,8 @@ namespace XML_SofaRootNodeGui {
 
         for (auto it=root->getSofaObject()->child.begin();it!=root->getSofaObject()->child.end();it++) {
             auto assist = gui->getGuiNode(*it).get();
-            xml::XMLSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
+            auto elm = baseNodeGui->addChild("Node");
+            xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
         }
 
         return true;

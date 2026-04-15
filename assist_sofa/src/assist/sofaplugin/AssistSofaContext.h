@@ -39,6 +39,7 @@ public:
 
     inline void setName(const std::string & name) {
         core::BaseNode::setName(name);
+        sofa::simulation::Node::setName(core::BaseNode::getName());
     }
 
 private:

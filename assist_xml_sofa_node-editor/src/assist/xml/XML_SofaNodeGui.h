@@ -14,21 +14,19 @@ namespace XML_SofaNodeRefGui {
         auto root = gui->getSofaNode();
         if (!root) return false;
 
-        auto elm = baseNodeGui->addChild("Node");
-
-        XML_BaseNodeGui::save(gui,elm);
-        elm->writeAttribute("name", root->getName());
+        XML_BaseNodeGui::save(gui,baseNodeGui);
 
         auto & objects = root->object;
         for (auto it=objects.begin();it!=objects.end();it++) {
             auto assist = gui->getGuiObject(*it).get();
-            xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
+            xml::XMLSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
         }
 
         auto & childs = root->child;
         for (auto it=childs.begin();it!=childs.end();it++) {
             auto assist = gui->getGuiNode(*it).get();
-            xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
+            auto celm = baseNodeGui->addChild("Node");
+            xml::XMLSaveFactory::invoke(assist,typeid(*assist),celm);
         }
 
         return true;
