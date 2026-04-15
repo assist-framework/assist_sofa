@@ -282,10 +282,29 @@ namespace XML_SofaRoot {
     }
 
 
+    static core::BaseConnectable * get_connectable_sofa_root(sofaplugin::SofaRoot * sofaroot,const std::string & name) {
+        for (auto p : sofaroot->getParams()) {
+            if (p->getName() == name) {
+                if (auto c = p->getConnectable())
+                    return c;
+            }
+        }
+        for (auto it=sofaroot->getLinks().cbegin();it!=sofaroot->getLinks().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=sofaroot->getDataOuts().cbegin();it!=sofaroot->getDataOuts().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=sofaroot->getOutputSignals().begin();it!=sofaroot->getOutputSignals().end();++it) if ((*it)->getName() == name) return *it;
+
+        //here we should now search in sofa if there is a / in the path
+
+        return NULL;
+    }
+
+
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         XMLLoadFactory::add<sofaplugin::SofaRoot>(&load);
         XMLSaveFactory::add<sofaplugin::SofaRoot>(&save);
+
+        XMLGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);
     }
 
 }

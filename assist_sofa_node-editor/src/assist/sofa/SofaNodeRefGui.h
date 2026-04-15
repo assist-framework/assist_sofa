@@ -150,6 +150,82 @@ public:
             if (!node) continue;
             node->get_links(links);
         }
+
+        auto * params_container = dynamic_cast<core::ParamsContainer*>(m_owner);
+        auto * link_container = dynamic_cast<core::BaseLinkContainer*>(m_owner);
+        auto * task_container = dynamic_cast<core::TaskContainer*>(m_owner);
+        auto * data_node = dynamic_cast<core::BaseDataNode*>(m_owner);
+
+        if(link_container) {
+            for (auto param : params_container->getParams()){
+                auto data_link = NodeEditor::toPinGui(param->getConnectable());
+                if(!data_link) continue;
+
+                data_link->get_links(links);
+            }
+        }
+
+        ///INOUT
+        if(link_container) {
+            for (auto link : link_container->getLinks()) {
+                if(!dynamic_cast<core::BaseDataLinkInOut*>(link)) continue;
+
+                auto data_link = NodeEditor::toPinGui(link);
+                if(!data_link) continue;
+
+                data_link->get_links(links);
+            }
+        }
+        if(data_node) {
+            auto pin_data_connection = NodeEditor::toPinGui(data_node);
+            if (! pin_data_connection) return;
+            pin_data_connection->get_links(links);
+        }
+
+        ///INPUT
+        if (link_container) {
+            for (auto link : link_container->getLinks()) {
+                if(!dynamic_cast<core::BaseDataListInput*>(link)
+                && !dynamic_cast<core::BaseDataLinkIn*>(link)) continue;
+
+                auto data_link = NodeEditor::toPinGui(link);
+                if(!data_link) continue;
+
+                data_link->get_links(links);
+            }
+        }
+
+        ///OUTPUT
+        if (link_container) {
+            for (auto it=link_container->getDataOuts().cbegin();it!=link_container->getDataOuts().cend();it++) {
+                core::BaseDataOut * link = *it;
+
+                auto data_link = NodeEditor::toPinGui(link);
+                if(!data_link) continue;
+
+                data_link->get_links(links);
+            }
+
+            for (auto it=link_container->getLinks().cbegin();it!=link_container->getLinks().cend();it++) {
+                core::BaseLink * link = *it;
+                if(!dynamic_cast<core::BaseDataLinkOut*>(link)) continue;
+
+                auto data_link = NodeEditor::toPinGui(link);
+                if(!data_link) continue;
+
+                data_link->get_links(links);
+            }
+        }
+
+        ///TASKS
+        if(task_container && task_container->getTasks().size()) {
+            for(core::BaseLocalTask* task : task_container->getTasks()) {
+                auto task_link = NodeEditor::toPinGui(task);
+                if(!task_link) continue;
+
+                task_link->get_links(links);
+            }
+        }
     }
 
     void drawPins(NodeView * fw) {

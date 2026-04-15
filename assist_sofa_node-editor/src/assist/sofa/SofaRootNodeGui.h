@@ -214,6 +214,7 @@ public:
         }
 
         show_nodes_detached(node,fw);
+        m_absolute_position = ed::GetNodePosition(getId());
     }
 
     void draw_sofa_rectangle(NodeView * /*fw*/,float sz_x,float sz_y) {
