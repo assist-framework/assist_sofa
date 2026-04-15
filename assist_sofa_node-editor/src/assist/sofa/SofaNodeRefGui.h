@@ -94,6 +94,8 @@ public:
 
             h_y_sz = ImGui::GetCursorPosY() - h_y_sz;
 
+            m_parent->m_absolute_position = ed::GetNodePosition(getId());
+
             return Vec2d(sz_x,h_y_sz);
         }
 
@@ -481,6 +483,8 @@ public:
             p_size.endEdit();
             return Vec2d(h_sz,node_sz_y+py-y);
         }
+
+        m_absolute_position = ed::GetNodePosition(getId());
     }
 
     void resizeAction(NodeView * /*fw*/) override {}
