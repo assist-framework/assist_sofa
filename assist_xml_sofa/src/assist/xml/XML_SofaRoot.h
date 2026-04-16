@@ -295,6 +295,11 @@ namespace XML_SofaRoot {
 
         //here we should now search in sofa if there is a / in the path
 
+        sofa::core::objectmodel::BaseData * data = NULL;
+        if (sofaroot->findDataLinkDest(data,name,NULL)) {
+            if (data) return sofaplugin::toAssistData(data);
+        }
+
         return NULL;
     }
 
