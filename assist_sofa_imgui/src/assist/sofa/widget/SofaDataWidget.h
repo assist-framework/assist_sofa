@@ -13,7 +13,7 @@ namespace assist::sofaplugin {
 class SofaVisualParamsWidget : public assist::visual::TBaseWidgetData<std::map<std::string,bool>> {
 public:
 
-    SofaVisualParamsWidget(core::BaseData * d)
+    SofaVisualParamsWidget(core::Base * d)
         : assist::visual::TBaseWidgetData<std::map<std::string,bool>>(d) {}
 
     void draw(float , float ) override {
