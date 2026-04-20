@@ -2,6 +2,7 @@
 #include <assist/shared_memory/SharedMemoryFactory.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/shared_memory/gsm_master.h>
 
@@ -76,6 +77,37 @@ namespace assist::shared_memory {
         return getConnectableFromSofaNode(node, payload);
     }
 
+    static PayloadObject getBaseFromAssistSofaContext(sofaplugin::AssistSofaContext* ctx, const std::string& payload) {
+        auto n = payload.find('.');
+
+        if (n == payload.npos) {
+            for (auto node : ctx->object.getValue()) {
+                auto assist_node = sofaplugin::toAssistObject(node.get());
+                if (assist_node->getName() == payload) {
+                    void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(assist_node,typeid(core::BaseNode),assist_node->getTypeInfo());
+                    return {cast_ptr,&assist_node->getTypeInfo()}; // on a trouvé le nœud
+                }
+            }
+
+            std::cerr << "No node or data found with name: " << payload << std::endl;
+            return {NULL,NULL};
+        } else {
+            std::string nodeName = payload.substr(0, n);
+            std::string restPayload = payload.substr(n + 1);
+
+
+            for (auto node : ctx->object.getValue()) {
+                auto assist_node = sofaplugin::toAssistObject(node.get());
+                if (assist_node->getName() == nodeName) {
+                    return GetBaseFromPayload::invoke(assist_node, restPayload.c_str());
+                }
+            }
+
+            std::cerr << "No node found with name: " << nodeName << std::endl;
+            return {NULL,NULL};
+        }
+    }
+
     static void initSofaAccessorPlugin(void) __attribute__((constructor));
     static void initSofaAccessorPlugin(void) {
         SmCallMethodFactory::RegisterObjectMethod()
@@ -109,6 +141,7 @@ namespace assist::shared_memory {
         // GetBaseFromPayload::add<sofa::simulation::Node>(&getConnectableFromSofaNode);
         GetBaseFromPayload::add<sofa::core::objectmodel::BaseComponent>(&getConnectableFromBaseAssistInSofaObject);
         GetBaseFromPayload::add<sofaplugin::SofaRoot>(&getConnectableFromSofaRoot);
+        GetBaseFromPayload::add<sofaplugin::AssistSofaContext>(&getBaseFromAssistSofaContext);
 
         // SharedMemoryFactoryRead::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3u>>>(&read_sofa_vector_sm<unsigned,SHM_TYPE_UINT32>);
     }
