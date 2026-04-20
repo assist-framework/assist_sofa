@@ -130,7 +130,7 @@ public:
     void renderWidget(int /*tabs_y*/, NodeView * /*fw*/) override {}
 
 
-    void get_links(std::vector<LinkGui*> & links) override {
+    void get_links(std::unordered_set<LinkGui*> & links) override {
         auto &obj = m_node->object;
         auto &child = m_node->child;
 
@@ -543,9 +543,7 @@ public:
         for (auto s : output_sockets()) sockets.push_back(s);
 
         std::set<BaseSocket*> external_sockets;
-        for (unsigned i=0;i<fw->getLinks().size();i++) {
-            auto * link = fw->getLinks()[i];
-
+        for (auto link : fw->getLinks()) {
             if (  is_internal_socket(link->getInputSocket(),sockets) &&
                 ! is_internal_socket(link->getOutputSocket(),sockets)) {
                 external_sockets.insert(link->getInputSocket());

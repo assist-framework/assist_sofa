@@ -117,7 +117,7 @@ public:
 
     BaseSocket * getOutSocket() override { return getPinDataOut(); }
 
-    void get_links(std::vector<LinkGui*> & links) override {
+    void get_links(std::unordered_set<LinkGui*> & links) override {
         m_pin_in.get_links(links);
         m_pin_out.get_links(links);
     }

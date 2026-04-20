@@ -302,7 +302,7 @@ public:
     }
 */
 
-    void get_links(std::vector<LinkGui*> & links) {
+    void get_links(std::unordered_set<LinkGui*> & links) {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::toAssistData(*it);
             if( wrapper==NULL) continue;
