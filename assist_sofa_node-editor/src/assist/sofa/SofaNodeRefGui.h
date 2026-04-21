@@ -94,7 +94,8 @@ public:
 
             h_y_sz = ImGui::GetCursorPosY() - h_y_sz;
 
-            m_parent->m_absolute_position = ed::GetNodePosition(getId());
+            auto p = ed::GetNodePosition(getId());
+            m_parent->m_absolute_position = Vec2d(p.x,p.y);
 
             return Vec2d(sz_x,h_y_sz);
         }
@@ -430,7 +431,8 @@ public:
             node->draw_detached(fw);
         }
 
-        m_absolute_position = ed::GetNodePosition(getId());
+        auto p = ed::GetNodePosition(getId());
+        m_absolute_position = Vec2d(p.x,p.y);
     }
 
     void draw_detached(NodeView * fw) {
@@ -526,7 +528,8 @@ public:
             node->draw_detached(fw);
         }
 
-        m_absolute_position = ed::GetNodePosition(getId());
+        auto p = ed::GetNodePosition(getId());
+        m_absolute_position = Vec2d(p.x,p.y);
     }
 
 
@@ -672,7 +675,8 @@ public:
             return Vec2d(h_sz,node_sz_y+py-y);
         }
 
-        m_absolute_position = ed::GetNodePosition(getId());
+        auto p = ed::GetNodePosition(getId());
+        m_absolute_position = Vec2d(p.x,p.y);
     }
 
     void resizeAction(NodeView * /*fw*/) override {}

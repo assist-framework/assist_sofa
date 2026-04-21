@@ -214,7 +214,9 @@ public:
         }
 
         show_nodes_detached(node,fw);
-        m_absolute_position = ed::GetNodePosition(getId());
+
+        auto p = ed::GetNodePosition(getId());
+        m_absolute_position = Vec2d(p.x,p.y);
     }
 
     void draw_sofa_rectangle(NodeView * /*fw*/,float sz_x,float sz_y) {
