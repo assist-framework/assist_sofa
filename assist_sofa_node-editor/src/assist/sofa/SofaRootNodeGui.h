@@ -335,16 +335,16 @@ public:
             }
         }
 
-        // std::vector<BaseSocket*> internal_sockets;
-        // for (auto c : m_node->getConnectable()) {
-        //     auto pin = NodeEditor::toPinGui(c);
-        //     if (!pin) continue;
-        //     for (auto o : pin->input_sockets()) {
-        //         internal_sockets.push_back(o);
-        //     }
-        // }
-        // if (!internal_sockets.empty())
-        //     res.addContainer(std::move(internal_sockets));
+        std::vector<BaseSocket*> internal_sockets;
+        for (auto c : m_node->getConnectable()) {
+            auto pin = NodeEditor::toPinGui(c);
+            if (!pin) continue;
+            for (auto o : pin->input_sockets()) {
+                internal_sockets.push_back(o);
+            }
+        }
+        if (!internal_sockets.empty())
+            res.addContainer(std::move(internal_sockets));
 
         return res;
     }
@@ -372,16 +372,16 @@ public:
             }
         }
 
-        // std::vector<BaseSocket*> internal_sockets;
-        // for (auto c : m_node->getConnectable()) {
-        //     auto pin = NodeEditor::toPinGui(c);
-        //     if (!pin) continue;
-        //     for (auto o : pin->output_sockets()) {
-        //         internal_sockets.push_back(o);
-        //     }
-        // }
-        // if (!internal_sockets.empty())
-        //     res.addContainer(std::move(internal_sockets));
+        std::vector<BaseSocket*> internal_sockets;
+        for (auto c : m_node->getConnectable()) {
+            auto pin = NodeEditor::toPinGui(c);
+            if (!pin) continue;
+            for (auto o : pin->output_sockets()) {
+                internal_sockets.push_back(o);
+            }
+        }
+        if (!internal_sockets.empty())
+            res.addContainer(std::move(internal_sockets));
 
         return res;
     }

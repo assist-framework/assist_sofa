@@ -246,7 +246,7 @@ public:
     Iterable<BaseSocket> input_sockets() {
         auto res = core::makeMultiIterable<BaseSocket>();
 
-        for (auto s : m_node->getSofaConnectable()) {
+        for (auto s : m_node->getConnectable()) {
             if (auto pin = NodeEditor::toPinGui(s)) {
                 res.add(pin->input_sockets());
             }
@@ -258,7 +258,7 @@ public:
     Iterable<BaseSocket> output_sockets() {
         auto res = core::makeMultiIterable<BaseSocket>();
 
-        for (auto s : m_node->getSofaConnectable()) {
+        for (auto s : m_node->getConnectable()) {
             if (auto pin = NodeEditor::toPinGui(s)) {
                 res.add(pin->output_sockets());
             }
