@@ -2,6 +2,46 @@
     "dependencies": "assist_core;assist_gl;assist_sofa;Sofa.GL;Sofa.GL.Component.Rendering3D",
     "module": "assist_sofa_gl",
     "sources": {
+        "src/assist/sofa/gl/SofaContextDrawer.cpp": {
+            "factories": {
+                "assist::gl::OpenglFactory": {
+                    "RegisterGL": [
+                        {
+                            "class": "SofaContextDrawer",
+                            "params": []
+                        }
+                    ]
+                }
+            },
+            "file_hash": "7a4b27e02d6e996c",
+            "include_path": "assist/sofa/gl/SofaContextDrawer.cpp"
+        },
+        "src/assist/sofa/gl/SofaContextDrawer.h": {
+            "classes": {
+                "SofaContextDrawer": {
+                    "bases": [
+                        "gl::VisualModel<AssistSofaContext>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "gl::VisualModel<AssistSofaContext>(p)"
+                            ]
+                        }
+                    ],
+                    "methods": [
+                        "SofaContextDrawer(AssistSofaContext * p)",
+                        "Iterable<BaseVisualModel> getChilds() override",
+                        "void init() override",
+                        "void preDraw(gl::VisualFlags * flag) override"
+                    ],
+                    "namespace": "assist::sofaplugin"
+                }
+            },
+            "file_hash": "5b26a7fa7e709182",
+            "include_path": "assist/sofa/gl/SofaContextDrawer.h"
+        },
         "src/assist/sofa/gl/SofaDisplayFlag.h": {
             "classes": {
                 "SofaDisplayFlag": {
@@ -69,7 +109,7 @@
         },
         "src/assist/sofa/gl/SofaNodeDrawer.cpp": {
             "factories": {
-                "assist::gl::VisualFactory": {
+                "assist::gl::OpenglFactory": {
                     "RegisterGL": [
                         {
                             "class": "SofaNodeDrawer",
@@ -78,7 +118,7 @@
                     ]
                 }
             },
-            "file_hash": "bb1b582f1d58de03",
+            "file_hash": "c157617b217d61c9",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaNodeDrawer.h": {
@@ -91,7 +131,7 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p,parent)"
+                                "gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p)"
                             ]
                         }
                     ],
@@ -99,18 +139,18 @@
                         "m_vparams": "sofa::core::visual::VisualParams"
                     },
                     "methods": [
-                        "SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p,BaseVisualModel * parent)",
-                        "void update_child_models() override"
+                        "SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p)",
+                        "Iterable<BaseVisualModel> getChilds() override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "67ccb51242906d92",
+            "file_hash": "3b7c5272803f90f4",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.h"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.cpp": {
             "factories": {
-                "assist::gl::VisualFactory": {
+                "assist::gl::OpenglFactory": {
                     "RegisterGL": [
                         {
                             "class": "SofaObjectDrawer",
@@ -119,7 +159,7 @@
                     ]
                 }
             },
-            "file_hash": "a4aa5825ca289f0d",
+            "file_hash": "9e65d99178a95e99",
             "include_path": "assist/sofa/gl/SofaObjectDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.h": {
@@ -132,12 +172,12 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o,parent)"
+                                "gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o)"
                             ]
                         }
                     ],
                     "methods": [
-                        "SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o, gl::BaseVisualModel * parent)",
+                        "SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o)",
                         "void computeBBox(assist::gl::BoundingBox & bbox) override",
                         "std::string getClassName() const override",
                         "void init() override",
@@ -150,12 +190,12 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "75dea4ef6dc5fc86",
+            "file_hash": "88eb89ed194feb18",
             "include_path": "assist/sofa/gl/SofaObjectDrawer.h"
         },
         "src/assist/sofa/gl/SofaRootDrawer.cpp": {
             "factories": {
-                "assist::gl::VisualFactory": {
+                "assist::gl::OpenglFactory": {
                     "RegisterGL": [
                         {
                             "class": "SofaRootDrawer",
@@ -164,7 +204,7 @@
                     ]
                 }
             },
-            "file_hash": "daf3cff0565ae007",
+            "file_hash": "1ff24890d9687fcb",
             "include_path": "assist/sofa/gl/SofaRootDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaRootDrawer.h": {
@@ -177,20 +217,20 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "gl::VisualModel<SofaRoot>(p,parent)"
+                                "gl::VisualModel<SofaRoot>(p)"
                             ]
                         }
                     ],
                     "methods": [
-                        "SofaRootDrawer(SofaRoot * p,BaseVisualModel * parent)",
-                        "void update_child_models() override",
+                        "SofaRootDrawer(SofaRoot * p)",
+                        "Iterable<BaseVisualModel> getChilds() override",
                         "void init() override",
                         "void preDraw(gl::VisualFlags * flag) override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "380eb2bae7edaa92",
+            "file_hash": "ba69d2c3afcabaf",
             "include_path": "assist/sofa/gl/SofaRootDrawer.h"
         },
         "src/assist/sofa/gl/SofaSpringInteraction.cpp": {

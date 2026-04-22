@@ -3,7 +3,7 @@
     "module": "assist_sofa_sm_SOFACUDA",
     "sources": {
         "src/assist/sofa/SM_SofaCudaData.cpp": {
-            "file_hash": "d1f85fcd6b09459a",
+            "file_hash": "b9c0ae5b86bd09f2",
             "include_path": "assist/sofa/SM_SofaCudaData.cpp"
         },
         "src/assist/sofa/SofaSharedMemory.cpp": {

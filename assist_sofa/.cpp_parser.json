@@ -43,6 +43,43 @@
             "file_hash": "1ae2a89f5eb686dc",
             "include_path": "assist/sofaplugin/AssistSofaBlock.h"
         },
+        "src/assist/sofaplugin/AssistSofaContext.cpp": {
+            "file_hash": "572ce22031cb3399",
+            "include_path": "assist/sofaplugin/AssistSofaContext.cpp"
+        },
+        "src/assist/sofaplugin/AssistSofaContext.h": {
+            "classes": {
+                "AssistSofaContext": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "sofa::simulation::Node"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_sofa_ownership(this)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_sofa_ownership": "sofa::simulation::Node::SPtr"
+                    },
+                    "methods": [
+                        "AssistSofaContext()",
+                        "char * getName() const override",
+                        "std::type_info & getTypeInfo() const override",
+                        "Iterable<core::BaseConnectable> getConnectable() const override",
+                        "T * add_sofa(const char * name,ARGS... args)",
+                        "sofa::simulation::Node * add_node(const char* name, ARGS... args)",
+                        "void setName(const std::string & name)"
+                    ],
+                    "namespace": "assist::sofaplugin"
+                }
+            },
+            "file_hash": "9352b0c2fe1a521e",
+            "include_path": "assist/sofaplugin/AssistSofaContext.h"
+        },
         "src/assist/sofaplugin/AssistSofaConvFactory.cpp": {
             "factories": {
                 "AssistSofaConvFactory": {
@@ -114,16 +151,50 @@
         },
         "src/assist/sofaplugin/AssistSofaNode.h": {
             "classes": {
-                "AssistSofaNodeWrapper": {
+                "AssistSofaNodeOwner": {
                     "bases": [
-                        "core::BaseConnectableOwner",
-                        "core::InternalDataOwner"
+                        "AssistSofaNodeWrapper",
+                        "sofa::simulation::Node",
+                        "core::BaseLocalTask"
                     ],
                     "constructors": [
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_node(node)",
+                                "d_visitor(_init(\"visitor\", \"Signal to forward visitors in sofa\"))",
+                                "m_sofa_ownership(this)"
+                            ]
+                        }
+                    ],
+                    "description": "* Specific node to export signals. Use AssistNode in XML",
+                    "members": {
+                        "d_visitor": "SignalOut<SofaVisitorEvent>",
+                        "m_sofa_ownership": "sofa::simulation::Node::SPtr"
+                    },
+                    "methods": [
+                        "char * getDescription()",
+                        "AssistSofaNodeOwner()",
+                        "Sentinelle destroySentinelle() const override",
+                        "~AssistSofaNodeOwner()",
+                        "sofa::simulation::Node * getSofaObject() const",
+                        "core::ContainerContext * getContainerContext() const override",
+                        "unsigned execID() override",
+                        "BaseConnectableOwner * getConnectableOwner() const override",
+                        "char * getName() const override",
+                        "char * getHelp() const override"
+                    ],
+                    "namespace": "assist::sofaplugin"
+                },
+                "AssistSofaNodeWrapper": {
+                    "bases": [
+                        "core::BaseConnectableOwner",
+                        "core::InternalDataOwner",
+                        "core::ParamsContainer"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
                                 "m_internalData(this)"
                             ]
                         }
@@ -132,19 +203,37 @@
                         "m_internalData": "core::InternalDataContainer"
                     },
                     "methods": [
-                        "AssistSofaNodeWrapper(sofa::simulation::Node * node)",
+                        "AssistSofaNodeWrapper()",
                         "core::InternalDataContainer & internalData() override",
-                        "sofa::simulation::Node * getSofaObject() const",
                         "char * getName() const",
-                        "core::ContainerContext * getContainerContext() const override",
                         "std::type_info & getTypeInfo() const override",
                         "Iterable<core::Connection> getConnections() const",
-                        "bool isChild(core::BaseConnectableOwner * o)"
+                        "bool isChild(core::BaseConnectableOwner * o)",
+                        "Iterable<core::BaseConnectable> getConnectable() const"
+                    ],
+                    "namespace": "assist::sofaplugin"
+                },
+                "SofaNodeWrapper": {
+                    "bases": [
+                        "AssistSofaNodeWrapper"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_node(node)"
+                            ]
+                        }
+                    ],
+                    "methods": [
+                        "SofaNodeWrapper(sofa::simulation::Node * node)",
+                        "sofa::simulation::Node * getSofaObject() const",
+                        "core::ContainerContext * getContainerContext() const override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "32937c75285fa74f",
+            "file_hash": "3c8beab72ff1bd2e",
             "include_path": "assist/sofaplugin/AssistSofaNode.h"
         },
         "src/assist/sofaplugin/AssistSofaObject.cpp": {
@@ -236,7 +325,7 @@
                         "std::string getClassName() const override",
                         "std::type_info & getTypeInfo() const override",
                         "unsigned execID() override",
-                        "core::TaskContainer * getTaskContainer() override"
+                        "BaseConnectableOwner * getConnectableOwner() const override"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -294,7 +383,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "5ba0f67ce7da151d",
+            "file_hash": "923bf4cbc43fceb",
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
@@ -477,20 +566,20 @@
                     "RegisterObject": [
                         {
                             "class": "SofaAnimate",
-                            "params": [
-                                "R\"md(Animates the Sofa simulation using the current frequency parameter.**Inputs**- `freq`: Time step for simulation update.**Outputs**- `root`: The Sofa simulation accessor.)md\""
-                            ]
+                            "params": []
                         },
                         {
                             "class": "SofaStep",
-                            "params": [
-                                "R\"md(Performs one or more steps of the Sofa simulation in response to a signal.**Inputs**- `steps`: Number of simulation steps to perform.**Outputs**- `root`: The Sofa simulation accessor.)md\""
-                            ]
+                            "params": []
+                        },
+                        {
+                            "class": "SofaSignal",
+                            "params": []
                         }
                     ]
                 }
             },
-            "file_hash": "36918616deec4d4",
+            "file_hash": "d5507a79ee47e9ad",
             "include_path": "assist/sofaplugin/SofaAnimate.cpp"
         },
         "src/assist/sofaplugin/SofaAnimate.h": {
@@ -510,13 +599,36 @@
                             ]
                         }
                     ],
+                    "description": "\n        Animates the Sofa simulation using the current frequency parameter.\n\n        **Inputs**\n        - `freq`: Time step for simulation update.\n\n        **Outputs**\n        - `root`: The Sofa simulation accessor.\n        ",
                     "members": {
                         "d_freq": "core::Params<double>",
-                        "d_simulation": "core::DataLinkOut<SofaRootAccessor>"
+                        "d_simulation": "core::DataLinkOut<SofaRoot::SofaRootAccessor>"
                     },
                     "methods": [
+                        "char * getDescription()",
                         "SofaAnimate()",
                         "void on_validation(core::TaskEvent_TaskValidation* ) override"
+                    ],
+                    "namespace": "assist::sofaplugin"
+                },
+                "SofaSignal": {
+                    "bases": [
+                        "core::SimpleTaskNode",
+                        "core::TaskInput_OnSignal<SofaVisitorEvent>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "core::TaskInput_OnSignal<SofaVisitorEvent>(\"signal\",\"Signal from sofanode\")"
+                            ]
+                        }
+                    ],
+                    "description": "\"print the signal sent from sofa\"",
+                    "methods": [
+                        "char * getDescription()",
+                        "SofaSignal()",
+                        "void on_signal(SofaVisitorEvent * v) override"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -536,18 +648,20 @@
                             ]
                         }
                     ],
+                    "description": "\n        Performs one or more steps of the Sofa simulation in response to a signal.\n\n        **Inputs**\n        - `steps`: Number of simulation steps to perform.\n\n        **Outputs**\n        - `root`: The Sofa simulation accessor.\n        ",
                     "members": {
                         "d_nbSteps": "core::Params<unsigned int>",
-                        "d_simulation": "core::DataLinkOut<SofaRootAccessor>"
+                        "d_simulation": "core::DataLinkOut<SofaRoot::SofaRootAccessor>"
                     },
                     "methods": [
+                        "char * getDescription()",
                         "SofaStep()",
                         "void on_any_signal() override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "fdfb00efb731b48e",
+            "file_hash": "41d2ab02593c63ea",
             "include_path": "assist/sofaplugin/SofaAnimate.h"
         },
         "src/assist/sofaplugin/SofaData.cpp": {
@@ -745,7 +859,7 @@
                         "core::BaseConnectableOwner * getConnectableOwner() const",
                         "BaseDataSignal * getLinked() const override",
                         "Iterable<BaseConnectable> connectedTo() const override",
-                        "bool canConnect(BaseDataSignal * l) const override",
+                        "bool canConnect(BaseDataSignal *l, std::stringstream* err = nullptr) const override",
                         "void connect(BaseDataSignal * l) override",
                         "void disconnect(BaseDataSignal * ) override",
                         "bool isLocalValid() const",
@@ -807,7 +921,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "f1c714d8becbbfdc",
+            "file_hash": "c3024fc8a19e21d5",
             "include_path": "assist/sofaplugin/SofaParamsWrapper.h"
         },
         "src/assist/sofaplugin/SofaRoot.cpp": {
@@ -816,14 +930,12 @@
                     "RegisterObject": [
                         {
                             "class": "SofaRoot",
-                            "params": [
-                                "R\"(* The `SofaRoot` component provides a bridge between the Assist framework                 * and a SOFA simulation root node. It exposes access to the underlying                 * SOFA scene, synchronizes names and state, and offers control utilities                 * such as animation, stepping, and visitor execution. This component                 * serves as the main entry point for integrating and managing SOFA                 * simulations within an Assist graph.)\""
-                            ]
+                            "params": []
                         }
                     ]
                 }
             },
-            "file_hash": "7f32f6526227e670",
+            "file_hash": "9ad3a9c58d3f41be",
             "include_path": "assist/sofaplugin/SofaRoot.cpp"
         },
         "src/assist/sofaplugin/SofaRoot.h": {
@@ -832,7 +944,7 @@
                     "bases": [
                         "core::BaseNode",
                         "core::BaseLinkContainer",
-                        "core::SignalContainer",
+                        "core::BaseLocalTask",
                         "sofa::simulation::Node",
                         "sofa::simulation::MutationListener"
                     ],
@@ -840,34 +952,51 @@
                         {
                             "base_calls": [],
                             "initializers": [
+                                "m_root(r)"
+                            ]
+                        },
+                        {
+                            "base_calls": [],
+                            "initializers": [
                                 "d_sofa_path(_init(\"sofa_path\", \"External path to search for sofa data\"))",
                                 "d_accessor(_init(SofaRootAccessor(this), \"root\", \"Root accessor for Sofa node\"))",
-                                "d_visitor(this)",
+                                "d_visitor(_init(\"visitor\", \"Signal to forward visitors in sofa\"))",
                                 "m_sofa_ownership(this)"
                             ]
                         }
                     ],
+                    "description": "* The `SofaRoot` component provides a bridge between the Assist framework\n                         * and a SOFA simulation root node. It exposes access to the underlying\n                         * SOFA scene, synchronizes names and state, and offers control utilities\n                         * such as animation, stepping, and visitor execution. This component\n                         * serves as the main entry point for integrating and managing SOFA\n                         * simulations within an Assist graph.",
                     "members": {
                         "c_callback": "sofa::core::objectmodel::DataCallback",
-                        "d_accessor": "DataLinkInOut<SofaRootAccessor >",
+                        "d_accessor": "Params<SofaRootAccessor >",
                         "d_sofa_path": "Params<std::string>",
-                        "d_visitor": "core::Signal<SofaVisitorEvent>",
-                        "m_data_wrapper": "std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>>",
-                        "m_nodes_wrapper": "std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>>",
-                        "m_objects_wrapper": "std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>>",
+                        "d_visitor": "SignalOut<SofaVisitorEvent>",
                         "m_sofa_ownership": "sofa::simulation::Node::SPtr"
                     },
                     "methods": [
+                        "char * getDescription()",
+                        "SofaRootAccessor(sofaplugin::SofaRoot * r)",
+                        "std::ostream & operator<< (std::ostream& out, const SofaRootAccessor& )",
+                        "std::istream & operator>>(std::istream& in, SofaRootAccessor& )",
+                        "bool isAnimated() const",
+                        "void animate(double freq) const",
+                        "void step() const",
+                        "sofa::simulation::Node * getRoot() const",
+                        "void stop() const",
+                        "double getFPS() const",
                         "SofaRoot()",
                         "~SofaRoot()",
                         "char * getName() const override",
                         "void setName(const std::string & n)",
+                        "char * getHelp() const override",
                         "std::vector<core::BaseLink*> & getLinks() const",
                         "sofa::simulation::Node * getSofaObject()",
-                        "void doExecuteVisitor(sofa::simulation::Visitor* action, bool precomputedOrder)",
+                        "void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override",
                         "std::type_info & getTypeInfo() const override",
                         "void initSofa()",
-                        "void step()"
+                        "void step()",
+                        "unsigned execID() override",
+                        "BaseConnectableOwner * getConnectableOwner() const override"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -880,12 +1009,15 @@
                             ]
                         }
                     ],
+                    "internal-class": "SofaRoot",
                     "methods": [
                         "SofaRootAccessor(sofaplugin::SofaRoot * r)",
                         "std::ostream & operator<< (std::ostream& out, const SofaRootAccessor& )",
                         "std::istream & operator>>(std::istream& in, SofaRootAccessor& )",
                         "bool isAnimated() const",
                         "void animate(double freq) const",
+                        "void step() const",
+                        "sofa::simulation::Node * getRoot() const",
                         "void stop() const",
                         "double getFPS() const"
                     ],
@@ -910,7 +1042,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "14687fd9c0aa42ba",
+            "file_hash": "e3063c22dee1db6c",
             "include_path": "assist/sofaplugin/SofaRoot.h"
         },
         "src/assist/sofaplugin/VecReader.cpp": {
