@@ -120,14 +120,14 @@ Iterable<core::Connection> SofaRoot::getConnections() const {
         auto assist = toAssistObject(this->object[i].get());
         if (assist == NULL) continue;
         auto c_child = assist->getConnections();
-        if (!c_child.empty()) res.add(c_child);
+        if (!c_child.empty()) res.add(std::move(c_child));
     }
 
     for (unsigned i=0;i<this->child.size();i++) {
         auto assist = toAssistNode(this->child[i].get());
         if (assist == NULL) continue;
         auto c_child = assist->getConnections();
-        if (!c_child.empty()) res.add(c_child);
+        if (!c_child.empty()) res.add(std::move(c_child));
     }
 
     return res;
