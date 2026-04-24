@@ -1,7 +1,5 @@
 assist_ignore_directory("*runSofa*")
 
-add_compile_options(-Wno-extra-semi)
-
 file(GLOB SOFA_FILES  "${CMAKE_BINARY_DIR}/lib/cmake/*.cmake")
 if (NOT "${SOFA_FILES}" STREQUAL "")
     file(REMOVE ${SOFA_FILES})
@@ -83,6 +81,10 @@ endmacro()
 
 macro(sofa_plugin_callback TARGET_NAME)
     set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
+
+    target_compile_options(${TARGET_NAME} PRIVATE
+        $<$<COMPILE_LANGUAGE:CXX>:-Wno-extra-semi>
+    )
 
     if ("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
         target_compile_definitions(${TARGET_NAME} PRIVATE SOFACUDA_HAVE_SOFA_GL=1)
