@@ -1,5 +1,6 @@
-
 assist_ignore_directory("*runSofa*")
+
+add_compile_options(-Wno-extra-semi)
 
 file(GLOB SOFA_FILES  "${CMAKE_BINARY_DIR}/lib/cmake/*.cmake")
 if (NOT "${SOFA_FILES}" STREQUAL "")
@@ -69,7 +70,9 @@ macro(sofa_framework_callback TARGET_NAME)
         target_compile_options(${TARGET_NAME} INTERFACE -w)
     else()
         target_compile_options(${TARGET_NAME} PRIVATE -w)
-        target_compile_options(${TARGET_NAME} PRIVATE -fno-var-tracking-assignments)
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+            target_compile_options(${TARGET_NAME} PRIVATE -fno-var-tracking-assignments)
+        endif()
     endif()
 
     set_target_properties(${TARGET_NAME} PROPERTIES

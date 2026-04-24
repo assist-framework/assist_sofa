@@ -17,6 +17,9 @@ namespace assist::sofaplugin {
 class SofaEntry {
 public:
     SofaEntry(sofa::core::ObjectFactory::Creator::SPtr creator,const std::string & c,const std::string & t);
+
+    virtual ~SofaEntry() {}
+
     virtual void create(sofa::core::objectmodel::BaseContext * ctx);
 
     std::string getNamespaceName() { return core::helper::NameDecoder::decodeNamespaceName(m_sofa_creator->type()); }

@@ -25,7 +25,7 @@ public:
 
     virtual std::string getClassName() const = 0;
 
-    virtual const char * getName() const = 0;
+    virtual const char * getName() const override = 0;
 
     virtual Iterable<core::BaseConnectable> getConnectable() const { return getSofaConnectable(); }
 

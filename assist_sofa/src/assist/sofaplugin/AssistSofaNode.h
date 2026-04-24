@@ -19,9 +19,9 @@ public:
 
     virtual sofa::simulation::Node * getSofaObject() const = 0;
 
-    virtual core::ContainerContext * getContainerContext() const = 0;
+    virtual core::ContainerContext * getContainerContext() const override = 0;
 
-    const char * getName() const { return getSofaObject()->getName().c_str(); }
+    const char * getName() const override { return getSofaObject()->getName().c_str(); }
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -80,7 +80,7 @@ public:
     : m_node(node)
     {}
 
-    sofa::simulation::Node * getSofaObject() const { return m_node; }
+    sofa::simulation::Node * getSofaObject() const override { return m_node; }
 
     core::ContainerContext * getContainerContext() const override {
         if (auto ctx = dynamic_cast<SofaRoot*>(m_node->getContext()->getRootContext())) return ctx->getContainerContext();
@@ -110,7 +110,7 @@ public:
         destroySentinelle();
     }
 
-    sofa::simulation::Node * getSofaObject() const { return (sofa::simulation::Node *) this; }
+    sofa::simulation::Node * getSofaObject() const override { return (sofa::simulation::Node *) this; }
 
     core::ContainerContext * getContainerContext() const override {
         if (auto ctx = dynamic_cast<SofaRoot*>(getContext()->getRootContext())) return ctx->getContainerContext();

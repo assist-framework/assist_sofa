@@ -31,7 +31,7 @@ public:
 
             m_trampoline = core::make_trampoline<&BaseAssistSofaInput::do_update>(this);
 
-            m_input->add_delete_callback(this,[this,d]() { m_owner->delInput(); });
+            m_input->add_delete_callback(this,[this]() { m_owner->delInput(); });
             m_input->signal_modification.add_requirement_on_event(this,m_trampoline);
         }
 
@@ -94,7 +94,7 @@ public:
         delOutput(NULL);
     }
 
-    core::BaseConnectableOwner * getConnectableOwner() const { return m_owner; }
+    core::BaseConnectableOwner * getConnectableOwner() const override { return m_owner; }
 
     BaseDataSignal * getLinked() const override {
         //If the shared pointer is not NULL that means that we are connected to an assist data
@@ -183,11 +183,11 @@ public:
         delInput();
     }
 
-    bool isLocalValid() const {
+    bool isLocalValid() const override {
         return true;
     }
 
-    bool isConnected(const BaseDataSignal * l) const {
+    bool isConnected(const BaseDataSignal * l) const override {
         return getLinked() == l;
     }
 
