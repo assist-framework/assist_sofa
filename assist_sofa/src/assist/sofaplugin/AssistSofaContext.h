@@ -6,13 +6,17 @@
 #include <sofa/simulation/Node.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
+#include <sofa/simulation/Node.h>
+#include <sofa/core/objectmodel/BaseComponent.h>
 
 namespace assist::sofaplugin {
 
-class AssistSofaContext : public core::SimpleTaskNode, public sofa::simulation::Node {
+class AssistSofaContext : public core::SimpleTaskNode, public sofa::simulation::Node, public sofa::simulation::MutationListener  {
 public:
     AssistSofaContext()
-    : m_sofa_ownership(this){}
+    : m_sofa_ownership(this){
+        addListener(this);
+    }
 
     const char * getName() const override { return core::BaseNode::getName(); }
 
@@ -40,6 +44,24 @@ public:
     inline void setName(const std::string & name) {
         core::BaseNode::setName(name);
         sofa::simulation::Node::setName(core::BaseNode::getName());
+    }
+
+    void onBeginAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+        child->addListener(this);
+    }
+
+    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+        child->removeListener(this);
+    }
+
+    void onBeginAddObject(Node */*parent*/,sofa::core::objectmodel::BaseComponent *object) {
+        if (BaseAssistInSofaObject * res = dynamic_cast<BaseAssistInSofaObject *>(object)) {
+            res->object_added_in_sofa();
+        }
+    }
+
+    void onBeginRemoveObject(Node */*parent*/, sofa::core::objectmodel::BaseComponent */*object*/) {
+
     }
 
 private:
