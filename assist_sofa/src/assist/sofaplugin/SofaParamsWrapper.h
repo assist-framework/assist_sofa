@@ -68,7 +68,7 @@ public:
         : BaseAssistSofaInput(owner,d) {}
 
         void update() {
-            m_owner->setForceCast(&m_input->getTypeInfo());
+            m_owner->setForceCast(&m_input->getDataTypeInfo());
             m_input->copyVoidValueToData(m_owner);
             m_owner->clearForceCast();
         }
@@ -132,20 +132,20 @@ public:
             return false;
         }
 
-        if (l->getTypeInfo() == getTypeInfo()) {
+        if (l->getDataTypeInfo() == getDataTypeInfo()) {
             return true;
         }
 
         if (AssistSofaConvFactory::canCast(
                 *m_sofa_data->getValueTypeInfo()->type_info(),
-                getTypeInfo())) {
+                getDataTypeInfo())) {
             return true;
         }
 
         if (err) {
             *err << "Connection failed: incompatible signal types. "
-                 << "sourceType=" << l->getTypeInfo().name()
-                 << ", targetType=" << getTypeInfo().name()
+                 << "sourceType=" << l->getDataTypeInfo().name()
+                 << ", targetType=" << getDataTypeInfo().name()
                  << ". No valid cast or direct match found.";
         }
 
@@ -158,13 +158,13 @@ public:
         if (AssistSofaParamsWrapper * sofa = dynamic_cast<AssistSofaParamsWrapper*>(l)) {
             delInput();
             m_sofa_data->setParent(sofa->getData());
-        } else if (l->getTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
+        } else if (l->getDataTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
             delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));
             m_link_in_assist->update();
 
             m_link_in_assist->add_delete_callback(this,[this]() { delInput(); });
-        } else if (AssistSofaConvFactory::canCast(*m_sofa_data->getValueTypeInfo()->type_info(),getTypeInfo())) {
+        } else if (AssistSofaConvFactory::canCast(*m_sofa_data->getValueTypeInfo()->type_info(),getDataTypeInfo())) {
             delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));
             m_link_in_assist->update();

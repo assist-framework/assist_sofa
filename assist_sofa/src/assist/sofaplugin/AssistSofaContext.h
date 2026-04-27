@@ -46,21 +46,21 @@ public:
         sofa::simulation::Node::setName(core::BaseNode::getName());
     }
 
-    void onBeginAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+    void onBeginAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override {
         child->addListener(this);
     }
 
-    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
+    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override {
         child->removeListener(this);
     }
 
-    void onBeginAddObject(Node */*parent*/,sofa::core::objectmodel::BaseComponent *object) {
+    void onBeginAddObject(Node */*parent*/,sofa::core::objectmodel::BaseComponent *object) override {
         if (BaseAssistInSofaObject * res = dynamic_cast<BaseAssistInSofaObject *>(object)) {
             res->object_added_in_sofa();
         }
     }
 
-    void onBeginRemoveObject(Node */*parent*/, sofa::core::objectmodel::BaseComponent */*object*/) {
+    void onBeginRemoveObject(Node */*parent*/, sofa::core::objectmodel::BaseComponent */*object*/) override {
 
     }
 

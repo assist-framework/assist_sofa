@@ -46,6 +46,8 @@ public:
             m_iterator = m_sofa_entries[m_entry_id]->creatorMap.cbegin();
     }
 
+    virtual ~SofaFactoryIterator() {}
+
     void next() override {
         m_iterator++;
 
