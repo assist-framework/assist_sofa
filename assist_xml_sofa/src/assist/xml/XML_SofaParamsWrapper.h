@@ -25,7 +25,7 @@ namespace XML_AssistSofaParamsWrapper {
             auto swrapper = m_data;
 
             auto n = m_link_path.find('.');
-            if (n==m_link_path.npos) {
+            if (n==std::string::npos) {
                 std::string datanode = m_link_path.substr(1);
                 core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode));
                 if (node) {

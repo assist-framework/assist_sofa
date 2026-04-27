@@ -51,6 +51,13 @@ public:
             }
         }
 
+        Iterable<core::BaseParams> getParams() const override {
+            auto res = core::makeMultiIterable<core::BaseParams>();
+            res.add(this->BaseNodeGui::getParams());
+            res.add(this->ExpandableNodeGui::getParams());
+            return res;
+        }
+
         void doubleClickAction(NodeView * /*fw*/) override {
             ed::ClearSelection();
             ed::SelectNode(m_parent->getId());
