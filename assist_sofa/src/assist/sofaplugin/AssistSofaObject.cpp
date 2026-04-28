@@ -1,7 +1,13 @@
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
+#include <assist/sofaplugin/SofaFactory.h>
+#include <assist/sofaplugin/AssistSofaNode.h>
 
 namespace assist::sofaplugin {
+
+core::BaseConnectableOwner * AssistSofaObjectWrapper::getConnectableOwner() const {
+    return toAssistNode(dynamic_cast<sofa::simulation::Node*>(getSofa()->getContext()))->getConnectableOwner();
+}
 
 core::BaseConnectable * SofaObject::getConnectable(const std::string & name) {
     auto data = findSofaData(name);

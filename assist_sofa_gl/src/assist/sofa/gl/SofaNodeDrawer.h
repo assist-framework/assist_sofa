@@ -22,15 +22,15 @@
 
 namespace assist::sofaplugin {
 
-class SofaNodeDrawer : public gl::VisualModel<sofaplugin::AssistSofaNodeWrapper> {
+class SofaNodeDrawer : public gl::VisualModel<sofaplugin::AssistSofaNode> {
 public:
 
     typedef std::shared_ptr<SofaNodeDrawer> SPtr;
 
 //    core::Params<SofaDisplayFlag> d_visualParams;
 
-    SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p)
-    : gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p)
+    SofaNodeDrawer(sofaplugin::AssistSofaNode * p)
+    : gl::VisualModel<sofaplugin::AssistSofaNode>(p)
     {}
 
     Iterable<BaseVisualModel> getChilds() override {

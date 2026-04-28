@@ -3,8 +3,8 @@
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/Context.h>
-
 #include <sofa/defaulttype/typeinfo/NameOnlyTypeInfo.h>
+
 #include <assist/core/model/tasks/TaskInputs.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/factory/TypeConvFactory.h>
@@ -74,7 +74,7 @@ public:
         }
     };
 
-    AssistSofaParamsWrapper(core::BaseConnectableOwner * o, sofa::core::objectmodel::BaseData * d)
+    AssistSofaParamsWrapper(SofaConnectableOwner * o, sofa::core::objectmodel::BaseData * d)
         : m_owner(o)
         , m_sofa_data(d)
         , m_internalData(this)
@@ -94,7 +94,7 @@ public:
         delOutput(NULL);
     }
 
-    core::BaseConnectableOwner * getConnectableOwner() const override { return m_owner; }
+    core::BaseConnectableOwner * getConnectableOwner() const override { return m_owner->getConnectableOwner(); }
 
     BaseDataSignal * getLinked() const override {
         //If the shared pointer is not NULL that means that we are connected to an assist data
@@ -342,7 +342,7 @@ public:
     }
 
 private:
-    core::BaseConnectableOwner * m_owner;
+    SofaConnectableOwner * m_owner;
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     BaseAssistSofaInput::SPtr m_link_in_assist;

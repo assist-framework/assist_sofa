@@ -16,7 +16,7 @@ namespace assist::visual {
     }
 
     static BaseNodeGui * create_sofa_context(sofaplugin::AssistSofaContext * root) {
-        return new SofaNodeRefGui(root,root);
+        return new SofaNodeRefGui(root);
     }
 
     static void initPlugin(void) __attribute__((constructor));

@@ -8,10 +8,8 @@
 
 #include <sofa/core/ExecParams.h>
 #include <sofa/simulation/Node.h>
-#include <sofa/helper/system/FileRepository.h>
 #include <sofa/core/objectmodel/BaseComponent.h>
 #include <sofa/simulation/common/init.h>
-#include <sofa/simulation/Node.h>
 #include <sofa/simulation/graph/init.h>
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
@@ -29,13 +27,10 @@
 #include <assist/core/model/InternalData.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/model/links/Signals.h>
+#include <assist/sofaplugin/AssistSofaNode.h>
 
 namespace assist::sofaplugin {
 
-class SofaRoot;
-class AssistSofaObjectWrapper;
-class AssistSofaNodeWrapper;
-class AssistSofaParamsWrapper;
 
 class SofaVisitorEvent {
 public:
@@ -52,9 +47,10 @@ public:
     SOFA_TYPE m_type;
 };
 
-class SofaRoot : public core::BaseNode,
-                 public core::BaseLinkContainer,
-                 public core::BaseLocalTask,
+class SofaRoot : public virtual AssistSofaNodeWrapper,
+                 public virtual core::BaseNode,
+                 public virtual core::BaseLinkContainer,
+                 public virtual core::BaseLocalTask,
                  public sofa::simulation::Node,
                  public sofa::simulation::MutationListener {
 public:
@@ -108,7 +104,7 @@ public:
     };
 
     Params<std::string> d_sofa_path;
-    Params<SofaRootAccessor > d_accessor;
+    DataLinkInOut<SofaRootAccessor > d_accessor;
     SignalOut<SofaVisitorEvent> d_visitor;
 
     sofa::core::objectmodel::DataCallback c_callback;
@@ -155,7 +151,7 @@ public:
 
     const std::vector<core::BaseLink*> & getLinks() const { return m_links; }
 
-    sofa::simulation::Node * getSofaObject() { return this; }
+    sofa::simulation::Node * getSofaObject() const override { return (sofa::simulation::Node * ) this; }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
         d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
@@ -193,15 +189,8 @@ public:
 
 private:
     sofa::simulation::Node::SPtr m_sofa_ownership;
+
 };
 
-
-AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj);
-inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject::SPtr obj) { return toAssistObject(obj.get()); }
-
-AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj);
-inline AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node::SPtr obj) { return toAssistNode(obj.get()); }
-
-AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data);
 
 }

@@ -203,14 +203,16 @@ public:
             p_size.beginEdit() = {
                 std::max(m_header_size[0],(double) child_sz) + size_padding_x(),
                 ImGui::GetCursorPosY() - posc.y + size_padding_y()
-            }; p_size.endEdit();
+            };
+            p_size.endEdit();
         } else {
             // float sz = draw_connected_external_pins(fw,m_header_size[0]);
 
             p_size.beginEdit() = {
                 m_header_size[0] + size_padding_x(),
                 m_header_size[1] + size_padding_y()
-            }; p_size.endEdit();
+            };
+            p_size.endEdit();
         }
 
         show_nodes_detached(node,fw);
@@ -302,7 +304,7 @@ public:
 
     SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssistNode(obj);
-        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist->getSofaObject(),m_node);
+        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist->getSofaObject());
         return NULL;
     }
 

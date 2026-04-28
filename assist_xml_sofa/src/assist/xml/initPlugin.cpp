@@ -35,9 +35,9 @@ static core::BaseConnectable * getConnectableInSofaNode(sofa::simulation::Node *
     // --- cas terminal : champ local ---
     if (rest.empty()) {
         for (auto it=root->getDataFields().cbegin();it!=root->getDataFields().cend();it++) if ((*it)->getName() == token) return sofaplugin::toAssistData(*it);
-        // for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) if ((*it)->getName() == token) return *it;
-        // for (auto it=root->getLinks().cbegin();it!=root->getLinks().cend();it++) if ((*it)->getName() == token) return *it;
-        // for (auto it=root->getDataOuts().cbegin();it!=root->getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
+//         for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) if ((*it)->getName() == token) return *it;
+//         for (auto it=root->getLinks().cbegin();it!=root->getLinks().cend();it++) if ((*it)->getName() == token) return *it;
+//         for (auto it=root->getDataOuts().cbegin();it!=root->getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
     }
     else {
         // --- recherche objet ---
@@ -69,8 +69,7 @@ static core::BaseConnectable * getConnectableInSofaNode(sofa::simulation::Node *
 }
 
 static core::BaseConnectable * getConnectableInSofaRoot(sofaplugin::SofaRoot * root,const std::string & path) {
-    if(path == root->d_accessor.getName())
-        return root->d_accessor.getConnectable();
+    if(path == root->d_accessor.getName()) return &root->d_accessor;
     return getConnectableInSofaNode(root->getSofaObject(),path);
 }
 

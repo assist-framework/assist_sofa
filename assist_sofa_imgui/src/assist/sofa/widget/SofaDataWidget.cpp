@@ -4,11 +4,12 @@
 #include <assist/visual/VisualFactory.h>
 #include <assist/visual/Utils.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::sofaplugin {
 
 static void draw_sofa_as_tree(AssistSofaObjectWrapper * obj) {
-    if (ImGui::TreeNodeEx(obj->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
+    if (ImGui::TreeNodeEx(obj->getSofa()->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
         if (!obj->getSofa()->getTemplateName().empty()) ImGui::Text("TemaplteName : %s",obj->getSofa()->getTemplateName().c_str());
         if (!obj->getSofa()->getNameSpaceName().empty()) ImGui::Text("NameSpaceName : %s",obj->getSofa()->getNameSpaceName().c_str());
 
@@ -101,7 +102,7 @@ static void draw_sofa_as_tab(AssistSofaObjectWrapper * assist_obj) {
 
 
 static void draw_sofaroot_as_tree(SofaRoot * obj) {
-    if (ImGui::TreeNodeEx(obj->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
+    if (ImGui::TreeNodeEx(obj->getSofaObject()->getName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
         if (!obj->assist::core::BaseNode::getTemplateName().empty()) ImGui::Text("TemaplteName : %s",obj->assist::core::BaseNode::getTemplateName().c_str());
         if (!obj->assist::core::BaseNode::getNamespaceName().empty()) ImGui::Text("NameSpaceName : %s",obj->assist::core::BaseNode::getNamespaceName().c_str());
 

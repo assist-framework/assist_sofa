@@ -3,11 +3,18 @@
 #include <sofa/core/objectmodel/BaseData.h>
 #include <assist/core/model/Context.h>
 #include <boost/intrusive_ptr.hpp>
-#include <assist/sofaplugin/SofaRoot.h>
+#include <sofa/core/objectmodel/BaseComponent.h>
 
 namespace assist::sofaplugin {
 
-class AssistSofaObjectWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner, public virtual core::ParamsContainer {
+class SofaConnectableOwner {
+public:
+
+    virtual core::BaseConnectableOwner * getConnectableOwner() const = 0;
+
+};
+
+class AssistSofaObjectWrapper : public virtual core::InternalDataOwner, public virtual core::ParamsContainer, public SofaConnectableOwner {
 protected:
     core::InternalDataContainer m_internalData;
 
@@ -23,9 +30,11 @@ public:
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() const = 0;
 
+    core::BaseConnectableOwner * getConnectableOwner() const override;
+
     virtual std::string getClassName() const = 0;
 
-    virtual const char * getName() const override = 0;
+    const char * getName() { return getSofa()->getName().c_str(); }
 
     virtual Iterable<core::BaseConnectable> getConnectable() const { return getSofaConnectable(); }
 
@@ -81,15 +90,7 @@ public:
 
     virtual core::BaseConnectable * getConnectable(const std::string & name) = 0;
 
-    core::ContainerContext * getContainerContext() const override {
-        if (auto ctx = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext())) return ctx->getContainerContext();
-        std::cout << "CANNOT FIND Sofa ROOT" << std::endl;
-        return core::Context::getRootContext();
-    }
-
-    virtual bool isChild(core::BaseConnectableOwner * o) {
-        return o == this;
-    }
+//    virtual bool isChild(core::BaseConnectableOwner * o) { return o == this; }
 
 };
 
@@ -103,8 +104,6 @@ public:
     , m_sofa_object(obj) {}
 
     sofa::core::objectmodel::BaseObject * getSofa() const override { return m_sofa_object; }
-
-    const char * getName() const override { return m_sofa_object->getName().c_str(); }
 
     std::string getClassName() const override { return m_sofa_object->getClassName(); }
 
@@ -141,11 +140,7 @@ public:
         }
     }
 
-    core::ContainerContext * getContainerContext() const override {
-        SofaRoot * assist_root = dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext());
-        if (! assist_root) return NULL;
-        return assist_root->getContainerContext();
-    }
+    core::ContainerContext * getContainerContext() const override { return getConnectableOwner()->getContainerContext(); }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
         auto res = core::makeMultiIterable<core::BaseConnectable>();
@@ -167,13 +162,13 @@ public:
         return res;
     }
 
-    bool isChild(core::BaseConnectableOwner * o) override {
-        if (o == this) return true;
-        for (auto t : getTasks()) {
-            if (o == t) return true;
-        }
-        return false;
-    }
+//    bool isChild(core::BaseConnectableOwner * o) {
+//        if (o == this) return true;
+//        for (auto t : getTasks()) {
+//            if (o == t) return true;
+//        }
+//        return false;
+//    }
 
 };
 

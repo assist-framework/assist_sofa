@@ -114,11 +114,9 @@ public:
         ed::NodeId m_ID;
     };
 
-    SofaNodeRefGui(sofa::simulation::Node * node,core::BaseNode * owner)
-    // : p_expanded(_init(false, "expand","Expand node gui"))
+    SofaNodeRefGui(sofa::simulation::Node * node)
     : p_detached(_init(false,"detached","attache or detach to sofa root"))
     , m_ID(this)
-    , m_owner(owner)
     , m_node(node)
     , m_in_tree(this)
     {}
@@ -132,11 +130,6 @@ public:
     const char * getName() const override { return m_node->getName().c_str(); }
 
     void deleteNode() override {}
-
-    core::BaseNode::SPtr duplicate(NodeView * /*fw*/) override { return NULL; }
-
-    void renderWidget(int /*tabs_y*/, NodeView * /*fw*/) override {}
-
 
     void get_links(std::unordered_set<LinkGui*> & links) override {
         auto &obj = m_node->object;
@@ -159,14 +152,14 @@ public:
             node->get_links(links);
         }
 
-        auto * params_container = dynamic_cast<core::ParamsContainer*>(m_owner);
-        auto * link_container = dynamic_cast<core::BaseLinkContainer*>(m_owner);
-        auto * task_container = dynamic_cast<core::TaskContainer*>(m_owner);
-        auto * data_node = dynamic_cast<core::BaseDataNode*>(m_owner);
+        auto * params_container = dynamic_cast<core::ParamsContainer*>(m_node);
+        auto * link_container = dynamic_cast<core::BaseLinkContainer*>(m_node);
+        auto * task_container = dynamic_cast<core::TaskContainer*>(m_node);
+        auto * data_node = dynamic_cast<core::BaseDataNode*>(m_node);
 
         if(link_container) {
             for (auto param : params_container->getParams()){
-                auto data_link = NodeEditor::toPinGui(param->getConnectable());
+                auto data_link = NodeEditor::toPinGui(param->toConnectable());
                 if(!data_link) continue;
 
                 data_link->get_links(links);
@@ -250,15 +243,15 @@ public:
         double py = ImGui::GetCursorPosY();
         ImGui::Dummy(ImVec2(0,0));
 
-        auto * params_container = dynamic_cast<core::ParamsContainer*>(m_owner);
-        auto * link_container = dynamic_cast<core::BaseLinkContainer*>(m_owner);
-        auto * task_container = dynamic_cast<core::TaskContainer*>(m_owner);
-        auto * data_node = dynamic_cast<core::BaseDataNode*>(m_owner);
+        auto * params_container = dynamic_cast<core::ParamsContainer*>(m_node);
+        auto * link_container = dynamic_cast<core::BaseLinkContainer*>(m_node);
+        auto * task_container = dynamic_cast<core::TaskContainer*>(m_node);
+        auto * data_node = dynamic_cast<core::BaseDataNode*>(m_node);
 
         ///PARAMS
         if(link_container && fw->show_data_links()) {
             for (auto param : params_container->getParams()){
-                auto data_link = NodeEditor::toPinGui(param->getConnectable());
+                auto data_link = NodeEditor::toPinGui(param->toConnectable());
                 if(!data_link) continue;
                 sz_inout = std::max(sz_inout, data_link->draw(fw,size.x));
             }
@@ -755,7 +748,7 @@ public:
 
     SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssistNode(obj);
-        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist->getSofaObject(),m_owner);
+        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(obj.get());
         return NULL;
     }
 
@@ -823,38 +816,20 @@ public:
         return res;
     }
 
-    // void gather_sockets(std::vector<BaseSocket*> & sockets) const override {
-    //     sofa::simulation::Node * sofa_root = m_node->getSofaObject();
-    //     auto &obj = sofa_root->object;
-    //     for (unsigned i=0;i<obj.size();i++) {
-    //         if (obj[i] == NULL) continue;
-    //         auto object = getGuiObject(obj[i].get());
-    //         if (!object) continue;
-
-    //         object->gather_sockets(sockets);
-    //     }
-
-    //     auto &child = sofa_root->child;
-    //     for (unsigned i=0;i<child.size();i++) {
-    //         if (child[i] == NULL) continue;
-    //         auto node = getGuiNode(child[i].get());
-    //         if (!node) continue;
-    //         if (! node->p_detached.getValue())
-    //             node->gather_sockets(sockets);
-    //     }
-    // }
-
-    const std::type_info & getOwnerType() override { return typeid(*this); }
-
-    core::ContainerContext * getContext() const override { return m_owner->getContainerContext(); }
-
-    core::BaseNode * getOwner() { return m_owner; }
-
     sofa::simulation::Node * getSofaNode() { return m_node; }
+
+    const std::type_info & getOwnerType() override { return typeid(*m_node); }
+
+    core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
+
+    void renderWidget(int , NodeView * ) override {}
+
+    core::ContainerContext * getContext() const override {
+        return sofaplugin::toAssistNode(m_node)->getConnectableOwner()->getContainerContext();
+    }
 
 private:
     ed::NodeId m_ID;
-    core::BaseNode * m_owner;
     sofa::simulation::Node * m_node;
     SofaNodeRefGuiInTree m_in_tree;
 };

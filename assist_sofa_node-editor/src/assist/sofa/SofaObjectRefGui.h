@@ -87,9 +87,7 @@ public:
 
     void doubleClickAction(NodeView * /*fw*/) override {
         visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
-        std::string path = m_node->getName();
-        for (auto ctx = m_node->getContainerContext();ctx;ctx = ctx->getParent())
-            path = std::string(ctx->getName()) + "/" + path;
+        std::string path = m_node->getSofa()->getPathName();
 
         if (mw) {
             mw->addPopupWidget([this]() {

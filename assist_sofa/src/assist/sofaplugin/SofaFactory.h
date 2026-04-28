@@ -9,10 +9,17 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/core/helper/NameDecoder.h>
-#include <sofa/core/objectmodel/BaseComponent.h>
 #include <assist/core/ObjectFactory.h>
 
+#include <sofa/simulation/Node.h>
+#include <sofa/core/objectmodel/BaseComponent.h>
+
 namespace assist::sofaplugin {
+
+class SofaRoot;
+class AssistSofaObjectWrapper;
+class AssistSofaNodeWrapper;
+class AssistSofaParamsWrapper;
 
 class SofaEntry {
 public:
@@ -73,6 +80,14 @@ private:
     unsigned m_entry_id;
     std::map<std::string, sofa::core::ObjectFactory::Creator::SPtr>::const_iterator m_iterator;
 };
+
+AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj);
+inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject::SPtr obj) { return toAssistObject(obj.get()); }
+
+AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj);
+inline AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node::SPtr obj) { return toAssistNode(obj.get()); }
+
+AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data);
 
 
 }
