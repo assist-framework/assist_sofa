@@ -272,7 +272,7 @@ public:
         return m_sofa_data->getValueString();
     }
 
-    void setValueString(const char * str) override {
+    void setValueString(const std::string & str) override {
         m_sofa_data->read(str);
     }
 
