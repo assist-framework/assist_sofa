@@ -20,17 +20,18 @@ Iterable<core::BaseConnectable> SofaRoot::getConnectable() const {
 bool SofaRoot::isChild(core::BaseConnectableOwner * o) {
     if (o == this) return true;
 
-//    for (unsigned i=0;i<this->object.size();i++) {
-//        auto assist = toAssistObject(this->object[i].get());
-//        if (assist == NULL) continue;
-//        if (assist->isChild(o)) return true;
-//    }
+    for (unsigned i=0;i<this->object.size();i++) {
+       auto assist = toAssistObject(this->object[i].get());
+       if (assist == NULL) continue;
+       if (assist->isChild(o)) return true;
+    }
 
-//    for (unsigned i=0;i<this->child.size();i++) {
-//        auto assist = toAssistNode(this->child[i].get());
-//        if (assist == NULL) continue;
-//        if (assist->isChild(o)) return true;
-//    }
+    for (unsigned i=0;i<this->child.size();i++) {
+       auto assist = toAssistNode(this->child[i].get());
+       if (assist == NULL) continue;
+       if (assist->isDetached()) continue;
+       if (assist->isChild(o)) return true;
+    }
 
     return false;
 }
@@ -43,26 +44,20 @@ Iterable<core::Connection> SofaRoot::getConnections() const {
         }
     }
 
-    auto res = core::makeMultiIterable<core::Connection>();
-
-    if (!connections.empty())
-        res.addContainer(std::move(connections));
-
     for (unsigned i=0;i<this->object.size();i++) {
         auto assist = toAssistObject(this->object[i].get());
         if (assist == NULL) continue;
-        auto c_child = assist->getConnections();
-        if (!c_child.empty()) res.add(std::move(c_child));
+        assist->getConnections(connections);
     }
 
     for (unsigned i=0;i<this->child.size();i++) {
         auto assist = toAssistNode(this->child[i].get());
         if (assist == NULL) continue;
-        auto c_child = assist->getConnections();
-        if (!c_child.empty()) res.add(std::move(c_child));
+        assist->getConnections(connections);
     }
 
-    return res;
+    if (connections.empty()) return core::makeContainerIterable<core::Connection>(std::move(connections));
+    else return core::makeEmptyIterable<core::Connection>();
 }
 
 void SofaRoot::onBeginAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {

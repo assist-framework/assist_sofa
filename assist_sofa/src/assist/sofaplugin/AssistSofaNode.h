@@ -8,66 +8,72 @@
 
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/SofaFactory.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
 
 namespace assist::sofaplugin {
 
-class AssistSofaNodeWrapper : public virtual SofaConnectableOwner,
-                              public virtual core::InternalDataOwner {
+class AssistSofaNodeWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner {
 public:
+
+    AssistSofaNodeWrapper()
+    : m_detached(false) {}
 
     virtual sofa::simulation::Node * getSofaObject() const = 0;
 
-    const char * getName() const { return getSofaObject()->getName().c_str(); }
+    const char * getName() const override { return getSofaObject()->getName().c_str(); }
 
-    Iterable<core::Connection> getConnections() const {
-        auto res = core::makeMultiIterable<core::Connection>();
+    void getConnections(std::vector<core::Connection> & connections) const {
+        for (auto c : this->getConnectable()) {
+            for (auto c_to : c->connectedTo()) {
+                connections.push_back({c,c_to});
+            }
+        }
 
         for (unsigned i=0;i<getSofaObject()->object.size();i++) {
             auto assist = toAssistObject(this->getSofaObject()->object[i]);
             if (assist == NULL) continue;
-            auto c_child = assist->getConnections();
-            if (!c_child.empty()) res.add(std::move(c_child));
+            assist->getConnections(connections);
         }
 
         for (unsigned i=0;i<getSofaObject()->child.size();i++) {
             auto assist = toAssistNode(this->getSofaObject()->child[i]);
             if (assist == NULL) continue;
-            auto c_child = assist->getConnections();
-            if (!c_child.empty()) res.add(std::move(c_child));
+            assist->getConnections(connections);
         }
-
-        return res;
     }
 
-//    bool isChild(core::BaseConnectableOwner * o) {
-//        if (o == this) return true;
+    bool isDetached() { return m_detached; }
 
-////        for (unsigned i=0;i<this->getSofaObject()->object.size();i++) {
-////            auto assist = toAssistObject(this->getSofaObject()->object[i].get());
-////            if (assist == NULL) continue;
-////            if (assist->isChild(o)) return true;
-////        }
+    void setDetached(bool b) { m_detached = b; }
 
-//        for (unsigned i=0;i<this->getSofaObject()->child.size();i++) {
-//            auto assist = toAssistNode(this->getSofaObject()->child[i].get());
-//            if (assist == NULL) continue;
-//            if (assist->isChild(o)) return true;
-//        }
+    virtual core::ContainerContext * getContainerContext() const override = 0;
 
-//        return false;
-//    }
+    bool isChild(core::BaseConnectableOwner * o) {
+        if (o == this) return true;
 
-//    Iterable<core::BaseConnectable> getConnectable() const {
-//        return core::makeEmptyIterable<core::BaseConnectable>();
-//    }
+        for (unsigned i=0;i<this->getSofaObject()->object.size();i++) {
+            auto assist = toAssistObject(this->getSofaObject()->object[i].get());
+            if (assist == NULL) continue;
+            if (assist->isChild(o)) return true;
+        }
 
+        for (unsigned i=0;i<this->getSofaObject()->child.size();i++) {
+            auto assist = toAssistNode(this->getSofaObject()->child[i].get());
+            if (assist == NULL) continue;
+            if (assist->isDetached()) continue;
+            if (assist->isChild(o)) return true;
+        }
 
+        return false;
+   }
+
+    virtual Iterable<core::BaseConnectable> getConnectable() const = 0;
+
+private:
+   bool m_detached;
 };
 
-
-
-class AssistSofaNode : public virtual AssistSofaNodeWrapper,
-                       public virtual core::InternalDataOwner {
+class AssistSofaNode : public virtual AssistSofaNodeWrapper {
 public:
 
     AssistSofaNode(sofa::simulation::Node * node)
@@ -78,11 +84,15 @@ public:
 
     sofa::simulation::Node * getSofaObject() const override { return m_node; }
 
-//    core::ContainerContext * getContainerContext() const  { return getConnectableOwner()->getContainerContext(); }
-
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
-    core::BaseConnectableOwner * getConnectableOwner() const override;
+    core::ContainerContext * getContainerContext() const override;
+
+    Iterable<core::BaseConnectable> getConnectable() const override {
+        return core::makeFilterIterable<core::BaseConnectable>(getSofaObject()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
+                            return sofaplugin::toAssistData(data);
+                        });
+    }
 
 private:
     sofa::simulation::Node * m_node;

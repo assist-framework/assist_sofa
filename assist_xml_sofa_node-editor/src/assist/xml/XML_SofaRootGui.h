@@ -19,12 +19,12 @@ namespace XML_SofaRootNodeGui {
         XML_BaseNodeGui::save(gui,baseNodeGui);
 
         for (auto it=root->getSofaObject()->object.begin();it!=root->getSofaObject()->object.end();it++) {
-            auto * assist = gui->getGuiObject(*it).get();
+            auto assist = gui->getGuiObject((*it).get());
             xml::XMLSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
         }
 
         for (auto it=root->getSofaObject()->child.begin();it!=root->getSofaObject()->child.end();it++) {
-            auto assist = gui->getGuiNode(*it).get();
+            auto assist = gui->getGuiNode((*it).get());
             auto elm = baseNodeGui->addChild("Node");
             xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
         }
@@ -42,7 +42,7 @@ namespace XML_SofaRootNodeGui {
             std::string name;
             c->readAttribute("name",name);
             if (name.empty()) {
-                std::cerr << "Cannot load visual object with empty name param" << std::endl;
+                std::cerr << "Cannot load visual object " << loadedInternalData->Value() << " with empty name param" << std::endl;
                 continue;
             }
 
@@ -59,7 +59,7 @@ namespace XML_SofaRootNodeGui {
                     continue;
                 }
 
-                visual::SofaNodeRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::SofaNodeRefGui>(assist_sofa->getSofaObject());
+                visual::SofaNodeRefGui * ogui = assist_sofa->internalData().get_or_create<visual::SofaNodeRefGui>(assist_sofa);
                 if (! ogui) {
                     std::cerr << "Cannot create NodeGui for sofa node " << name << std::endl;
                     continue;
@@ -79,7 +79,7 @@ namespace XML_SofaRootNodeGui {
                     continue;
                 }
 
-                visual::SofaObjectRefGui::SPtr ogui = assist_sofa->internalData().get_or_create<visual::SofaObjectRefGui>(assist_sofa);
+                visual::SofaObjectRefGui * ogui = assist_sofa->internalData().get_or_create<visual::SofaObjectRefGui>(assist_sofa);
                 if (! ogui) {
                     std::cerr << "Cannot create NodeGui for sofa object " << name << std::endl;
                     continue;

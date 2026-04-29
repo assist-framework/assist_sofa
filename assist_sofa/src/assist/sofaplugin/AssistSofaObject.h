@@ -7,14 +7,7 @@
 
 namespace assist::sofaplugin {
 
-class SofaConnectableOwner {
-public:
-
-    virtual core::BaseConnectableOwner * getConnectableOwner() const = 0;
-
-};
-
-class AssistSofaObjectWrapper : public virtual core::InternalDataOwner, public virtual core::ParamsContainer, public SofaConnectableOwner {
+class AssistSofaObjectWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner, public virtual core::ParamsContainer {
 protected:
     core::InternalDataContainer m_internalData;
 
@@ -30,26 +23,22 @@ public:
 
     virtual sofa::core::objectmodel::BaseObject * getSofa() const = 0;
 
-    core::BaseConnectableOwner * getConnectableOwner() const override;
-
     virtual std::string getClassName() const = 0;
 
-    const char * getName() { return getSofa()->getName().c_str(); }
+    const char * getName() const override { return getSofa()->getName().c_str(); }
+
+    core::ContainerContext * getContainerContext() const override;
 
     virtual Iterable<core::BaseConnectable> getConnectable() const { return getSofaConnectable(); }
 
     Iterable<core::BaseConnectable> getSofaConnectable() const;
 
-    Iterable<core::Connection> getConnections() const {
-        std::vector<core::Connection> connections;
+    void getConnections(std::vector<core::Connection> & connections) const {
         for (auto c : this->getConnectable()) {
             for (auto c_to : c->connectedTo()) {
                 connections.push_back({c,c_to});
             }
         }
-
-        if (!connections.empty()) return core::makeContainerIterable<core::Connection>(std::move(connections));
-        else return core::makeEmptyIterable<core::Connection>();
     }
 
     const sofa::type::vector<sofa::core::objectmodel::BaseData*> & getDataFields() { return getSofa()->getDataFields(); }
@@ -90,14 +79,14 @@ public:
 
     virtual core::BaseConnectable * getConnectable(const std::string & name) = 0;
 
-//    virtual bool isChild(core::BaseConnectableOwner * o) { return o == this; }
+    virtual bool isChild(core::BaseConnectableOwner * o) { return o == this; }
 
 };
 
 class SofaObject : public virtual AssistSofaObjectWrapper, public virtual sofa::core::objectmodel::BaseObject {
 public:
 
-    SOFA_CLASS(SofaObject,sofa::core::objectmodel::BaseObject);
+    SOFA_ABSTRACT_CLASS(SofaObject,sofa::core::objectmodel::BaseObject)
 
     SofaObject(sofa::core::objectmodel::BaseObject * obj)
     : AssistSofaObjectWrapper()
@@ -140,8 +129,6 @@ public:
         }
     }
 
-    core::ContainerContext * getContainerContext() const override { return getConnectableOwner()->getContainerContext(); }
-
     Iterable<core::BaseConnectable> getConnectable() const override {
         auto res = core::makeMultiIterable<core::BaseConnectable>();
         res.add(getSofaConnectable());
@@ -162,13 +149,13 @@ public:
         return res;
     }
 
-//    bool isChild(core::BaseConnectableOwner * o) {
-//        if (o == this) return true;
-//        for (auto t : getTasks()) {
-//            if (o == t) return true;
-//        }
-//        return false;
-//    }
+    bool isChild(core::BaseConnectableOwner * o) override {
+        if (o == this) return true;
+        for (auto t : getTasks()) {
+            if (o == t) return true;
+        }
+        return false;
+    }
 
 };
 
@@ -229,8 +216,7 @@ public:
 
     unsigned execID() override { return 0; }
 
-    BaseConnectableOwner * getConnectableOwner() const override { return (BaseConnectableOwner *) this; }
-
+    core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner*) this; }
 };
 
 }

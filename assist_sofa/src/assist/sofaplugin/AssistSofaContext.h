@@ -9,10 +9,14 @@
 #include <sofa/simulation/Node.h>
 #include <sofa/core/objectmodel/BaseComponent.h>
 #include <sofa/simulation/MutationListener.h>
+#include <assist/sofaplugin/AssistSofaNode.h>
 
 namespace assist::sofaplugin {
 
-class AssistSofaContext : public core::SimpleTaskNode, public sofa::simulation::Node, public sofa::simulation::MutationListener  {
+class AssistSofaContext : public virtual core::SimpleTaskNode
+                        , public virtual AssistSofaNodeWrapper
+                        , public sofa::simulation::Node
+                        , public sofa::simulation::MutationListener {
 public:
     AssistSofaContext()
     : m_sofa_ownership(this){
@@ -23,7 +27,7 @@ public:
 
     const std::type_info& getTypeInfo() const override { return typeid(AssistSofaContext); }
 
-    Iterable<core::BaseConnectable> getConnectable() const override { return core::makeEmptyIterable<core::BaseConnectable>(); }
+    core::ContainerContext * getContainerContext() const override { return core::SimpleTaskNode::getContainerContext(); }
 
     template<class T,class... ARGS>
     T * add_sofa(const char * name,ARGS... args) {
@@ -63,6 +67,21 @@ public:
 
     void onBeginRemoveObject(Node */*parent*/, sofa::core::objectmodel::BaseComponent */*object*/) override {
 
+    }
+
+    sofa::simulation::Node * getSofaObject() const override { return m_sofa_ownership.get(); }
+
+
+    Iterable<core::BaseConnectable> getConnectable() const override {
+        return core::makeMultiIterable<core::BaseConnectable>()
+                .addFilter(m_sofa_ownership->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
+                    return (core::BaseConnectable*) sofaplugin::toAssistData(data);
+                })
+                .add(getConnectableParams())
+                .addContainer(m_links)
+                .addContainer(m_data_out)
+                .addContainer(getOutputSignals())
+                ;
     }
 
 private:

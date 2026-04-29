@@ -10,28 +10,28 @@ namespace assist::xml {
 
 namespace XML_SofaObjectRefGui {
 
-    bool save(visual::SofaObjectRefGui * gui, TreeElement * baseNodeGui) {
-        auto object = gui->getNode();
-        if (!object) return false;
+    // bool save(visual::SofaObjectRefGui * gui, TreeElement * baseNodeGui) {
+    //     auto object = gui->getNode();
+    //     if (!object) return false;
 
-        auto elm = baseNodeGui->addChild(object->getClassName());
-        elm->writeAttribute("name",object->getName());
-        XML_InternalData::save(gui,elm);
+    //     auto elm = baseNodeGui->addChild(object->getClassName());
+    //     elm->writeAttribute("name",object->getName());
+    //     XML_InternalData::save(gui,elm);
 
-        return true;
-    }
+    //     return true;
+    // }
 
-    bool load(visual::SofaObjectRefGui * sofa, TreeElement * loadedInternalData) {
-        // XML_InternalData::load(sofa,loadedInternalData);
+    // bool load(visual::SofaObjectRefGui * sofa, TreeElement * loadedInternalData) {
+    //     // XML_InternalData::load(sofa,loadedInternalData);
 
-        return true;
-    }
+    //     return true;
+    // }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        XMLLoadFactory::add<visual::SofaObjectRefGui>(&load);
-        XMLSaveFactory::add<visual::SofaObjectRefGui>(&save);
-    }
+    // static void initPlugin(void) __attribute__((constructor));
+    // static void initPlugin(void) {
+    //     XMLLoadFactory::add<visual::SofaObjectRefGui>(&load);
+    //     XMLSaveFactory::add<visual::SofaObjectRefGui>(&save);
+    // }
 
 }
 

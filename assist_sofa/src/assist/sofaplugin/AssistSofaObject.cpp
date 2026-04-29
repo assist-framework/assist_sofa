@@ -2,11 +2,12 @@
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/sofaplugin/SofaFactory.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::sofaplugin {
 
-core::BaseConnectableOwner * AssistSofaObjectWrapper::getConnectableOwner() const {
-    return toAssistNode(dynamic_cast<sofa::simulation::Node*>(getSofa()->getContext()))->getConnectableOwner();
+core::ContainerContext * AssistSofaObjectWrapper::getContainerContext() const {
+    return dynamic_cast<SofaRoot*>(getSofa()->getContext()->getRootContext())->getContainerContext();
 }
 
 core::BaseConnectable * SofaObject::getConnectable(const std::string & name) {
@@ -16,8 +17,7 @@ core::BaseConnectable * SofaObject::getConnectable(const std::string & name) {
 }
 
 Iterable<core::BaseConnectable> AssistSofaObjectWrapper::getSofaConnectable() const {
-    return core::makeMultiIterable<core::BaseConnectable>()
-                    .addFilter(getSofa()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
+    return core::makeFilterIterable<core::BaseConnectable>(getSofa()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
                         return sofaplugin::toAssistData(data);
                     });
 }

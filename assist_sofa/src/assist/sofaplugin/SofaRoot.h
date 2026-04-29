@@ -169,13 +169,9 @@ public:
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
-    void initSofa() {
-        sofa::simulation::node::initRoot(getSofaObject());
-    }
+    void initSofa() { sofa::simulation::node::initRoot(getSofaObject()); }
 
-    inline void step() {
-        sofa::simulation::node::animate(this,getDt());
-    }
+    inline void step() { sofa::simulation::node::animate(this,getDt()); }
 
     Iterable<core::BaseConnectable> getConnectable() const override;
 
@@ -185,7 +181,9 @@ public:
 
     unsigned execID() override { return 0; }
 
-    BaseConnectableOwner * getConnectableOwner() const override { return (BaseConnectableOwner *) this; }
+    core::ContainerContext * getContainerContext() const override { return core::BaseNode::getContainerContext(); }
+
+    core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner *) this; }
 
 private:
     sofa::simulation::Node::SPtr m_sofa_ownership;

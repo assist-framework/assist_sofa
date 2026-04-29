@@ -13,9 +13,6 @@ namespace assist::visual {
 class SofaObjectRefGui : public NodeActionGui, public core::InternalData {
 public:
 
-    typedef std::shared_ptr<SofaObjectRefGui> SPtr;
-    typedef std::weak_ptr<SofaObjectRefGui> WPtr;
-
     SofaObjectRefGui(sofaplugin::AssistSofaObjectWrapper * node)
     : m_ID(this)
     , m_node(node)
@@ -34,50 +31,45 @@ public:
 
     void menuAction(NodeView * /*fw*/) override {
         static char s_filter[256];
-        if (ImGui::BeginPopup("Node Menu")) {
-            ImGui::Text("%s",m_node->getName());
 
-            ImGui::InputText("Filter", s_filter, 256);
-            auto filter = visual::to_lower(s_filter);
+        ImGui::Text("%s",m_node->getName());
 
-            ImGui::Separator();
+        ImGui::InputText("Filter", s_filter, 256);
+        auto filter = visual::to_lower(s_filter);
 
-            if(ImGui::TreeNode("Pins")) {
-                for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-                    if (!filter.empty()) {
-                        auto match = visual::to_lower((*it)->getName()).find(filter) != std::string::npos;
-                        if (!match) continue;
-                    }
-                    auto c = sofaplugin::toAssistData(*it);
-                    
-                    auto pin = NodeEditor::toPinGui(c);
+        ImGui::Separator();
 
-                    // if(pin->is_forced_visible)
-                    //     ImGui::BeginDisabled();
-
-                    ImGui::PushID(c);
-                    bool b = pin->isVisible();
-                    if (ImGui::Checkbox(c->getName(), &b)) {
-                        pin->setVisible(b);
-                    }
-
-                    ImGui::PopID();
-
-                    // if(pin->is_forced_visible)
-                    //     ImGui::EndDisabled();
-                    
-                    // bool exported = m_show_sofa.contains(c);
-                    // if (ImGui::Checkbox((*it)->getName().c_str(), &exported)) {
-                    //     if (exported) m_show_sofa.insert(c);
-                    //     else m_show_sofa.erase(c);
-                    // }
+        if(ImGui::TreeNode("Pins")) {
+            for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+                if (!filter.empty()) {
+                    auto match = visual::to_lower((*it)->getName()).find(filter) != std::string::npos;
+                    if (!match) continue;
                 }
-                ImGui::TreePop();
-            }
+                auto c = sofaplugin::toAssistData(*it);
 
-            ImGui::EndPopup();
-        } else {
-            memset(s_filter,0,256);
+                auto pin = NodeEditor::toPinGui(c);
+
+                // if(pin->is_forced_visible)
+                //     ImGui::BeginDisabled();
+
+                ImGui::PushID(c);
+                bool b = pin->isVisible();
+                if (ImGui::Checkbox(c->getName(), &b)) {
+                    pin->setVisible(b);
+                }
+
+                ImGui::PopID();
+
+                // if(pin->is_forced_visible)
+                //     ImGui::EndDisabled();
+
+                // bool exported = m_show_sofa.contains(c);
+                // if (ImGui::Checkbox((*it)->getName().c_str(), &exported)) {
+                //     if (exported) m_show_sofa.insert(c);
+                //     else m_show_sofa.erase(c);
+                // }
+            }
+            ImGui::TreePop();
         }
     }
 

@@ -10,6 +10,7 @@
 #include <assist/core/factory/TypeConvFactory.h>
 #include <assist/sofaplugin/AssistSofaConvFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/sofaplugin/SofaFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -74,7 +75,7 @@ public:
         }
     };
 
-    AssistSofaParamsWrapper(SofaConnectableOwner * o, sofa::core::objectmodel::BaseData * d)
+    AssistSofaParamsWrapper(core::BaseConnectableOwner * o, sofa::core::objectmodel::BaseData * d)
         : m_owner(o)
         , m_sofa_data(d)
         , m_internalData(this)
@@ -94,7 +95,7 @@ public:
         delOutput(NULL);
     }
 
-    core::BaseConnectableOwner * getConnectableOwner() const override { return m_owner->getConnectableOwner(); }
+    core::BaseConnectableOwner * getConnectableOwner() const override { return m_owner; }
 
     BaseDataSignal * getLinked() const override {
         //If the shared pointer is not NULL that means that we are connected to an assist data
@@ -113,12 +114,13 @@ public:
         sofa::core::objectmodel::BaseData * target = m_sofa_data->parentData.getTarget();
         if (target == NULL) return NULL;
 
-        for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
-            if (AssistSofaParamsWrapper * c = dynamic_cast<AssistSofaParamsWrapper *>(*it))
-                return c;
-        }
+        return toAssistData(target);
+        // for (auto it=target->getOutputs().cbegin();it!=target->getOutputs().cend();it++) {
+        //     if (AssistSofaParamsWrapper * c = dynamic_cast<AssistSofaParamsWrapper *>(*it))
+        //         return c;
+        // }
 
-        return NULL;
+        // return NULL;
     }
 
     Iterable<BaseConnectable> connectedTo() const override {
@@ -342,7 +344,7 @@ public:
     }
 
 private:
-    SofaConnectableOwner * m_owner;
+    core::BaseConnectableOwner * m_owner;
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     BaseAssistSofaInput::SPtr m_link_in_assist;

@@ -83,11 +83,13 @@ macro(sofa_plugin_callback TARGET_NAME)
     set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
 
     target_compile_options(${TARGET_NAME} PRIVATE
-        $<$<COMPILE_LANGUAGE:CXX>:-Wno-extra-semi>
+        -Wno-deprecated-declarations
+        -Wno-extra-semi
     )
 
     if ("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
         target_compile_definitions(${TARGET_NAME} PRIVATE SOFACUDA_HAVE_SOFA_GL=1)
+        target_compile_options(${TARGET_NAME} PRIVATE -w)
     endif()
 
     assist_target_link_library(${TARGET_NAME})

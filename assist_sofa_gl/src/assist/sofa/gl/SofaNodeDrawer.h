@@ -217,9 +217,8 @@ public:
     //     return &s_drawTools;
     // }
 
-private:
-
-    sofa::core::visual::VisualParams m_vparams;
+// private:
+    // sofa::core::visual::VisualParams m_vparams;
 };
 
 }

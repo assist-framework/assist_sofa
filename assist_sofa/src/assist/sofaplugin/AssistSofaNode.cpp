@@ -3,9 +3,8 @@
 
 namespace assist::sofaplugin {
 
-core::BaseConnectableOwner * AssistSofaNode::getConnectableOwner() const {
-    if (auto ctx = dynamic_cast<SofaRoot*>(m_node->getContext()->getRootContext())) return ctx->getConnectableOwner();
-    return NULL;
+core::ContainerContext * AssistSofaNode::getContainerContext() const {
+    return dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext())->getContainerContext();
 }
 
 } // namespace assist

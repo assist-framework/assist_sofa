@@ -9,11 +9,8 @@
 
 namespace assist::visual {
 
-class SofaNodeRefGui : public BaseNodeGui, public ExpandableNodeGui {
+class SofaNodeRefGui : public virtual BaseNodeGui, public virtual ExpandableNodeGui {
 public:
-
-    typedef std::shared_ptr<SofaNodeRefGui> SPtr;
-    typedef std::weak_ptr<SofaNodeRefGui> WPtr;
 
     // Params<bool> p_expanded;
     Params<bool> p_detached;
@@ -34,28 +31,17 @@ public:
         void resizeAction(NodeView * /*fw*/) override {}
 
         void menuAction(NodeView * /*fw*/) override {
-            if (ImGui::BeginPopup("Node Menu")) {
-                if (m_parent->p_detached.getValue()) {
-                    if (ImGui::Button("Attach")) {
-                        m_parent->p_detached.setValue(false);
-                        ImGui::CloseCurrentPopup();
-                    }
-                } else {
-                    if (ImGui::Button("Detach")) {
-                        m_parent->p_detached.setValue(true);
-                        ImGui::CloseCurrentPopup();
-                    }
+            if (m_parent->m_node->isDetached()) {
+                if (ImGui::Button("Attach")) {
+                    m_parent->p_detached.setValue(false);
+                    ImGui::CloseCurrentPopup();
                 }
-
-                ImGui::EndPopup();
+            } else {
+                if (ImGui::Button("Detach")) {
+                    m_parent->p_detached.setValue(true);
+                    ImGui::CloseCurrentPopup();
+                }
             }
-        }
-
-        Iterable<core::BaseParams> getParams() const override {
-            auto res = core::makeMultiIterable<core::BaseParams>();
-            res.add(this->BaseNodeGui::getParams());
-            res.add(this->ExpandableNodeGui::getParams());
-            return res;
         }
 
         void doubleClickAction(NodeView * /*fw*/) override {
@@ -114,12 +100,16 @@ public:
         ed::NodeId m_ID;
     };
 
-    SofaNodeRefGui(sofa::simulation::Node * node)
-    : p_detached(_init(false,"detached","attache or detach to sofa root"))
-    , m_ID(this)
+    SofaNodeRefGui(sofaplugin::AssistSofaNodeWrapper * node)
+    : BaseNodeGui()
+    , ExpandableNodeGui()
+    , p_detached(_init("detached","Draw node detached"))
     , m_node(node)
-    , m_in_tree(this)
-    {}
+    , m_in_tree(this) {
+        p_detached.add_callback([this](){
+            m_node->setDetached(p_detached.getValue());
+        });
+    }
 
     virtual ~SofaNodeRefGui() { }
 
@@ -127,13 +117,13 @@ public:
         return doDrawHeader(size, getName());
     }
 
-    const char * getName() const override { return m_node->getName().c_str(); }
+    const char * getName() const override { return m_node->getName(); }
 
     void deleteNode() override {}
 
     void get_links(std::unordered_set<LinkGui*> & links) override {
-        auto &obj = m_node->object;
-        auto &child = m_node->child;
+        auto &obj = m_node->getSofaObject()->object;
+        auto &child = m_node->getSofaObject()->child;
 
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
@@ -372,8 +362,8 @@ public:
         float py = pos[1];
 
         if (isExpanded()) {
-            auto &obj = m_node->object;
-            auto &child = m_node->child;
+            auto &obj = m_node->getSofaObject()->object;
+            auto &child = m_node->getSofaObject()->child;
 
             auto z_group = ed::GetNodeZPosition(getId());
 
@@ -423,7 +413,7 @@ public:
             ImGui::GetCursorPosY() - h_y_sz
         });
 
-        auto &child = m_node->child;
+        auto &child = m_node->getSofaObject()->child;
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
@@ -436,7 +426,7 @@ public:
     }
 
     void draw_detached(NodeView * fw) {
-        if (! p_detached.getValue()) return;
+        if (! m_node->isDetached()) return;
 
         Vec2d pos = p_position.getValue();
         double sz_x = p_size.getValue()[0];
@@ -448,7 +438,7 @@ public:
         ed::BeginNode(m_ID);
         ed::SetNodePosition(getId(), ImVec2(pos[0], pos[1]));
         float h_y_sz = ImGui::GetCursorPosY();
-        double h_sz = doDrawHeader(sz_x,m_node->getPathName().c_str());
+        double h_sz = doDrawHeader(sz_x,m_node->getSofaObject()->getPathName().c_str());
 
         drawPins(fw);
         if (!isExpanded()) {
@@ -468,8 +458,8 @@ public:
         float py = pos[1];
 
         if (isExpanded()) {
-            auto &obj = m_node->object;
-            auto &child = m_node->child;
+            auto &obj = m_node->getSofaObject()->object;
+            auto &child = m_node->getSofaObject()->child;
 
             auto z_group = ed::GetNodeZPosition(getId());
 
@@ -520,7 +510,7 @@ public:
         };
         p_size.endEdit();
 
-        auto &child = m_node->child;
+        auto &child = m_node->getSofaObject()->child;
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
             auto node = getGuiNode(child[i].get());
@@ -532,31 +522,21 @@ public:
         m_absolute_position = Vec2d(p.x,p.y);
     }
 
-
-    bool is_internal_socket(BaseSocket* s, const std::vector<BaseSocket*> & sockets) {
-        for (unsigned i=0;i<sockets.size();i++) {
-            if (sockets[i] == s) return true;
-        }
-        return false;
+    void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c) {
+        if (c->getConnectableOwner() == m_node) return;
+        external.insert(c);
     }
 
     float draw_connected_external_pins(NodeView * fw, double sz) {
-        std::vector<BaseSocket*> sockets;
-        for (auto s : input_sockets()) sockets.push_back(s);
-        for (auto s : output_sockets()) sockets.push_back(s);
-
-        std::set<BaseSocket*> external_sockets;
-        for (auto link : fw->getLinks()) {
-            if (  is_internal_socket(link->getInputSocket(),sockets) &&
-                ! is_internal_socket(link->getOutputSocket(),sockets)) {
-                external_sockets.insert(link->getInputSocket());
+        std::unordered_set<core::BaseConnectable*> external;
+        for (auto n : core::Context::getRootContext()->getNodes()) {
+            for (auto conn : n->getConnections()) {
+                if (m_node->isChild(conn->first->getConnectableOwner()) && ! m_node->isChild(conn->second->getConnectableOwner())) {
+                    add_external(external,conn->first);
+                } else if (! m_node->isChild(conn->first->getConnectableOwner()) && m_node->isChild(conn->second->getConnectableOwner())) {
+                    add_external(external,conn->second);
+                }
             }
-
-            if (! is_internal_socket(link->getInputSocket(),sockets) &&
-                  is_internal_socket(link->getOutputSocket(),sockets)) {
-                external_sockets.insert(link->getOutputSocket());
-            }
-
         }
 
         float sz_in = 0;
@@ -565,40 +545,43 @@ public:
         float px = ImGui::GetCursorPosX();
         float py = ImGui::GetCursorPosY();
 
-        for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
-            if ((*it)->type()) continue;
+        for (auto it = external.cbegin();it!=external.cend();it++) {
+            auto pin = NodeEditor::toPinGui(*it);
 
-            if ((*it)->isVisible()) {
-                float name_size = ImGui::CalcTextSize((*it)->getName()).x;
-                (*it)->draw(fw);
-                ImGui::SameLine();
-                ImGui::Text("%s",(*it)->getName());
-                sz_in = std::max(sz_in,name_size+40);
+            for (auto s : pin->input_sockets()) {
+                if (s->isVisible()) {
+                    float name_size = ImGui::CalcTextSize((*it)->getName()).x;
+                    s->draw(fw);
+                    ImGui::SameLine();
+                    ImGui::Text("%s",s->getName());
+                    sz_in = std::max(sz_in,name_size+40);
+                }
             }
         }
 
         ImGui::SetCursorPosY(py);
-        for (auto it = external_sockets.cbegin();it!=external_sockets.cend();it++) {
-            if (! (*it)->type()) continue;
+        for (auto it = external.cbegin();it!=external.cend();it++) {
+            auto pin = NodeEditor::toPinGui(*it);
 
-            if ((*it)->isVisible()) {
-                float name_size = ImGui::CalcTextSize((*it)->getName()).x;
-                ImGui::SetCursorPosX(px + sz - name_size - 40);
+            for (auto s : pin->output_sockets()) {
+                if (s->isVisible()) {
+                    float name_size = ImGui::CalcTextSize(s->getName()).x;
+                    ImGui::SetCursorPosX(px + sz - name_size - 40);
 
-                ImGui::Text("%s",(*it)->getName());
-                ImGui::SameLine();
-                (*it)->draw(fw);
+                    ImGui::Text("%s",s->getName());
+                    ImGui::SameLine();
+                    s->draw(fw);
 
-                sz_out = std::max(sz_out,name_size+40);
+                    sz_out = std::max(sz_out,name_size+40);
+                }
             }
         }
 
         return sz_in + sz_out;
     }
 
-
     Vec2d draw_in_sofa(NodeView * fw, double x,double y,double sz_x) {
-        if (p_detached.getValue()) {
+        if (m_node->isDetached()) {
             return m_in_tree.draw_in_tree(fw,x,y,sz_x);
         } else {
             // p_pos_detached.setValue(Vec2d(x+sz_x,y));
@@ -628,8 +611,8 @@ public:
             float py = y;
 
             if (isExpanded()) {
-                auto &obj = m_node->object;
-                auto &child = m_node->child;
+                auto &obj = m_node->getSofaObject()->object;
+                auto &child = m_node->getSofaObject()->child;
 
                 auto z_group = ed::GetNodeZPosition(getId());
 
@@ -682,44 +665,40 @@ public:
     void resizeAction(NodeView * /*fw*/) override {}
 
     void menuAction(NodeView * /*fw*/) override {
-        if (ImGui::BeginPopup("Node Menu")) {
-            ImGui::Text("%s",getName());
-            ImGui::Separator();
+        ImGui::Text("%s",getName());
+        ImGui::Separator();
 
-            // ActionMenuFactory::draw_as_tree(m_node);
+        // ActionMenuFactory::draw_as_tree(m_node);
 
-            std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> sofa_entries;
-            sofa::core::ObjectFactory::getInstance()->getAllEntries(sofa_entries);
-            core::FactoryIterator<sofaplugin::SofaEntry>::SPtr iterator(new sofaplugin::SofaFactoryIterator(sofa_entries));
+        std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> sofa_entries;
+        sofa::core::ObjectFactory::getInstance()->getAllEntries(sofa_entries);
+        core::FactoryIterator<sofaplugin::SofaEntry>::SPtr iterator(new sofaplugin::SofaFactoryIterator(sofa_entries));
 
-            auto parse = NamespaceMapEntries<sofaplugin::SofaEntry>::parse(iterator);
-            if (auto entry = draw_menu_tree<sofaplugin::SofaEntry>("Create Sofa Object",parse, "")) {
-                entry->create(getSofaNode());
+        auto parse = NamespaceMapEntries<sofaplugin::SofaEntry>::parse(iterator);
+        if (auto entry = draw_menu_tree<sofaplugin::SofaEntry>("Create Sofa Object",parse, "")) {
+            entry->create(m_node->getSofaObject());
+        }
+        if(ImGui::BeginMenu("Create Node")) {
+            std::string name;
+            if(ImGui::InputTextWithHint("", "Node's name", &name, ImGuiInputTextFlags_EnterReturnsTrue)) {
+                if(name.empty())
+                    name = "Node";
+                m_node->getSofaObject()->createChild(name);
+                ImGui::CloseCurrentPopup();
             }
-            if(ImGui::BeginMenu("Create Node")) {
-                std::string name;
-                if(ImGui::InputTextWithHint("", "Node's name", &name, ImGuiInputTextFlags_EnterReturnsTrue)) {
-                    if(name.empty())
-                        name = "Node";
-                    m_node->createChild(name);
-                    ImGui::CloseCurrentPopup();
-                }
-                ImGui::EndMenu();
-            }
-            
-            if (p_detached.getValue()) {
-                if (ImGui::Button("Attach")) {
-                    p_detached.setValue(false);
-                    ImGui::CloseCurrentPopup();
-                }
-            } else {
-                if (ImGui::Button("Detach")) {
-                    p_detached.setValue(true);
-                    ImGui::CloseCurrentPopup();
-                }
-            }
+            ImGui::EndMenu();
+        }
 
-            ImGui::EndPopup();
+        if (m_node->isDetached()) {
+            if (ImGui::Button("Attach")) {
+                p_detached.setValue(false);
+                ImGui::CloseCurrentPopup();
+            }
+        } else {
+            if (ImGui::Button("Detach")) {
+                p_detached.setValue(true);
+                ImGui::CloseCurrentPopup();
+            }
         }
     }
 
@@ -740,46 +719,31 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
+    inline SofaObjectRefGui * getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssistObject(obj);
         if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaObjectRefGui>(sofa_assist);
         return NULL;
     }
 
-    SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const {
+    inline SofaNodeRefGui * getGuiNode(sofa::simulation::Node::SPtr obj) const {
         auto sofa_assist = sofaplugin::toAssistNode(obj);
-        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(obj.get());
+        if (sofa_assist) return sofa_assist->internalData().get_or_create<SofaNodeRefGui>(sofa_assist);
         return NULL;
     }
 
     Iterable<BaseSocket> input_sockets() override {
         auto res = core::makeMultiIterable<BaseSocket>();
 
-        sofa::simulation::Node * sofa_root = m_node;
-        auto &obj = sofa_root->object;
-        for (unsigned i=0;i<obj.size();i++) {
-            if (obj[i] == NULL) continue;
-            auto object = getGuiObject(obj[i].get());
-            if (!object) continue;
-
-            res.add(object->input_sockets());
-        }
-
-        auto &child = sofa_root->child;
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-            auto node = getGuiNode(child[i].get());
-            if (!node) continue;
-            if (! node->p_detached.getValue()) {
-                res.add(node->input_sockets());
+        std::vector<BaseSocket*> internal_sockets;
+        for (auto c : m_node->getConnectable()) {
+            auto pin = NodeEditor::toPinGui(c);
+            if (!pin) continue;
+            for (auto o : pin->input_sockets()) {
+                internal_sockets.push_back(o);
             }
         }
-
-        // for (auto c : m_node->getConnectable()) {
-        //     if (auto pin = NodeEditor::toPinGui(c)) {
-        //         res.add(pin->input_sockets());
-        //     }
-        // }
+        if (!internal_sockets.empty())
+            res.addContainer(std::move(internal_sockets));
 
         return res;
     }
@@ -787,50 +751,32 @@ public:
     Iterable<BaseSocket> output_sockets() override {
         auto res = core::makeMultiIterable<BaseSocket>();
 
-        sofa::simulation::Node * sofa_root = m_node;
-        auto &obj = sofa_root->object;
-        for (unsigned i=0;i<obj.size();i++) {
-            if (obj[i] == NULL) continue;
-            auto object = getGuiObject(obj[i].get());
-            if (!object) continue;
-
-            res.add(object->output_sockets());
-        }
-
-        auto &child = sofa_root->child;
-        for (unsigned i=0;i<child.size();i++) {
-            if (child[i] == NULL) continue;
-            auto node = getGuiNode(child[i].get());
-            if (!node) continue;
-            if (! node->p_detached.getValue()) {
-                res.add(node->output_sockets());
+        std::vector<BaseSocket*> internal_sockets;
+        for (auto c : m_node->getConnectable()) {
+            auto pin = NodeEditor::toPinGui(c);
+            if (!pin) continue;
+            for (auto o : pin->output_sockets()) {
+                internal_sockets.push_back(o);
             }
         }
-
-        // for (auto c : m_node->getConnectable()) {
-        //     if (auto pin = NodeEditor::toPinGui(c)) {
-        //         res.add(pin->output_sockets());
-        //     }
-        // }
+        if (!internal_sockets.empty())
+            res.addContainer(std::move(internal_sockets));
 
         return res;
     }
 
-    sofa::simulation::Node * getSofaNode() { return m_node; }
+    sofa::simulation::Node * getSofaNode() { return m_node->getSofaObject(); }
 
-    const std::type_info & getOwnerType() override { return typeid(*m_node); }
+    const std::type_info & getOwnerType() override { return m_node->getTypeInfo(); }
 
     core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
 
     void renderWidget(int , NodeView * ) override {}
 
-    core::ContainerContext * getContext() const override {
-        return sofaplugin::toAssistNode(m_node)->getConnectableOwner()->getContainerContext();
-    }
+    core::ContainerContext * getContext() const override { return m_node->getContainerContext(); }
 
 private:
-    ed::NodeId m_ID;
-    sofa::simulation::Node * m_node;
+    sofaplugin::AssistSofaNodeWrapper * m_node;
     SofaNodeRefGuiInTree m_in_tree;
 };
 

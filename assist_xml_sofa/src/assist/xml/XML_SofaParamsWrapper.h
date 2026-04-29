@@ -33,7 +33,7 @@ namespace XML_AssistSofaParamsWrapper {
                     if (swrapper->isConnected(node)) {
                         return true;
                     } else {
-                        error << "Cannot connect " << swrapper->getName() << " with " << node->getName() << datanode;
+                        error << "Cannot connect sofadata " << swrapper->getName() << " with " << node->getName() << datanode;
                         return false;
                     }
                 } else {
@@ -51,7 +51,7 @@ namespace XML_AssistSofaParamsWrapper {
                         if (swrapper->isConnected(pin)) {
                             return true;
                         } else {
-                            error << "Cannot connect " << swrapper->getName() << " with " << node->getName();
+                            error << "Cannot connect sofa path " << swrapper->getName() << " with " << node->getName();
                             return false;
                         }
                     } else {
@@ -76,7 +76,7 @@ namespace XML_AssistSofaParamsWrapper {
     };
 
     std::string save_value(sofaplugin::AssistSofaParamsWrapper * c) {
-        if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
+        if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
             std::ostringstream is;
             if (s->save(c,is)) return is.str();
             else return "";

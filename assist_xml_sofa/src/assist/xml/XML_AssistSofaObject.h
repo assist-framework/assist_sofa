@@ -76,11 +76,22 @@ namespace XML_BaseAssistSofaWrapper {
     }
 
     bool save(sofaplugin::AssistSofaObjectWrapper * object,TreeElement * elm) {
-        for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
-            sofa::core::objectmodel::BaseData* data = *it;
+        auto loaded = object->internalData().get<SofaNodeLoaded>();
 
-            auto wrapper = sofaplugin::toAssistData(data);
-            if (wrapper) XMLSaveFactory::invoke(wrapper,elm);
+        if (loaded && loaded->m_loaded.count("src")) {
+            //ignore data that are not in the initial xml --> everithing should be loaded by @src.
+            for (auto data : object->getDataFields()) {
+                auto wrapper = sofaplugin::toAssistData(data);
+                if (!wrapper) continue;
+                if (!wrapper->internalData().get<xml::SaveStatus>()) continue;
+
+                XMLSaveFactory::invoke(wrapper,elm);
+            }
+        } else {
+            for (auto data : object->getDataFields()) {
+                auto wrapper = sofaplugin::toAssistData(data);
+                if (wrapper) XMLSaveFactory::invoke(wrapper,elm);
+            }
         }
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(object)) {
@@ -97,7 +108,7 @@ namespace XML_BaseAssistSofaWrapper {
 
         elm->bind(object);
 
-        if (auto loaded = object->internalData().get<SofaNodeLoaded>()) {
+        if (loaded) {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
                 if (elm->Attribute(it->first)) continue;
                 elm->addAttribute(it->first,it->second);

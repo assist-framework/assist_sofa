@@ -1,14 +1,13 @@
 #include <assist/xml/XML_SofaRoot.h>
 #include <assist/xml/XML_SofaParamsWrapper.h>
 #include <assist/xml/XML_AssistSofaObject.h>
-#include <assist/xml/XML_AssistNode.h>
 
 namespace assist::xml {
 
 std::string compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrapper * sofa) {
     auto assist_root = dynamic_cast<sofaplugin::SofaRoot*>(sofa->getSofa()->getContext()->getRootContext());
-    if (!assist_root) return "";
-    return XMLGetConnectablePathFactory::invoke(assist_root) + sofa->getSofa()->getPathName();
+    if (!assist_root) return sofa->getSofa()->getPathName();
+    return XMLGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofa()->getPathName();
 
 }
 
