@@ -92,7 +92,6 @@ public:
     virtual ~AssistSofaParamsWrapper() {
         destroySentinelle();
         delInput();
-        delOutput(NULL);
     }
 
     core::BaseConnectableOwner * getConnectableOwner() const override { return m_owner; }
@@ -209,7 +208,7 @@ public:
         sofa::core::objectmodel::DDGNode::doDelOutput(n);
         // m_link_in_assist= NULL;
         delInput();
-        delOutput(NULL);
+        // delOutput(NULL);
     }
 
     // bool canAddOutput(const std::type_info & info) const {
