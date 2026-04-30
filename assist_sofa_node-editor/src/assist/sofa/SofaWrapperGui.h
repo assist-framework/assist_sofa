@@ -32,15 +32,15 @@ public:
         if (p->canConnect(this, NULL)) return false; //only create connection in out if the type is not accepted by the socket
 
         if (sofaplugin::AssistSofaConvFactory::canCast(
-                m_sofa_owner->getTypeInfo(),
-                p->getTypeInfo())) {
+                m_sofa_owner->getDataTypeInfo(),
+                p->getSocketTypeInfo())) {
             return true;
         }
 
         if (err) {
             *err << "Connection failed: no valid connection path or cast found. "
-                 << "sourceType=" << m_sofa_owner->getTypeInfo().name()
-                 << ", socketType=" << p->getTypeInfo().name()
+                 << "sourceType=" << m_sofa_owner->getDataTypeInfo().name()
+                 << ", socketType=" << p->getSocketTypeInfo().name()
                  << ".";
         }
 
@@ -50,8 +50,8 @@ public:
     void connect(BaseSocket * p) override {
         if (p->canConnect(this, NULL)) return; //only create connection in out if the type is not accepted by the socket
 
-        if (sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getTypeInfo(),p->getTypeInfo())) {
-            m_sofa_owner->setForceCast(&p->getTypeInfo());
+        if (sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getDataTypeInfo(),p->getSocketTypeInfo())) {
+            m_sofa_owner->setForceCast(&p->getSocketTypeInfo());
             p->connect(this);
             m_sofa_owner->clearForceCast();
         }

@@ -133,6 +133,10 @@ public:
             if (err) *err << "Connection failed: source signal is null.";
             return false;
         }
+        if (! can_validate_input_path(l)) {
+            if (err) *err << "cannot validate input path";
+            return false;
+        }
 
         if (l->getDataTypeInfo() == getDataTypeInfo()) {
             return true;
@@ -159,15 +163,18 @@ public:
 
         if (AssistSofaParamsWrapper * sofa = dynamic_cast<AssistSofaParamsWrapper*>(l)) {
             delInput();
+            validate_input_path(l);
             m_sofa_data->setParent(sofa->getData());
         } else if (l->getDataTypeInfo() == *m_sofa_data->getValueTypeInfo()->type_info()) {
             delInput();
+            validate_input_path(l);
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));
             m_link_in_assist->update();
 
             m_link_in_assist->add_delete_callback(this,[this]() { delInput(); });
         } else if (AssistSofaConvFactory::canCast(*m_sofa_data->getValueTypeInfo()->type_info(),getDataTypeInfo())) {
             delInput();
+            validate_input_path(l);
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));
             m_link_in_assist->update();
 
