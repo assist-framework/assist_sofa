@@ -98,9 +98,12 @@ macro(sofa_plugin_callback TARGET_NAME)
     set(SYMLINK_FILE "${ASSIST_INSTALL_PLUGINS}/${TARGET_NAME}")
 
     # Définir la custom target
+    # add_custom_target(${TARGET_NAME}_LINK_PLUGIN ALL
+    #     COMMAND ${CMAKE_COMMAND} -E create_symlink "${TARGET_FILE}" "${SYMLINK_FILE}"
+    #     COMMENT "Creating symbolic link ${SYMLINK_FILE} -> ${TARGET_FILE}"
+    # )
     add_custom_target(${TARGET_NAME}_LINK_PLUGIN ALL
-        COMMAND ${CMAKE_COMMAND} -E create_symlink "${TARGET_FILE}" "${SYMLINK_FILE}"
-        COMMENT "Creating symbolic link ${SYMLINK_FILE} -> ${TARGET_FILE}"
+        COMMAND ${CMAKE_COMMAND} -E touch "${SYMLINK_FILE}"
     )
     add_dependencies(${TARGET_NAME}_LINK_PLUGIN ${TARGET_NAME})
 
