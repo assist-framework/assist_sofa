@@ -20,11 +20,12 @@
                             ]
                         },
                         {
-                            "base_calls": [],
+                            "base_calls": [
+                                "BaseNodeGui()",
+                                "ExpandableNodeGui()"
+                            ],
                             "initializers": [
-                                "p_detached(_init(false,\"detached\",\"attache or detach to sofa root\"))",
-                                "m_ID(this)",
-                                "m_owner(owner)",
+                                "p_detached(_init(\"detached\",\"Draw node detached\"))",
                                 "m_node(node)",
                                 "m_in_tree(this)"
                             ]
@@ -44,29 +45,28 @@
                         "void drawTreeMenu(NodeView * ) override",
                         "Vec2d draw_in_tree(NodeView * , double x,double y,double sz_x)",
                         "ed::NodeId getId() const override",
-                        "SofaNodeRefGui(sofa::simulation::Node * node,core::BaseNode * owner)",
+                        "SofaNodeRefGui(sofaplugin::AssistSofaNodeWrapper * node)",
                         "~SofaNodeRefGui()",
                         "float drawHeader(float size) override",
                         "char * getName() const override",
                         "void deleteNode() override",
-                        "core::BaseNode::SPtr duplicate(NodeView * ) override",
-                        "void renderWidget(int , NodeView * ) override",
                         "void get_links(std::unordered_set<LinkGui*> & links) override",
                         "void drawPins(NodeView * fw)",
                         "void draw(NodeView * fw) override",
                         "void draw_detached(NodeView * fw)",
-                        "bool is_internal_socket(BaseSocket* s, const std::vector<BaseSocket*> & sockets)",
+                        "void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c)",
                         "float draw_connected_external_pins(NodeView * fw, double sz)",
                         "Vec2d draw_in_sofa(NodeView * fw, double x,double y,double sz_x)",
                         "std::string getInternalDataName()",
-                        "SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const",
-                        "SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const",
+                        "SofaObjectRefGui * getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const",
+                        "SofaNodeRefGui * getGuiNode(sofa::simulation::Node::SPtr obj) const",
                         "Iterable<BaseSocket> input_sockets() override",
                         "Iterable<BaseSocket> output_sockets() override",
+                        "sofa::simulation::Node * getSofaNode()",
                         "std::type_info & getOwnerType() override",
-                        "core::ContainerContext * getContext() const override",
-                        "core::BaseNode * getOwner()",
-                        "sofa::simulation::Node * getSofaNode()"
+                        "core::BaseNode::SPtr duplicate(NodeView * ) override",
+                        "void renderWidget(int , NodeView * ) override",
+                        "core::ContainerContext * getContext() const override"
                     ],
                     "namespace": "assist::visual"
                 },
@@ -101,7 +101,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "e086d3005560d283",
+            "file_hash": "3c2bc1718a5c61f1",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.h": {
@@ -150,11 +150,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "40761e35298e0e32",
+            "file_hash": "9b2cf3a256609da2",
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
         "src/assist/sofa/SofaRootNodeGui.cpp": {
-            "file_hash": "253687788c90c672",
+            "file_hash": "90b887b3731758f2",
             "include_path": "assist/sofa/SofaRootNodeGui.cpp"
         },
         "src/assist/sofa/SofaRootNodeGui.h": {
@@ -196,21 +196,21 @@
                         "void show_nodes_detached(sofaplugin::SofaRoot * node,NodeView * fw)",
                         "float show_nodes_in_sofa(sofaplugin::SofaRoot * node,NodeView * fw)",
                         "float drawHeader(float size) override",
-                        "SofaObjectRefGui::SPtr getGuiObject(sofa::core::objectmodel::BaseObject::SPtr obj) const",
-                        "SofaNodeRefGui::SPtr getGuiNode(sofa::simulation::Node::SPtr obj) const",
+                        "SofaObjectRefGui * getGuiObject(sofa::core::objectmodel::BaseObject * obj) const",
+                        "SofaNodeRefGui * getGuiNode(sofa::simulation::Node * obj) const",
                         "void export_pin(core::BaseConnectable* c)",
                         "void hide_pin(core::BaseConnectable* c)",
                         "bool is_hidden(core::BaseConnectable* c)",
                         "Iterable<BaseSocket> input_sockets() override",
                         "Iterable<BaseSocket> output_sockets() override",
-                        "bool is_internal_socket(BaseSocket* s, const std::vector<BaseSocket*> & sockets)",
+                        "void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c)",
                         "float draw_connected_external_pins(NodeView * fw, double sz)",
                         "std::type_info & getOwnerType() override"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "fe4065fb00f3d290",
+            "file_hash": "da857023f9a135ab",
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
         "src/assist/sofa/SofaWrapperGui.cpp": {
@@ -295,7 +295,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "71a9578921ce6f45",
+            "file_hash": "51d2b600b5a7e15",
             "include_path": "assist/sofa/SofaWrapperGui.h"
         }
     }

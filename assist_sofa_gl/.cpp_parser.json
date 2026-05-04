@@ -125,27 +125,24 @@
             "classes": {
                 "SofaNodeDrawer": {
                     "bases": [
-                        "gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>"
+                        "gl::VisualModel<sofaplugin::AssistSofaNode>"
                     ],
                     "constructors": [
                         {
                             "base_calls": [],
                             "initializers": [
-                                "gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p)"
+                                "gl::VisualModel<sofaplugin::AssistSofaNode>(p)"
                             ]
                         }
                     ],
-                    "members": {
-                        "m_vparams": "sofa::core::visual::VisualParams"
-                    },
                     "methods": [
-                        "SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p)",
+                        "SofaNodeDrawer(sofaplugin::AssistSofaNode * p)",
                         "Iterable<BaseVisualModel> getChilds() override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "3b7c5272803f90f4",
+            "file_hash": "b39d71aff91053ba",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.h"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.cpp": {
