@@ -10,7 +10,14 @@
 namespace assist::pylib::binding {
 
 int bind_node = AssistPython::RegisterPyBinding()
-.add<sofa::simulation::Node>("getObject", "Get an object from the graph",
+.add<sofa::simulation::Node>("getObject",
+                             "Retrieve an object from the node.\n"
+                             "Parameters:\n"
+                             "  objectPath (str): Path or name of the object to retrieve.\n"
+                             "Returns:\n"
+                             "  BaseObject: The requested object.\n"
+                             "Raises:\n"
+                             "  Error if the object does not exist.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     sofa::simulation::Node * node = AssistPython::reinterpret_self<sofa::simulation::Node>(self);
 
@@ -25,7 +32,14 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::makePyPtr(obj.get());
 })
 
-.add<sofa::simulation::Node>("getContext", "Get a node from the graph",
+.add<sofa::simulation::Node>("getContext",
+                             "Retrieve a child node from the current node.\n"
+                             "Parameters:\n"
+                             "  path (str): Path to the target node.\n"
+                             "Returns:\n"
+                             "  Node: The requested node.\n"
+                             "Raises:\n"
+                             "  Error if the node does not exist.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<std::string>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
@@ -37,7 +51,12 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::makePyPtr(obj);
 })
 
-.add<sofa::simulation::Node>("getState", "Get a node from the graph",
+.add<sofa::simulation::Node>("getState",
+                             "Get the mechanical state associated with the node.\n"
+                             "Parameters:\n"
+                             "  None\n"
+                             "Returns:\n"
+                             "  BaseState: The node state.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     if(AssistPython::size(args))
         return AssistPython::returnError("The function does not takes any argument");
@@ -48,7 +67,12 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::makePyPtr(state.get());
 })
 
-.add<sofa::simulation::Node>("getTime", "Get the time of the simulation",
+.add<sofa::simulation::Node>("getTime",
+                             "Get the current simulation time.\n"
+                             "Parameters:\n"
+                             "  None\n"
+                             "Returns:\n"
+                             "  float: Current simulation time.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     if (AssistPython::size(args)) return AssistPython::returnError("the function does not take any argument");
     sofa::simulation::Node * node = AssistPython::reinterpret_self<sofa::simulation::Node>(self);
@@ -58,7 +82,12 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::makePy(time);
 })
 
-.add<sofa::simulation::Node>("getDt", "Get the dt parameter of the node",
+.add<sofa::simulation::Node>("getDt",
+                             "Get the time step (dt) of the node.\n"
+                             "Parameters:\n"
+                             "  None\n"
+                             "Returns:\n"
+                             "  float: Time step value.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     if (AssistPython::size(args)) return AssistPython::returnError("the function does not take any argument");
     sofa::simulation::Node * node = AssistPython::reinterpret_self<sofa::simulation::Node>(self);
@@ -68,7 +97,12 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::makePy(dt);
 })
 
-.add<sofa::simulation::Node>("setDt", "Set the dt parameter of the node",
+.add<sofa::simulation::Node>("setDt",
+                             "Set the time step (dt) of the node.\n"
+                             "Parameters:\n"
+                             "  dt (float): New time step value.\n"
+                             "Returns:\n"
+                             "  None",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<float>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
@@ -79,7 +113,14 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::returnNone();
 })
 
-.add<sofa::simulation::Node>("listObjects", "Set the dt parameter of the node",
+.add<sofa::simulation::Node>("listObjects",
+                             "Print all objects attached to the node.\n"
+                             "Parameters:\n"
+                             "  None\n"
+                             "Returns:\n"
+                             "  None\n"
+                             "Notes:\n"
+                             "  Outputs object names and types to stdout.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     if (AssistPython::size(args)) return AssistPython::returnError("the function does not take any argument");
     sofa::simulation::Node * node = AssistPython::reinterpret_self<sofa::simulation::Node>(self);
@@ -90,7 +131,15 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::returnNone();
 })
 
-.add<sofa::simulation::Node>("createObject", "Create an object",
+.add<sofa::simulation::Node>("createObject",
+                             "Create a new object in the node.\n"
+                             "Parameters:\n"
+                             "  type (str): The class name of the object to create.\n"
+                             "  **kwargs: Additional attributes passed to the object.\n"
+                             "Returns:\n"
+                             "  BaseObject: The created object.\n"
+                             "Notes:\n"
+                             "  Keyword arguments are converted to string attributes.",
 [] (PyObject * self,PyObject * args,PyObject * kwds) -> PyObject * {
 
     auto pargs = AssistPython::parseArguments<std::string>(args);
@@ -121,7 +170,12 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::makePyPtr(obj.get());
 })
 
-.add<sofa::simulation::Node>("propagateTopologicalChanges", "Send topological change visitor",
+.add<sofa::simulation::Node>("propagateTopologicalChanges",
+                             "Propagate topological changes through the scene graph.\n"
+                             "Parameters:\n"
+                             "  None\n"
+                             "Returns:\n"
+                             "  None",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     if (AssistPython::size(args)) return AssistPython::returnError("The function does not takes any argument");
 
@@ -131,29 +185,48 @@ int bind_node = AssistPython::RegisterPyBinding()
     return AssistPython::returnNone();
 })
 
-.add<sofa::simulation::Node>("getGravity", "Get the gravity of the node",
+.add<sofa::simulation::Node>("getGravity",
+                             "Get the gravity vector of the node.\n"
+                             "Parameters:\n"
+                             "  None\n"
+                             "Returns:\n"
+                             "  Vec3: Gravity vector.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     if (AssistPython::size(args))
         return AssistPython::returnError("the function does not take any argument");
 
     sofa::simulation::Node * node = AssistPython::reinterpret_self<sofa::simulation::Node>(self);
-//    const sofa::type::Vec3 & gravirty = node->getGravity();
-    return AssistPython::makePyPtr(&node->getGravity());
+
+    Vec3d g = Vec3d(node->getGravity().data());
+    return AssistPython::makePy(g);
 })
 
-.add<sofa::simulation::Node>("getAnimateStatus", "Get the animate status of the scene",
+.add<sofa::simulation::Node>("getAnimateStatus",
+                             "Check whether the node is animated.\n"
+                             "Parameters:\n"
+                             "  None\n"
+                             "Returns:\n"
+                             "  bool: True if the node is animated, False otherwise.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     if (AssistPython::size(args))
         return AssistPython::returnError("the function does not take any argument");
 
     sofa::simulation::Node * node = AssistPython::reinterpret_self<sofa::simulation::Node>(self);
-    unsigned isAnimated = node->getAnimate();
+    bool isAnimated = node->getAnimate();
     return AssistPython::makePy(isAnimated);
 })
 
 
 
-.add<sofa::simulation::Node>("setGravity", "Get the gravity of the node",
+.add<sofa::simulation::Node>("setGravity",
+                             "Set the gravity vector of the node.\n"
+                             "Parameters:\n"
+                             "  gravity (Vec3) OR\n"
+                             "  gx (float), gy (float), gz (float): Gravity components.\n"
+                             "Returns:\n"
+                             "  None\n"
+                             "Raises:\n"
+                             "  Error if parameters are invalid.",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
 
     {
@@ -179,7 +252,12 @@ int bind_node = AssistPython::RegisterPyBinding()
 
     return AssistPython::returnError("No compatible parameters");
 })
-.add<sofa::simulation::Node>("activate", "Get the gravity of the node",
+.add<sofa::simulation::Node>("setActive",
+                             "Enable or disable the node.\n"
+                             "Parameters:\n"
+                             "  active (bool): True to activate, False to deactivate.\n"
+                             "Returns:\n"
+                             "  None",
 [] (PyObject * self,PyObject * args,PyObject * /*kwds*/) -> PyObject * {
 
     auto pargs = AssistPython::parseArguments<bool>(args);
