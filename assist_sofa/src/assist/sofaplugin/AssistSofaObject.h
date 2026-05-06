@@ -4,6 +4,8 @@
 #include <assist/core/model/Context.h>
 #include <boost/intrusive_ptr.hpp>
 #include <sofa/core/objectmodel/BaseComponent.h>
+#include <assist/sofaplugin/SofaFactory.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
 
 namespace assist::sofaplugin {
 
@@ -31,7 +33,7 @@ public:
 
     virtual Iterable<core::BaseConnectable> getConnectable() const { return getSofaConnectable(); }
 
-    Iterable<core::BaseConnectable> getSofaConnectable() const;
+    virtual Iterable<core::BaseConnectable> getSofaConnectable() const = 0;
 
     void getConnections(std::vector<core::Connection> & connections) const {
         for (auto c : this->getConnectable()) {
@@ -77,33 +79,8 @@ public:
 
     virtual void object_added_in_sofa() = 0;
 
-    virtual core::BaseConnectable * getConnectable(const std::string & name) = 0;
-
     virtual bool isChild(core::BaseConnectableOwner * o) { return o == this; }
 
-};
-
-class SofaObject : public virtual AssistSofaObjectWrapper, public virtual sofa::core::objectmodel::BaseObject {
-public:
-
-    SOFA_ABSTRACT_CLASS(SofaObject,sofa::core::objectmodel::BaseObject)
-
-    SofaObject(sofa::core::objectmodel::BaseObject * obj)
-    : AssistSofaObjectWrapper()
-    , m_sofa_object(obj) {}
-
-    sofa::core::objectmodel::BaseObject * getSofa() const override { return m_sofa_object; }
-
-    std::string getClassName() const override { return m_sofa_object->getClassName(); }
-
-    core::BaseConnectable * getConnectable(const std::string & name) override;
-
-    void object_added_in_sofa() override {
-        getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
-    }
-
-private:
-    sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
 };
 
 class BaseAssistInSofaObject : public virtual AssistSofaObjectWrapper,
@@ -120,13 +97,17 @@ public:
     , core::SignalContainer()
     {}
 
-    core::BaseConnectable * getConnectable(const std::string & name) override;
-
     void object_added_in_sofa() override {
         getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
         for(auto task : getTasks()) {
             task->finalize_policy(task);
         }
+    }
+
+    Iterable<core::BaseConnectable> getSofaConnectable() const override {
+        return core::makeFilterIterable<core::BaseConnectable>(getSofa()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
+                            return sofaplugin::toAssistData(data);
+                        });
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
@@ -158,7 +139,6 @@ public:
     }
 
 };
-
 
 template<class SOFA_TYPE>
 class AssistSofaObject : public virtual BaseAssistInSofaObject, public SOFA_TYPE {

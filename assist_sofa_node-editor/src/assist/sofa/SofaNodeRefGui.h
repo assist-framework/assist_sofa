@@ -668,13 +668,7 @@ public:
         ImGui::Text("%s",getName());
         ImGui::Separator();
 
-        // ActionMenuFactory::draw_as_tree(m_node);
-
-        std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> sofa_entries;
-        sofa::core::ObjectFactory::getInstance()->getAllEntries(sofa_entries);
-        core::FactoryIterator<sofaplugin::SofaEntry>::SPtr iterator(new sofaplugin::SofaFactoryIterator(sofa_entries));
-
-        auto parse = NamespaceMapEntries<sofaplugin::SofaEntry>::parse(iterator);
+        auto parse = NamespaceMapEntries<sofaplugin::SofaEntry>::parse(sofaplugin::SofaEntry::getSofaEntries());
         if (auto entry = draw_menu_tree<sofaplugin::SofaEntry>("Create Sofa Object",parse, "")) {
             entry->create(m_node->getSofaObject());
         }

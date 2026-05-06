@@ -64,9 +64,6 @@ private:
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-//    auto menu = core::Context::getRootContext()->internalData().get_or_create<visual::MenuBar>();
-//    menu->addMenu<MenuSofa>();
-
     visual::MenuBar::getMenu().addItem(visual::BaseMenuBar::SPtr(new MenuSofa));
 }
 

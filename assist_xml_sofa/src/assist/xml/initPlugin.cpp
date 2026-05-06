@@ -17,6 +17,13 @@ std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * so
 
 }
 
+static core::BaseConnectable * getConnectableFromeAssistSofa(sofaplugin::AssistSofaObjectWrapper * obj,const std::string name) {
+    for (auto c : obj->getConnectable()) {
+        if (c->getName() == name) return c;
+    }
+    return NULL;
+}
+
 static core::BaseConnectable * getConnectableInSofaNode(sofa::simulation::Node * root,const std::string & path) {
     std::string p = path;
     while (!p.empty() && (p[0] == '/' || p[0] == '.'))
@@ -48,7 +55,7 @@ static core::BaseConnectable * getConnectableInSofaNode(sofa::simulation::Node *
             if (obj[i]->getName() == token) {
                 auto object = sofaplugin::toAssistObject(obj[i]);
                 if (! object) return NULL;
-                return object->getConnectable(rest);
+                return getConnectableFromeAssistSofa(object,rest);
             }
         }
 
