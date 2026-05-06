@@ -40,13 +40,11 @@ public:
         ImGui::Separator();
 
         if(ImGui::TreeNode("Pins")) {
-            for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+            for (auto c : m_node->getConnectable()) {
                 if (!filter.empty()) {
-                    auto match = visual::to_lower((*it)->getName()).find(filter) != std::string::npos;
+                    auto match = visual::to_lower(c->getName()).find(filter) != std::string::npos;
                     if (!match) continue;
                 }
-                auto c = sofaplugin::toAssistData(*it);
-
                 auto pin = NodeEditor::toPinGui(c);
 
                 // if(pin->is_forced_visible)

@@ -24,22 +24,10 @@ static void draw_sofa_as_tree(AssistSofaObjectWrapper * obj) {
         if (!obj->getSofa()->getTemplateName().empty()) ImGui::Text("TemaplteName : %s",obj->getSofa()->getTemplateName().c_str());
         if (!obj->getSofa()->getNameSpaceName().empty()) ImGui::Text("NameSpaceName : %s",obj->getSofa()->getNameSpaceName().c_str());
 
-        for (auto it=obj->getDataFields().cbegin();it!=obj->getDataFields().cend();it++) {
-            auto assist = sofaplugin::toAssistData(*it);
-            if (assist) visual::draw_tree_param(assist);
+        for (auto c : obj->getConnectable()) {
+            if (auto d = dynamic_cast<core::BaseData*>(c))
+                visual::draw_tree_param(d);
         }
-
-        if (auto lc = dynamic_cast<core::BaseLinkContainer*>(obj)) {
-            for (auto it=lc->getLinks().cbegin();it!=lc->getLinks().cend();it++) {
-                if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
-                    visual::draw_tree_param(link);
-            }
-
-            for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
-                visual::draw_tree_param(*it);
-            }
-        }
-
 
         ImGui::Separator();
         ImGui::PushID(ImGuiID((long) obj));
@@ -59,9 +47,9 @@ static void draw_sofa_as_tab(AssistSofaObjectWrapper * assist_obj) {
 
     if (ImGui::BeginTabBar(assist_obj->getSofa()->getPathName().c_str())) {
         if (ImGui::BeginTabItem("Data")) {
-            for (auto it=assist_obj->getDataFields().cbegin();it!=assist_obj->getDataFields().cend();it++) {
-                auto assist = sofaplugin::toAssistData(*it);
-                if (assist) visual::draw_tree_param(assist);
+            for (auto c : assist_obj->getConnectable()) {
+                if (auto d = dynamic_cast<core::BaseData*>(c))
+                    visual::draw_tree_param(d);
             }
 
             if (auto lc = dynamic_cast<core::BaseLinkContainer*>(assist_obj)) {
@@ -116,9 +104,9 @@ static void draw_sofaroot_as_tree(SofaRoot * obj) {
         if (!obj->assist::core::BaseNode::getTemplateName().empty()) ImGui::Text("TemaplteName : %s",obj->assist::core::BaseNode::getTemplateName().c_str());
         if (!obj->assist::core::BaseNode::getNamespaceName().empty()) ImGui::Text("NameSpaceName : %s",obj->assist::core::BaseNode::getNamespaceName().c_str());
 
-        for (auto it=obj->getDataFields().cbegin();it!=obj->getDataFields().cend();it++) {
-            auto assist = sofaplugin::toAssistData(*it);
-            if (assist) visual::draw_tree_param(assist);
+        for (auto c : obj->getConnectable()) {
+            if (auto d = dynamic_cast<core::BaseData*>(c))
+                visual::draw_tree_param(d);
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(obj)) {

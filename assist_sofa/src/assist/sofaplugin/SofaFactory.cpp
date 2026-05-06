@@ -155,41 +155,24 @@ public:
     Iterable<core::BaseConnectable> getSofaConnectable() const override {
         auto res = core::makeMultiIterable<core::BaseConnectable>();
 
-        res.addFilter(getSofa()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); });
-
-        //                Data< VecCoord > x; ///< position coordinates of the degrees of freedom
-        //                Data< VecDeriv > v; ///< velocity coordinates of the degrees of freedom
-        //                Data< VecDeriv > f; ///< force vector of the degrees of freedom
-        //                Data< VecCoord > x0; ///< rest position coordinates of the degrees of freedom
-
-        //                Data< VecDeriv > externalForces; ///< externalForces vector of the degrees of freedom
-        //                Data< VecDeriv > dx; ///< dx vector of the degrees of freedom
-        //                Data< VecCoord > xfree; ///< free position coordinates of the degrees of freedom
-        //                Data< VecDeriv > vfree; ///< free velocity coordinates of the degrees of freedom
-        //                Data< MatrixDeriv > c; ///< constraints applied to the degrees of freedom
-        //                Data< MatrixDeriv > m; ///< mappingJacobian applied to the degrees of freedom
-        //                Data< VecCoord > reset_position; ///< reset position coordinates of the degrees of freedom
-        //                Data< VecDeriv > reset_velocity; ///< reset velocity coordinates of the degrees of freedom
-
-        res.addFilter(m_sofa_object->vectorsCoord,[this](auto* data) -> core::BaseConnectable *{
-            if (data == NULL) return NULL;
-            if (data == &m_sofa_object->x) return NULL;
-            if (data == &m_sofa_object->x0) return NULL;
-            if (data == &m_sofa_object->reset_position) return NULL;
-            if (data == &m_sofa_object->xfree) return NULL;
-
+        res.addFilter(getSofa()->getDataFields(),[this](sofa::core::objectmodel::BaseData* data) -> core::BaseConnectable * {
+            for (auto d : m_sofa_object->vectorsCoord) if (data == d) return NULL;
+            for (auto d : m_sofa_object->vectorsDeriv) if (data == d) return NULL;
+            for (auto d : m_sofa_object->vectorsMatrixDeriv) if (data == d) return NULL;
             return sofaplugin::toAssistData(data);
         });
 
-        res.addFilter(m_sofa_object->vectorsDeriv,[this](auto* data) -> core::BaseConnectable *{
+        res.addFilter(m_sofa_object->vectorsCoord,[](auto* data) -> core::BaseConnectable *{
             if (data == NULL) return NULL;
-            if (data == &m_sofa_object->v) return NULL;
-            if (data == &m_sofa_object->f) return NULL;
-
             return sofaplugin::toAssistData(data);
         });
 
-        res.addFilter(m_sofa_object->vectorsMatrixDeriv,[this](auto* data) -> core::BaseConnectable *{
+        res.addFilter(m_sofa_object->vectorsDeriv,[](auto* data) -> core::BaseConnectable *{
+            if (data == NULL) return NULL;
+            return sofaplugin::toAssistData(data);
+        });
+
+        res.addFilter(m_sofa_object->vectorsMatrixDeriv,[](auto* data) -> core::BaseConnectable *{
             if (data == NULL) return NULL;
             return sofaplugin::toAssistData(data);
         });
