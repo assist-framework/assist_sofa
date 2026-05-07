@@ -149,8 +149,8 @@ public:
 
         if (err) {
             *err << "Connection failed: incompatible signal types. "
-                 << "sourceType=" << l->getDataTypeInfo().name()
-                 << ", targetType=" << getDataTypeInfo().name()
+                 << "sourceType=" << core::helper::NameDecoder::decodeFullName(l->getDataTypeInfo())
+                 << ", targetType=" << core::helper::NameDecoder::decodeFullName(getDataTypeInfo())
                  << ". No valid cast or direct match found.";
         }
 

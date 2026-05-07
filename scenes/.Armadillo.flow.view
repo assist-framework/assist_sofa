@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+
+<View>
+    <NodeEditor>
+        <Node name="SofaRoot0" expanded="1" position="-228 -48" size="302 1267">
+            <Node size="286 297" name="RegularGrid"/>
+            <Node size="286 1103" expanded="1" name="DeformArmadillo1">
+                <Node size="271 1101" name="Surf"/>
+            </Node>
+            <Node size="286 1156" name="Floor"/>
+        </Node>
+        <Node name="PyScript" position="204 833" size="107 147"/>
+    </NodeEditor>
+    <ImguiClickParamUtilsXML/>
+    <XmlLoader/>
+    <GLContext>
+        <SofaRoot name="SofaRoot0" show="1">
+            <AssistSofaNode name="RegularGrid" show="1">
+                <SparseGridTopology name="HexaTop" show="1"/>
+                <TetrahedronSetTopologyContainer name="TetraContainer" show="1"/>
+                <TetrahedronSetTopologyModifier name="Modifier" show="1"/>
+                <Hexa2TetraTopologicalMapping name="unnamed" show="1"/>
+            </AssistSofaNode>
+            <AssistSofaNode name="DeformArmadillo1" show="1">
+                <AssistSofaNode name="Surf" show="1">
+                    <TriangleSetTopologyContainer name="Container" show="1"/>
+                    <TriangleSetTopologyModifier name="Modifier" show="1"/>
+                    <Tetra2TriangleTopologicalMapping name="unnamed" show="1"/>
+                    <MechanicalObject name="ms" show="1"/>
+                    <CudaVisualModel name="VM" show="1"/>
+                    <IdentityMapping name="unnamed" show="1"/>
+                </AssistSofaNode>
+                <EulerImplicitSolver name="unnamed" show="1"/>
+                <MShewchukPCGLinearSolver name="linear_solver" show="1"/>
+                <CudaFullIncomingSparseMatrix name="AsyncMat" show="1"/>
+                <MCudaSparseLDLSolver name="precond" show="1"/>
+                <PrecondGPUND name="precondMethod" show="1"/>
+                <ContactIsolatingDOFBlock name="ContactMethod" show="1"/>
+                <TetrahedronSetTopologyContainer name="Container" show="1"/>
+                <TetrahedronSetTopologyModifier name="Modifier" show="1"/>
+                <MechanicalObject name="mstate" show="1"/>
+                <UniformMass name="unnamed" show="1"/>
+                <CudaTetrahedronFEMForceFieldOptim name="FEM" show="1"/>
+                <LinearSolverConstraintCorrection name="unnamed" show="1"/>
+            </AssistSofaNode>
+            <AssistSofaNode name="Floor" show="1">
+                <CubeTopology name="unnamed" show="1"/>
+                <MechanicalObject name="unnamed" show="1"/>
+                <CudaVisualModel name="unnamed" show="1"/>
+            </AssistSofaNode>
+            <DefaultVisualManagerLoop name="DefaultVisualManagerLoop" show="1"/>
+            <FreeMotionAnimationLoop name="unnamed" show="1"/>
+            <BlockGaussSeidelConstraintSolver name="unnamed" show="1"/>
+            <CudaRasterizer name="unnamed" show="1"/>
+        </SofaRoot>
+    </GLContext>
+    <Backend>
+        <GlfwBackend>
+            <Window name="assist_gui" frequency="25" x="2270" y="236" w="1280" h="720" id="108068956389936"/>
+        </GlfwBackend>
+    </Backend>
+    <CustomGui>
+        <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
+        <NodeView name="NodeView_108068963508592" viewLocation="-273.222 536 790.778 1161"/>
+        <OpenGlViewer name="OpenGlViewer_110322632464912" window="108068956389936" camera_dynamic="AbsoluteCamera">
+            <GLRenderingFrame>
+                <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54" orientation="0 0 0 1"/>
+                <VisualFlags>
+                    <SofaDisplayFlag/>
+                    <LightFlags/>
+                    <GeneralFlags/>
+                </VisualFlags>
+            </GLRenderingFrame>
+            <GLMenu menu_width="400">
+                <GLModelInsight/>
+                <RenderingMenu/>
+                <GLInteractionMenu/>
+            </GLMenu>
+        </OpenGlViewer>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-273.222 536 790.778 1161"/>
+    </CustomGui>
+</View>

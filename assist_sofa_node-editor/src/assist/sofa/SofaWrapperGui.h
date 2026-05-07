@@ -39,8 +39,8 @@ public:
 
         if (err) {
             *err << "Connection failed: no valid connection path or cast found. "
-                 << "sourceType=" << m_sofa_owner->getDataTypeInfo().name()
-                 << ", socketType=" << p->getSocketTypeInfo().name()
+                 << "sourceType=" << core::helper::NameDecoder::decodeFullName(m_sofa_owner->getDataTypeInfo())
+                 << ", socketType=" << core::helper::NameDecoder::decodeFullName(p->getSocketTypeInfo())
                  << ".";
         }
 

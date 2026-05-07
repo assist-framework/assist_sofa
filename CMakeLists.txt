@@ -12,4 +12,5 @@ add_assist_plugin(assist_sofa_sm)
 
 if(CMAKE_CUDA_COMPILER)
     add_assist_plugin(assist_sofa_cuda)
+    add_assist_plugin(assist_pylib_sofa_cuda)
 endif()
