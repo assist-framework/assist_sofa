@@ -100,7 +100,7 @@ AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj) {
 
     auto it = s_nodes_wrapper.find(obj);
     if (it == s_nodes_wrapper.cend()) {
-        std::shared_ptr<AssistSofaNodeWrapper> res(new AssistSofaNode(obj));
+        std::shared_ptr<AssistSofaNodeWrapper> res(new SofaNodeWrapper(obj));
         s_nodes_wrapper[obj] = res;
         return res.get();
     }

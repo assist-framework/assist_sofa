@@ -67,7 +67,7 @@ private:
     sofaplugin::AssistSofaParamsWrapper * m_sofa_owner;
 };
 
-class SofaWrapperGui : public NodePinGui, public OutputPin {
+class SofaWrapperGui : public NodePinGui, public InputPin, public OutputPin {
 public:
 
     SofaWrapperGui(sofaplugin::AssistSofaParamsWrapper * wrapper)
@@ -114,6 +114,8 @@ public:
     SocketSofa_In * getPinDataIn() { return &m_pin_in; }
 
     SocketSofa_Out * getPinDataOut() { return &m_pin_out; }
+
+    BaseSocket * getInSocket() override { return getPinDataIn(); }
 
     BaseSocket * getOutSocket() override { return getPinDataOut(); }
 

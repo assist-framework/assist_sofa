@@ -73,32 +73,6 @@ private:
    bool m_detached;
 };
 
-class AssistSofaNode : public virtual AssistSofaNodeWrapper {
-public:
-
-    AssistSofaNode(sofa::simulation::Node * node)
-    : m_node(node)
-    , m_internalData(this) {}
-
-    core::InternalDataContainer & internalData() override { return m_internalData; }
-
-    sofa::simulation::Node * getSofaObject() const override { return m_node; }
-
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
-
-    core::ContainerContext * getContainerContext() const override;
-
-    Iterable<core::BaseConnectable> getConnectable() const override {
-        return core::makeFilterIterable<core::BaseConnectable>(getSofaObject()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
-                            return sofaplugin::toAssistData(data);
-                        });
-    }
-
-private:
-    sofa::simulation::Node * m_node;
-    core::InternalDataContainer m_internalData;
-};
-
 
 }
 

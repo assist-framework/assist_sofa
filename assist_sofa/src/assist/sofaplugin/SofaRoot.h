@@ -173,7 +173,15 @@ public:
 
     inline void step() { sofa::simulation::node::animate(this,getDt()); }
 
-    Iterable<core::BaseConnectable> getConnectable() const override;
+    Iterable<core::BaseConnectable> getConnectable() const override {
+        return core::makeMultiIterable<core::BaseConnectable>()
+                .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
+                .add(getConnectableParams())
+                .addContainer(m_links)
+                .addContainer(m_data_out)
+                .addContainer(getOutputSignals())
+                ;
+    }
 
     Iterable<core::Connection> getConnections() const override;
 
@@ -190,5 +198,83 @@ private:
 
 };
 
+
+class SofaNodeWrapper : public virtual AssistSofaNodeWrapper {
+public:
+
+    SofaNodeWrapper(sofa::simulation::Node * node)
+    : m_node(node)
+    , m_internalData(this) {}
+
+    core::InternalDataContainer & internalData() override { return m_internalData; }
+
+    sofa::simulation::Node * getSofaObject() const override { return m_node; }
+
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+
+    core::ContainerContext * getContainerContext() const override {
+        return dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext())->getContainerContext();
+    }
+
+    Iterable<core::BaseConnectable> getConnectable() const override {
+        return core::makeFilterIterable<core::BaseConnectable>(getSofaObject()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
+                            return sofaplugin::toAssistData(data);
+                        });
+    }
+
+private:
+    sofa::simulation::Node * m_node;
+    core::InternalDataContainer m_internalData;
+};
+
+
+
+class AssistSofaNode : public virtual AssistSofaNodeWrapper, public sofa::simulation::Node, public virtual core::BaseLocalTask {
+public:
+    SignalOut<SofaVisitorEvent> d_visitor;
+
+    AssistSofaNode()
+    : d_visitor(_init("visitor", "Signal to forward visitors in sofa"))
+    , m_internalData(this)
+    , m_sofa_ownership(this) {}
+
+    Sentinelle destroySentinelle() const override { return Sentinelle(this); }
+    virtual ~AssistSofaNode() { destroySentinelle(); }
+
+    core::InternalDataContainer & internalData() override { return m_internalData; }
+
+    sofa::simulation::Node * getSofaObject() const override { return m_sofa_ownership.get(); }
+
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+
+    core::ContainerContext * getContainerContext() const override {
+        return dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext())->getContainerContext();
+    }
+
+    Iterable<core::BaseConnectable> getConnectable() const override {
+        return core::makeMultiIterable<core::BaseConnectable>()
+                .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
+                .addContainer(getOutputSignals())
+                ;
+    }
+
+    const char * getName() const override { return m_sofa_ownership->getName().c_str(); }
+
+    unsigned execID() override { return 0; }
+
+    void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
+        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+        sofa::simulation::Node::executeVisitor(action,precomputedOrder);
+        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+    }
+
+    core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner *) this; }
+
+    const char * getHelp() const override { return "AssistSofaNode to forward visitors to assist"; }
+
+private:
+    core::InternalDataContainer m_internalData;
+    sofa::simulation::Node::SPtr m_sofa_ownership;
+};
 
 }

@@ -5,6 +5,7 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Context.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
+#include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/gl/camera/BaseCamera.h>
 #include <sofa/core/visual/VisualParams.h>

@@ -7,15 +7,7 @@
 
 namespace assist::sofaplugin {
 
-Iterable<core::BaseConnectable> SofaRoot::getConnectable() const {
-    return core::makeMultiIterable<core::BaseConnectable>()
-            .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
-            .add(getConnectableParams())
-            .addContainer(m_links)
-            .addContainer(m_data_out)
-            .addContainer(getOutputSignals())
-            ;
-}
+
 
 bool SofaRoot::isChild(core::BaseConnectableOwner * o) {
     if (o == this) return true;
