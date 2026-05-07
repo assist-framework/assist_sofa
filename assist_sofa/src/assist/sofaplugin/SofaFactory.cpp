@@ -133,81 +133,81 @@ private:
     sofa::core::objectmodel::BaseObject * m_sofa_object;//do not increment counter of SPtr in sofa ==> everithing will be delete as soon as the sofa object disapears
 };
 
-template<class DataTypes>
-class AssistMechanicalObject : public AssistSofaObjectWrapper {
-public:
+// template<class DataTypes>
+// class AssistMechanicalObject : public AssistSofaObjectWrapper {
+// public:
 
-    AssistMechanicalObject(sofa::component::statecontainer::MechanicalObject<DataTypes> * obj)
-    : AssistSofaObjectWrapper()
-    , m_sofa_object(obj) {}
+//     AssistMechanicalObject(sofa::component::statecontainer::MechanicalObject<DataTypes> * obj)
+//     : AssistSofaObjectWrapper()
+//     , m_sofa_object(obj) {}
 
-    sofa::core::objectmodel::BaseObject * getSofa() const override { return m_sofa_object; }
+//     sofa::core::objectmodel::BaseObject * getSofa() const override { return m_sofa_object; }
 
-    std::string getClassName() const override { return m_sofa_object->getClassName(); }
+//     std::string getClassName() const override { return m_sofa_object->getClassName(); }
 
-//    core::BaseConnectable * getConnectable(const std::string & name) {
-//        auto data = findSofaData(name);
-//        if (data) return toAssistData(data);
-//        return NULL;
-//    }
+// //    core::BaseConnectable * getConnectable(const std::string & name) {
+// //        auto data = findSofaData(name);
+// //        if (data) return toAssistData(data);
+// //        return NULL;
+// //    }
 
 
-    Iterable<core::BaseConnectable> getSofaConnectable() const override {
-        auto res = core::makeMultiIterable<core::BaseConnectable>();
+//     Iterable<core::BaseConnectable> getSofaConnectable() const override {
+//         auto res = core::makeMultiIterable<core::BaseConnectable>();
 
-        res.addFilter(getSofa()->getDataFields(),[this](sofa::core::objectmodel::BaseData* data) -> core::BaseConnectable * {
-            for (auto d : m_sofa_object->vectorsCoord) if (data == d) return NULL;
-            for (auto d : m_sofa_object->vectorsDeriv) if (data == d) return NULL;
-            for (auto d : m_sofa_object->vectorsMatrixDeriv) if (data == d) return NULL;
-            return sofaplugin::toAssistData(data);
-        });
+//         res.addFilter(getSofa()->getDataFields(),[this](sofa::core::objectmodel::BaseData* data) -> core::BaseConnectable * {
+//             for (auto d : m_sofa_object->vectorsCoord) if (data == d) return NULL;
+//             for (auto d : m_sofa_object->vectorsDeriv) if (data == d) return NULL;
+//             for (auto d : m_sofa_object->vectorsMatrixDeriv) if (data == d) return NULL;
+//             return sofaplugin::toAssistData(data);
+//         });
 
-        res.addFilter(m_sofa_object->vectorsCoord,[](auto* data) -> core::BaseConnectable *{
-            if (data == NULL) return NULL;
-            return sofaplugin::toAssistData(data);
-        });
+//         res.addFilter(m_sofa_object->vectorsCoord,[](auto* data) -> core::BaseConnectable *{
+//             if (data == NULL) return NULL;
+//             return sofaplugin::toAssistData(data);
+//         });
 
-        res.addFilter(m_sofa_object->vectorsDeriv,[](auto* data) -> core::BaseConnectable *{
-            if (data == NULL) return NULL;
-            return sofaplugin::toAssistData(data);
-        });
+//         res.addFilter(m_sofa_object->vectorsDeriv,[](auto* data) -> core::BaseConnectable *{
+//             if (data == NULL) return NULL;
+//             return sofaplugin::toAssistData(data);
+//         });
 
-        res.addFilter(m_sofa_object->vectorsMatrixDeriv,[](auto* data) -> core::BaseConnectable *{
-            if (data == NULL) return NULL;
-            return sofaplugin::toAssistData(data);
-        });
+//         res.addFilter(m_sofa_object->vectorsMatrixDeriv,[](auto* data) -> core::BaseConnectable *{
+//             if (data == NULL) return NULL;
+//             return sofaplugin::toAssistData(data);
+//         });
 
-        return res;
+//         return res;
 
-//        return core::makeFilterIterable<core::BaseConnectable>(getSofa()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
-//                            return sofaplugin::toAssistData(data);
-//                        });
-    }
+// //        return core::makeFilterIterable<core::BaseConnectable>(getSofa()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
+// //                            return sofaplugin::toAssistData(data);
+// //                        });
+//     }
 
-    void object_added_in_sofa() override {
-        getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
-    }
+//     void object_added_in_sofa() override {
+//         getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
+//     }
 
-private:
-    sofa::component::statecontainer::MechanicalObject<DataTypes> * m_sofa_object;
-};
+// private:
+//     sofa::component::statecontainer::MechanicalObject<DataTypes> * m_sofa_object;
+// };
 
-template<class DataTypes>
-inline void add_state_wrapper() {
-    SofaWrapperFactory::add<sofa::component::statecontainer::MechanicalObject<DataTypes> >(
-                [](sofa::component::statecontainer::MechanicalObject<DataTypes> * obj) {
-                    return new AssistMechanicalObject<DataTypes>(obj);
-                }
-    );
-}
+// template<class DataTypes>
+// inline void add_state_wrapper() {
+//     SofaWrapperFactory::add<sofa::component::statecontainer::MechanicalObject<DataTypes> >(
+//                 [](sofa::component::statecontainer::MechanicalObject<DataTypes> * obj) {
+//                     return new AssistMechanicalObject<DataTypes>(obj);
+//                 }
+//     );
+// }
 
 static void initSofaDefaultWrapper(void) __attribute__((constructor));
 static void initSofaDefaultWrapper(void) {
     SofaWrapperFactory::add<sofa::core::objectmodel::BaseComponent>([](sofa::core::objectmodel::BaseComponent * obj) { return new DefaultSofaObject(obj); });
 
 
-    add_state_wrapper<sofa::defaulttype::Vec3dTypes>();
-    add_state_wrapper<sofa::defaulttype::Rigid3dTypes>();
+    // add_state_wrapper<sofa::defaulttype::Vec3dTypes>();
+    // add_state_wrapper<sofa::defaulttype::Rigid3dTypes>();
 }
 
 }

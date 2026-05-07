@@ -7,6 +7,7 @@
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/sofaplugin/SofaRoot.h>
+#include <assist/core/type/DataListOption.h>
 
 namespace assist::sofaplugin {
 
@@ -100,15 +101,34 @@ public:
         return R"md("print the signal sent from sofa")md";
     }
 
+    SignalOut<SofaVisitorEvent> d_signal;
+    Params<core::ListOption<std::string> > d_seen_visitors;
+
     // -----------------------------------------------
     // Constructor
     // -----------------------------------------------
     SofaSignal()
     : core::TaskInput_OnSignal<SofaVisitorEvent>("signal","Signal from sofanode")
+    , d_signal(_init("fwd","Forward specific visitor based on the name of the visitor"))
+    , d_seen_visitors(_init("visitors","Seen visitors in list"))
     {}
 
+    void addUnique(const std::string & str, std::vector<std::string> & list) {
+        for (unsigned i=0;i<list.size();i++) {
+            if (str == list[i]) return;
+        }
+        list.push_back(str);
+    }
+
     void on_signal(SofaVisitorEvent * v) override {
-        std::cout << core::helper::NameDecoder::decodeFullName(typeid(*v->m_action)) << std::endl;
+        auto visitor_name = core::helper::NameDecoder::decodeFullName(typeid(*v->m_action));
+        core::ListOption<std::string> & l = d_seen_visitors.beginEdit();
+        addUnique(visitor_name,l.getVector());
+        d_seen_visitors.endEdit();
+
+        if (d_seen_visitors.getValue().getSelected() && (visitor_name == *d_seen_visitors.getValue().getSelected()))
+            d_signal.notify(v);
+
     }
 };
 

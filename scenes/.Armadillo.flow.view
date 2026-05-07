@@ -9,7 +9,8 @@
             </Node>
             <Node size="286 1156" name="Floor"/>
         </Node>
-        <Node name="PyScript" position="204 833" size="107 147"/>
+        <Node name="PyScript" position="380 510" size="249.586 268.883"/>
+        <Node name="SofaSignal" position="140.456 273.872" size="173 119"/>
     </NodeEditor>
     <ImguiClickParamUtilsXML/>
     <XmlLoader/>
@@ -48,7 +49,7 @@
                 <MechanicalObject name="unnamed" show="1"/>
                 <CudaVisualModel name="unnamed" show="1"/>
             </AssistSofaNode>
-            <DefaultVisualManagerLoop name="DefaultVisualManagerLoop" show="1"/>
+            <DefaultVisualManagerLoop name="unnamed" show="1"/>
             <FreeMotionAnimationLoop name="unnamed" show="1"/>
             <BlockGaussSeidelConstraintSolver name="unnamed" show="1"/>
             <CudaRasterizer name="unnamed" show="1"/>
@@ -56,17 +57,16 @@
     </GLContext>
     <Backend>
         <GlfwBackend>
-            <Window name="assist_gui" frequency="25" x="2270" y="236" w="1280" h="720" id="108068956389936"/>
+            <Window name="assist_gui" frequency="25" x="1920" y="32" w="1920" h="1004" id="108068956389936"/>
         </GlfwBackend>
     </Backend>
     <CustomGui>
         <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
-        <NodeView name="NodeView_108068963508592" viewLocation="-273.222 536 790.778 1161"/>
+        <NodeView name="NodeView_108068963508592" viewLocation="-425.614 218.083 937.586 945.283"/>
         <OpenGlViewer name="OpenGlViewer_110322632464912" window="108068956389936" camera_dynamic="AbsoluteCamera">
             <GLRenderingFrame>
                 <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54" orientation="0 0 0 1"/>
                 <VisualFlags>
-                    <SofaDisplayFlag/>
                     <LightFlags/>
                     <GeneralFlags/>
                 </VisualFlags>
@@ -77,6 +77,6 @@
                 <GLInteractionMenu/>
             </GLMenu>
         </OpenGlViewer>
-        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-273.222 536 790.778 1161"/>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-425.614 218.083 937.586 945.283"/>
     </CustomGui>
 </View>
