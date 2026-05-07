@@ -103,6 +103,8 @@ public:
 
     SignalOut<SofaVisitorEvent> d_signal;
     Params<core::ListOption<std::string> > d_seen_visitors;
+    Params<bool> d_listen_before;
+    Params<bool> d_listen_after;
 
     // -----------------------------------------------
     // Constructor
@@ -111,6 +113,8 @@ public:
     : core::TaskInput_OnSignal<SofaVisitorEvent>("signal","Signal from sofanode")
     , d_signal(_init("fwd","Forward specific visitor based on the name of the visitor"))
     , d_seen_visitors(_init("visitors","Seen visitors in list"))
+    , d_listen_before(_init(false,"before","Run the signal before the visitor"))
+    , d_listen_after(_init(true,"after","Run the signal after the visitor"))
     {}
 
     void addUnique(const std::string & str, std::vector<std::string> & list) {
@@ -126,8 +130,11 @@ public:
         addUnique(visitor_name,l.getVector());
         d_seen_visitors.endEdit();
 
-        if (d_seen_visitors.getValue().getSelected() && (visitor_name == *d_seen_visitors.getValue().getSelected()))
-            d_signal.notify(v);
+        if ((d_listen_before.getValue() && v->m_type == SofaVisitorEvent::EVENT_START) ||
+            (d_listen_after.getValue() && v->m_type == SofaVisitorEvent::EVENT_END)) {
+            if (d_seen_visitors.getValue().getSelected() && (visitor_name == *d_seen_visitors.getValue().getSelected()))
+                d_signal.notify(v);
+        }
 
     }
 };
