@@ -11,6 +11,7 @@
         </Node>
         <Node name="PyScript" position="380 510" size="249.586 268.883"/>
         <Node name="SofaSignal" position="140.456 273.872" size="173 119"/>
+        <Node name="VectorGraph" position="825.126 418.014" size="455.174 573.251"/>
     </NodeEditor>
     <ImguiClickParamUtilsXML/>
     <XmlLoader/>
@@ -57,12 +58,12 @@
     </GLContext>
     <Backend>
         <GlfwBackend>
-            <Window name="assist_gui" frequency="25" x="1920" y="32" w="1920" h="1004" id="108068956389936"/>
+            <Window name="assist_gui" frequency="25" x="1922" y="32" w="1916" h="1000" id="108068956389936"/>
         </GlfwBackend>
     </Backend>
     <CustomGui>
         <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
-        <NodeView name="NodeView_108068963508592" viewLocation="-425.614 218.083 937.586 945.283"/>
+        <NodeView name="NodeView_108068963508592" viewLocation="-244.592 46.151 2044.11 1264.55"/>
         <OpenGlViewer name="OpenGlViewer_110322632464912" window="108068956389936" camera_dynamic="AbsoluteCamera">
             <GLRenderingFrame>
                 <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54" orientation="0 0 0 1"/>
@@ -77,6 +78,6 @@
                 <GLInteractionMenu/>
             </GLMenu>
         </OpenGlViewer>
-        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-425.614 218.083 937.586 945.283"/>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-244.592 46.151 2044.11 1264.55"/>
     </CustomGui>
 </View>

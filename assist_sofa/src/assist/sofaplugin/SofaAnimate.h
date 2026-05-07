@@ -98,7 +98,7 @@ class SofaSignal : public core::SimpleTaskNode
 public:
 
     static const char * getDescription() {
-        return R"md("print the signal sent from sofa")md";
+        return R"md("Forward visitor through signal on specific visitor")md";
     }
 
     SignalOut<SofaVisitorEvent> d_signal;
