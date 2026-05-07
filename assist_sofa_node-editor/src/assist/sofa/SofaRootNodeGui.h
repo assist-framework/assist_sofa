@@ -220,7 +220,7 @@ public:
         auto drawList  = ImGui::GetWindowDrawList();
         auto& editorStyle = ed::GetStyle();
         // drawList->AddRectFilled(posHeader,posHeader + size_resize,ImColor(20, 20, 20, 80),editorStyle.NodeRounding,0);
-        drawList->AddRect(posHeader,posHeader + size_resize,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,3);
+        drawList->AddRect(posHeader,posHeader + size_resize,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,3.0,0);
     }
 
     void show_nodes_detached(sofaplugin::SofaRoot * node,NodeView * fw) {

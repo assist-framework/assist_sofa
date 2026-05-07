@@ -109,6 +109,12 @@ public:
         p_detached.add_callback([this](){
             m_node->setDetached(p_detached.getValue());
         });
+
+        for (auto c : node->getConnectable()) {
+            auto data_link = NodeEditor::toPinGui(c);
+            if (!data_link) continue;
+            data_link->setVisible(false);
+        }
     }
 
     virtual ~SofaNodeRefGui() { }
@@ -125,6 +131,12 @@ public:
         auto &obj = m_node->getSofaObject()->object;
         auto &child = m_node->getSofaObject()->child;
 
+        for (auto c : m_node->getConnectable()) {
+            auto data_link = NodeEditor::toPinGui(c);
+            if (!data_link) continue;
+            data_link->get_links(links);
+        }
+
         for (unsigned i=0;i<obj.size();i++) {
             if (obj[i] == NULL) continue;
             if (obj[i]->getClassName()=="RequiredPlugin") continue;
@@ -140,82 +152,6 @@ public:
             auto node = getGuiNode(child[i].get());
             if (!node) continue;
             node->get_links(links);
-        }
-
-        auto * params_container = dynamic_cast<core::ParamsContainer*>(m_node);
-        auto * link_container = dynamic_cast<core::BaseLinkContainer*>(m_node);
-        auto * task_container = dynamic_cast<core::TaskContainer*>(m_node);
-        auto * data_node = dynamic_cast<core::BaseDataNode*>(m_node);
-
-        if(link_container) {
-            for (auto param : params_container->getParams()){
-                auto data_link = NodeEditor::toPinGui(param->toConnectable());
-                if(!data_link) continue;
-
-                data_link->get_links(links);
-            }
-        }
-
-        ///INOUT
-        if(link_container) {
-            for (auto link : link_container->getLinks()) {
-                if(!dynamic_cast<core::BaseDataLinkInOut*>(link)) continue;
-
-                auto data_link = NodeEditor::toPinGui(link);
-                if(!data_link) continue;
-
-                data_link->get_links(links);
-            }
-        }
-        if(data_node) {
-            auto pin_data_connection = NodeEditor::toPinGui(data_node);
-            if (! pin_data_connection) return;
-            pin_data_connection->get_links(links);
-        }
-
-        ///INPUT
-        if (link_container) {
-            for (auto link : link_container->getLinks()) {
-                if(!dynamic_cast<core::BaseDataListInput*>(link)
-                && !dynamic_cast<core::BaseDataLinkIn*>(link)) continue;
-
-                auto data_link = NodeEditor::toPinGui(link);
-                if(!data_link) continue;
-
-                data_link->get_links(links);
-            }
-        }
-
-        ///OUTPUT
-        if (link_container) {
-            for (auto it=link_container->getDataOuts().cbegin();it!=link_container->getDataOuts().cend();it++) {
-                core::BaseDataOut * link = *it;
-
-                auto data_link = NodeEditor::toPinGui(link);
-                if(!data_link) continue;
-
-                data_link->get_links(links);
-            }
-
-            for (auto it=link_container->getLinks().cbegin();it!=link_container->getLinks().cend();it++) {
-                core::BaseLink * link = *it;
-                if(!dynamic_cast<core::BaseDataLinkOut*>(link)) continue;
-
-                auto data_link = NodeEditor::toPinGui(link);
-                if(!data_link) continue;
-
-                data_link->get_links(links);
-            }
-        }
-
-        ///TASKS
-        if(task_container && task_container->getTasks().size()) {
-            for(core::BaseLocalTask* task : task_container->getTasks()) {
-                auto task_link = NodeEditor::toPinGui(task);
-                if(!task_link) continue;
-
-                task_link->get_links(links);
-            }
         }
     }
 
@@ -311,7 +247,7 @@ public:
             // drawList->AddRectFilled(pos0,pos_end,ImColor(20, 20, 20, 80),editorStyle.NodeRounding,0);
             // drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,5);
 //            drawList->AddLine(pos0,pos_end,ImColor(200, 200, 200, 255),5.0);
-            drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,3);
+            drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,3.0,0);
         }
 
         m_header_size[0] = std::max(m_header_size[0],h_sz);
@@ -407,7 +343,7 @@ public:
             // drawList->AddRectFilled(pos0,pos_end,ImColor(20, 20, 20, 80),editorStyle.NodeRounding,0);
             // drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,5);
 //            drawList->AddLine(pos0,pos_end,ImColor(200, 200, 200, 255),5.0);
-            drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,3);
+            drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,3.0,0);
         }
 
         m_header_size[0] = std::max(m_header_size[0],h_sz);
@@ -575,6 +511,19 @@ public:
 
     void menuAction(NodeView * /*fw*/) override {
         ImGui::Text("%s",getName());
+
+        if (m_node->isDetached()) {
+            if (ImGui::Button("Attach")) {
+                p_detached.setValue(false);
+                ImGui::CloseCurrentPopup();
+            }
+        } else {
+            if (ImGui::Button("Detach")) {
+                p_detached.setValue(true);
+                ImGui::CloseCurrentPopup();
+            }
+        }
+
         ImGui::Separator();
 
         auto parse = NamespaceMapEntries<sofaplugin::SofaEntry>::parse(sofaplugin::SofaEntry::getSofaEntries());
@@ -592,17 +541,32 @@ public:
             ImGui::EndMenu();
         }
 
-        if (m_node->isDetached()) {
-            if (ImGui::Button("Attach")) {
-                p_detached.setValue(false);
-                ImGui::CloseCurrentPopup();
+
+        static char s_filter[256];
+        ImGui::InputText("Filter", s_filter, 256);
+        auto filter = visual::to_lower(s_filter);
+
+        if(ImGui::TreeNode("Pins")) {
+            for (auto c : m_node->getConnectable()) {
+                if (!filter.empty()) {
+                    auto match = visual::to_lower(c->getName()).find(filter) != std::string::npos;
+                    if (!match) continue;
+                }
+                auto pin = NodeEditor::toPinGui(c);
+
+
+                ImGui::PushID(c);
+                bool b = pin->isVisible();
+                if (ImGui::Checkbox(c->getName(), &b)) {
+                    pin->setVisible(b);
+                }
+
+                ImGui::PopID();
             }
-        } else {
-            if (ImGui::Button("Detach")) {
-                p_detached.setValue(true);
-                ImGui::CloseCurrentPopup();
-            }
+            ImGui::TreePop();
         }
+
+
     }
 
     void doubleClickAction(NodeView * /*fw*/) override {
