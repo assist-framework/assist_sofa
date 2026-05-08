@@ -119,10 +119,6 @@ public:
 
     virtual ~SofaNodeRefGui() { }
 
-    float drawHeader(float size) override {
-        return doDrawHeader(size, getName());
-    }
-
     const char * getName() const override { return m_node->getName(); }
 
     void deleteNode() override {}
@@ -187,7 +183,7 @@ public:
         ed::BeginNode(m_ID);
         ed::SetNodePosition(getId(), ImVec2(pos[0], pos[1]));
         float h_y_sz = ImGui::GetCursorPosY();
-        double h_sz = drawHeader(sz_x);
+        double h_sz = doDrawHeader(sz_x, getName());
 
         drawPins(fw);
         if (!isExpanded()) {
@@ -438,7 +434,7 @@ public:
             ed::BeginNode(m_ID);
             ed::SetNodePosition(getId(), ImVec2(x,y));
 
-            double h_sz = drawHeader(sz_x);
+            double h_sz = doDrawHeader(sz_x, getName());
 
             drawPins(fw);
             if (!isExpanded()) {

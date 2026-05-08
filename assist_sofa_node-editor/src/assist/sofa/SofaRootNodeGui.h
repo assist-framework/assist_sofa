@@ -165,7 +165,7 @@ public:
         ed::SetNodePosition(getId(), ImVec2(pos[0], pos[1]));
 
         auto posc = ImGui::GetCursorPos();
-        m_header_size[0] = drawHeader(width);
+        m_header_size[0] = drawHeader(fw, width);
         drawPins(fw);//,node,node_param.size[0]-size_padding_x());
 
         if (! isExpanded()) {
@@ -276,9 +276,7 @@ public:
         return sz_x;
     }
 
-    float drawHeader(float size) override {
-        // sofaplugin::SofaRoot * node = m_node;
-        if (!m_node) return 0.0;
+    float drawHeader(NodeView * , float size) override {
         return doDrawHeader(size, m_node->getName(), "SofaRoot");
     }
 
