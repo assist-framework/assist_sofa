@@ -138,6 +138,8 @@ public:
         m_header_size[0] = std::max(m_header_size[0],drawPins(fw));
         m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
 
+        ImGui::Dummy(ImVec2(sz_x,0));
+
         ed::EndNode();
 
         ImGui::PopStyleVar();
@@ -212,95 +214,6 @@ public:
     void draw_detached(NodeView * fw) {
         if (! m_node->isDetached()) return;
         draw(fw);
-
-//         Vec2d pos = p_position.getValue();
-//         double sz_x = p_size.getValue()[0];
-
-//         Vec4f c(0.9,0.2,0.0,0.7);// = fw->getColor(getId());
-//         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));
-//         ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
-
-//         ed::BeginNode(m_ID);
-//         ed::SetNodePosition(getId(), ImVec2(pos[0], pos[1]));
-//         float h_y_sz = ImGui::GetCursorPosY();
-//         double h_sz = doDrawHeader(sz_x,m_node->getSofaObject()->getPathName().c_str());
-
-//         h_sz = std::max(h_sz,drawPins(fw));
-
-//         ImGui::Dummy(ImVec2(sz_x-10,0));
-//         m_header_size[0] = h_sz;
-//         m_header_size[1] = ImGui::GetCursorPosY() - h_y_sz;
-//         ed::EndNode();
-
-//         ImGui::PopStyleVar();
-//         ed::PopStyleColor();
-
-//         float node_sz_y = ed::GetNodeSize(getId()).y;
-//         float py = pos[1];
-
-//         if (isExpanded()) {
-//             auto &obj = m_node->getSofaObject()->object;
-//             auto &child = m_node->getSofaObject()->child;
-
-//             auto z_group = ed::GetNodeZPosition(getId());
-
-//             for (unsigned i=0;i<obj.size();i++) {
-//                 if (obj[i] == NULL) continue;
-//                 if (obj[i]->getClassName()=="RequiredPlugin") continue;
-//                 auto object = getGuiObject(obj[i].get());
-//                 if (!object) continue;
-
-//                 auto child_sz = object->draw_in_sofa(fw,pos[0],node_sz_y+py,sz_x,0);
-//                 ed::SetNodeZPosition(object->getId(),z_group+1);
-
-//                 h_sz = std::max(h_sz,child_sz[0]);
-//                 py += child_sz[1] + 2;
-//             }
-
-//             for (unsigned i=0;i<child.size();i++) {
-//                 if (child[i] == NULL) continue;
-
-//                 auto node = getGuiNode(child[i].get());
-//                 if (!node) continue;
-//                 // if (node->p_detached.getValue()) continue;
-
-//                 ed::SetNodeZPosition(node->getId(),z_group+1);
-//                 auto child_sz = node->draw_in_sofa(fw,pos[0],node_sz_y+py,sz_x,0);
-
-//                 h_sz = std::max(h_sz,child_sz[0]);
-//                 py += child_sz[1] + 2;
-//             }
-
-//             ImVec2 pos0(pos[0],pos[1]+node_sz_y);
-//             ImVec2 pos_end(pos[0]+sz_x+size_padding_x(),node_sz_y+py);
-
-//             auto drawList  = ImGui::GetWindowDrawList();
-//              auto& editorStyle = ed::GetStyle();
-//             // drawList->AddRectFilled(pos0,pos_end,ImColor(20, 20, 20, 80),editorStyle.NodeRounding,0);
-//             // drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,0,5);
-// //            drawList->AddLine(pos0,pos_end,ImColor(200, 200, 200, 255),5.0);
-//             drawList->AddRect(pos0,pos_end,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,3.0,0);
-//         }
-
-//         m_header_size[0] = std::max(m_header_size[0],h_sz);
-
-//         // m_header_size[0] = h_sz;
-//         p_size.beginEdit() = {
-//             m_header_size[0],
-//             ImGui::GetCursorPosY() - h_y_sz
-//         };
-//         p_size.endEdit();
-
-//         auto &child = m_node->getSofaObject()->child;
-//         for (unsigned i=0;i<child.size();i++) {
-//             if (child[i] == NULL) continue;
-//             auto node = getGuiNode(child[i].get());
-//             if (!node) continue;
-//             node->draw_detached(fw);
-//         }
-
-//         auto p = ed::GetNodePosition(getId());
-//         m_absolute_position = Vec2d(p.x,p.y);
     }
 
     void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c) {
@@ -504,14 +417,10 @@ public:
     void doubleClickAction(NodeView * /*fw*/) override {
         if(isExpanded()) shrink();
         else expand();
-        // p_expanded.setValue(! p_expanded.getValue());
     }
 
     void drawTreeMenu(NodeView * ) override {
         visual::TreeViewFactory::invoke(m_node);
-//        if (ImGui::TreeNodeEx(m_node->getName(),ImGuiTreeNodeFlags_DefaultOpen)) {
-//            ImGui::TreePop();
-//        }
     }
 
     std::string getInternalDataName() { return std::string("SofaNodeRef"); }
