@@ -76,6 +76,7 @@ public:
     , m_pin_out(wrapper,this)
     {}
 
+    PinType getPinType() override { return PIN_INOUT; }
 
     bool isVisible() const override {
         return m_pin_in.isVisible() || m_pin_out.isVisible();

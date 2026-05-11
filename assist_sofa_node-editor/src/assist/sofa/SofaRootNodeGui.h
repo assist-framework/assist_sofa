@@ -127,14 +127,10 @@ public:
 
     core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
 
-    void drawPins(NodeView * fw) {
-    //    ImGui::Spacing();
+    double drawPins(NodeView * fw) {
         ImVec2 size(p_size.getValue()[0] - size_padding_x(), p_size.getValue()[1]);
 
         float sz_out = 0;
-
-        double py = ImGui::GetCursorPosY();
-        ImGui::Dummy(ImVec2(0,0));
 
         for (auto c : m_node->getConnectable()) {
             auto data_link = NodeEditor::toPinGui(c);
@@ -142,11 +138,7 @@ public:
             sz_out = std::max(sz_out, data_link->draw(fw,size.x));
         }
 
-        double sizeX = sz_out;
-        double sizeY = ImGui::GetCursorPosY() - py;
-
-        m_header_size[0] = std::max(m_header_size[0],sizeX);
-        m_header_size[1] += sizeY + size_padding_y();
+        return sz_out;
     }
 
     void draw(NodeView * fw) override {
@@ -166,11 +158,11 @@ public:
 
         auto posc = ImGui::GetCursorPos();
         m_header_size[0] = drawHeader(fw, width);
-        drawPins(fw);//,node,node_param.size[0]-size_padding_x());
+        m_header_size[0] = std::max(drawPins(fw),m_header_size[0]);
 
         if (! isExpanded()) {
             float sz = draw_connected_external_pins(fw,width);
-            m_header_size[0] = std::max((float) m_header_size[0],sz-16);
+            m_header_size[0] = std::max((float) m_header_size[0],sz);
         }
 
         m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
@@ -228,9 +220,9 @@ public:
         auto &child = sofa_root->child;
         for (unsigned i=0;i<child.size();i++) {
             if (child[i] == NULL) continue;
+
             auto node = getGuiNode(child[i].get());
-            if (!node) continue;
-            node->draw_detached(fw);
+            if (node) node->draw_detached(fw);
         }
     }
 
@@ -239,7 +231,7 @@ public:
         double width = p_size.getValue()[0];
 
         double sz_x=0.0;
-        float px = pos[0] + 5;
+        float px = pos[0];
         float py = pos[1] + ed::GetNodeSize(getId()).y + 5;
 
         auto z_group = ed::GetNodeZPosition(getId());
@@ -252,7 +244,7 @@ public:
             auto object = getGuiObject(obj[i].get());
             if (!object) continue;
 
-            auto node_sz = object->draw_in_sofa(fw,px,py,width-size_padding_x());
+            auto node_sz = object->draw_in_sofa(fw,px,py,width-size_padding_x(),0);
             ed::SetNodeZPosition(object->getId(),z_group+1);
 
             sz_x = std::max(sz_x,node_sz[0]);
@@ -266,7 +258,7 @@ public:
             if (!node) continue;
 
             ed::SetNodeZPosition(node->getId(),z_group+1);
-            auto node_sz = node->draw_in_sofa(fw,px,py,width-size_padding_x());
+            auto node_sz = node->draw_in_sofa(fw,px,py,width-size_padding_x(),0);
 
             sz_x = std::max(sz_x,node_sz[0]);
             py+=node_sz[1]+2;
