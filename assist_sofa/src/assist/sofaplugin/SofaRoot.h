@@ -162,7 +162,6 @@ public:
             d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
         } else {
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
-
         }
     }
 
@@ -281,7 +280,7 @@ public:
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
             d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
         } else {
-
+            sofa::simulation::Node::executeVisitor(action,precomputedOrder);
         }
     }
 
