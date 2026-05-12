@@ -60,6 +60,13 @@ public:
             }
         }
 
+        if (auto* tc = dynamic_cast<core::BaseLocalTask*>(m_node)) {
+            for (auto p : tc->getOutputSignals()) {
+                auto l = NodeEditor::toPinGui(p);
+                if (l) l->get_links(links);
+            }
+        }
+
         if (auto* tc = dynamic_cast<core::TaskContainer*>(m_node)) {
             for (auto p : tc->getTasks()) {
                 auto l = NodeEditor::toPinGui(p);
@@ -109,6 +116,9 @@ public:
             res.addTransform(pc->getLinks(),[](auto l) { return NodeEditor::toPinGui(l); });
             res.addTransform(pc->getDataOuts(),[](auto p) { return NodeEditor::toPinGui(p); });
         }
+
+        if (auto* tc = dynamic_cast<core::BaseLocalTask*>(m_node))
+            res.addTransform(tc->getOutputSignals(),[](auto l) { return NodeEditor::toPinGui(l); });
 
         if (auto* tc = dynamic_cast<core::TaskContainer*>(m_node))
             res.addTransform(tc->getTasks(),[](auto l) { return NodeEditor::toPinGui(l); });
