@@ -7,8 +7,6 @@
 
 namespace assist::sofaplugin {
 
-
-
 bool SofaRoot::isChild(core::BaseConnectableOwner * o) {
     if (o == this) return true;
 

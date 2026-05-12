@@ -57,7 +57,7 @@ public:
 
     }
 
-    void draw(const sofa::core::visual::VisualParams * vparams) {
+    void draw(const sofa::core::visual::VisualParams * vparams) override {
         if (m_state) {
             sofa::type::Vec3d p(m_state->getPX(m_indice),m_state->getPY(m_indice),m_state->getPZ(m_indice));
             vparams->drawTool()->drawSphere(p, 0.5);
@@ -186,11 +186,11 @@ public:
     : d_stiffness(_init(1.0,"stiffness","Striffness of the strping"))
     , m_mouse_forcefield(NULL) {}
 
-    std::string getClassName() const { return "SofaSpring"; }
+    std::string getClassName() const override { return "SofaSpring"; }
 
     Iterable<core::BaseParams> getInteractionParams() const override { return getParams(); }
 
-    size_t getInteractionId() const { return (long) this; }
+    size_t getInteractionId() const override { return (long) this; }
 
     void mouseLeftPressed(int x, int y) override {
         getForceField()->setStiffness(d_stiffness.getValue());
