@@ -4,6 +4,17 @@
 
 namespace assist::xml {
 
+std::string compute_path_from_sofa_root(sofaplugin::SofaRoot * sofa) {
+    return sofa->getName();
+}
+
+std::string compute_path_from_sofa_node(sofaplugin::AssistSofaNodeWrapper * sofa) {
+    auto assist_root = dynamic_cast<sofaplugin::SofaRoot*>(sofa->getSofaObject()->getContext()->getRootContext());
+    if (!assist_root) return sofa->getSofaObject()->getPathName();
+    return XMLGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
+
+}
+
 std::string compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrapper * sofa) {
     auto assist_root = dynamic_cast<sofaplugin::SofaRoot*>(sofa->getSofa()->getContext()->getRootContext());
     if (!assist_root) return sofa->getSofa()->getPathName();
@@ -17,75 +28,89 @@ std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * so
 
 }
 
-static core::BaseConnectable * getConnectableFromeAssistSofa(sofaplugin::AssistSofaObjectWrapper * obj,const std::string name) {
-    for (auto c : obj->getConnectable()) {
-        if (c->getName() == name) return c;
-    }
-    return NULL;
-}
+// static core::BaseConnectable * getConnectableFromeAssistSofa(sofaplugin::AssistSofaObjectWrapper * obj,const std::string name) {
+//     for (auto c : obj->getConnectable()) {
+//         if (c->getName() == name) return c;
+//     }
+//     return NULL;
+// }
 
-static core::BaseConnectable * getConnectableInSofaNode(sofa::simulation::Node * root,const std::string & path) {
-    std::string p = path;
-    while (!p.empty() && (p[0] == '/' || p[0] == '.'))
-        p.erase(p.begin());
+// static core::BaseConnectable * getConnectableInSofaNode(sofa::simulation::Node * root,const std::string & path) {
+//     std::cout << "sldkfjsldkfjsldkfsdfsdfsfj" << path << std::endl;
 
-    // --- découpe premier token ---
-    size_t pos = std::min(
-        p.find('.') == std::string::npos ? p.size() : p.find('.'),
-        p.find('/') == std::string::npos ? p.size() : p.find('/')
-    );
 
-    std::string token = (pos == p.size()) ? p : p.substr(0, pos);
-    std::string rest  = (pos == p.size()) ? "" : p.substr(pos + 1);
+//     std::string p = path;
+//     while (!p.empty() && (p[0] == '/' || p[0] == '.'))
+//         p.erase(p.begin());
 
-    // --- cas terminal : champ local ---
-    if (rest.empty()) {
-        for (auto it=root->getDataFields().cbegin();it!=root->getDataFields().cend();it++) if ((*it)->getName() == token) return sofaplugin::toAssistData(*it);
-//         for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) if ((*it)->getName() == token) return *it;
-//         for (auto it=root->getLinks().cbegin();it!=root->getLinks().cend();it++) if ((*it)->getName() == token) return *it;
-//         for (auto it=root->getDataOuts().cbegin();it!=root->getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
-    }
-    else {
-        // --- recherche objet ---
-        auto& obj = root->object;
-        for (unsigned i = 0; i < obj.size(); i++) {
-            if (!obj[i]) continue;
-            if (obj[i]->getClassName() == "RequiredPlugin") continue;
+//     // --- découpe premier token ---
+//     size_t pos = std::min(
+//         p.find('.') == std::string::npos ? p.size() : p.find('.'),
+//         p.find('/') == std::string::npos ? p.size() : p.find('/')
+//     );
 
-            if (obj[i]->getName() == token) {
-                auto object = sofaplugin::toAssistObject(obj[i]);
-                if (! object) return NULL;
-                return getConnectableFromeAssistSofa(object,rest);
-            }
-        }
+//     std::string token = (pos == p.size()) ? p : p.substr(0, pos);
+//     std::string rest  = (pos == p.size()) ? "" : p.substr(pos + 1);
 
-        // --- recherche node enfant ---
-        auto& child = root->child;
-        for (unsigned i = 0; i < child.size(); i++) {
-            auto childNode = child[i].get();
-            if (!childNode) continue;
+//     std::cout << "search " << path << std::endl;
 
-            if (childNode->getName() == token) {
-                return XMLGetConnectableFactory::invoke(childNode,rest);
-            }
-        }
-    }
+//     // --- cas terminal : champ local ---
+//     if (rest.empty()) {
+//         auto assist_node = sofaplugin::toAssistNode(root);
 
-    return NULL;
-}
+//         std::cout << "search " << token << " in  " << assist_node->getName() << std::endl;
+//         for (auto c : assist_node->getConnectable()) {
+//             if (c->getName() == token)
+//                 return c;
+//         }
 
-static core::BaseConnectable * getConnectableInSofaRoot(sofaplugin::SofaRoot * root,const std::string & path) {
-    if(path == root->d_accessor.getName()) return &root->d_accessor;
-    return getConnectableInSofaNode(root->getSofaObject(),path);
-}
+//         std::cerr << "[XMLLoader]" << assist_node->getName() << " has no attribute " << token << std::endl;
+// //         for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) if ((*it)->getName() == token) return *it;
+// //         for (auto it=root->getLinks().cbegin();it!=root->getLinks().cend();it++) if ((*it)->getName() == token) return *it;
+// //         for (auto it=root->getDataOuts().cbegin();it!=root->getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
+//     } else {
+//         // --- recherche objet ---
+//         auto& obj = root->object;
+//         for (unsigned i = 0; i < obj.size(); i++) {
+//             if (!obj[i]) continue;
+//             if (obj[i]->getClassName() == "RequiredPlugin") continue;
+
+//             if (obj[i]->getName() == token) {
+//                 auto object = sofaplugin::toAssistObject(obj[i]);
+//                 if (! object) return NULL;
+//                 return getConnectableFromeAssistSofa(object,rest);
+//             }
+//         }
+
+//         // --- recherche node enfant ---
+//         auto& child = root->child;
+//         for (unsigned i = 0; i < child.size(); i++) {
+//             auto childNode = child[i].get();
+//             if (!childNode) continue;
+
+//             if (childNode->getName() == token) {
+//                 return XMLGetConnectableFactory::invoke(childNode,rest);
+//             }
+//         }
+//     }
+
+//     return NULL;
+// }
+
+// static core::BaseConnectable * getConnectableInSofaRoot(sofaplugin::SofaRoot * root,const std::string & path) {
+//     std::cout << "sldkfjsldkfjsldkfj" << path << std::endl;
+//     return getConnectableInSofaNode(root->getSofaObject(),path);
+// }
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
     XMLGetConnectablePathFactory::add<sofaplugin::AssistSofaParamsWrapper>(&compute_path_from_sofa_data);
     XMLGetConnectablePathFactory::add<sofaplugin::AssistSofaObjectWrapper>(&compute_path_from_sofa_object);
+    XMLGetConnectablePathFactory::add<sofaplugin::AssistSofaNodeWrapper>(&compute_path_from_sofa_node);
+    XMLGetConnectablePathFactory::add<sofaplugin::SofaRoot>(&compute_path_from_sofa_root);
 
-    XMLGetConnectableFactory::add<sofaplugin::SofaRoot>(&getConnectableInSofaRoot);
-    XMLGetConnectableFactory::add<sofa::simulation::Node>(&getConnectableInSofaNode);
+    // XMLGetConnectableFactory::add<sofaplugin::SofaRoot>(&getConnectableInSofaRoot);
+    // XMLGetConnectableFactory::add<sofa::simulation::Node>(&getConnectableInSofaNode);
 }
 
 

@@ -111,7 +111,11 @@ namespace XML_BaseAssistSofaWrapper {
         if (loaded) {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
                 if (elm->Attribute(it->first)) continue;
-                elm->addAttribute(it->first,it->second);
+
+                auto attr = elm->addAttribute(it->first,it->second);
+
+                if (it->first == "template") attr->bind(object);
+                else if (object->getSofa()->findData(it->first)) attr->bind(object);
             }
         }
 

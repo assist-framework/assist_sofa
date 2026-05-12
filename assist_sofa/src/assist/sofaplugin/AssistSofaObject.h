@@ -19,6 +19,7 @@ public:
 
     AssistSofaObjectWrapper()
     : m_internalData(this)
+    , m_is_dynamic(true)
     {}
 
     virtual ~AssistSofaObjectWrapper() {}
@@ -81,6 +82,12 @@ public:
 
     virtual bool isChild(core::BaseConnectableOwner * o) { return o == this; }
 
+    bool isDynamicCreation() { return m_is_dynamic; }
+
+    void setUserCreated() { m_is_dynamic = false; }
+
+protected:
+    bool m_is_dynamic;
 };
 
 class BaseAssistInSofaObject : public virtual AssistSofaObjectWrapper,

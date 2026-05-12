@@ -95,6 +95,7 @@ namespace XML_SofaRoot {
         if (object) {
             auto assist = sofaplugin::toAssistObject(object);
             xml::XMLLoadFactory::invoke(assist,parent);
+            assist->setUserCreated();
         } else {
             std::cerr << "Cannot create object type " << parent->Value() << " : ";
             const auto & attrs = desc_create.getAttributeMap();
@@ -247,6 +248,7 @@ namespace XML_SofaRoot {
         for (unsigned i=0;i<node->object.size();i++) {
             sofaplugin::AssistSofaObjectWrapper * assist = sofaplugin::toAssistObject(node->object[i]);
             if (assist->getClassName() == "RequiredPlugin") continue;
+            if (assist->isDynamicCreation()) continue;
 
             auto sofa = root->addChild(assist->getClassName());
             XMLSaveFactory::invoke(assist,sofa);
@@ -254,7 +256,7 @@ namespace XML_SofaRoot {
 
         for (unsigned i=0;i<node->child.size();i++) {
             auto n = root->addChild("Node");
-            n->addAttribute("name",node->child[i]->getName());
+            n->addAttribute("name",node->child[i]->getName())->bind(node->child[i].get());
             save_child_nodes(node->child[i].get(),n);
             n->bind(node->child[i].get());
         }
@@ -268,6 +270,8 @@ namespace XML_SofaRoot {
 
         XML_ParamsContainer::save(node,root);
         XML_BaseLinkContainer::save(node,root);
+
+
         save_child_nodes(node->getSofaObject(),root);
 
 //        root->getParent()->addNewLine();
@@ -301,7 +305,14 @@ namespace XML_SofaRoot {
         std::string token = (pos == p.size()) ? p : p.substr(0, pos);
         std::string rest  = (pos == p.size()) ? "" : p.substr(pos + 1);
 
-        if (rest.empty()) return NULL;
+        if (rest.empty()) {
+            auto assist_node = sofaplugin::toAssistNode(node);
+            for (auto c : assist_node->getConnectable()) {
+                if (c->getName() == token)
+                    return c;
+            }
+            return NULL;
+        }
 
         auto& obj = node->object;
         for (unsigned i = 0; i < obj.size(); i++) {
@@ -328,9 +339,6 @@ namespace XML_SofaRoot {
     }
 
     static core::BaseConnectable* get_connectable_sofa_root(sofaplugin::SofaRoot* root, const std::string& path) {
-        for (auto c : root->getConnectable()) {
-            if (std::string(c->getName()) == std::string(path) ) return c;
-        }
         return get_connectable_sofa_node(root, path);
     }
 

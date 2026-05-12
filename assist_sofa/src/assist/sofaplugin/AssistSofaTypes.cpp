@@ -19,10 +19,10 @@ void fromSofa(std::vector<Vec3d> & d_flow,const sofa::type::vector<sofa::type::V
 }
 
 template<>
-void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::vector<sofa::type::Vec3> & d_sofa) {
+void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::vector<sofa::type::Vec3d> & d_sofa) {
     d_sofa.clear();
     for (unsigned i=0;i<d_flow.size();i++)
-        d_sofa.push_back(sofa::type::Vec3(d_flow[i].data()));
+        d_sofa.push_back(sofa::type::Vec3d(d_flow[i][0],d_flow[i][1],d_flow[i][2]));
 }
 
 typedef core::Rigid<3,double> Rigid;
@@ -154,7 +154,7 @@ void fromSofa(Vec3d & d_flow,const sofa::type::Vec3 & d_sofa) {
 template<>
 void toSofa(const Vec3d & d_flow,sofa::type::Vec3 & d_sofa) {
     d_sofa.clear();
-    d_sofa = sofa::type::Vec3(d_flow.data());
+    d_sofa = sofa::type::Vec3d(d_flow[0],d_flow[1],d_flow[2]);
 }
 
 
@@ -167,7 +167,10 @@ void fromSofa(std::vector<Vec3d> & d_flow,const sofa::type::Vec3 & d_sofa) {
 template<>
 void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::Vec3 & d_sofa) {
     d_sofa.clear();
-    d_sofa = sofa::type::Vec3(d_flow[0].data());
+    if (d_flow[0].size())
+        d_sofa = sofa::type::Vec3d(d_flow[0][0],d_flow[0][1],d_flow[0][2]);
+    else
+        d_sofa = sofa::type::Vec3d(0,0,0);
 }
 
 
@@ -234,7 +237,7 @@ template<>
 void toSofa(const std::vector<Vec2i> & d_flow,sofa::type::vector<sofa::type::Vec2i> & d_sofa) {
     d_sofa.clear();
     for (unsigned i=0;i<d_flow.size();i++)
-        d_sofa.push_back(sofa::type::Vec2i(d_flow[i].data()));
+        d_sofa.push_back(sofa::type::Vec2i(d_flow[i][0],d_flow[i][1]));
 }
 
 template<>
@@ -248,7 +251,7 @@ template<>
 void toSofa(const std::vector<Vec3i> & d_flow,sofa::type::vector<sofa::type::Vec3i> & d_sofa) {
     d_sofa.clear();
     for (unsigned i=0;i<d_flow.size();i++)
-        d_sofa.push_back(sofa::type::Vec3i(d_flow[i].data()));
+        d_sofa.push_back(sofa::type::Vec3i(d_flow[i][0],d_flow[i][1],d_flow[i][2]));
 }
 
 template<>
@@ -262,7 +265,7 @@ template<>
 void toSofa(const std::vector<Vec2u> & d_flow,sofa::type::vector<sofa::type::Vec2u> & d_sofa) {
     d_sofa.clear();
     for (unsigned i=0;i<d_flow.size();i++)
-        d_sofa.push_back(sofa::type::Vec2u(d_flow[i].data()));
+        d_sofa.push_back(sofa::type::Vec2u(d_flow[i][0],d_flow[i][1]));
 }
 
 

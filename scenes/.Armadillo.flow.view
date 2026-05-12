@@ -2,16 +2,16 @@
 
 <View>
     <NodeEditor>
-        <Node name="SofaRoot0" expanded="1" position="-228 -48" size="302 1267">
-            <Node size="286 297" name="RegularGrid"/>
-            <Node size="286 1103" expanded="1" name="DeformArmadillo1">
-                <Node size="271 1101" name="Surf"/>
+        <Node name="VectorGraph" position="825.126 418.014" size="455.174 573.251"/>
+        <Node name="SofaRoot0" expanded="1" position="-228 -48" size="302 1307">
+            <Node size="286 329" name="RegularGrid"/>
+            <Node size="286 1127" expanded="1" name="DeformArmadillo1">
+                <Node size="271 1157" name="Surf"/>
             </Node>
-            <Node size="286 1156" name="Floor"/>
+            <Node size="286 1204" name="Floor"/>
         </Node>
         <Node name="PyScript" position="380 510" size="249.586 268.883"/>
-        <Node name="SofaSignal" position="140.456 273.872" size="173 119"/>
-        <Node name="VectorGraph" position="825.126 418.014" size="455.174 573.251"/>
+        <Node name="SofaSignal" position="140.456 269.872" size="173 119"/>
     </NodeEditor>
     <ImguiClickParamUtilsXML/>
     <XmlLoader/>
@@ -44,6 +44,7 @@
                 <UniformMass name="unnamed" show="1"/>
                 <CudaTetrahedronFEMForceFieldOptim name="FEM" show="1"/>
                 <LinearSolverConstraintCorrection name="unnamed" show="1"/>
+                <StateAccessor name="mstate_MV"/>
             </AssistSofaNode>
             <AssistSofaNode name="Floor" show="1">
                 <CubeTopology name="unnamed" show="1"/>
@@ -54,20 +55,23 @@
             <FreeMotionAnimationLoop name="unnamed" show="1"/>
             <BlockGaussSeidelConstraintSolver name="unnamed" show="1"/>
             <CudaRasterizer name="unnamed" show="1"/>
+            <CudaLDISimpleContactConstraint name="ldic0 0-1"/>
         </SofaRoot>
     </GLContext>
     <Backend>
         <GlfwBackend>
             <Window name="assist_gui" frequency="25" x="1922" y="32" w="1916" h="1000" id="108068956389936"/>
+            <Window name="external_window_140736679137200" frequency="25" x="617" y="136" w="1280" h="720" id="100064507377744"/>
         </GlfwBackend>
     </Backend>
     <CustomGui>
         <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
-        <NodeView name="NodeView_108068963508592" viewLocation="-244.592 46.151 2044.11 1264.55"/>
-        <OpenGlViewer name="OpenGlViewer_110322632464912" window="108068956389936" camera_dynamic="AbsoluteCamera">
+        <NodeView name="NodeView_108068963508592" viewLocation="-443.006 486.026 690.327 1089.36"/>
+        <OpenGlViewer name="OpenGlViewer_110322632464912" window="100064507377744" camera_dynamic="AbsoluteCamera">
             <GLRenderingFrame>
-                <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54" orientation="0 0 0 1"/>
+                <Camera name="AbsoluteCamera" position="0 -8.86615 50" distance="143.164" orientation="0 0 0 1"/>
                 <VisualFlags>
+                    <SofaDisplayFlag/>
                     <LightFlags/>
                     <GeneralFlags/>
                 </VisualFlags>
@@ -78,6 +82,6 @@
                 <GLInteractionMenu/>
             </GLMenu>
         </OpenGlViewer>
-        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-244.592 46.151 2044.11 1264.55"/>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-443.006 486.026 690.327 1089.36"/>
     </CustomGui>
 </View>

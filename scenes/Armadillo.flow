@@ -17,8 +17,6 @@
     <RequiredPlugin plugin="assist_node-editor"/>
     <RequiredPlugin plugin="assist_pylib"/>
     <RequiredPlugin plugin="assist_sofa"/>
-    <!--     <RequiredPlugin plugin="assist_xml" />     -->
-
     <RequiredPlugin plugin="mSofaContact"/>
     <RequiredPlugin plugin="mSofaCudaContact"/>
     <RequiredPlugin plugin="mSofaCudaSolver"/>
@@ -26,33 +24,28 @@
     <RequiredPlugin plugin="mSofaPlugin"/>
     <RequiredPlugin plugin="mSofaPlugin-private"/>
     <RequiredPlugin plugin="mSofaSolver"/>
+
     <DataNode>
         <VectorGraph namespace="assist::core" name="VectorGraph"/>
-        <!-- <double name="double" /> -->
-        <!--  <bool name="bool" />  -->
     </DataNode>
+
     <SofaRoot name="SofaRoot0">
         <DefaultVisualManagerLoop/>
         <FreeMotionAnimationLoop/>
         <BlockGaussSeidelConstraintSolver tolerance="1e-5" maxIt="100"/>
-        <!--              <GenericConstraintCorrection linearSolver="@DeformArmadillo1/warpingsolver" />      -->
         <CudaRasterizer tags="LDI" pixelSize="0.2" subVolumeResolution="8" keepDist="0.1" responseType="2" responseFriction="1.0" template="CudaVec3f"/>
 
         <Node name="RegularGrid">
             <SparseGridTopology name="HexaTop" cellWidth="0.7" fileTopology="data/mesh/Armadillo_simplified.obj"/>
             <TetrahedronSetTopologyContainer name="TetraContainer"/>
             <TetrahedronSetTopologyModifier name="Modifier"/>
-            <Hexa2TetraTopologicalMapping swapping="false" output="@TetraContainer" input="@HexaTop"/>
+            <Hexa2TetraTopologicalMapping swapping="false" input="@HexaTop" output="@TetraContainer"/>
         </Node>
         <Node name="DeformArmadillo1">
             <EulerImplicitSolver/>
-            <!--                  <ShewchukPCGLinearSolver iterations="50" preconditioner="@precond" tolerance="0.0001" update_step="1" use_precond="true" />      -->
-            <!--                  <CudaSparseLDLSolver name="precond" template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" />      -->
-
-            <!--     <MPCGLinearSolver iterations="50" name="linear_solver" preconditioner="@precond" tolerance="0.0001" update_step="1" use_precond="true" />     -->
-            <MShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" use_precond="true" update_step="1" preconditioner="@precond"/>
+            <MShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" preconditioner="@precond" update_step="1" use_precond="true"/>
             <CudaFullIncomingSparseMatrix name="AsyncMat" template="float"/>
-            <MCudaSparseLDLSolver name="precond" updateStep="1" blockSize="100" contactMethod="@ContactMethod" precondMethod="@precondMethod" manager="Async" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" matrix="@AsyncMat"/>
+            <MCudaSparseLDLSolver name="precond" updateStep="1" blockSize="100" matrix="@AsyncMat" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" manager="Async" precondMethod="@precondMethod" contactMethod="@ContactMethod"/>
             <PrecondGPUND name="precondMethod" template="f"/>
             <ContactIsolatingDOFBlock name="ContactMethod" useLastInfo="true" dimisodof="1000" template="f"/>
 
@@ -62,11 +55,10 @@
             <UniformMass totalMass="5"/>
             <CudaTetrahedronFEMForceFieldOptim name="FEM" poissonRatio="0.4" youngModulus="50"/>
             <LinearSolverConstraintCorrection linearSolver="@precond"/>
-            <!--  <StateAccessor />  -->
             <Node name="Surf">
                 <TriangleSetTopologyContainer name="Container" tags="LDI"/>
                 <TriangleSetTopologyModifier name="Modifier"/>
-                <Tetra2TriangleTopologicalMapping flipNormals="false" output="@Container" input="@../Container"/>
+                <Tetra2TriangleTopologicalMapping flipNormals="false" input="@../Container" output="@Container"/>
                 <MechanicalObject name="ms" template="CudaVec3f"/>
                 <CudaVisualModel name="VM" ambient="0.1 0 0 1" diffuse="0.0 1.0 0.0 1.0" useVBO="false" computeNormals="true" template="CudaVec3f"/>
                 <IdentityMapping/>
@@ -77,15 +69,10 @@
             <MechanicalObject template="CudaVec3f"/>
             <CudaVisualModel diffuse="1.0 1.0 1.0 1.0" useVBO="false" computeNormals="true" template="CudaVec3f"/>
         </Node>
-
-
-        <!--     <AssistNode name="Toto">     -->
-        <!--         <MechanicalObject template="CudaVec3f" />     -->
-        <!--     </AssistNode>     -->
     </SofaRoot>
 
-    <PyScript name="PyScript" function="return numpy.linalg.norm(a)
+    <PyScript name="PyScript" function="return a
 
-" input="1" output="1" a="~SofaRoot0./DeformArmadillo1/mstate.position" out_0="~VectorGraph" signal="~SofaSignal.fwd"/>
-    <SofaSignal name="SofaSignal" signal="~SofaRoot0.visitor"/>
+" input="1" output="1" a="~SofaRoot0./DeformArmadillo1/mstate.force" out_0="~SofaRoot0./DeformArmadillo1/mstate.force" signal="~SofaSignal.fwd"/>
+    <SofaSignal name="SofaSignal" visitors="sofa::simulation::mechanicalvisitor::MechanicalComputeForceVisitor" signal="~SofaRoot0./DeformArmadillo1.visitor"/>
 </Node>

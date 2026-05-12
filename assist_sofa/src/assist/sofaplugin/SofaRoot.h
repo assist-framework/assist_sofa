@@ -131,6 +131,8 @@ public:
 
         addListener(this);
         // initialize();
+
+        m_tid = std::this_thread::get_id();
     }
 
     virtual ~SofaRoot() {
@@ -154,9 +156,14 @@ public:
     sofa::simulation::Node * getSofaObject() const override { return (sofa::simulation::Node * ) this; }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
-        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-        sofa::simulation::Node::executeVisitor(action,precomputedOrder);
-        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+        if (std::this_thread::get_id() == m_tid) {
+            d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+            sofa::simulation::Node::executeVisitor(action,precomputedOrder);
+            d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+        } else {
+            sofa::simulation::Node::executeVisitor(action,precomputedOrder);
+
+        }
     }
 
     void onBeginAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override;
@@ -169,7 +176,10 @@ public:
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
-    void initSofa() { sofa::simulation::node::initRoot(getSofaObject()); }
+    void initSofa() {
+
+        sofa::simulation::node::initRoot(getSofaObject());
+    }
 
     inline void step() { sofa::simulation::node::animate(this,getDt()); }
 
@@ -194,6 +204,7 @@ public:
     core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner *) this; }
 
 private:
+    std::thread::id m_tid;
     sofa::simulation::Node::SPtr m_sofa_ownership;
 
 };
@@ -236,7 +247,9 @@ public:
     AssistSofaNode()
     : d_visitor(_init("visitor", "Signal to forward visitors in sofa"))
     , m_internalData(this)
-    , m_sofa_ownership(this) {}
+    , m_sofa_ownership(this) {
+        m_tid = std::this_thread::get_id();
+    }
 
     Sentinelle destroySentinelle() const override { return Sentinelle(this); }
     virtual ~AssistSofaNode() { destroySentinelle(); }
@@ -263,9 +276,13 @@ public:
     unsigned execID() override { return 0; }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
-        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-        sofa::simulation::Node::executeVisitor(action,precomputedOrder);
-        d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+        if (std::this_thread::get_id() == m_tid) {
+            d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+            sofa::simulation::Node::executeVisitor(action,precomputedOrder);
+            d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+        } else {
+
+        }
     }
 
     core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner *) this; }
@@ -275,6 +292,7 @@ public:
 private:
     core::InternalDataContainer m_internalData;
     sofa::simulation::Node::SPtr m_sofa_ownership;
+    std::thread::id m_tid;
 };
 
 }
