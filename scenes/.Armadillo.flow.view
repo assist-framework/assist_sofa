@@ -3,12 +3,12 @@
 <View>
     <NodeEditor>
         <Node name="VectorGraph" position="825.126 418.014" size="455.174 573.251"/>
-        <Node name="SofaRoot0" expanded="1" position="-228 -48" size="302 1203">
-            <Node size="286 277" name="RegularGrid"/>
-            <Node size="286 1023" expanded="1" name="DeformArmadillo1">
-                <Node size="271 1053" name="Surf"/>
+        <Node name="SofaRoot0" expanded="1" position="-228 -48" size="302 1243">
+            <Node size="286 301" name="RegularGrid"/>
+            <Node size="286 1099" expanded="1" name="DeformArmadillo1">
+                <Node size="271 1093" name="Surf"/>
             </Node>
-            <Node size="286 1100" name="Floor"/>
+            <Node size="286 1140" name="Floor"/>
         </Node>
         <Node name="PyScript" position="380 510" size="249.586 268.883"/>
         <Node name="SofaSignal" position="140.456 269.872" size="173 119"/>
@@ -16,44 +16,46 @@
     <ImguiClickParamUtilsXML/>
     <XmlLoader/>
     <GLContext>
-        <SofaRoot name="SofaRoot0" show="1">
-            <AssistSofaNode name="RegularGrid" show="1">
-                <SparseGridTopology name="HexaTop" show="1"/>
-                <TetrahedronSetTopologyContainer name="TetraContainer" show="1"/>
-                <TetrahedronSetTopologyModifier name="Modifier" show="1"/>
-                <Hexa2TetraTopologicalMapping name="unnamed" show="1"/>
+        <SofaRoot name="SofaRoot0">
+            <AssistSofaNode name="RegularGrid">
+                <SparseGridTopology name="HexaTop"/>
+                <TetrahedronSetTopologyContainer name="TetraContainer"/>
+                <TetrahedronSetTopologyModifier name="Modifier"/>
+                <Hexa2TetraTopologicalMapping name="unnamed"/>
             </AssistSofaNode>
-            <AssistSofaNode name="DeformArmadillo1" show="1">
-                <AssistSofaNode name="Surf" show="1">
-                    <TriangleSetTopologyContainer name="Container" show="1"/>
-                    <TriangleSetTopologyModifier name="Modifier" show="1"/>
-                    <Tetra2TriangleTopologicalMapping name="unnamed" show="1"/>
-                    <MechanicalObject name="ms" show="1"/>
-                    <CudaVisualModel name="VM" show="1"/>
-                    <IdentityMapping name="unnamed" show="1"/>
+            <AssistSofaNode name="DeformArmadillo1">
+                <AssistSofaNode name="Surf">
+                    <TriangleSetTopologyContainer name="Container"/>
+                    <TriangleSetTopologyModifier name="Modifier"/>
+                    <Tetra2TriangleTopologicalMapping name="unnamed"/>
+                    <MechanicalObject name="ms"/>
+                    <CudaVisualModel name="VM"/>
+                    <IdentityMapping name="unnamed"/>
                 </AssistSofaNode>
-                <EulerImplicitSolver name="unnamed" show="1"/>
-                <MShewchukPCGLinearSolver name="linear_solver" show="1"/>
-                <CudaFullIncomingSparseMatrix name="AsyncMat" show="1"/>
-                <MCudaSparseLDLSolver name="precond" show="1"/>
-                <PrecondGPUND name="precondMethod" show="1"/>
-                <ContactIsolatingDOFBlock name="ContactMethod" show="1"/>
-                <TetrahedronSetTopologyContainer name="Container" show="1"/>
-                <TetrahedronSetTopologyModifier name="Modifier" show="1"/>
-                <MechanicalObject name="mstate" show="1"/>
-                <UniformMass name="unnamed" show="1"/>
-                <CudaTetrahedronFEMForceFieldOptim name="FEM" show="1"/>
-                <LinearSolverConstraintCorrection name="unnamed" show="1"/>
+                <EulerImplicitSolver name="unnamed"/>
+                <MShewchukPCGLinearSolver name="linear_solver"/>
+                <CudaFullIncomingSparseMatrix name="AsyncMat"/>
+                <MCudaSparseLDLSolver name="precond"/>
+                <PrecondGPUND name="precondMethod"/>
+                <ContactIsolatingDOFBlock name="ContactMethod"/>
+                <TetrahedronSetTopologyContainer name="Container"/>
+                <TetrahedronSetTopologyModifier name="Modifier"/>
+                <MechanicalObject name="mstate"/>
+                <UniformMass name="unnamed"/>
+                <CudaTetrahedronFEMForceFieldOptim name="FEM"/>
+                <LinearSolverConstraintCorrection name="unnamed"/>
+                <StateAccessor name="mstate_MV"/>
             </AssistSofaNode>
-            <AssistSofaNode name="Floor" show="1">
-                <CubeTopology name="unnamed" show="1"/>
-                <MechanicalObject name="unnamed" show="1"/>
-                <CudaVisualModel name="unnamed" show="1"/>
+            <AssistSofaNode name="Floor">
+                <CubeTopology name="unnamed"/>
+                <MechanicalObject name="unnamed"/>
+                <CudaVisualModel name="unnamed"/>
             </AssistSofaNode>
-            <DefaultVisualManagerLoop name="unnamed" show="1"/>
-            <FreeMotionAnimationLoop name="unnamed" show="1"/>
-            <BlockGaussSeidelConstraintSolver name="unnamed" show="1"/>
-            <CudaRasterizer name="unnamed" show="1"/>
+            <DefaultVisualManagerLoop name="unnamed"/>
+            <FreeMotionAnimationLoop name="unnamed"/>
+            <BlockGaussSeidelConstraintSolver name="unnamed"/>
+            <CudaRasterizer name="unnamed"/>
+            <CudaLDISimpleContactConstraint name="ldic0 0-1"/>
         </SofaRoot>
     </GLContext>
     <Backend>
@@ -64,22 +66,22 @@
     </Backend>
     <CustomGui>
         <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
-        <NodeView name="NodeView_108068963508592" viewLocation="-205.769 -190.696 1140.46 525.971"/>
+        <NodeView name="NodeView_108068963508592" viewLocation="-253.194 77.8053 1345.91 929.095"/>
         <OpenGlViewer name="OpenGlViewer_110322632464912" window="100064507377744" camera_dynamic="AbsoluteCamera">
             <GLRenderingFrame>
-                <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54" orientation="0 0 0 1"/>
+                <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54"/>
                 <VisualFlags>
                     <SofaDisplayFlag/>
                     <LightFlags/>
                     <GeneralFlags/>
                 </VisualFlags>
             </GLRenderingFrame>
-            <GLMenu menu_width="400">
+            <GLMenu>
                 <GLModelInsight/>
                 <RenderingMenu/>
                 <GLInteractionMenu/>
             </GLMenu>
         </OpenGlViewer>
-        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-205.769 -190.696 1140.46 525.971"/>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-253.194 77.8053 1345.91 929.095"/>
     </CustomGui>
 </View>

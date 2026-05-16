@@ -56,7 +56,6 @@ public:
 class SofaRoot : public virtual AssistSofaNodeWrapper,
                  public virtual core::BaseNode,
                  public virtual core::BaseLinkContainer,
-                 public virtual core::BaseLocalTask,
                  public sofa::simulation::Node,
                  public sofa::simulation::MutationListener {
 public:
@@ -72,15 +71,29 @@ public:
                          * simulations within an Assist graph.)";
     }
 
-    class SofaRootAccessor {
+    class SofaRootAccessor : public core::SignalContainer {
     public:
 
+        core::InternalSignal<SofaVisitorEvent> signal_visitor;
+
         SofaRootAccessor(sofaplugin::SofaRoot * r)
-        : m_root(r) {}
+        : signal_visitor(this)
+        , m_root(r) {}
 
-        friend std::ostream& operator<< (std::ostream& out, const SofaRootAccessor& /*t*/) { return out; }
+        SofaRootAccessor(const SofaRootAccessor& other)
+        : signal_visitor(this) // NOUVEAU signal
+        , m_root(other.m_root)
+        {}
 
-        friend std::istream& operator>>(std::istream& in, SofaRootAccessor& /*t*/) { return in; }
+        SofaRootAccessor(SofaRootAccessor&& other)
+        : signal_visitor(this)
+        , m_root(other.m_root)
+        {}
+
+        SofaRootAccessor& operator=(const SofaRootAccessor& other) {
+            if (this != &other) m_root = other.m_root;
+            return *this;
+        }
 
         bool isAnimated() const {
             return core::helper::Scheduler::hasSchedulingData(m_root);
@@ -111,14 +124,12 @@ public:
 
     Params<std::string> d_sofa_path;
     DataLinkInOut<SofaRootAccessor > d_accessor;
-    SignalOut<SofaVisitorEvent> d_visitor;
 
     sofa::core::objectmodel::DataCallback c_callback;
 
     SofaRoot()
     : d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
     , d_accessor(_init(SofaRootAccessor(this), "root", "Root accessor for Sofa node"))
-    , d_visitor(_init("visitor", "Signal to forward visitors in sofa"))
     , m_sofa_ownership(this)
     {
         d_name.add_callback([this](){
@@ -155,17 +166,15 @@ public:
         d_name.endEdit();
     }
 
-    const char * getHelp() const override { return getDescription(); }
-
     const std::vector<core::BaseLink*> & getLinks() const { return m_links; }
 
     sofa::simulation::Node * getSofaObject() const override { return (sofa::simulation::Node * ) this; }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
         if (std::this_thread::get_id() == m_tid) {
-            d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+            d_accessor.getValue().signal_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
-            d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+            d_accessor.getValue().signal_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
         } else {
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
         }
@@ -182,8 +191,6 @@ public:
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     void initSofa() {
-
-
         sofa::simulation::node::initRoot(getSofaObject());
     }
 
@@ -221,7 +228,6 @@ public:
                 .add(getConnectableParams())
                 .addContainer(m_links)
                 .addContainer(m_data_out)
-                .addContainer(getOutputSignals())
                 ;
     }
 
@@ -229,11 +235,7 @@ public:
 
     bool isChild(core::BaseConnectableOwner * o) override;
 
-    unsigned execID() override { return 0; }
-
     core::ContainerContext * getContainerContext() const override { return core::BaseNode::getContainerContext(); }
-
-    core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner *) this; }
 
 private:
     std::thread::id m_tid;
@@ -316,6 +318,8 @@ private:
 class SofaNodeWrapper : public virtual AssistSofaNodeWrapper {
 public:
 
+
+
     SofaNodeWrapper(sofa::simulation::Node * node)
     : m_node(node)
     , m_internalData(this) {}
@@ -343,19 +347,47 @@ private:
 
 
 
-class AssistSofaNode : public virtual AssistSofaNodeWrapper, public sofa::simulation::Node, public virtual core::BaseLocalTask {
+class AssistSofaNode : public AssistSofaNodeWrapper, public sofa::simulation::Node, public core::ParamsContainer {
 public:
-    SignalOut<SofaVisitorEvent> d_visitor;
+
+    class SofaNodeAccessor : public core::SignalContainer {
+    public:
+
+        core::InternalSignal<SofaVisitorEvent> d_visitor;
+
+        SofaNodeAccessor(sofaplugin::AssistSofaNode * r)
+        : d_visitor(this)
+        , m_root(r) {}
+
+        SofaNodeAccessor(const SofaNodeAccessor& other)
+        : d_visitor(this) // NOUVEAU signal
+        , m_root(other.m_root)
+        {}
+
+        SofaNodeAccessor(SofaNodeAccessor&& other)
+        : d_visitor(this)
+        , m_root(other.m_root)
+        {}
+
+        SofaNodeAccessor& operator=(const SofaNodeAccessor& other) {
+            if (this != &other) m_root = other.m_root;
+            return *this;
+        }
+
+        sofa::simulation::Node * getSofa() const { return m_root->getSofaObject(); }
+
+    private:
+        sofaplugin::AssistSofaNode * m_root;
+    };
+
+    Params<SofaNodeAccessor> d_accessor;
 
     AssistSofaNode()
-    : d_visitor(_init("visitor", "Signal to forward visitors in sofa"))
+    : d_accessor(_init(SofaNodeAccessor(this), "accessor","Accessor to sofa node"))
     , m_internalData(this)
     , m_sofa_ownership(this) {
         m_tid = std::this_thread::get_id();
     }
-
-    Sentinelle destroySentinelle() const override { return Sentinelle(this); }
-    virtual ~AssistSofaNode() { destroySentinelle(); }
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
@@ -370,27 +402,27 @@ public:
     Iterable<core::BaseConnectable> getConnectable() const override {
         return core::makeMultiIterable<core::BaseConnectable>()
                 .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
-                .addContainer(getOutputSignals())
+                // .addContainer(getOutputSignals())
                 ;
     }
 
     const char * getName() const override { return m_sofa_ownership->getName().c_str(); }
 
-    unsigned execID() override { return 0; }
+    // unsigned execID() override { return 0; }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
         if (std::this_thread::get_id() == m_tid) {
-            d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+            d_accessor.getValue().d_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
-            d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+            d_accessor.getValue().d_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
         } else {
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
         }
     }
 
-    core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner *) this; }
+    // core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner *) this; }
 
-    const char * getHelp() const override { return "AssistSofaNode to forward visitors to assist"; }
+    // const char * getHelp() const override { return "AssistSofaNode to forward visitors to assist"; }
 
 private:
     core::InternalDataContainer m_internalData;
