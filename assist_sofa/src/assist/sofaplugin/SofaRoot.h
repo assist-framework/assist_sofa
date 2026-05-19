@@ -53,6 +53,13 @@ public:
     SOFA_TYPE m_type;
 };
 
+class SofaAccessor {
+public:
+
+    virtual sofa::simulation::Node * getSofa() const = 0;
+};
+
+
 class SofaRoot : public virtual AssistSofaNodeWrapper,
                  public virtual core::BaseNode,
                  public virtual core::BaseLinkContainer,
@@ -71,7 +78,7 @@ public:
                          * simulations within an Assist graph.)";
     }
 
-    class SofaRootAccessor {
+    class SofaRootAccessor : public SofaAccessor {
     public:
 
         SofaRootAccessor(sofaplugin::SofaRoot * r)
@@ -91,7 +98,7 @@ public:
 
         void step() const { m_root->step(); }
 
-        sofa::simulation::Node * getRoot() const { return m_root->getSofaObject(); }
+        sofa::simulation::Node * getSofa() const override { return m_root->getSofaObject(); }
 
         void stop() const { core::helper::Scheduler::removeScheduler(m_root); }
 
@@ -336,13 +343,13 @@ public:
 
     typedef sofa::simulation::Node::SPtr SPtr;
 
-    class SofaNodeAccessor {
+    class SofaNodeAccessor : public SofaAccessor {
     public:
 
         SofaNodeAccessor(sofaplugin::AssistSofaNode * r)
         : m_root(r) {}
 
-        sofa::simulation::Node * getSofa() const { return m_root->getSofaObject(); }
+        sofa::simulation::Node * getSofa() const override { return m_root->getSofaObject(); }
 
     private:
         sofaplugin::AssistSofaNode * m_root;
