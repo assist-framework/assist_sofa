@@ -3,13 +3,19 @@
 
 namespace assist::sofaplugin {
 
-sofaplugin::AssistSofaNode* AssistSofaNodeWrapper::add_node(const char* name)
+sofaplugin::AssistSofaNode * AssistSofaNodeWrapper::add_node(const char* name)
 {
-    auto node = boost::intrusive_ptr<AssistSofaNode>();
-    auto sofa_node = boost::dynamic_pointer_cast<sofa::core::objectmodel::BaseNode>(node);
-    getSofaObject()->addChild(sofa_node);
-    sofa_node->setName(name);
-    return node.get();
+    auto new_node = sofa::core::objectmodel::New<sofaplugin::AssistSofaNode>();
+    if(strlen(name) > 0)
+        new_node->setName(name);
+    else
+        new_node->setName("Node");
+    getSofaObject()->addChild(new_node);
+    return boost::dynamic_pointer_cast<sofaplugin::AssistSofaNode>(new_node).get();
+}
+
+ core::ContainerContext * AssistSofaNode::getContainerContext() const {
+    return dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext())->getContainerContext();
 }
 
 } // namespace assist

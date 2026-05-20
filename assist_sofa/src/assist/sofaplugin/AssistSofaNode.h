@@ -2,7 +2,6 @@
 
 #include <assist/core/model/Context.h>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
-#include <memory>
 #include <sofa/core/objectmodel/BaseData.h>
 
 #include <sofa/simulation/Node.h>
@@ -14,6 +13,27 @@
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 
 namespace assist::sofaplugin {
+
+class SofaVisitorEvent {
+public:
+    typedef enum {
+        EVENT_START,
+        EVENT_END
+    } SOFA_TYPE;
+
+    SofaVisitorEvent(sofa::simulation::Visitor* action,SOFA_TYPE type)
+        : m_action(action)
+        , m_type(type) {}
+
+    sofa::simulation::Visitor* m_action;
+    SOFA_TYPE m_type;
+};
+
+class SofaAccessor {
+public:
+
+    virtual sofa::simulation::Node * getSofa() const = 0;
+};
 
 class AssistSofaNode;
 
@@ -79,12 +99,13 @@ public:
     template<class T,class... ARGS>
     T * add_sofa(const char * name,ARGS... args) {
         auto res = sofa::core::objectmodel::New<T>(args...);
-        res->setName(name);
+        if(strlen(name) > 0)
+            res->setName(name);
         getSofaObject()->addObject(res);
-        return res.get();
+        return boost::dynamic_pointer_cast<T>(res).get();
     }
 
-    sofaplugin::AssistSofaNode* add_node(const char* name);
+    sofaplugin::AssistSofaNode * add_node(const char* name);
 
     void onBeginAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override {
         child->addListener(this);
@@ -108,6 +129,77 @@ public:
 
 private:
    bool m_detached;
+};
+
+
+
+class AssistSofaNode : public AssistSofaNodeWrapper, public sofa::simulation::Node, public virtual core::BaseNode {
+public:
+
+    typedef sofa::simulation::Node::SPtr SPtr;
+
+    class SofaNodeAccessor : public SofaAccessor {
+    public:
+
+        SofaNodeAccessor(sofaplugin::AssistSofaNode * r)
+        : m_root(r) {}
+
+        sofa::simulation::Node * getSofa() const override { return m_root->getSofaObject(); }
+
+    private:
+        sofaplugin::AssistSofaNode * m_root;
+    };
+
+    Params<SofaNodeAccessor> d_accessor;
+    core::InternalSignal<SofaVisitorEvent> signal_visitor;
+
+    AssistSofaNode()
+    : d_accessor(_init(SofaNodeAccessor(this), "accessor","Accessor to sofa node"))
+    , signal_visitor(d_accessor.toConnectable())
+    , m_internalData(this)
+    , m_sofa_ownership(this) {
+        m_tid = std::this_thread::get_id();
+        addListener(this);
+    }
+
+    core::InternalDataContainer & internalData() override { return m_internalData; }
+
+    sofa::simulation::Node * getSofaObject() const override { return m_sofa_ownership.get(); }
+
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+
+    core::ContainerContext * getContainerContext() const override;
+
+    Iterable<core::BaseConnectable> getConnectable() const override {
+        return core::makeMultiIterable<core::BaseConnectable>()
+                .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
+                .add(getConnectableParams())
+                ;
+    }
+
+    const char * getName() const override { return m_sofa_ownership->getName().c_str(); }
+
+    // unsigned execID() override { return 0; }
+
+    void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
+        if (std::this_thread::get_id() == m_tid) {
+            signal_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+            sofa::simulation::Node::executeVisitor(action,precomputedOrder);
+            signal_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+        } else {
+            sofa::simulation::Node::executeVisitor(action,precomputedOrder);
+        }
+    }
+
+
+    // core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner *) this; }
+
+    // const char * getHelp() const override { return "AssistSofaNode to forward visitors to assist"; }
+
+private:
+    core::InternalDataContainer m_internalData;
+    sofa::simulation::Node::SPtr m_sofa_ownership;
+    std::thread::id m_tid;
 };
 
 

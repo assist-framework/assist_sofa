@@ -390,7 +390,7 @@ public:
             if(ImGui::InputTextWithHint("", "Node's name", &name, ImGuiInputTextFlags_EnterReturnsTrue)) {
                 if(name.empty())
                     name = "Node";
-                m_node->getSofaObject()->createChild(name);
+                m_node->add_node(name.c_str());
                 ImGui::CloseCurrentPopup();
             }
             ImGui::EndMenu();
