@@ -14,7 +14,6 @@
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/core/objectmodel/BaseNode.h>
-#include <sofa/simulation/MutationListener.h>
 #include <sofa/simulation/Simulation.h>
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/helper/system/Locale.h>
@@ -63,8 +62,7 @@ public:
 class SofaRoot : public virtual AssistSofaNodeWrapper,
                  public virtual core::BaseNode,
                  public virtual core::BaseLinkContainer,
-                 public sofa::simulation::Node,
-                 public sofa::simulation::MutationListener {
+                 public sofa::simulation::Node {
 public:
     typedef std::shared_ptr<SofaRoot> SPtr;
     typedef std::weak_ptr<SofaRoot> WPtr;
@@ -170,14 +168,6 @@ public:
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
         }
     }
-
-    void onBeginAddChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override;
-
-    void onBeginRemoveChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override;
-
-    void onBeginAddObject(Node *parent,sofa::core::objectmodel::BaseObject *object) override;
-
-    void onBeginRemoveObject(Node *parent, sofa::core::objectmodel::BaseObject *object) override;
 
     const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
@@ -364,6 +354,7 @@ public:
     , m_internalData(this)
     , m_sofa_ownership(this) {
         m_tid = std::this_thread::get_id();
+        addListener(this);
     }
 
     core::InternalDataContainer & internalData() override { return m_internalData; }

@@ -50,24 +50,6 @@ Iterable<core::Connection> SofaRoot::getConnections() const {
     else return core::makeEmptyIterable<core::Connection>();
 }
 
-void SofaRoot::onBeginAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-    child->addListener(this);
-}
-
-void SofaRoot::onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) {
-    child->removeListener(this);
-}
-
-void SofaRoot::onBeginAddObject(Node */*parent*/,sofa::core::objectmodel::BaseObject *object) {
-    if (BaseAssistInSofaObject * res = dynamic_cast<BaseAssistInSofaObject *>(object)) {
-        res->object_added_in_sofa();
-    }
-}
-
-void SofaRoot::onBeginRemoveObject(Node */*parent*/, sofa::core::objectmodel::BaseObject */*object*/) {
-
-}
-
 
 int SofaRootClass = assist::core::ObjectFactory::RegisterObject()
 .add<SofaRoot>();

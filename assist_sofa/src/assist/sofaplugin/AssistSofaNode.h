@@ -1,10 +1,13 @@
 #pragma once
 
 #include <assist/core/model/Context.h>
+#include <boost/smart_ptr/intrusive_ptr.hpp>
+#include <memory>
 #include <sofa/core/objectmodel/BaseData.h>
 
 #include <sofa/simulation/Node.h>
 #include <sofa/simulation/UpdateLinksVisitor.h>
+#include <sofa/simulation/MutationListener.h>
 
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/SofaFactory.h>
@@ -12,7 +15,12 @@
 
 namespace assist::sofaplugin {
 
-class AssistSofaNodeWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner {
+class AssistSofaNode;
+
+class AssistSofaNodeWrapper 
+    : public virtual core::BaseConnectableOwner
+    , public virtual core::InternalDataOwner
+    , public sofa::simulation::MutationListener {
 public:
 
     AssistSofaNodeWrapper()
@@ -66,6 +74,35 @@ public:
 
         return false;
    }
+
+
+    template<class T,class... ARGS>
+    T * add_sofa(const char * name,ARGS... args) {
+        auto res = sofa::core::objectmodel::New<T>(args...);
+        res->setName(name);
+        getSofaObject()->addObject(res);
+        return res.get();
+    }
+
+    sofaplugin::AssistSofaNode* add_node(const char* name);
+
+    void onBeginAddChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override {
+        child->addListener(this);
+    }
+
+    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override {
+        child->removeListener(this);
+    }
+
+    void onBeginAddObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseComponent *object) override {
+        if (BaseAssistInSofaObject * res = dynamic_cast<BaseAssistInSofaObject *>(object)) {
+            res->object_added_in_sofa();
+        }
+    }
+
+    void onBeginRemoveObject(sofa::simulation::Node */*parent*/, sofa::core::objectmodel::BaseComponent */*object*/) override {
+
+    }
 
     virtual Iterable<core::BaseConnectable> getConnectable() const = 0;
 
