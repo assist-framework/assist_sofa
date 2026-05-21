@@ -49,7 +49,6 @@ target_link_libraries(${PROJECT_NAME}
 
 assist_create_autoload(${PROJECT_NAME}
     assist_sofa
-    SofaCUDA.Core
-    SofaCUDA.Component
+    SofaCUDA
 )
             

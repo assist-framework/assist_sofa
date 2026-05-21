@@ -14,6 +14,9 @@
 #include <sofa/simulation/Node.h>
 #include <sofa/core/objectmodel/BaseComponent.h>
 
+#include <assist/sofaplugin/AssistSofaTypes.h>
+#include <assist/core/type/VecAccessor.h>
+
 namespace assist::sofaplugin {
 
 class SofaRoot;
@@ -58,27 +61,52 @@ private:
 
 };
 
-
-
 struct SofaWrapperFactoryTag {
 
     static AssistSofaObjectWrapper * defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
         // not found in top-level children
-        std::cerr << "[SofaWrapperFactory] : Cannot find handler for type "
-                  << core::helper::NameDecoder::decodeFullName(runtime_type)
-                  << std::endl;
-
+        std::cerr << "[SofaWrapperFactory] : Cannot find handler for type " << core::helper::NameDecoder::decodeFullName(runtime_type) << std::endl;
         return NULL;
     }
 
     // Factory pour le SAVE de n’importe quel type T
-    using Factory = assist::core::TreeFactory<
-        struct SofaWrapperFactoryTag,               // Tag unique
+    using Factory = assist::core::TreeFactory<SofaWrapperFactoryTag,               // Tag unique
         AssistSofaObjectWrapper *                   // RETURN
     >;
 };
 
+
+struct SofaReadDataVecTag {
+
+    static std::shared_ptr<core::BaseReadVecAccessor> defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
+        std::cerr << "[SofaReadDataVec] : Cannot find handler for type " << core::helper::NameDecoder::decodeFullName(runtime_type) << std::endl;
+        return NULL;
+    }
+
+    // Factory pour le SAVE de n’importe quel type T
+    using Factory = assist::core::TreeFactory<SofaReadDataVecTag,               // Tag unique
+        std::shared_ptr<core::BaseReadVecAccessor >                   // RETURN
+    >;
+};
+
+
+struct SofaWriteDataVecTag {
+
+    static std::shared_ptr<core::BaseWriteVecAccessor> defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
+        std::cerr << "[SofaReadDataVec] : Cannot find handler for type " << core::helper::NameDecoder::decodeFullName(runtime_type) << std::endl;
+        return NULL;
+    }
+
+    // Factory pour le SAVE de n’importe quel type T
+    using Factory = assist::core::TreeFactory<SofaWriteDataVecTag,               // Tag unique
+        std::shared_ptr<core::BaseWriteVecAccessor >                   // RETURN
+    >;
+};
+
 using SofaWrapperFactory=SofaWrapperFactoryTag::Factory;
+
+using SofaReadDataVec=SofaReadDataVecTag::Factory;
+using SofaWriteDataVec=SofaWriteDataVecTag::Factory;
 
 AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj);
 inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject::SPtr obj) { return toAssistObject(obj.get()); }

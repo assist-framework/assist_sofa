@@ -3,8 +3,7 @@
 /* Contains SOFA to Assist and Assist to SOFA conversions for TypeConv */
 
 #include <assist/core/factory/TypeConvFactory.h>
-#include <assist/sofaplugin/AssistSofaObject.h>
-#include <assist/sofaplugin/SofaParamsWrapper.h>
+#include <sofa/type/vector.h>
 
 namespace assist::sofaplugin {
 
@@ -34,5 +33,6 @@ public:
 
     operator int() { return 0; }
 };
+
 
 }

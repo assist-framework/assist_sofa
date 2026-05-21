@@ -10,6 +10,8 @@
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/component/statecontainer/MappedObject.inl>
 #include <sofa/core/State.inl>
+#include <assist/sofaplugin/AssistSofaTypes.h>
+#include <assist/sofaplugin/SofaFactory.h>
 
 namespace assist::sofaplugin {
 
@@ -27,10 +29,22 @@ int SofaCudaVectorVec3f = core::ObjectFactory::RegisterData()
      * along with host read/write accessors and type traits for seamless integration
      * with SOFA's linear algebra and mass components.)");
 
+
+
+
+template<class Real, class T>
+std::shared_ptr<core::BaseReadVecAccessor> read_gpu_data_vec(sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<T> > * vec) {
+    return std::shared_ptr<core::BaseReadVecAccessor>(new core::TReadVecAccessor<Real, sofa::gpu::cuda::CudaVector<T> >(&vec->getValue()));
+}
+
+template<class Real, class T>
+std::shared_ptr<core::BaseWriteVecAccessor> write_gpu_data_vec(sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<T> > * vec) {
+    return std::shared_ptr<core::BaseWriteVecAccessor>(new core::TWriteVecAccessor<Real, sofa::gpu::cuda::CudaVector<T> >(vec->beginEdit()));
+}
+
+
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-
-
     auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
     plugin->setName("assist_sofa_cuda_SofaCUDA.Core");
     plugin->d_pluginName.beginEdit()->push_back(std::string("SofaCUDA.Core"));
@@ -42,6 +56,14 @@ static void initPlugin(void) {
     plugin->d_pluginName.beginEdit()->push_back(std::string("SofaCUDA"));
     plugin->d_pluginName.endEdit();
     plugin->loadPlugin();
+
+
+    SofaReadDataVec::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3d> > >(&read_gpu_data_vec<double,sofa::type::Vec3d>);
+    SofaReadDataVec::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3f> > >(&read_gpu_data_vec<float,sofa::type::Vec3f>);
+
+    SofaWriteDataVec::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3d> > >(&write_gpu_data_vec<double,sofa::type::Vec3d>);
+    SofaWriteDataVec::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3f> > >(&write_gpu_data_vec<float,sofa::type::Vec3f>);
+
 
 }
 
