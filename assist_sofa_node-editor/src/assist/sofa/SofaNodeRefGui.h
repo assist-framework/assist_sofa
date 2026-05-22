@@ -117,8 +117,8 @@ public:
             res.addTransform(pc->getDataOuts(),[](auto p) { return NodeEditor::toPinGui(p); });
         }
 
-        if (auto* tc = dynamic_cast<core::BaseLocalTask*>(m_node))
-            res.addTransform(tc->getOutputSignals(),[](auto l) { return NodeEditor::toPinGui(l); });
+        // if (auto* tc = dynamic_cast<core::BaseLocalTask*>(m_node))
+        //     res.addTransform(tc->getOutputSignals(),[](auto l) { return NodeEditor::toPinGui(l); });
 
         if (auto* tc = dynamic_cast<core::TaskContainer*>(m_node))
             res.addTransform(tc->getTasks(),[](auto l) { return NodeEditor::toPinGui(l); });
