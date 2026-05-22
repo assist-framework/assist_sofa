@@ -72,11 +72,6 @@
         </Node>
     </SofaRoot>
 
-    <PyScript name="PyScript" function="print(a)
-
-
-" input="1" output="1" a="~SofaRoot0./DeformArmadillo1/mstate.force" out_0="~SofaRoot0./DeformArmadillo1/mstate.force" signal="~SofaSignal.fwd"/>
-    <SofaSignal name="SofaSignal" visitors="sofa::simulation::mechanicalvisitor::MechanicalComputeForceVisitor"/>
-    <AssistSofaTopology name="AssistSofaTopology" sofa_node="~DeformArmadillo1.accessor"/>
+    <AssistSofaTopology name="AssistSofaTopology" sofa_node="~SofaRoot0./DeformArmadillo1.accessor"/>
     <PointGeometry name="PointGeometry"/>
 </Node>
