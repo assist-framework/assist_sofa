@@ -21,7 +21,7 @@
                     "namespace": "XML_BaseAssistSofaWrapper"
                 }
             },
-            "file_hash": "bf0e38ac2fde3f9d",
+            "file_hash": "3ef0449f864dbd63",
             "include_path": "assist/xml/XML_AssistSofaObject.h"
         },
         "src/assist/xml/XML_SofaParamsWrapper.h": {
@@ -53,11 +53,11 @@
             "include_path": "assist/xml/XML_SofaParamsWrapper.h"
         },
         "src/assist/xml/XML_SofaRoot.h": {
-            "file_hash": "85162444c151baa1",
+            "file_hash": "c9f2e28315c0d221",
             "include_path": "assist/xml/XML_SofaRoot.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_hash": "10168a5e579f9c45",
+            "file_hash": "6ae9ad145564a9b4",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }

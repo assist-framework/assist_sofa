@@ -1,7 +1,29 @@
 {
-    "dependencies": "assist_pylib;assist_sofa",
-    "module": "assist_pylib_sofa",
+    "dependencies": "assist_pylib;assist_pylib_sofa;assist_sofa_cuda",
+    "module": "assist_pylib_sofa_cuda",
     "sources": {
+        "src/assist/SofaCudaPyTypeConversion.cpp": {
+            "factories": {
+                "": {
+                    "RegisterSofaVecAdvanced": [
+                        {
+                            "class": "CudaVector",
+                            "namespace": "sofa::gpu::cuda",
+                            "params": [],
+                            "template": "sofa::type::Vec3d"
+                        },
+                        {
+                            "class": "CudaVector",
+                            "namespace": "sofa::gpu::cuda",
+                            "params": [],
+                            "template": "sofa::type::Vec3f"
+                        }
+                    ]
+                }
+            },
+            "file_hash": "3514616c7480d038",
+            "include_path": "assist/SofaCudaPyTypeConversion.cpp"
+        },
         "src/assist/initPlugin.cpp": {
             "file_hash": "908f613474d1b536",
             "include_path": "assist/initPlugin.cpp"

@@ -11,51 +11,25 @@
                             "params": []
                         },
                         {
-                            "class": "SofaVecDataTypeWidget",
+                            "class": "VectorDataWidgetTemplate",
+                            "namespace": "visual",
                             "params": [],
                             "template": "sofa::type::vector<sofa::defaulttype::Vec3dTypes::Coord"
                         },
                         {
-                            "class": "SofaVecDataTypeWidget",
+                            "class": "VectorDataWidgetTemplate",
+                            "namespace": "visual",
                             "params": [],
                             "template": "sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord"
                         }
                     ]
                 }
             },
-            "file_timestamp": 1774702213,
+            "file_hash": "dff7b96dac467032",
             "include_path": "assist/sofa/widget/SofaDataWidget.cpp"
         },
         "src/assist/sofa/widget/SofaDataWidget.h": {
             "classes": {
-                "SofaDataWidget": {
-                    "bases": [
-                        "core::InternalData"
-                    ],
-                    "methods": [
-                        "void draw_sofa(sofa::core::objectmodel::BaseData * d)",
-                        "visual::BaseWidget::SPtr getWidget(sofa::core::objectmodel::BaseData * d)"
-                    ],
-                    "namespace": "assist::sofaplugin"
-                },
-                "SofaVecDataTypeWidget": {
-                    "bases": [
-                        "assist::visual::TBaseWidgetData<VecDataTypes>"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "assist::visual::TBaseWidgetData<VecDataTypes>(d)"
-                            ]
-                        }
-                    ],
-                    "methods": [
-                        "SofaVecDataTypeWidget(core::ConnectableData<VecDataTypes> * d)",
-                        "void draw(float , float ) override"
-                    ],
-                    "namespace": "assist::sofaplugin"
-                },
                 "SofaVisualParamsWidget": {
                     "bases": [
                         "assist::visual::TBaseWidgetData<std::map<std::string,bool>>"
@@ -69,18 +43,22 @@
                         }
                     ],
                     "methods": [
-                        "SofaVisualParamsWidget(core::ConnectableData<std::map<std::string,bool>> * d)",
+                        "SofaVisualParamsWidget(core::Base * d)",
                         "void draw(float , float ) override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1772793862,
+            "file_hash": "c6beb2ee45216368",
             "include_path": "assist/sofa/widget/SofaDataWidget.h"
         },
         "src/assist/sofa/widget/SofaEventWidget.h": {
-            "file_timestamp": 1763158899,
+            "file_hash": "d48edd1cf846d3e1",
             "include_path": "assist/sofa/widget/SofaEventWidget.h"
+        },
+        "src/assist/sofa/widget/SofaMStateInspect.cpp": {
+            "file_hash": "4d811bea29f4839",
+            "include_path": "assist/sofa/widget/SofaMStateInspect.cpp"
         },
         "src/assist/sofa/widget/SofaParamExporter.cpp": {
             "file_timestamp": 1763158899,
@@ -114,7 +92,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_timestamp": 1770146469,
+            "file_hash": "bd22873a436e3203",
             "include_path": "assist/sofa/widget/initPlugin.cpp"
         }
     }

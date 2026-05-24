@@ -440,6 +440,163 @@
             "file_hash": "dae58d869653d503",
             "include_path": "assist/pybinding/SofaModule.h"
         },
+        "src/assist/pybinding/SofaPyTypeConversion.cpp": {
+            "factories": {
+                "": {
+                    "RegisterSofaTypeAdvanced": [
+                        {
+                            "class": "Deriv",
+                            "namespace": "sofa::defaulttype::Rigid3dTypes",
+                            "params": []
+                        },
+                        {
+                            "class": "Coord",
+                            "namespace": "sofa::defaulttype::Rigid3dTypes",
+                            "params": []
+                        },
+                        {
+                            "class": "Vec6",
+                            "namespace": "sofa::type",
+                            "params": []
+                        },
+                        {
+                            "class": "Vec3",
+                            "namespace": "sofa::type",
+                            "params": []
+                        },
+                        {
+                            "class": "Vec3i",
+                            "namespace": "sofa::type",
+                            "params": []
+                        }
+                    ],
+                    "RegisterSofaVecAdvanced": [
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "sofa::defaulttype::Rigid3dTypes::Coord"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "sofa::defaulttype::Rigid3dTypes::Deriv"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "sofa::type::Vec3"
+                        }
+                    ]
+                }
+            },
+            "file_hash": "3857fbf099ef45a5",
+            "include_path": "assist/pybinding/SofaPyTypeConversion.cpp"
+        },
+        "src/assist/pybinding/SofaPyTypeConversion.h": {
+            "classes": {
+                "Converter": {
+                    "internal-class": "RegisterSofaVecAdvanced",
+                    "members": {
+                        "is_scalar": "bool",
+                        "sofa_size": "unsigned"
+                    },
+                    "methods": [
+                        "bool fromNumPy(PyArrayObject* array, VEC* vec)",
+                        "PyObject * toNumPy(const VEC* vec)"
+                    ],
+                    "namespace": "assist::pylib::binding"
+                },
+                "RegisterSofaTypeAdvanced": {
+                    "methods": [
+                        "RegisterSofaTypeAdvanced & add()",
+                        "operator int()"
+                    ],
+                    "namespace": "assist::pylib::binding"
+                },
+                "RegisterSofaVecAdvanced": {
+                    "members": {
+                        "is_scalar": "bool",
+                        "sofa_size": "unsigned"
+                    },
+                    "methods": [
+                        "bool fromNumPy(PyArrayObject* array, VEC* vec)",
+                        "PyObject * toNumPy(const VEC* vec)",
+                        "RegisterSofaVecAdvanced & add()",
+                        "operator int()"
+                    ],
+                    "namespace": "assist::pylib::binding"
+                },
+                "scalar_type": {
+                    "namespace": "assist::pylib::binding"
+                },
+                "scalar_type<T, std::void_t<T::value_type>>": {
+                    "namespace": "assist::pylib::binding"
+                }
+            },
+            "factories": {
+                "AssistPython": {
+                    "RegisterPyBinding": [
+                        {
+                            "class": "T",
+                            "params": [
+                                "\"to_tuple\"",
+                                "\"Get an object from the graph\"",
+                                "[] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {            T * data = AssistPython::reinterpret_self<T>(self);            if (data==NULL) return AssistPython::returnError(\"The calling object is not a vec<T>\");            std::string parse;            constexpr unsigned sofa_size = sizeof(T) / sizeof(T::value_type);            for (unsigned i=0;i<sofa_size;i++) {                parse += AssistPythonType::getNpyChar<T::value_type>();            }            return Py_BuildValue(parse.c_str(),(*data)[0],(*data)[1],(*data)[2]);        }"
+                            ]
+                        },
+                        {
+                            "class": "T",
+                            "params": [
+                                "\"from_numpy_single\"",
+                                "\"Get an object from the graph\"",
+                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {            _import_array();            auto pargs = AssistPython::parseArguments<PyArrayObject>(args);            if (!pargs->isValid()) return AssistPython::returnError(pargs->error());            PyArrayObject * array = pargs->get<0>();            NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);            if (type != AssistPythonType::getNpyType<T::value_type>()) {                std::stringstream err;                err << \"Type \" << type << \" is incompatible with the vector\" << core::helper::NameDecoder::decodeFullName(typeid(T));                return AssistPython::returnError(err.str());            }            T * vec = AssistPython::reinterpret_self<T>(self);            if (vec==NULL) return AssistPython::returnError(\"The calling object is not a <T>\");            unsigned sizeX = PyArray_DIM(array, 0);            unsigned sizeY = PyArray_DIM(array, 1);                                                constexpr unsigned sofa_size = sizeof(T) / sizeof(T::value_type);            if (sofa_size != sizeX) {                std::stringstream err;                err << \"Incompatible dimensions: sofa_size=\" << sofa_size << \" python_size=\" << sizeY;                return AssistPython::returnError(err.str());            }            void * data = PyArray_DATA(array);            memcpy(vec,data,sizeof(T));            return AssistPython::makePyPtr(vec);        }"
+                            ]
+                        }
+                    ]
+                },
+                "binding": {
+                    "": [
+                        {
+                            "class": "VEC",
+                            "params": [
+                                "\"from_numpy\"",
+                                "\"Copy data from a NumPy array into the vector\"",
+                                "[](PyObject* self,PyObject* args,PyObject* ) -> PyObject* {            _import_array();            auto pargs = AssistPython::parseArguments<PyArrayObject>(args);            if (!pargs->isValid()) return AssistPython::returnError(pargs->error());            auto* vec = AssistPython::reinterpret_self<VEC>(self);            if (!vec) return AssistPython::returnError(\"Invalid vector object\");            PyArrayObject* array = pargs->get<0>();            if (!Conv::fromNumPy(array, vec)) return nullptr;            return AssistPython::returnNone();        }"
+                            ]
+                        },
+                        {
+                            "class": "VEC",
+                            "params": [
+                                "\"to_numpy\"",
+                                "\"Convert the vector to a NumPy array\"",
+                                "[](PyObject* self,PyObject* ,PyObject* ) -> PyObject* {            auto* vec = AssistPython::reinterpret_self<VEC>(self);            if (!vec) return AssistPython::returnError(\"Invalid vector object\");            return Conv::toNumPy(vec);        }"
+                            ]
+                        }
+                    ]
+                },
+                "conv": {
+                    "": [
+                        {
+                            "class": "VEC, PyObject*",
+                            "params": [
+                                "[](const VEC* in, PyObject** out) {            *out = Conv::toNumPy(in);        }"
+                            ]
+                        },
+                        {
+                            "class": "PyObject*, VEC",
+                            "params": [
+                                "[](PyObject* const * in, VEC* out) {            if (!PyArray_Check(*in)) {                PyErr_SetString(PyExc_TypeError,\"Object is not a numpy array\");                return;            }            Conv::fromNumPy((PyArrayObject*)(*in),out);        }"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "6c5a9945f6cf8b40",
+            "include_path": "assist/pybinding/SofaPyTypeConversion.h"
+        },
         "src/assist/pybinding/TypeConversion.cpp": {
             "classes": {
                 "RegisterSofaTypeAdvanced": {

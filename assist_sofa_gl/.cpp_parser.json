@@ -142,7 +142,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "b39d71aff91053ba",
+            "file_hash": "ef4592474bfd7d0b",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.h"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.cpp": {
@@ -272,7 +272,7 @@
                         "void addDForce(const sofa::core::MechanicalParams* , sofa::core::MultiVecDerivId  ) override",
                         "SReal getPotentialEnergy( const sofa::core::MechanicalParams* ) const override",
                         "void addKToMatrix(const sofa::core::MechanicalParams* , const sofa::core::behavior::MultiMatrixAccessor* ) override",
-                        "void draw(const sofa::core::visual::VisualParams * vparams)",
+                        "void draw(const sofa::core::visual::VisualParams * vparams) override",
                         "void addToSofa(sofa::core::behavior::BaseMechanicalState * s, int i)",
                         "void removeFromSofa()",
                         "bool hasPickedState()",
@@ -331,9 +331,9 @@
                     },
                     "methods": [
                         "SofaSpringInteraction()",
-                        "std::string getClassName() const",
+                        "std::string getClassName() const override",
                         "Iterable<core::BaseParams> getInteractionParams() const override",
-                        "size_t getInteractionId() const",
+                        "size_t getInteractionId() const override",
                         "void mouseLeftPressed(int x, int y) override",
                         "void mouseRightPressed(int , int ) override",
                         "void mouseLeftReleased() override",
@@ -350,7 +350,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "d09479ff452c64c3",
+            "file_hash": "41c9fcbfce0cf9dd",
             "include_path": "assist/sofa/gl/SofaSpringInteraction.h"
         },
         "src/assist/sofa/initPlugin.cpp": {
