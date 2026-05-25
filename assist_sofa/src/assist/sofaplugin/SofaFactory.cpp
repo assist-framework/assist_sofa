@@ -95,6 +95,7 @@ AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data)
 }
 
 AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj) {
+    if (obj == NULL) return NULL;
     if (auto w = dynamic_cast<SofaRoot*>(obj)) return w;
     if (auto w = dynamic_cast<AssistSofaNodeWrapper*>(obj)) return w;
 

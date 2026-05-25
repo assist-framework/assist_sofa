@@ -17,7 +17,7 @@ namespace assist::sofaplugin {
 template<class T>
 class ConvTypeWrapper;
 
-class AssistSofaParamsWrapper : public core::BaseDataSignal, public sofa::core::objectmodel::DDGNode {
+class AssistSofaParamsWrapper : public core::DataForceCast, public sofa::core::objectmodel::DDGNode {
 public:
 
     typedef std::shared_ptr<AssistSofaParamsWrapper> SPtr;
@@ -80,7 +80,6 @@ public:
         , m_sofa_data(d)
         , m_internalData(this)
         , m_link_in_assist(NULL)
-        , m_force_cast(NULL)
     {
         m_sofa_data->addOutput(this);
         addFlag(NO_SAVE);
@@ -318,11 +317,6 @@ public:
         return typeid(AssistSofaParamsWrapper);
     }
 
-    const std::type_info& getDataTypeInfo() const override {
-        if (m_force_cast) return *m_force_cast;
-        return *m_sofa_data->getValueTypeInfo()->type_info();
-    }
-
     void endEdit() override {
         m_sofa_data->endEditVoidPtr();
     }
@@ -341,20 +335,15 @@ public:
 
     bool updateDataValid() override { return true; }
 
-    void setForceCast(const std::type_info * t) {
-        m_force_cast = t;
-    }
-
-    void clearForceCast() {
-        m_force_cast = NULL;
-    }
-
 private:
     core::BaseConnectableOwner * m_owner;
     sofa::core::objectmodel::BaseData * m_sofa_data;
     core::InternalDataContainer m_internalData;
     BaseAssistSofaInput::SPtr m_link_in_assist;
-    const std::type_info * m_force_cast;
+
+    const std::type_info& getRealDataTypeInfo() const override {
+        return *m_sofa_data->getValueTypeInfo()->type_info();
+    }
 };
 
 

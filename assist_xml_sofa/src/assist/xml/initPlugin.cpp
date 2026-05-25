@@ -9,14 +9,14 @@ std::string compute_path_from_sofa_root(sofaplugin::SofaRoot * sofa) {
 }
 
 std::string compute_path_from_sofa_node(sofaplugin::AssistSofaNodeWrapper * sofa) {
-    auto assist_root = dynamic_cast<sofaplugin::SofaRoot*>(sofa->getSofaObject()->getContext()->getRootContext());
+    auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
     if (!assist_root) return sofa->getSofaObject()->getPathName();
     return XMLGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
 
 }
 
 std::string compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrapper * sofa) {
-    auto assist_root = dynamic_cast<sofaplugin::SofaRoot*>(sofa->getSofa()->getContext()->getRootContext());
+    auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofa()->getContext()->getRootContext()));
     if (!assist_root) return sofa->getSofa()->getPathName();
     return XMLGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofa()->getPathName();
 

@@ -29,7 +29,8 @@ public:
             return false;
         }
 
-        if (p->canConnect(this, NULL)) return false; //only create connection in out if the type is not accepted by the socket
+        std::stringstream e;
+        if (p->canConnect(this, &e)) return false; //only create connection in out if the type is not accepted by the socket
 
         if (sofaplugin::AssistSofaConvFactory::canCast(
                 m_sofa_owner->getDataTypeInfo(),
