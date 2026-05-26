@@ -322,8 +322,7 @@ public:
                 data_link->get_links(links);
             }
 
-            for (auto it=node->core::BaseLinkContainer::getLinks().cbegin();it!=node->core::BaseLinkContainer::getLinks().cend();it++) {
-                core::BaseLink * link = *it;
+            for (auto link : node->core::BaseLinkContainer::getLinks()) {
                 auto data_link = NodeEditor::toPinGui(link);
                 data_link->get_links(links);
             }

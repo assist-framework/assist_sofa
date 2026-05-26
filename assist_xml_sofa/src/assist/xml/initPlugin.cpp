@@ -8,11 +8,17 @@ std::string compute_path_from_sofa_root(sofaplugin::SofaRoot * sofa) {
     return sofa->getName();
 }
 
-std::string compute_path_from_sofa_node(sofaplugin::AssistSofaNodeWrapper * sofa) {
+std::string compute_path_from_assist_sofa_node(sofaplugin::AssistSofaNode * sofa) {
     auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
     if (!assist_root) return sofa->getSofaObject()->getPathName();
     return XMLGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
+}
 
+
+std::string compute_path_from_sofa_node_wrapper(sofaplugin::AssistSofaNodeWrapper * sofa) {
+    auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
+    if (!assist_root) return sofa->getSofaObject()->getPathName();
+    return XMLGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
 }
 
 std::string compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrapper * sofa) {
@@ -104,10 +110,11 @@ std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * so
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
+    XMLGetConnectablePathFactory::add<sofaplugin::SofaRoot>(&compute_path_from_sofa_root);
     XMLGetConnectablePathFactory::add<sofaplugin::AssistSofaParamsWrapper>(&compute_path_from_sofa_data);
     XMLGetConnectablePathFactory::add<sofaplugin::AssistSofaObjectWrapper>(&compute_path_from_sofa_object);
-    XMLGetConnectablePathFactory::add<sofaplugin::AssistSofaNodeWrapper>(&compute_path_from_sofa_node);
-    XMLGetConnectablePathFactory::add<sofaplugin::SofaRoot>(&compute_path_from_sofa_root);
+    XMLGetConnectablePathFactory::add<sofaplugin::AssistSofaNodeWrapper>(&compute_path_from_sofa_node_wrapper);
+    XMLGetConnectablePathFactory::add<sofaplugin::AssistSofaNode>(&compute_path_from_assist_sofa_node);
 
     // XMLGetConnectableFactory::add<sofaplugin::SofaRoot>(&getConnectableInSofaRoot);
     // XMLGetConnectableFactory::add<sofa::simulation::Node>(&getConnectableInSofaNode);

@@ -121,7 +121,10 @@ public:
         auto res = core::makeMultiIterable<core::BaseConnectable>();
         res.add(getSofaConnectable());
         res.add(getConnectableParams());
-        res.addContainer(m_links);
+        res.addContainer(m_input_links);
+        res.addContainer(m_output_links);
+        res.addContainer(m_inout_links);
+        res.addContainer(m_list_input);
         res.addContainer(m_data_out);
 
         for (unsigned i=0;i<getTasks().size();i++) {

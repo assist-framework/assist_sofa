@@ -134,8 +134,6 @@ public:
         d_name.endEdit();
     }
 
-    const std::vector<core::BaseLink*> & getLinks() const { return m_links; }
-
     sofa::simulation::Node * getSofaObject() const override { return (sofa::simulation::Node * ) this; }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
@@ -186,7 +184,10 @@ public:
         return core::makeMultiIterable<core::BaseConnectable>()
                 .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
                 .add(getConnectableParams())
-                .addContainer(m_links)
+                .addContainer(m_input_links)
+                .addContainer(m_output_links)
+                .addContainer(m_inout_links)
+                .addContainer(m_list_input)
                 .addContainer(m_data_out)
                 ;
     }

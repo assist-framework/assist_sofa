@@ -53,9 +53,8 @@ static void draw_sofa_as_tab(AssistSofaObjectWrapper * assist_obj) {
             }
 
             if (auto lc = dynamic_cast<core::BaseLinkContainer*>(assist_obj)) {
-                for (auto it=lc->getLinks().cbegin();it!=lc->getLinks().cend();it++) {
-                    if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
-                        visual::draw_tree_param(link);
+                for (auto link : lc->getInOutputLinks()) {
+                    visual::draw_tree_param(link);
                 }
 
                 for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
@@ -110,9 +109,8 @@ static void draw_sofaroot_as_tree(SofaRoot * obj) {
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(obj)) {
-            for (auto it=lc->getLinks().cbegin();it!=lc->getLinks().cend();it++) {
-                if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
-                    visual::draw_tree_param(link);
+            for (auto link : lc->getInOutputLinks()) {
+                visual::draw_tree_param(link);
             }
 
             for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
@@ -134,9 +132,8 @@ static void draw_sofaroot_as_tab(SofaRoot * assist_obj) {
             }
 
             if (auto lc = dynamic_cast<core::BaseLinkContainer*>(assist_obj)) {
-                for (auto it=lc->getLinks().cbegin();it!=lc->getLinks().cend();it++) {
-                    if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
-                        visual::draw_tree_param(link);
+                for (auto link : lc->getInOutputLinks()) {
+                    visual::draw_tree_param(link);
                 }
 
                 for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
@@ -177,9 +174,8 @@ static void draw_sofanode_as_tree(sofaplugin::AssistSofaNodeWrapper* obj) {
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(obj)) {
-            for (auto it=lc->getLinks().cbegin();it!=lc->getLinks().cend();it++) {
-                if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
-                    visual::draw_tree_param(link);
+            for (auto link : lc->getInOutputLinks()) {
+                visual::draw_tree_param(link);
             }
 
             for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
@@ -200,9 +196,8 @@ static void draw_sofanode_as_tab(sofaplugin::AssistSofaNodeWrapper * assist_obj)
             }
 
             if (auto lc = dynamic_cast<core::BaseLinkContainer*>(assist_obj)) {
-                for (auto it=lc->getLinks().cbegin();it!=lc->getLinks().cend();it++) {
-                    if(auto link = dynamic_cast<core::BaseDataLinkInOut*>(*it))
-                        visual::draw_tree_param(link);
+                for (auto link : lc->getInOutputLinks()) {
+                    visual::draw_tree_param(link);
                 }
 
                 for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
@@ -218,6 +213,9 @@ static void draw_sofanode_as_tab(sofaplugin::AssistSofaNodeWrapper * assist_obj)
     }
 }
 
+static void draw_assist_sofanode_as_tree(sofaplugin::AssistSofaNode * assist_obj) { draw_sofanode_as_tree(assist_obj); }
+
+static void draw_assist_sofanode_as_tab(sofaplugin::AssistSofaNode * assist_obj) { draw_sofanode_as_tab(assist_obj); }
 
 static void initialize_sofa_inspect(void) __attribute__((constructor));
 static void initialize_sofa_inspect(void) {
@@ -229,6 +227,10 @@ static void initialize_sofa_inspect(void) {
 
     visual::TreeViewFactory::add<AssistSofaNodeWrapper>(&draw_sofanode_as_tree);
     visual::TabViewFactory::add<AssistSofaNodeWrapper>(&draw_sofanode_as_tab);
+
+
+    visual::TreeViewFactory::add<AssistSofaNode>(&draw_assist_sofanode_as_tree);
+    visual::TabViewFactory::add<AssistSofaNode>(&draw_assist_sofanode_as_tab);
 
 }
 
