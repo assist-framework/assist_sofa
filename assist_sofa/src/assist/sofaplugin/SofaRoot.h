@@ -146,7 +146,7 @@ public:
         }
     }
 
-    void initSofa() { sofa::simulation::node::initRoot(getSofaObject()); }
+    void init() override { sofa::simulation::node::initRoot(getSofaObject()); }
 
     inline void step() {
         static sofa::type::vector<sofa::helper::Record> s_sofa_records;

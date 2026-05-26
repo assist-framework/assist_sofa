@@ -238,8 +238,6 @@ namespace XML_SofaRoot {
             load_xml(root->getSofaObject(),c);
         }
 
-        root->initSofa();
-
         return true;
     }
 
