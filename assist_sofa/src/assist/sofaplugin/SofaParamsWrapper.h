@@ -313,17 +313,9 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
-    const std::type_info& getTypeInfo() const override {
-        return typeid(AssistSofaParamsWrapper);
-    }
+    void endEdit() override { m_sofa_data->endEditVoidPtr(); }
 
-    void endEdit() override {
-        m_sofa_data->endEditVoidPtr();
-    }
-
-    void update() override {
-        std::cerr << "UPDATE IS CALLED in SofaDataLinkIn " << std::endl;
-    }
+    void update() override { std::cerr << "UPDATE IS CALLED in SofaDataLinkIn " << std::endl; }
 
     sofa::core::objectmodel::BaseData * getData() { return m_sofa_data; }
 

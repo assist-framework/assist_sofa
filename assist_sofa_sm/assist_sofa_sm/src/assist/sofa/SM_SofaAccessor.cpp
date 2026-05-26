@@ -60,8 +60,8 @@ namespace assist::shared_memory {
         std::string name = payload;
         for (auto c : wrapper->getConnectable()) {
             if (std::string(name) == std::string(c->getName())) {
-                void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(c,typeid(core::BaseConnectable),c->getTypeInfo());
-                return {cast_ptr,&c->getTypeInfo()}; // on a trouvé le nœud
+                void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(c,typeid(core::BaseConnectable),typeid(*c));
+                return {cast_ptr,&typeid(*c)}; // on a trouvé le nœud
             }
         }
         return {NULL,NULL};
@@ -70,8 +70,8 @@ namespace assist::shared_memory {
     PayloadObject getConnectableFromSofaRoot(sofaplugin::SofaRoot* node,const char * payload) {
         for (auto c : node->getConnectable()) {
             if (std::string(c->getName()) == std::string(payload) ) {
-                void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(c,typeid(core::BaseConnectable),c->getTypeInfo());
-                return {cast_ptr,&c->getTypeInfo()}; // on a trouvé le nœud
+                void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(c,typeid(core::BaseConnectable),typeid(*c));
+                return {cast_ptr,&typeid(*c)}; // on a trouvé le nœud
             }
         }
         return getConnectableFromSofaNode(node, payload);
@@ -84,8 +84,8 @@ namespace assist::shared_memory {
             for (auto node : ctx->object.getValue()) {
                 auto assist_node = sofaplugin::toAssistObject(node.get());
                 if (assist_node->getName() == payload) {
-                    void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(assist_node,typeid(core::BaseNode),assist_node->getTypeInfo());
-                    return {cast_ptr,&assist_node->getTypeInfo()}; // on a trouvé le nœud
+                    void * cast_ptr = core::helper::AbiCast::abi_dynamic_cast(assist_node,typeid(core::BaseNode),typeid(*assist_node));
+                    return {cast_ptr,&typeid(*assist_node)}; // on a trouvé le nœud
                 }
             }
 

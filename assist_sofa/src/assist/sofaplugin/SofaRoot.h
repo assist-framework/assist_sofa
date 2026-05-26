@@ -146,11 +146,7 @@ public:
         }
     }
 
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
-
-    void initSofa() {
-        sofa::simulation::node::initRoot(getSofaObject());
-    }
+    void initSofa() { sofa::simulation::node::initRoot(getSofaObject()); }
 
     inline void step() {
         static sofa::type::vector<sofa::helper::Record> s_sofa_records;
@@ -288,8 +284,6 @@ public:
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
     sofa::simulation::Node * getSofaObject() const override { return m_node; }
-
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
 
     core::ContainerContext * getContainerContext() const override {
         return dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext())->getContainerContext();

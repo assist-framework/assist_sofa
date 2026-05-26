@@ -35,6 +35,8 @@ public:
 
     virtual ~SofaNodeRefGui() { }
 
+    const std::type_info & getOwnerType() override { return typeid(*m_node); }
+
     const char * getName() const override { return m_node->getName(); }
 
     void deleteNode() override {}
@@ -484,8 +486,6 @@ public:
     }
 
     sofa::simulation::Node * getSofaNode() { return m_node->getSofaObject(); }
-
-    const std::type_info & getOwnerType() override { return m_node->getTypeInfo(); }
 
     core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
 

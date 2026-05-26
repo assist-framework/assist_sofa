@@ -166,8 +166,6 @@ public:
 
     sofa::simulation::Node * getSofaObject() const override { return m_sofa_ownership.get(); }
 
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
-
     core::ContainerContext * getContainerContext() const override;
 
     Iterable<core::BaseConnectable> getConnectable() const override {

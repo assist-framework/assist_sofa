@@ -52,8 +52,6 @@ public:
 
     const std::multimap<std::string, sofa::core::objectmodel::BaseLink*>& getLinkAliases() { return getSofa()->getLinkAliases(); }
 
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
-
     virtual core::InternalDataContainer & internalData() override { return m_internalData; }
 
     sofa::core::objectmodel::BaseData * findSofaData(const std::string & name) {
@@ -166,9 +164,7 @@ public:
 
     const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
-    std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(getTypeInfo()); }
-
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+    std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(SOFA_TYPE)); }
 
 };
 
@@ -200,9 +196,7 @@ public:
 
     const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
-    std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(getTypeInfo()); }
-
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+    std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(*this)); }
 
     unsigned execID() override { return 0; }
 

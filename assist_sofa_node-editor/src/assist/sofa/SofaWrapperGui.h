@@ -111,8 +111,6 @@ public:
         return calc;
     }
 
-    const std::type_info & getTypeInfo() const override { return m_owner->getTypeInfo(); }
-
     SocketSofa_In * getPinDataIn() { return &m_pin_in; }
 
     SocketSofa_Out * getPinDataOut() { return &m_pin_out; }

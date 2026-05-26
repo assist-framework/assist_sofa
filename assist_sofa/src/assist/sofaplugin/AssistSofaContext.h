@@ -37,10 +37,6 @@ public:
 
     const char * getName() const override { return SofaRoot::getName(); }
 
-    const std::type_info& getTypeInfo() const override { return typeid(AssistSofaContext); }
-
-    // core::ContainerContext * getContainerContext() const override { return core::SimpleTaskNode::getContainerContext(); }
-
     Iterable<core::BaseConnectable> getConnectable() const override {
         return core::makeMultiIterable<core::BaseConnectable>()
             .add(SofaRoot::getConnectable());
