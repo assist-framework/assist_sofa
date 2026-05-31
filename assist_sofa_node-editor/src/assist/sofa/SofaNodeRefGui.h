@@ -325,7 +325,7 @@ public:
                     if (!object) continue;
 
                     ed::SetNodeZPosition(object->getId(),z_group+1);
-                    auto child_sz = object->draw_in_sofa(fw,x,node_sz_y+py,sz_x-inc,inc+15);
+                    auto child_sz = object->draw_in_sofa(fw,x,node_sz_y+py,sz_x,inc+15);
 
                     h_sz = std::max(h_sz,child_sz[0]+35);
                     py += child_sz[1] + 2;

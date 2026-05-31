@@ -128,7 +128,7 @@ public:
     core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
 
     double drawPins(NodeView * fw) {
-        ImVec2 size(p_size.getValue()[0] - size_padding_x(), p_size.getValue()[1]);
+        ImVec2 size(p_size.getValue()[0], p_size.getValue()[1]);
 
         float sz_out = 0;
 

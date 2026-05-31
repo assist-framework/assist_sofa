@@ -105,7 +105,7 @@ public:
         ImGui::Text("%s",owner->getName());
         ImGui::SameLine(0);
 
-        ImGui::SetCursorPosX(posX + sz - 25);
+        ImGui::SetCursorPosX(posX + sz - PIN_ICON_SIZE - size_padding_x());
         m_pin_out.draw(fw);
 
         return calc;
