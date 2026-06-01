@@ -33,7 +33,7 @@ public:
             m_trampoline = core::make_trampoline<&BaseAssistSofaInput::do_update>(this);
 
             m_input->add_delete_callback(this,[this]() { m_owner->delInput(); });
-            m_input->signal_modification.add_requirement_on_event(this,m_trampoline);
+            m_input->signal_modification.add_callback_on_event(this,m_trampoline);
         }
 
         Sentinelle destroySentinelle() const override { return Sentinelle(this); }
@@ -41,7 +41,7 @@ public:
         virtual ~BaseAssistSofaInput() {
             destroySentinelle();
             m_input->del_delete_callback(this);
-            m_input->signal_modification.del_requirement_on_event(m_trampoline);
+            m_input->signal_modification.del_callback_on_event(m_trampoline);
         }
 
         core::BaseDataSignal * getAssistData() { return m_input; }
