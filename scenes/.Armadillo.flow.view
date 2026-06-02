@@ -9,11 +9,12 @@
             </Node>
             <Node size="244 527" expanded="1" name="Floor"/>
         </Node>
-        <Node name="Collision" expanded="1" position="900.627 252.331" size="699 507">
-            <SofaSignal name="SofaSignal" position="83 346" size="141 107"/>
-            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" position="410 116.933" size="233 199"/>
-            <PointGeometry name="PointGeometry" position="92 15" size="212 115"/>
-            <TriangleGeometry name="TriangleGeometry" position="104 158.8" size="212 115"/>
+        <Node name="Collision" expanded="1" position="840.627 124.331" size="868 920">
+            <TriangleGeometry name="TriangleGeometry" position="244 15" size="212 115"/>
+            <PointGeometry name="PointGeometry" position="88 415" size="212 115"/>
+            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" position="579 302.7" size="233 199"/>
+            <SofaSignal name="SofaSignal" position="271 522" size="141 107"/>
+            <EdgeGeometry name="EdgeGeometry" position="244 175" size="212 115"/>
         </Node>
         <Node name="AssistSofaTopology" position="297 242" size="219 115"/>
         <Node name="AssistSofaTopology_1" position="316 370" size="219 115"/>
@@ -61,9 +62,10 @@
             <CudaRasterizer name="unnamed" show="0"/>
         </SofaRoot>
         <GroupNode name="Collision">
-            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm"/>
-            <PointGeometry name="PointGeometry"/>
             <TriangleGeometry name="TriangleGeometry"/>
+            <PointGeometry name="PointGeometry"/>
+            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm"/>
+            <EdgeGeometry name="EdgeGeometry"/>
         </GroupNode>
     </GLContext>
     <Backend>
@@ -74,7 +76,7 @@
     </Backend>
     <CustomGui>
         <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
-        <NodeView name="NodeView_108068963508592" viewLocation="-322.181 -189.015 1749.81 914.015"/>
+        <NodeView name="NodeView_108068963508592" viewLocation="446.845 120.361 1806.85 844.361"/>
         <OpenGlViewer name="OpenGlViewer_110322632464912" window="100064507377744" camera_dynamic="AbsoluteCamera">
             <GLRenderingFrame>
                 <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54"/>
@@ -89,6 +91,6 @@
                 <GLInteractionMenu/>
             </GLMenu>
         </OpenGlViewer>
-        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-322.181 -189.015 1749.81 914.015"/>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="446.845 120.361 1806.85 844.361"/>
     </CustomGui>
 </View>
