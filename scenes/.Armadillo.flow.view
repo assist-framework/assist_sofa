@@ -3,15 +3,14 @@
 <View>
     <NodeEditor>
         <Node name="VectorGraph" position="825.126 418.014" size="455.174 573.251"/>
-        <Node name="SofaRoot0" expanded="1" position="-228 -48" size="302 1175">
-            <Node size="286 249" name="RegularGrid"/>
-            <Node size="286 995" expanded="1" name="DeformArmadillo1">
-                <Node size="271 1025" name="Surf"/>
+        <Node name="vector" position="209.564 571.565" size="100 50"/>
+        <Node name="SofaRoot0" expanded="1" position="-228 -48" size="260 502">
+            <Node size="244 249" name="RegularGrid"/>
+            <Node size="244 294" name="DeformArmadillo1">
+                <Node size="236 1021" name="Surf"/>
             </Node>
-            <Node size="286 1072" name="Floor"/>
+            <Node size="244 399" name="Floor"/>
         </Node>
-        <Node name="PyScript" position="380 510" size="249.586 268.883"/>
-        <Node name="SofaSignal" position="140.456 269.872" size="173 119"/>
         <Node name="AssistSofaTopology" position="188.858 -14.5274" size="219 115"/>
         <Node name="PointGeometry" position="544.127 2.74684" size="212 115"/>
     </NodeEditor>
@@ -67,7 +66,7 @@
     </Backend>
     <CustomGui>
         <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
-        <NodeView name="NodeView_108068963508592" viewLocation="-355.373 -103.297 990.851 613.369"/>
+        <NodeView name="NodeView_108068963508592" viewLocation="-1216.15 -113.56 1050.52 1093.11"/>
         <OpenGlViewer name="OpenGlViewer_110322632464912" window="100064507377744" camera_dynamic="AbsoluteCamera">
             <GLRenderingFrame>
                 <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54"/>
@@ -83,6 +82,6 @@
                 <GLInteractionMenu/>
             </GLMenu>
         </OpenGlViewer>
-        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-355.373 -103.297 990.851 613.369"/>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-1216.15 -113.56 1050.52 1093.11"/>
     </CustomGui>
 </View>

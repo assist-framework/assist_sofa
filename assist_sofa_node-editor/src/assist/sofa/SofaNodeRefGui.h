@@ -103,8 +103,7 @@ public:
         }
     }
 
-    double drawPins(NodeView * fw) {
-        double sz_x = p_size.getValue()[0];
+    double drawPins(NodeView * fw,double sz_x) {
         auto res = core::makeMultiIterable<NodePinGui>();
 
         res.addTransform(m_node->getSofaObject()->getDataFields(),[](auto p) {
@@ -147,7 +146,7 @@ public:
 
         ImVec2 posc = ImGui::GetCursorPos();
         m_header_size[0] = doDrawHeader(sz_x, getName());
-        m_header_size[0] = std::max(m_header_size[0],drawPins(fw));
+        m_header_size[0] = std::max(m_header_size[0],drawPins(fw,sz_x));
         m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
 
         ImGui::Dummy(ImVec2(sz_x,0));
@@ -260,7 +259,7 @@ public:
                     s->draw(fw);
                     ImGui::SameLine();
                     ImGui::Text("%s",s->getName());
-                    sz_in = std::max(sz_in,name_size+40);
+                    sz_in = std::max(sz_in,name_size+PIN_ICON_SIZE);
                 }
             }
         }
@@ -271,14 +270,19 @@ public:
 
             for (auto s : pin->output_sockets()) {
                 if (s->isVisible()) {
-                    double name_size = ImGui::CalcTextSize(s->getName()).x;
-                    ImGui::SetCursorPosX(px + sz - name_size - 40);
+                    auto name_size = ImGui::CalcTextSize(s->getName());
 
+                    float pin_y = ImGui::GetCursorPosY();
+
+                    ImGui::SetCursorPosY(py + (PIN_ICON_SIZE - name_size.y)/2);
+                    ImGui::SetCursorPosX(px + sz - name_size.x - PIN_ICON_SIZE - size_padding_x());
                     ImGui::Text("%s",s->getName());
-                    ImGui::SameLine();
+
+                    ImGui::SetCursorPosX(px + sz - PIN_ICON_SIZE - size_padding_x());
+                    ImGui::SetCursorPosY(pin_y);
                     s->draw(fw);
 
-                    sz_out = std::max(sz_out,name_size+40);
+                    sz_out = std::max(sz_out,(double) name_size.x+PIN_ICON_SIZE);
                 }
             }
         }
@@ -301,7 +305,7 @@ public:
             ed::SetNodePosition(getId(), ImVec2(x+inc,y));
 
             double h_sz = doDrawHeader(sz_x-inc, getName());
-            h_sz = std::max(h_sz,drawPins(fw));
+            h_sz = std::max(h_sz,drawPins(fw,sz_x-inc + size_padding_x()));
 
             ImGui::Dummy(ImVec2(sz_x-inc,0));
             ed::EndNode();
@@ -327,7 +331,7 @@ public:
                     ed::SetNodeZPosition(object->getId(),z_group+1);
                     auto child_sz = object->draw_in_sofa(fw,x,node_sz_y+py,sz_x,inc+15);
 
-                    h_sz = std::max(h_sz,child_sz[0]+35);
+                    h_sz = std::max(h_sz,child_sz[0]);
                     py += child_sz[1] + 2;
                 }
 
@@ -345,8 +349,8 @@ public:
                     py += child_sz[1] + 2;
                 }
 
-                ImVec2 pos0(x+10,y+node_sz_y);
-                ImVec2 pos_end(x+10,node_sz_y+py-5);
+                ImVec2 pos0(x+inc+5,y+node_sz_y);
+                ImVec2 pos_end(x+inc+5,node_sz_y+py-5);
 
                 auto drawList  = ImGui::GetWindowDrawList();
                 // auto& editorStyle = ed::GetStyle();

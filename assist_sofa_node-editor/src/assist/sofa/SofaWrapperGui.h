@@ -52,7 +52,7 @@ public:
         if (p->canConnect(this, NULL)) return; //only create connection in out if the type is not accepted by the socket
 
         if (sofaplugin::AssistSofaConvFactory::canCast(m_sofa_owner->getDataTypeInfo(),p->getSocketTypeInfo())) {
-            m_sofa_owner->setForceCast(&p->getSocketTypeInfo());
+            m_sofa_owner->setForceCast(p->getSocketTypeInfo());
             p->connect(this);
             m_sofa_owner->clearForceCast();
         }
@@ -94,21 +94,22 @@ public:
         auto owner = m_owner;
         if(!owner) return 0.0;
 
-        double calc = ImGui::CalcTextSize(owner->getName()).x;
+        auto name_size = ImGui::CalcTextSize(owner->getName());
         float posX = ImGui::GetCursorPosX();
 
 
         m_pin_in.draw(fw);
         ImGui::SameLine(0);
 
-        ImGui::SetCursorPosX(posX + (sz - calc) * 0.5);
+        ImGui::SetCursorPosX(posX + (sz - name_size.x) * 0.5);
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (PIN_ICON_SIZE - name_size.y)/2);
         ImGui::Text("%s",owner->getName());
         ImGui::SameLine(0);
 
         ImGui::SetCursorPosX(posX + sz - PIN_ICON_SIZE - size_padding_x());
         m_pin_out.draw(fw);
 
-        return calc;
+        return name_size.x;
     }
 
     SocketSofa_In * getPinDataIn() { return &m_pin_in; }

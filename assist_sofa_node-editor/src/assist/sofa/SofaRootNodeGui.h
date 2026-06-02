@@ -127,15 +127,13 @@ public:
 
     core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
 
-    double drawPins(NodeView * fw) {
-        ImVec2 size(p_size.getValue()[0], p_size.getValue()[1]);
-
+    double drawPins(NodeView * fw,double sz_x) {
         float sz_out = 0;
 
         for (auto c : m_node->getConnectable()) {
             auto data_link = NodeEditor::toPinGui(c);
             if(!data_link) continue;
-            sz_out = std::max(sz_out, data_link->draw(fw,size.x));
+            sz_out = std::max(sz_out, data_link->draw(fw,sz_x));
         }
 
         return sz_out;
@@ -158,7 +156,7 @@ public:
 
         auto posc = ImGui::GetCursorPos();
         m_header_size[0] = drawHeader(fw, width);
-        m_header_size[0] = std::max(drawPins(fw),m_header_size[0]);
+        m_header_size[0] = std::max(drawPins(fw,width),m_header_size[0]);
 
         if (! isExpanded()) {
             float sz = draw_connected_external_pins(fw,width);
@@ -244,7 +242,7 @@ public:
             auto object = getGuiObject(obj[i].get());
             if (!object) continue;
 
-            auto node_sz = object->draw_in_sofa(fw,px,py,width-size_padding_x(),0);
+            auto node_sz = object->draw_in_sofa(fw,px,py,width - size_padding_x(),0);
             ed::SetNodeZPosition(object->getId(),z_group+1);
 
             sz_x = std::max(sz_x,node_sz[0]);
@@ -258,7 +256,7 @@ public:
             if (!node) continue;
 
             ed::SetNodeZPosition(node->getId(),z_group+1);
-            auto node_sz = node->draw_in_sofa(fw,px,py,width-size_padding_x(),0);
+            auto node_sz = node->draw_in_sofa(fw,px,py,width  - size_padding_x(),0);
 
             sz_x = std::max(sz_x,node_sz[0]);
             py+=node_sz[1]+2;
@@ -356,7 +354,7 @@ public:
                     s->draw(fw);
                     ImGui::SameLine();
                     ImGui::Text("%s",s->getName());
-                    sz_in = std::max(sz_in,name_size+40);
+                    sz_in = std::max(sz_in,name_size+PIN_ICON_SIZE);
                 }
             }
         }
@@ -367,14 +365,19 @@ public:
 
             for (auto s : pin->output_sockets()) {
                 if (s->isVisible()) {
-                    float name_size = ImGui::CalcTextSize(s->getName()).x;
-                    ImGui::SetCursorPosX(px + sz - name_size - 40);
+                    auto name_size = ImGui::CalcTextSize(s->getName());
 
+                    float pin_y = ImGui::GetCursorPosY();
+
+                    ImGui::SetCursorPosY(pin_y + (PIN_ICON_SIZE - name_size.y)/2);
+                    ImGui::SetCursorPosX(px + sz - name_size.x - PIN_ICON_SIZE - size_padding_x());
                     ImGui::Text("%s",s->getName());
-                    ImGui::SameLine();
+
+                    ImGui::SetCursorPosX(px + sz - PIN_ICON_SIZE - size_padding_x());
+                    ImGui::SetCursorPosY(pin_y);
                     s->draw(fw);
 
-                    sz_out = std::max(sz_out,name_size+40);
+                    sz_out = std::max(sz_out,name_size.x+PIN_ICON_SIZE);
                 }
             }
         }

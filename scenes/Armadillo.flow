@@ -28,6 +28,7 @@
 
     <DataNode>
         <VectorGraph namespace="assist::core" name="VectorGraph"/>
+        <vector template="assist::core::Vec<3, unsigned int>, std::allocator<assist::core::Vec<3, unsigned int> > " namespace="std" value="~SofaRoot0./DeformArmadillo1/Container.triangles" name="vector"/>
     </DataNode>
 
     <SofaRoot name="SofaRoot0">

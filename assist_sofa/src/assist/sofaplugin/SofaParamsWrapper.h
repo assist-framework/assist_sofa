@@ -69,7 +69,7 @@ public:
         : BaseAssistSofaInput(owner,d) {}
 
         void update() {
-            m_owner->setForceCast(&m_input->getDataTypeInfo());
+            m_owner->setForceCast(m_input->getDataTypeInfo());
             m_input->copyVoidValueToData(m_owner);
             m_owner->clearForceCast();
         }
@@ -208,6 +208,10 @@ public:
         // m_link_in_assist= NULL;
         delInput();
         // delOutput(NULL);
+    }
+
+    bool canForceCast(const std::type_info & t) {
+        return AssistSofaConvFactory::canCast(getDataTypeInfo(),t);
     }
 
     // bool canAddOutput(const std::type_info & info) const {
