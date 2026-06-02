@@ -84,6 +84,8 @@ public:
             return data->m_fps;
         }
 
+        core::InternalSignal<sofaplugin::SofaVisitorEvent> * getVisitorSignal() const override { return &m_root->signal_visitor; }
+
     private:
         sofaplugin::SofaRoot * m_root;
     };

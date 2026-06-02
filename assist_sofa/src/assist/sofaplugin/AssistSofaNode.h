@@ -33,6 +33,9 @@ class SofaAccessor {
 public:
 
     virtual sofa::simulation::Node * getSofa() const = 0;
+
+    virtual core::InternalSignal<sofaplugin::SofaVisitorEvent> * getVisitorSignal() const = 0;
+
 };
 
 class AssistSofaNode;
@@ -145,6 +148,8 @@ public:
         : m_root(r) {}
 
         sofa::simulation::Node * getSofa() const override { return m_root->getSofaObject(); }
+
+        core::InternalSignal<sofaplugin::SofaVisitorEvent> * getVisitorSignal() const override { return &m_root->signal_visitor; }
 
     private:
         sofaplugin::AssistSofaNode * m_root;
