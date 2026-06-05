@@ -344,6 +344,25 @@ namespace XML_SofaRoot {
         auto n = path.find('.');
 
         if (n == path.npos) {
+            std::string nodeName = path;
+
+            for (auto c : ctx->getLinks()) if (c->getName() == nodeName) return c;
+            for (auto d : ctx->getDataOuts()) if (d->getName() == nodeName) return d;
+
+            for (unsigned i=0;i<ctx->getTasks().size();i++) {
+                auto task = ctx->getTasks()[i];
+                for (auto p : task->get_inputs()) {
+                    if (auto c = dynamic_cast<core::BaseConnectable*>(p)) {
+                        if (c->getName() == nodeName) return c;
+                    }
+                }
+
+                for (auto signal_out : ctx->getOutputSignals()) 
+                    if (signal_out->getName() == nodeName) return signal_out;
+            }
+
+            std::cerr << ctx->getName() << "\n";
+            std::cout << path << "\n";
             std::cerr << "[XMLGetConnectableFactory] must access data" << std::endl;
             return NULL;
         } else {

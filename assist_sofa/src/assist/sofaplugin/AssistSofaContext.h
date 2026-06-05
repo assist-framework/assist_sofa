@@ -42,6 +42,8 @@ public:
             .add(SofaRoot::getConnectable());
             // .add(core::SimpleTaskNode::getConnectable());
     }
+
+    using core::SimpleTaskNode::getLinks;
 };
 
 }
