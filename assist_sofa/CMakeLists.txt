@@ -32,6 +32,7 @@ find_package(assist_core REQUIRED)
 find_package(Sofa.Framework REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)
 find_package(Sofa.Component.StateContainer REQUIRED)
+find_package(Sofa.Component.Constraint.Lagrangian REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENES_FILES})
 set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_FLAGS "-DSOFA_PLUGIN_DIR=\"${SOFA_PLUGIN_DIR}\" -DSOFA_SOURCE_DIR=\"${SOFA_SOURCE_DIR}\" ")
@@ -40,6 +41,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Framework
     Sofa.Simulation.Core
     Sofa.Component.StateContainer
+    Sofa.Component.Constraint.Lagrangian
     assist_core
 )
 
