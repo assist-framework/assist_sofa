@@ -58,7 +58,8 @@ public:
         return m_object->getSofa()->getClassName();
     }
 
-     void init() override {
+     void init(gl::VisualFlags * flag) override {
+         flag->get<SofaDisplayFlag>();
          sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
          if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
              v->initVisual(sofa::core::visual::VisualParams::defaultInstance());

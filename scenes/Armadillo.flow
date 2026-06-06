@@ -26,30 +26,33 @@
     <RequiredPlugin plugin="mSofaPlugin-private"/>
     <RequiredPlugin plugin="mSofaSolver"/>
 
-    <!--               <DataNode>               -->
-    <!--                   <VectorGraph namespace="assist::core" name="VectorGraph" />               -->
-    <!--                   <vector template="assist::core::Vec<3, unsigned int>, std::allocator<assist::core::Vec<3, unsigned int> > " namespace="std" value="~SofaRoot0./DeformArmadillo1/Container.triangles" name="vector" />               -->
-    <!--               </DataNode>               -->
+    <!--                 <DataNode>                 -->
+    <!--                     <VectorGraph namespace="assist::core" name="VectorGraph" />                 -->
+    <!--                     <vector template="assist::core::Vec<3, unsigned int>, std::allocator<assist::core::Vec<3, unsigned int> > " namespace="std" value="~SofaRoot0./DeformArmadillo1/Container.triangles" name="vector" />                 -->
+    <!--                 </DataNode>                 -->
 
     <SofaRoot name="SofaRoot0">
         <DefaultVisualManagerLoop/>
         <FreeMotionAnimationLoop/>
         <BlockGaussSeidelConstraintSolver tolerance="1e-5" maxIt="100"/>
-        <!--          <CudaRasterizer tags="LDI" pixelSize="0.2" subVolumeResolution="8" keepDist="0.1" responseType="2" responseFriction="1.0" template="CudaVec3f"/>  -->
+        <!--            <CudaRasterizer tags="LDI" pixelSize="0.2" subVolumeResolution="8" keepDist="0.1" responseType="2" responseFriction="1.0" template="CudaVec3f"/>    -->
 
         <Node name="RegularGrid">
-            <SparseGridTopology name="HexaTop" cellWidth="0.7" fileTopology="data/mesh/Armadillo_simplified.obj"/>
+            <SparseGridTopology name="HexaTop" cellWidth="4.0" fileTopology="data/mesh/Armadillo_simplified.obj"/>
             <TetrahedronSetTopologyContainer name="TetraContainer"/>
             <TetrahedronSetTopologyModifier name="Modifier"/>
             <Hexa2TetraTopologicalMapping swapping="false" input="@HexaTop" output="@TetraContainer"/>
         </Node>
         <Node name="DeformArmadillo1">
             <EulerImplicitSolver/>
-            <MShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" preconditioner="@precond" update_step="1" use_precond="true"/>
-            <CudaFullIncomingSparseMatrix name="AsyncMat" template="float"/>
-            <MCudaSparseLDLSolver name="precond" updateStep="1" blockSize="100" matrix="@AsyncMat" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" manager="Async" precondMethod="@precondMethod" contactMethod="@ContactMethod"/>
-            <PrecondGPUND name="precondMethod" template="f"/>
-            <ContactIsolatingDOFBlock name="ContactMethod" useLastInfo="true" dimisodof="1000" template="f"/>
+            <!--              <MShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" use_precond="true" update_step="1" preconditioner="@precond"/>  -->
+            <!--             <CudaFullIncomingSparseMatrix name="AsyncMat" template="float"/> -->
+            <!--             <MCudaSparseLDLSolver name="precond" updateStep="1" blockSize="100" contactMethod="@ContactMethod" precondMethod="@precondMethod" manager="Async" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" matrix="@AsyncMat"/> -->
+            <!--             <PrecondGPUND name="precondMethod" template="f"/> -->
+            <!--             <ContactIsolatingDOFBlock name="ContactMethod" useLastInfo="true" dimisodof="1000" template="f"/> -->
+
+            <ShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" use_precond="true" update_step="1" preconditioner="@precond"/>
+            <CudaSparseLDLSolver name="precond" template="CompressedRowSparseMatrixf,CudaBaseVectorf,Async"/>
 
             <TetrahedronSetTopologyContainer name="Container" position="@/RegularGrid/HexaTop.position" tetrahedra="@/RegularGrid/TetraContainer.tetrahedra"/>
             <TetrahedronSetTopologyModifier name="Modifier"/>
@@ -57,14 +60,14 @@
             <UniformMass totalMass="5"/>
             <CudaTetrahedronFEMForceFieldOptim name="FEM" poissonRatio="0.4" youngModulus="50"/>
             <LinearSolverConstraintCorrection linearSolver="@precond"/>
-            <!--              <Node name="Surf">  -->
-            <!--                  <TriangleSetTopologyContainer name="Container" tags="LDI"/>  -->
-            <!--                  <TriangleSetTopologyModifier name="Modifier"/>  -->
-            <!--                  <Tetra2TriangleTopologicalMapping flipNormals="false" input="@../Container" output="@Container"/>  -->
-            <!--                  <MechanicalObject name="ms" template="CudaVec3f"/>  -->
-            <!--                  <CudaVisualModel name="VM" ambient="0.1 0 0 1" diffuse="0.0 1.0 0.0 1.0" useVBO="false" computeNormals="true" template="CudaVec3f"/>  -->
-            <!--                  <IdentityMapping/>  -->
-            <!--              </Node>  -->
+            <!--                <Node name="Surf">    -->
+            <!--                    <TriangleSetTopologyContainer name="Container" tags="LDI"/>    -->
+            <!--                    <TriangleSetTopologyModifier name="Modifier"/>    -->
+            <!--                    <Tetra2TriangleTopologicalMapping flipNormals="false" input="@../Container" output="@Container"/>    -->
+            <!--                    <MechanicalObject name="ms" template="CudaVec3f"/>    -->
+            <!--                    <CudaVisualModel name="VM" ambient="0.1 0 0 1" diffuse="0.0 1.0 0.0 1.0" useVBO="false" computeNormals="true" template="CudaVec3f"/>    -->
+            <!--                    <IdentityMapping/>    -->
+            <!--                </Node>    -->
         </Node>
         <Node name="Floor">
             <CubeTopology tags="LDI" nx="4" ny="4" nz="4" min="-50 -20 -50" max="50 -10 50"/>
@@ -73,25 +76,25 @@
         </Node>
     </SofaRoot>
 
-    <GroupNode name="Collision" sofa_node_1="~SofaRoot0./Floor.accessor" signal="~SofaRoot0.root" sofa_node="~SofaRoot0./DeformArmadillo1.accessor">
+    <GroupNode name="Collision" sofa_node_1="~SofaRoot0./Floor.accessor" sofa_node="~SofaRoot0./DeformArmadillo1.accessor" signal="~SofaRoot0.root">
         <AssistSofaTopology name="AssistSofaTopology" sofa_node="#in:sofa_node_1"/>
+        <AssistSofaTopology name="AssistSofaTopology_1" sofa_node="#in:sofa_node"/>
         <QuadGeometry name="QuadGeometry" topology="~AssistSofaTopology.topology"/>
         <PointGeometry name="PointGeometry" topology="~AssistSofaTopology_1.topology"/>
-        <!--      <TriangleGeometry name="TriangleGeometry" />      -->
-        <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" from="~PointGeometry.points" dest="~QuadGeometry.quads" exec="~SofaSignal.fwd"/>
+        <!--        <TriangleGeometry name="TriangleGeometry" />        -->
+        <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" from="~PointGeometry.points" dest="~QuadGeometry.quads" output="85:[-6.4777 -5.5769 -1.95703 | -6.4777 -10 -1.95703] [-6.4777 -5.5769 1.96618 | -6.4777 -10 1.96618] [-6.4777 -5.5769 5.88939 | -6.4777 -10 5.88939] [-6.4777 -1.7181 -1.95703 | -6.4777 -10 -1.95703] [-6.4777 -1.7181 1.96618 | -6.4777 -10 1.96618] [-6.4777 -1.7181 5.88939 | -6.4777 -10 5.88939] [-6.4777 2.14071 -5.88025 | -6.4777 -10 -5.88025] [-6.4777 2.14071 -1.95703 | -6.4777 -10 -1.95703] [-6.4777 2.14071 1.96618 | -6.4777 -10 1.96618] [-6.4777 2.14071 5.88939 | -6.4777 -10 5.88939] [-6.4777 5.99951 -5.88025 | -6.4777 -10 -5.88025] [-6.4777 5.99951 -1.95703 | -6.4777 -10 -1.95703] [-6.4777 5.99951 1.96618 | -6.4777 -10 1.96618] [-6.4777 9.85832 -5.88025 | -6.4777 -10 -5.88025] [-6.4777 9.85832 -1.95703 | -6.4777 -10 -1.95703] [-6.4777 9.85832 1.96618 | -6.4777 -10 1.96618] [-3.23842 -5.5769 -1.95703 | -3.23842 -10 -1.95703] [-3.23842 -5.5769 1.96618 | -3.23842 -10 1.96618] [-3.23842 -5.5769 5.88939 | -3.23842 -10 5.88939] [-3.23842 -1.7181 -1.95703 | -3.23842 -10 -1.95703] [-3.23842 -1.7181 1.96618 | -3.23842 -10 1.96618] [-3.23842 -1.7181 5.88939 | -3.23842 -10 5.88939] [-3.23842 2.14071 -5.88025 | -3.23842 -10 -5.88025] [-3.23842 2.14071 -1.95703 | -3.23842 -10 -1.95703] [-3.23842 2.14071 1.96618 | -3.23842 -10 1.96618] [-3.23842 2.14071 5.88939 | -3.23842 -10 5.88939] [-3.23842 5.99951 -5.88025 | -3.23842 -10 -5.88025] [-3.23842 5.99951 -1.95703 | -3.23842 -10 -1.95703] [-3.23842 5.99951 1.96618 | -3.23842 -10 1.96618] [-3.23842 5.99951 5.88939 | -3.23842 -10 5.88939] [-3.23842 9.85832 -5.88025 | -3.23842 -10 -5.88025] [-3.23842 9.85832 -1.95703 | -3.23842 -10 -1.95703] [-3.23842 9.85832 1.96618 | -3.23842 -10 1.96618] [-3.23842 9.85832 5.88939 | -3.23842 -10 5.88939] [0.000853425 -5.5769 -1.95703 | 0.000853475 -10 -1.95703] [0.000853404 -5.5769 1.96618 | 0.000853468 -10 1.96618] [0.000853374 -5.5769 5.88939 | 0.000853458 -10 5.88939] [0.000853534 -1.7181 -1.95703 | 0.000853511 -10 -1.95703] [0.000853545 -1.7181 1.96618 | 0.000853515 -10 1.96618] [0.000853531 -1.71809 5.88939 | 0.00085351 -10 5.88939] [0.000853389 2.14071 -5.88025 | 0.000853463 -10 -5.88025] [0.00085341 2.14071 -1.95703 | 0.00085347 -10 -1.95703] [0.00085347 2.14071 1.96618 | 0.00085349 -10 1.96618] [0.000853426 2.14071 5.88939 | 0.000853475 -10 5.88939] [0.000853557 5.99951 -5.88025 | 0.000853519 -10 -5.88025] [0.000853389 5.99951 -1.95703 | 0.000853463 -10 -1.95703] [0.000853445 5.99951 1.96618 | 0.000853482 -10 1.96618] [0.000853406 5.99951 5.88939 | 0.000853469 -10 5.88939] [0.000853863 9.85832 -5.88025 | 0.000853621 -10 -5.88025] [0.000853452 9.85832 -1.95703 | 0.000853484 -10 -1.95703] [0.000853572 9.85832 1.96618 | 0.000853524 -10 1.96618] [0.000853451 9.85832 5.88939 | 0.000853484 -10 5.88939] [3.24013 -5.5769 -1.95703 | 3.24013 -10 -1.95703] [3.24013 -5.5769 1.96618 | 3.24013 -10 1.96618] [3.24013 -5.5769 5.88939 | 3.24013 -10 5.88939] [3.24013 -1.7181 -1.95703 | 3.24013 -10 -1.95703] [3.24013 -1.7181 1.96618 | 3.24013 -10 1.96618] [3.24013 -1.71809 5.88939 | 3.24013 -10 5.88939] [3.24013 2.14071 -5.88025 | 3.24013 -10 -5.88025] [3.24013 2.14071 -1.95703 | 3.24013 -10 -1.95703] [3.24013 2.14071 1.96618 | 3.24013 -10 1.96618] [3.24013 2.14071 5.88939 | 3.24013 -10 5.88939] [3.24013 5.99951 -5.88025 | 3.24013 -10 -5.88025] [3.24013 5.99951 -1.95703 | 3.24013 -10 -1.95703] [3.24013 5.99951 1.96618 | 3.24013 -10 1.96618] [3.24013 5.99951 5.88939 | 3.24013 -10 5.88939] [3.24013 9.85832 -5.88025 | 3.24013 -10 -5.88025] [3.24013 9.85832 -1.95703 | 3.24013 -10 -1.95703] [3.24013 9.85832 1.96618 | 3.24013 -10 1.96618] [3.24013 9.85832 5.88939 | 3.24013 -10 5.88939] [6.47941 -5.5769 -1.95703 | 6.47941 -10 -1.95703] [6.47941 -5.5769 1.96618 | 6.47941 -10 1.96618] [6.47941 -5.5769 5.88939 | 6.47941 -10 5.88939] [6.47941 -1.7181 -1.95703 | 6.47941 -10 -1.95703] [6.47941 -1.7181 1.96618 | 6.47941 -10 1.96618] [6.47941 -1.7181 5.88939 | 6.47941 -10 5.88939] [6.47941 2.14071 -5.88025 | 6.47941 -10 -5.88025] [6.47941 2.14071 -1.95703 | 6.47941 -10 -1.95703] [6.47941 2.14071 1.96618 | 6.47941 -10 1.96618] [6.47941 5.99951 -5.88025 | 6.47941 -10 -5.88025] [6.47941 5.99951 -1.95703 | 6.47941 -10 -1.95703] [6.47941 5.99951 1.96618 | 6.47941 -10 1.96618] [6.47941 9.85832 -5.88025 | 6.47941 -10 -5.88025] [6.47941 9.85832 -1.95703 | 6.47941 -10 -1.95703] [6.47941 9.85832 1.96618 | 6.47941 -10 1.96618] " exec="~SofaSignal.fwd"/>
         <SofaSignal name="SofaSignal" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" signal="#in:signal"/>
-        <!--      <EdgeGeometry name="EdgeGeometry" topology="#in:topology_2" />      -->
-        <AssistSofaTopology name="AssistSofaTopology_1" sofa_node="#in:sofa_node"/>
+        <!--        <EdgeGeometry name="EdgeGeometry" topology="#in:topology_2" />        -->
     </GroupNode>
-    <!--     <AssistSofaTopology name="AssistSofaTopology" sofa_node="~SofaRoot0./DeformArmadillo1.accessor" />     -->
-    <!--         <PointGeometry name="PointGeometry" topology="~AssistSofaTopology_1.topology" />         -->
-    <!--     <AssistSofaTopology name="AssistSofaTopology_1" sofa_node="~SofaRoot0./Floor.accessor" />     -->
-    <!--         <TriangleGeometry name="TriangleGeometry" topology="~AssistSofaTopology.topology" />         -->
-    <!--         <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" from="~PointGeometry.accessor" dest="~TriangleGeometry.accessor" output="56:[-50 -20 -50 | -6.4777 5.83174 -5.88025] [-16.6667 -20 -50 | -5.79575 5.16064 -5.88025] [16.6667 -20 -50 | 3.06964 -5.5769 -1.03392] [50 -20 -50 | 6.47941 6.50284 -4.49558] [-50 -16.6667 -50 | -6.4777 5.83174 -5.88025] [-16.6667 -16.6667 -50 | -5.79575 5.16064 -5.88025] [16.6667 -16.6667 -50 | 3.06964 -5.5769 -1.03392] [50 -16.6667 -50 | 6.47941 6.50284 -4.49558] [-50 -13.3333 -50 | -6.4777 5.83174 -5.88025] [-16.6667 -13.3333 -50 | -5.79575 5.16064 -5.88025] [16.6667 -13.3333 -50 | 6.47941 6.50284 -4.49558] [50 -13.3333 -50 | 6.47941 6.50284 -4.49558] [-50 -10 -50 | -6.4777 5.83174 -5.88025] [-16.6667 -10 -50 | -5.79575 5.16064 -5.88025] [16.6667 -10 -50 | 6.47941 6.50284 -4.49558] [50 -10 -50 | 6.47941 6.50284 -4.49558] [-50 -20 50 | -3.74989 -5.5769 3.12007] [-16.6667 -20 50 | -1.02208 -1.55032 5.88939] [16.6667 -20 50 | 1.70574 -5.5769 3.8124] [50 -20 50 | 2.38769 -5.5769 3.12007] [-50 -16.6667 50 | -3.74989 -5.5769 3.12007] [-16.6667 -16.6667 50 | -1.02208 -1.55032 5.88939] [16.6667 -16.6667 50 | -0.340123 -1.55032 5.88939] [50 -16.6667 50 | 2.38769 -5.5769 3.12007] [-50 -13.3333 50 | -3.74989 -5.5769 3.12007] [-16.6667 -13.3333 50 | -1.02208 -1.55032 5.88939] [16.6667 -13.3333 50 | -0.340123 -1.55032 5.88939] [50 -13.3333 50 | 2.38769 -5.5769 3.12007] [-50 -10 50 | -3.74989 -5.5769 3.12007] [-16.6667 -10 50 | -1.02208 -1.55032 5.88939] [16.6667 -10 50 | -0.340123 -1.55032 5.88939] [50 -10 50 | 2.38769 -5.5769 3.12007] [-50 -20 -16.6667 | -5.79575 -5.5769 -1.03392] [-16.6667 -20 -16.6667 | -5.79575 -5.5769 -1.03392] [16.6667 -20 -16.6667 | 3.06964 -5.5769 -1.03392] [50 -20 -16.6667 | 4.43355 -5.5769 0.350739] [-50 -10 -16.6667 | -5.79575 -5.5769 -1.03392] [-16.6667 -10 -16.6667 | -5.79575 -5.5769 -1.03392] [16.6667 -10 -16.6667 | 3.06964 -5.5769 -1.03392] [50 -10 -16.6667 | 6.47941 6.50284 -4.49558] [-50 -16.6667 -16.6667 | -5.79575 -5.5769 -1.03392] [-50 -13.3333 -16.6667 | -5.79575 -5.5769 -1.03392] [50 -16.6667 -16.6667 | 4.43355 -5.5769 0.350739] [50 -13.3333 -16.6667 | 4.43355 -5.5769 0.350739] [-50 -20 16.6667 | -5.79575 -5.5769 1.04307] [-16.6667 -20 16.6667 | -3.74989 -5.5769 3.12007] [16.6667 -20 16.6667 | 2.38769 -5.5769 3.12007] [50 -20 16.6667 | 4.43355 -5.5769 1.04307] [-50 -10 16.6667 | -5.79575 -5.5769 1.04307] [-16.6667 -10 16.6667 | -3.74989 -5.5769 3.12007] [16.6667 -10 16.6667 | 2.38769 -5.5769 3.12007] [50 -10 16.6667 | 4.43355 -5.5769 1.04307] [-50 -16.6667 16.6667 | -5.79575 -5.5769 1.04307] [-50 -13.3333 16.6667 | -5.79575 -5.5769 1.04307] [50 -16.6667 16.6667 | 4.43355 -5.5769 1.04307] [50 -13.3333 16.6667 | 4.43355 -5.5769 1.04307] " exec="~SofaSignal.fwd" />         -->
-    <!--           <RTScheduler name="RTScheduler" />           -->
-    <!--         <SofaSignal name="SofaSignal" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" signal="~SofaRoot0.root" />         -->
-    <!--        <EdgeGeometry name="EdgeGeometry" />        -->
-    <!--   <SofaSignal name="SofaSignal" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" />   -->
+    <!--       <AssistSofaTopology name="AssistSofaTopology" sofa_node="~SofaRoot0./DeformArmadillo1.accessor" />       -->
+    <!--           <PointGeometry name="PointGeometry" topology="~AssistSofaTopology_1.topology" />           -->
+    <!--       <AssistSofaTopology name="AssistSofaTopology_1" sofa_node="~SofaRoot0./Floor.accessor" />       -->
+    <!--           <TriangleGeometry name="TriangleGeometry" topology="~AssistSofaTopology.topology" />           -->
+    <!--           <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" from="~PointGeometry.accessor" dest="~TriangleGeometry.accessor" output="56:[-50 -20 -50 | -6.4777 5.83174 -5.88025] [-16.6667 -20 -50 | -5.79575 5.16064 -5.88025] [16.6667 -20 -50 | 3.06964 -5.5769 -1.03392] [50 -20 -50 | 6.47941 6.50284 -4.49558] [-50 -16.6667 -50 | -6.4777 5.83174 -5.88025] [-16.6667 -16.6667 -50 | -5.79575 5.16064 -5.88025] [16.6667 -16.6667 -50 | 3.06964 -5.5769 -1.03392] [50 -16.6667 -50 | 6.47941 6.50284 -4.49558] [-50 -13.3333 -50 | -6.4777 5.83174 -5.88025] [-16.6667 -13.3333 -50 | -5.79575 5.16064 -5.88025] [16.6667 -13.3333 -50 | 6.47941 6.50284 -4.49558] [50 -13.3333 -50 | 6.47941 6.50284 -4.49558] [-50 -10 -50 | -6.4777 5.83174 -5.88025] [-16.6667 -10 -50 | -5.79575 5.16064 -5.88025] [16.6667 -10 -50 | 6.47941 6.50284 -4.49558] [50 -10 -50 | 6.47941 6.50284 -4.49558] [-50 -20 50 | -3.74989 -5.5769 3.12007] [-16.6667 -20 50 | -1.02208 -1.55032 5.88939] [16.6667 -20 50 | 1.70574 -5.5769 3.8124] [50 -20 50 | 2.38769 -5.5769 3.12007] [-50 -16.6667 50 | -3.74989 -5.5769 3.12007] [-16.6667 -16.6667 50 | -1.02208 -1.55032 5.88939] [16.6667 -16.6667 50 | -0.340123 -1.55032 5.88939] [50 -16.6667 50 | 2.38769 -5.5769 3.12007] [-50 -13.3333 50 | -3.74989 -5.5769 3.12007] [-16.6667 -13.3333 50 | -1.02208 -1.55032 5.88939] [16.6667 -13.3333 50 | -0.340123 -1.55032 5.88939] [50 -13.3333 50 | 2.38769 -5.5769 3.12007] [-50 -10 50 | -3.74989 -5.5769 3.12007] [-16.6667 -10 50 | -1.02208 -1.55032 5.88939] [16.6667 -10 50 | -0.340123 -1.55032 5.88939] [50 -10 50 | 2.38769 -5.5769 3.12007] [-50 -20 -16.6667 | -5.79575 -5.5769 -1.03392] [-16.6667 -20 -16.6667 | -5.79575 -5.5769 -1.03392] [16.6667 -20 -16.6667 | 3.06964 -5.5769 -1.03392] [50 -20 -16.6667 | 4.43355 -5.5769 0.350739] [-50 -10 -16.6667 | -5.79575 -5.5769 -1.03392] [-16.6667 -10 -16.6667 | -5.79575 -5.5769 -1.03392] [16.6667 -10 -16.6667 | 3.06964 -5.5769 -1.03392] [50 -10 -16.6667 | 6.47941 6.50284 -4.49558] [-50 -16.6667 -16.6667 | -5.79575 -5.5769 -1.03392] [-50 -13.3333 -16.6667 | -5.79575 -5.5769 -1.03392] [50 -16.6667 -16.6667 | 4.43355 -5.5769 0.350739] [50 -13.3333 -16.6667 | 4.43355 -5.5769 0.350739] [-50 -20 16.6667 | -5.79575 -5.5769 1.04307] [-16.6667 -20 16.6667 | -3.74989 -5.5769 3.12007] [16.6667 -20 16.6667 | 2.38769 -5.5769 3.12007] [50 -20 16.6667 | 4.43355 -5.5769 1.04307] [-50 -10 16.6667 | -5.79575 -5.5769 1.04307] [-16.6667 -10 16.6667 | -3.74989 -5.5769 3.12007] [16.6667 -10 16.6667 | 2.38769 -5.5769 3.12007] [50 -10 16.6667 | 4.43355 -5.5769 1.04307] [-50 -16.6667 16.6667 | -5.79575 -5.5769 1.04307] [-50 -13.3333 16.6667 | -5.79575 -5.5769 1.04307] [50 -16.6667 16.6667 | 4.43355 -5.5769 1.04307] [50 -13.3333 16.6667 | 4.43355 -5.5769 1.04307] " exec="~SofaSignal.fwd" />           -->
+    <!--             <RTScheduler name="RTScheduler" />             -->
+    <!--           <SofaSignal name="SofaSignal" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" signal="~SofaRoot0.root" />           -->
+    <!--          <EdgeGeometry name="EdgeGeometry" />          -->
+    <!--     <SofaSignal name="SofaSignal" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" />     -->
     <SofaConstraint name="SofaConstraint" constraints="~UnilateralConstraint.accessor" root="~SofaRoot0.root"/>
     <UnilateralConstraint name="UnilateralConstraint" detection="~Collision.output"/>
 </Node>

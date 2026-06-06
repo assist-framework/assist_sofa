@@ -49,7 +49,8 @@ public:
         return res;
     }
 
-    void init() override {
+    void init(gl::VisualFlags * flag) override {
+        flag->get<SofaDisplayFlag>();
         sofa::simulation::VisualInitVisitor vv(sofa::core::visual::VisualParams::defaultInstance());
         auto * sofa = getThis();
         vv.execute ( sofa );

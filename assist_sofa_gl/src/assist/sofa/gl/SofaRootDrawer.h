@@ -120,8 +120,8 @@ public:
 // //        std::cout << Vector3(vv.minBBox) << " " << Vector3(vv.maxBBox) << std::endl;
 //     }
 
-    void init() override {
-        // auto * f = flag->create<SofaDisplayFlag>();
+    void init(gl::VisualFlags * flag) override {
+        flag->get<SofaDisplayFlag>();
         // f->update_sofa_params();
 
         sofa::simulation::VisualInitVisitor vv(sofa::core::visual::VisualParams::defaultInstance());
