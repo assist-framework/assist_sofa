@@ -57,7 +57,11 @@ static void draw_sofa_as_tab(AssistSofaObjectWrapper * assist_obj) {
                     visual::draw_tree_param(link);
                 }
 
-                for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
+                for (auto it=lc->getDataIn().cbegin();it!=lc->getDataIn().cend();it++) {
+                    visual::draw_tree_param(*it);
+                }
+
+                for (auto it=lc->getDataOut().cbegin();it!=lc->getDataOut().cend();it++) {
                     visual::draw_tree_param(*it);
                 }
             }
@@ -113,7 +117,11 @@ static void draw_sofaroot_as_tree(SofaRoot * obj) {
                 visual::draw_tree_param(link);
             }
 
-            for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
+            for (auto it=lc->getDataIn().cbegin();it!=lc->getDataIn().cend();it++) {
+                visual::draw_tree_param(*it);
+            }
+
+            for (auto it=lc->getDataOut().cbegin();it!=lc->getDataOut().cend();it++) {
                 visual::draw_tree_param(*it);
             }
         }
@@ -136,7 +144,11 @@ static void draw_sofaroot_as_tab(SofaRoot * assist_obj) {
                     visual::draw_tree_param(link);
                 }
 
-                for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
+                for (auto it=lc->getDataIn().cbegin();it!=lc->getDataIn().cend();it++) {
+                    visual::draw_tree_param(*it);
+                }
+
+                for (auto it=lc->getDataOut().cbegin();it!=lc->getDataOut().cend();it++) {
                     visual::draw_tree_param(*it);
                 }
             }
@@ -178,7 +190,11 @@ static void draw_sofanode_as_tree(sofaplugin::AssistSofaNodeWrapper* obj) {
                 visual::draw_tree_param(link);
             }
 
-            for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
+            for (auto it=lc->getDataIn().cbegin();it!=lc->getDataIn().cend();it++) {
+                visual::draw_tree_param(*it);
+            }
+
+            for (auto it=lc->getDataOut().cbegin();it!=lc->getDataOut().cend();it++) {
                 visual::draw_tree_param(*it);
             }
         }
@@ -200,7 +216,11 @@ static void draw_sofanode_as_tab(sofaplugin::AssistSofaNodeWrapper * assist_obj)
                     visual::draw_tree_param(link);
                 }
 
-                for (auto it=lc->getDataOuts().cbegin();it!=lc->getDataOuts().cend();it++) {
+                for (auto it=lc->getDataIn().cbegin();it!=lc->getDataIn().cend();it++) {
+                    visual::draw_tree_param(*it);
+                }
+
+                for (auto it=lc->getDataOut().cbegin();it!=lc->getDataOut().cend();it++) {
                     visual::draw_tree_param(*it);
                 }
             }

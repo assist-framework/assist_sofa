@@ -56,7 +56,12 @@ public:
                 if (l) l->get_links(links);
             }
 
-            for (auto p : pc->getDataOuts()) {
+            for (auto p : pc->getDataIn()) {
+                auto l = NodeEditor::toPinGui(p);
+                if (l) l->get_links(links);
+            }
+
+            for (auto p : pc->getDataOut()) {
                 auto l = NodeEditor::toPinGui(p);
                 if (l) l->get_links(links);
             }
@@ -115,7 +120,8 @@ public:
 
         if (auto pc = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
             res.addTransform(pc->getLinks(),[](auto l) { return NodeEditor::toPinGui(l); });
-            res.addTransform(pc->getDataOuts(),[](auto p) { return NodeEditor::toPinGui(p); });
+            res.addTransform(pc->getDataIn(),[](auto p) { return NodeEditor::toPinGui(p); });
+            res.addTransform(pc->getDataOut(),[](auto p) { return NodeEditor::toPinGui(p); });
         }
 
         // if (auto* tc = dynamic_cast<core::BaseLocalTask*>(m_node))

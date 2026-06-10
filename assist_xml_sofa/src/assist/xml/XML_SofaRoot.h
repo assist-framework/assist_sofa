@@ -178,7 +178,8 @@ namespace XML_SofaRoot {
 
     core::BaseConnectable * getAssistConnectable(sofaplugin::SofaRoot * root,const std::string & path) {
         if(auto res = root->getLink(path)) return res;
-        if (auto res = root->getDataOut(path)) return res;
+        if (auto res = root->findDataIn(path)) return res;
+        if (auto res = root->findDataOut(path)) return res;
         return NULL;
     }
 
@@ -347,7 +348,8 @@ namespace XML_SofaRoot {
             std::string nodeName = path;
 
             for (auto c : ctx->getLinks()) if (c->getName() == nodeName) return c;
-            for (auto d : ctx->getDataOuts()) if (d->getName() == nodeName) return d;
+            for (auto d : ctx->getDataIn()) if (d->getName() == nodeName) return d;
+            for (auto d : ctx->getDataOut()) if (d->getName() == nodeName) return d;
 
             for (unsigned i=0;i<ctx->getTasks().size();i++) {
                 auto task = ctx->getTasks()[i];

@@ -119,7 +119,8 @@ public:
 
         if (auto* link_container = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
             res.addTransform(link_container->getLinks(),[](auto p) { return NodeEditor::toPinGui(p); });
-            res.addTransform(link_container->getDataOuts(),[](auto p) { return NodeEditor::toPinGui(p); });
+            res.addTransform(link_container->getDataIn(),[](auto p) { return NodeEditor::toPinGui(p); });
+            res.addTransform(link_container->getDataOut(),[](auto p) { return NodeEditor::toPinGui(p); });
         }
 
         if (auto* task_container = dynamic_cast<core::TaskContainer*>(m_node))
@@ -162,9 +163,12 @@ public:
         }
 
         if (auto node = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(m_node)) {
-            for (auto it=node->getDataOuts().cbegin();it!=node->getDataOuts().cend();it++) {
-                core::BaseDataOut * link = *it;
-                auto data_link = NodeEditor::toPinGui(link);
+            for (auto it=node->getDataIn().cbegin();it!=node->getDataIn().cend();it++) {
+                auto data_link = NodeEditor::toPinGui(*it);
+                data_link->get_links(links);
+            }
+            for (auto it=node->getDataOut().cbegin();it!=node->getDataOut().cend();it++) {
+                auto data_link = NodeEditor::toPinGui(*it);
                 data_link->get_links(links);
             }
 
