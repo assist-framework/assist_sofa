@@ -7,10 +7,10 @@
 
 namespace assist::visual {
 
-class SocketSofa_In : public SocketData_In {
+class SocketSofa_In : public SocketData_InOut {
 public:
     SocketSofa_In(core::BaseDataSignal * p, NodePinGui * pin)
-    : SocketData_In(p,pin)
+    : SocketData_InOut(p,pin)
     {}
 
     void notify_connected(BaseSocket* s) override;
