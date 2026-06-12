@@ -2,21 +2,23 @@
 
 <View>
     <NodeEditor>
-        <Node name="SofaRoot0" position="-228 -48" size="103 140">
-            <Node size="244 197" name="RegularGrid"/>
-            <Node size="244 242" name="DeformArmadillo1"/>
-            <Node size="244 475" expanded="1" name="Floor"/>
+        <Node name="SofaRoot0" expanded="1" position="-336 276" size="260 604">
+            <Node size="244 521" name="RegularGrid"/>
+            <Node size="244 566" name="DeformArmadillo1"/>
+            <Node size="244 799" expanded="1" name="Floor"/>
         </Node>
-        <Node name="Collision" expanded="1" position="404.552 -80.069" size="1696.5 798.2">
-            <AssistSofaTopology name="AssistSofaTopology" position="67.5 286.9" size="219 115"/>
-            <QuadGeometry name="QuadGeometry" position="396 214" size="212 143"/>
-            <SofaSignal name="SofaSignal" position="56 637.2" size="141 107"/>
-            <SofaConstraint name="SofaConstraint" position="1463.5 473.4" size="177 143"/>
-            <PointGeometry name="PointGeometry" position="396 15" size="219 143"/>
-            <AssistSofaTopology name="AssistSofaTopology_1" position="67.5 125.9" size="219 115"/>
-            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" position="724.5 164.4" size="233 199"/>
-            <UnilateralConstraint name="UnilateralConstraint" position="1074 206.4" size="219 115"/>
+        <Node name="Collision" expanded="1" position="432.052 -496.069" size="1660.4 600.815">
+            <AssistSofaTopology name="AssistSofaTopology" position="85 427.9" size="219 115"/>
+            <QuadGeometry name="QuadGeometry" position="396.5 214" size="212 143"/>
+            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" position="759 51.4" size="233 199"/>
+            <PointGeometry name="PointGeometry" position="396.5 15" size="219 143"/>
+            <UnilateralConstraint name="UnilateralConstraint" position="1074.5 206.4" size="219 115"/>
+            <AssistSofaTopology name="AssistSofaTopology_1" position="104 171.9" size="219 115"/>
+            <ConstraintContainer name="ConstraintContainer" position="1372.4 362.815" size="184 143"/>
         </Node>
+        <Node name="SofaSignal" position="92 -451" size="141 107"/>
+        <Node name="SofaConstraint" position="2252 297" size="177 143"/>
+        <Node name="SofaSignal_1" position="76 -195" size="141 107"/>
     </NodeEditor>
     <ImguiClickParamUtilsXML/>
     <XmlLoader/>
@@ -50,8 +52,8 @@
         </SofaRoot>
         <GroupNode name="Collision">
             <QuadGeometry name="QuadGeometry"/>
-            <PointGeometry name="PointGeometry"/>
             <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm"/>
+            <PointGeometry name="PointGeometry"/>
         </GroupNode>
     </GLContext>
     <Backend>
@@ -62,7 +64,7 @@
     </Backend>
     <CustomGui>
         <CustomGuiContext name="BaseCustomGUI_101517350426480" window="0"/>
-        <NodeView name="NodeView_108068963508592" viewLocation="-330.893 -85.8174 1278.24 792.583"/>
+        <NodeView name="NodeView_108068963508592" viewLocation="-428.733 -766.757 1951.16 532.385"/>
         <OpenGlViewer name="OpenGlViewer_110322632464912" window="100064507377744" camera_dynamic="AbsoluteCamera">
             <GLRenderingFrame>
                 <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54"/>
@@ -78,7 +80,7 @@
                 <GLInteractionMenu/>
             </GLMenu>
         </OpenGlViewer>
-        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-330.893 -85.8174 1278.24 792.583"/>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-428.733 -766.757 1951.16 532.385"/>
         <GuiTextEditor name="GuiTextEditor_95589487542224" window="0" filename="/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/scenes/Armadillo.flow"/>
     </CustomGui>
 </View>
