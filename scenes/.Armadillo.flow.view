@@ -8,13 +8,13 @@
             <Node size="244 799" expanded="1" name="Floor"/>
         </Node>
         <Node name="Collision" expanded="1" position="432.052 -496.069" size="1660.4 600.815">
-            <AssistSofaTopology name="AssistSofaTopology" position="85 427.9" size="219 115"/>
-            <QuadGeometry name="QuadGeometry" position="396.5 214" size="212 143"/>
-            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" position="759 51.4" size="233 199"/>
-            <PointGeometry name="PointGeometry" position="396.5 15" size="219 143"/>
-            <UnilateralConstraint name="UnilateralConstraint" position="1074.5 206.4" size="219 115"/>
-            <AssistSofaTopology name="AssistSofaTopology_1" position="104 171.9" size="219 115"/>
             <ConstraintContainer name="ConstraintContainer" position="1372.4 362.815" size="184 143"/>
+            <AssistSofaTopology name="AssistSofaTopology_1" position="104 171.9" size="219 115"/>
+            <UnilateralConstraint name="UnilateralConstraint" position="1074.5 206.4" size="219 115"/>
+            <PointGeometry name="PointGeometry" position="396.5 15" size="219 143"/>
+            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" position="759 51.4" size="233 199"/>
+            <QuadGeometry name="QuadGeometry" position="396.5 214" size="212 143"/>
+            <AssistSofaTopology name="AssistSofaTopology" position="85 427.9" size="219 115"/>
         </Node>
         <Node name="SofaSignal" position="92 -451" size="141 107"/>
         <Node name="SofaConstraint" position="2252 297" size="177 143"/>
@@ -51,20 +51,19 @@
             <BlockGaussSeidelConstraintSolver name="unnamed" show="0"/>
         </SofaRoot>
         <GroupNode name="Collision">
-            <QuadGeometry name="QuadGeometry"/>
-            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm"/>
             <PointGeometry name="PointGeometry"/>
+            <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm"/>
+            <QuadGeometry name="QuadGeometry"/>
         </GroupNode>
     </GLContext>
     <Backend>
         <GlfwBackend>
-            <Window name="assist_gui" frequency="25" x="2" y="32" w="1916" h="1000" id="108068956389936"/>
-            <Window name="external_window_140736679137200" frequency="25" x="2291" y="193" w="1280" h="720" id="100064507377744"/>
+            <Window name="assist_gui" frequency="25" x="1920" y="28" w="1920" h="1016" id="108068956389936"/>
         </GlfwBackend>
     </Backend>
     <CustomGui>
-        <CustomGuiContext name="BaseCustomGUI_101517350426480" window="0"/>
-        <NodeView name="NodeView_108068963508592" viewLocation="-428.733 -766.757 1951.16 532.385"/>
+        <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
+        <NodeView name="NodeView_108068963508592" viewLocation="93.6211 -742.219 2937.56 794.912"/>
         <OpenGlViewer name="OpenGlViewer_110322632464912" window="100064507377744" camera_dynamic="AbsoluteCamera">
             <GLRenderingFrame>
                 <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54"/>
@@ -80,7 +79,8 @@
                 <GLInteractionMenu/>
             </GLMenu>
         </OpenGlViewer>
-        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="-428.733 -766.757 1951.16 532.385"/>
+        <NodeView name="NodeView_105799268402928" window="108068956389936" viewLocation="93.6211 -742.219 2937.56 794.912"/>
         <GuiTextEditor name="GuiTextEditor_95589487542224" window="0" filename="/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/scenes/Armadillo.flow"/>
+        <GuiTextEditor name="GuiTextEditor_108211322581008" window="108068956389936" filename="/home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/scenes/Armadillo.flow"/>
     </CustomGui>
 </View>
