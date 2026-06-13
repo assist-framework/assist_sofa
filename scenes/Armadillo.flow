@@ -28,21 +28,21 @@
     <RequiredPlugin plugin="mSofaPlugin-private"/>
     <RequiredPlugin plugin="mSofaSolver"/>
 
-    <!--                                <DataNode>                                -->
-    <!--                                    <VectorGraph namespace="assist::core" name="VectorGraph" />                                -->
-    <!--                                    <vector template="assist::core::Vec<3, unsigned int>, std::allocator<assist::core::Vec<3, unsigned int> > " namespace="std" value="~SofaRoot0./DeformArmadillo1/Container.triangles" name="vector" />                                -->
-    <!--                                </DataNode>                                -->
+    <!--                                  <DataNode>                                  -->
+    <!--                                      <VectorGraph namespace="assist::core" name="VectorGraph" />                                  -->
+    <!--                                      <vector template="assist::core::Vec<3, unsigned int>, std::allocator<assist::core::Vec<3, unsigned int> > " namespace="std" value="~SofaRoot0./DeformArmadillo1/Container.triangles" name="vector" />                                  -->
+    <!--                                  </DataNode>                                  -->
 
-    <!--        <DataNode>        -->
-    <!--            <int name="int" />        -->
-    <!--            <int name="int_1" />        -->
-    <!--            <int name="int_2" />        -->
-    <!--        </DataNode>        -->
+    <!--          <DataNode>          -->
+    <!--              <int name="int" />          -->
+    <!--              <int name="int_1" />          -->
+    <!--              <int name="int_2" />          -->
+    <!--          </DataNode>          -->
     <SofaRoot name="SofaRoot0">
         <DefaultVisualManagerLoop/>
         <FreeMotionAnimationLoop/>
         <BlockGaussSeidelConstraintSolver tolerance="1e-5" maxIt="100"/>
-        <!--                           <CudaRasterizer tags="LDI" pixelSize="0.2" subVolumeResolution="8" keepDist="0.1" responseType="2" responseFriction="1.0" template="CudaVec3f"/>                   -->
+        <!--                             <CudaRasterizer tags="LDI" pixelSize="0.2" subVolumeResolution="8" keepDist="0.1" responseType="2" responseFriction="1.0" template="CudaVec3f"/>                     -->
 
         <Node name="RegularGrid">
             <SparseGridTopology name="HexaTop" cellWidth="4.0" fileTopology="data/mesh/Armadillo_simplified.obj"/>
@@ -52,11 +52,11 @@
         </Node>
         <Node name="DeformArmadillo1">
             <EulerImplicitSolver/>
-            <!--                             <MShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" use_precond="true" update_step="1" preconditioner="@precond"/>                 -->
-            <!--                            <CudaFullIncomingSparseMatrix name="AsyncMat" template="float"/>                -->
-            <!--                            <MCudaSparseLDLSolver name="precond" updateStep="1" blockSize="100" contactMethod="@ContactMethod" precondMethod="@precondMethod" manager="Async" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" matrix="@AsyncMat"/>                -->
-            <!--                            <PrecondGPUND name="precondMethod" template="f"/>                -->
-            <!--                            <ContactIsolatingDOFBlock name="ContactMethod" useLastInfo="true" dimisodof="1000" template="f"/>                -->
+            <!--                               <MShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" use_precond="true" update_step="1" preconditioner="@precond"/>                   -->
+            <!--                              <CudaFullIncomingSparseMatrix name="AsyncMat" template="float"/>                  -->
+            <!--                              <MCudaSparseLDLSolver name="precond" updateStep="1" blockSize="100" contactMethod="@ContactMethod" precondMethod="@precondMethod" manager="Async" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" matrix="@AsyncMat"/>                  -->
+            <!--                              <PrecondGPUND name="precondMethod" template="f"/>                  -->
+            <!--                              <ContactIsolatingDOFBlock name="ContactMethod" useLastInfo="true" dimisodof="1000" template="f"/>                  -->
 
             <ShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" use_precond="true" update_step="1" preconditioner="@precond"/>
             <CudaSparseLDLSolver name="precond" template="CompressedRowSparseMatrixf,CudaBaseVectorf,Async"/>
@@ -67,14 +67,14 @@
             <UniformMass totalMass="5"/>
             <CudaTetrahedronFEMForceFieldOptim name="FEM" poissonRatio="0.4" youngModulus="50"/>
             <LinearSolverConstraintCorrection linearSolver="@precond"/>
-            <!--                               <Node name="Surf">                   -->
-            <!--                                   <TriangleSetTopologyContainer name="Container" tags="LDI"/>                   -->
-            <!--                                   <TriangleSetTopologyModifier name="Modifier"/>                   -->
-            <!--                                   <Tetra2TriangleTopologicalMapping flipNormals="false" input="@../Container" output="@Container"/>                   -->
-            <!--                                   <MechanicalObject name="ms" template="CudaVec3f"/>                   -->
-            <!--                                   <CudaVisualModel name="VM" ambient="0.1 0 0 1" diffuse="0.0 1.0 0.0 1.0" useVBO="false" computeNormals="true" template="CudaVec3f"/>                   -->
-            <!--                                   <IdentityMapping/>                   -->
-            <!--                               </Node>                   -->
+            <!--                                 <Node name="Surf">                     -->
+            <!--                                     <TriangleSetTopologyContainer name="Container" tags="LDI"/>                     -->
+            <!--                                     <TriangleSetTopologyModifier name="Modifier"/>                     -->
+            <!--                                     <Tetra2TriangleTopologicalMapping flipNormals="false" input="@../Container" output="@Container"/>                     -->
+            <!--                                     <MechanicalObject name="ms" template="CudaVec3f"/>                     -->
+            <!--                                     <CudaVisualModel name="VM" ambient="0.1 0 0 1" diffuse="0.0 1.0 0.0 1.0" useVBO="false" computeNormals="true" template="CudaVec3f"/>                     -->
+            <!--                                     <IdentityMapping/>                     -->
+            <!--                                 </Node>                     -->
         </Node>
         <Node name="Floor">
             <CubeTopology tags="LDI" nx="4" ny="4" nz="4" min="-50 -20 -50" max="50 -10 50"/>
@@ -83,23 +83,28 @@
         </Node>
     </SofaRoot>
 
-    <GroupNode name="Collision" sofa_node_1="~SofaRoot0./Floor.accessor" build="~SofaSignal_1.fwd" exec="~SofaSignal.fwd" sofa_node="~SofaRoot0./DeformArmadillo1.accessor">
-        <QuadGeometry name="QuadGeometry" topology="~AssistSofaTopology.topology"/>
-        <!--       <SofaConstraint name="SofaConstraint" constraints="~UnilateralConstraint.accessor" root="#in:root" />       -->
-        <!--       <SofaSignal name="SofaSignal" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" signal="#in:signal;}in:multiplex" />       -->
-        <!--                       <EdgeGeometry name="EdgeGeometry" topology="#in:topology_2" />                       -->
-        <AssistSofaTopology name="AssistSofaTopology" sofa_node="#in:sofa_node_1"/>
-        <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" from="~PointGeometry.points" dest="~QuadGeometry.quads" exec="#in:exec"/>
-        <PointGeometry name="PointGeometry" topology="~AssistSofaTopology_1.topology"/>
+    <GroupNode name="Collision" topology_1="~AssistSofaTopology_1.topology" topology="~AssistSofaTopology.topology" build="~SofaSignal_1.fwd" exec="~SofaSignal.fwd">
+        <QuadGeometry name="QuadGeometry" topology="#in:topology"/>
+        <!--         <SofaConstraint name="SofaConstraint" constraints="~UnilateralConstraint.accessor" root="#in:root" />         -->
+        <!--         <SofaSignal name="SofaSignal" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" signal="#in:signal;}in:multiplex" />         -->
+        <!--                         <EdgeGeometry name="EdgeGeometry" topology="#in:topology_2" />                         -->
+        <!-- <AssistSofaTopology name="AssistSofaTopology_1" sofa_node="#in:sofa_node" /> -->
         <ConstraintContainer name="ConstraintContainer" cst="~UnilateralConstraint.cst" build="#in:build" constraints="~UnilateralConstraint.accessor"/>
-        <UnilateralConstraint name="UnilateralConstraint" detection="~FindClosestProximityAlgorithm.output"/>
-        <AssistSofaTopology name="AssistSofaTopology_1" sofa_node="#in:sofa_node"/>
+        <!-- <PointGeometry name="PointGeometry" topology="~AssistSofaTopology_1.topology" /> -->
+        <FindClosestProximityAlgorithm name="FindClosestProximityAlgorithm" from="~TriangleGeometry.points" dest="~QuadGeometry.quads" exec="#in:exec"/>
+        <GouraudTriangleNormalHandler name="GouraudTriangleNormalHandler" triangles="~TriangleGeometry.triangles"/>
+        <TriangleGeometry name="TriangleGeometry" topology="#in:topology_1"/>
+        <UnilateralConstraint name="UnilateralConstraint" detection="~FindClosestProximityAlgorithm.output" direction="~BindDirection.handler"/>
+        <BindDirection name="BindDirection"/>
+        <!-- <AssistSofaTopology name="AssistSofaTopology" sofa_node="#in:sofa_node_1" /> -->
     </GroupNode>
 
-    <!--            <SofaConstraint name="SofaConstraint" constraints="~UnilateralConstraint.accessor" root="~SofaRoot0.root" />            -->
-    <!--            <UnilateralConstraint name="UnilateralConstraint" detection="~Collision.output" />            -->
-    <!--        <ConnectionTester name="ConnectionTester" />        -->
+    <!--              <SofaConstraint name="SofaConstraint" constraints="~UnilateralConstraint.accessor" root="~SofaRoot0.root" />              -->
+    <!--              <UnilateralConstraint name="UnilateralConstraint" detection="~Collision.output" />              -->
+    <!--          <ConnectionTester name="ConnectionTester" />          -->
     <SofaSignal name="SofaSignal" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" before="1" after="0" signal="~SofaRoot0.root"/>
-    <SofaConstraint name="SofaConstraint" constraints="~Collision.H" root="~SofaRoot0.root"/>
+    <SofaConstraint name="SofaConstraint" root="~SofaRoot0.root"/>
     <SofaSignal name="SofaSignal_1" visitors="sofa::simulation::BehaviorUpdatePositionVisitor" signal="~SofaRoot0.root"/>
+    <AssistSofaTopology name="AssistSofaTopology" sofa_node="~SofaRoot0./Floor.accessor"/>
+    <AssistSofaTopology name="AssistSofaTopology_1" sofa_node="~SofaRoot0./DeformArmadillo1.accessor"/>
 </Node>
