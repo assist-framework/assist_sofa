@@ -69,10 +69,11 @@
                     "methods": [
                         "SofaNodeRefGui(sofaplugin::AssistSofaNodeWrapper * node)",
                         "~SofaNodeRefGui()",
+                        "std::type_info & getOwnerType() override",
                         "char * getName() const override",
                         "void deleteNode() override",
                         "void get_links(std::unordered_set<LinkGui*> & links) override",
-                        "double drawPins(NodeView * fw)",
+                        "double drawPins(NodeView * fw,double sz_x)",
                         "void draw(NodeView * fw) override",
                         "void draw_detached(NodeView * fw)",
                         "void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c)",
@@ -89,7 +90,6 @@
                         "Iterable<BaseSocket> input_sockets() override",
                         "Iterable<BaseSocket> output_sockets() override",
                         "sofa::simulation::Node * getSofaNode()",
-                        "std::type_info & getOwnerType() override",
                         "core::BaseNode::SPtr duplicate(NodeView * ) override",
                         "void renderWidget(int , NodeView * ) override",
                         "core::ContainerContext * getContext() const override",
@@ -100,7 +100,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "f1028849ee59c9a8",
+            "file_hash": "c61e259c4edff9",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.h": {
@@ -149,7 +149,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "4c9dbcaeaa4dae12",
+            "file_hash": "fc433b049a2774ea",
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
         "src/assist/sofa/SofaRootNodeGui.cpp": {
@@ -189,7 +189,7 @@
                         "char * getName() const override",
                         "void deleteNode() override",
                         "core::BaseNode::SPtr duplicate(NodeView * ) override",
-                        "double drawPins(NodeView * fw)",
+                        "double drawPins(NodeView * fw,double sz_x)",
                         "void draw(NodeView * fw) override",
                         "void draw_sofa_rectangle(NodeView * ,float sz_x,float sz_y)",
                         "void show_nodes_detached(sofaplugin::SofaRoot * node,NodeView * fw)",
@@ -203,13 +203,12 @@
                         "Iterable<BaseSocket> input_sockets() override",
                         "Iterable<BaseSocket> output_sockets() override",
                         "void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c)",
-                        "float draw_connected_external_pins(NodeView * fw, double sz)",
-                        "std::type_info & getOwnerType() override"
+                        "float draw_connected_external_pins(NodeView * fw, double sz)"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "29f62e652d583aca",
+            "file_hash": "3f5287a97936e2cd",
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
         "src/assist/sofa/SofaWrapperGui.cpp": {
@@ -220,12 +219,12 @@
             "classes": {
                 "SocketSofa_In": {
                     "bases": [
-                        "SocketData_In"
+                        "SocketData_InOut"
                     ],
                     "constructors": [
                         {
                             "base_calls": [
-                                "SocketData_In(p,pin)"
+                                "SocketData_InOut(p,pin)"
                             ],
                             "initializers": []
                         }
@@ -285,7 +284,6 @@
                         "void setVisible(bool b) override",
                         "char * getName() const override",
                         "float do_draw(NodeView * fw,unsigned sz) override",
-                        "std::type_info & getTypeInfo() const override",
                         "SocketSofa_In * getPinDataIn()",
                         "SocketSofa_Out * getPinDataOut()",
                         "BaseSocket * getInSocket() override",
@@ -297,7 +295,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "111986d98ac77fed",
+            "file_hash": "2d09d75c6b6a949f",
             "include_path": "assist/sofa/SofaWrapperGui.h"
         }
     }

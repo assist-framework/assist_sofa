@@ -5,7 +5,6 @@
 
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
-#include <assist/core/components/RTScheduler.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/core/type/DataListOption.h>
 

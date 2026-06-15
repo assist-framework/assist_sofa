@@ -33,13 +33,13 @@
                     "methods": [
                         "SofaContextDrawer(AssistSofaContext * p)",
                         "Iterable<BaseVisualModel> getChilds() override",
-                        "void init() override",
+                        "void init(gl::VisualFlags * flag) override",
                         "void preDraw(gl::VisualFlags * flag) override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "5b26a7fa7e709182",
+            "file_hash": "93ebff3c82eedac7",
             "include_path": "assist/sofa/gl/SofaContextDrawer.h"
         },
         "src/assist/sofa/gl/SofaDisplayFlag.h": {
@@ -177,7 +177,7 @@
                         "SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o)",
                         "void computeBBox(assist::gl::BoundingBox & bbox) override",
                         "std::string getClassName() const override",
-                        "void init() override",
+                        "void init(gl::VisualFlags * flag) override",
                         "void preDraw(gl::VisualFlags * flag) override",
                         "void draw(gl::VisualFlags * flag) override",
                         "void drawTransparent(gl::VisualFlags * flag) override",
@@ -187,7 +187,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "88eb89ed194feb18",
+            "file_hash": "c547a78c29a884fc",
             "include_path": "assist/sofa/gl/SofaObjectDrawer.h"
         },
         "src/assist/sofa/gl/SofaRootDrawer.cpp": {
@@ -221,13 +221,13 @@
                     "methods": [
                         "SofaRootDrawer(SofaRoot * p)",
                         "Iterable<BaseVisualModel> getChilds() override",
-                        "void init() override",
+                        "void init(gl::VisualFlags * flag) override",
                         "void preDraw(gl::VisualFlags * flag) override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "ba69d2c3afcabaf",
+            "file_hash": "9ade071607af95e",
             "include_path": "assist/sofa/gl/SofaRootDrawer.h"
         },
         "src/assist/sofa/gl/SofaSpringInteraction.cpp": {
