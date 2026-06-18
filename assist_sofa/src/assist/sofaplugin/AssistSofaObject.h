@@ -201,6 +201,8 @@ public:
     unsigned execID() override { return 0; }
 
     core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner*) this; }
+
+    bool isDeleting() override { return false; }
 };
 
 }
