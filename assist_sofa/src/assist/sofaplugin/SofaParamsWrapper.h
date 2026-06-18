@@ -210,7 +210,7 @@ public:
         // delOutput(NULL);
     }
 
-    bool canForceCast(const std::type_info & t) {
+    bool canForceCast(const std::type_info & t) override {
         return AssistSofaConvFactory::canCast(getDataTypeInfo(),t);
     }
 
