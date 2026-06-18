@@ -102,6 +102,8 @@ public:
     , core::SignalContainer()
     {}
 
+    bool isDeleting() override { return false; }
+
     void object_added_in_sofa() override {
         getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
         for(auto task : getTasks()) {
@@ -166,6 +168,7 @@ public:
 
     std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(SOFA_TYPE)); }
 
+    bool isDeleting() override { return false; }
 };
 
 

@@ -281,7 +281,8 @@
                         "AssistSofaObject()",
                         "sofa::core::objectmodel::BaseObject * getSofa() const override",
                         "char * getName() const override",
-                        "std::string getClassName() const override"
+                        "std::string getClassName() const override",
+                        "bool isDeleting() override"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -347,7 +348,8 @@
                         "char * getName() const override",
                         "std::string getClassName() const override",
                         "unsigned execID() override",
-                        "core::BaseConnectableOwner * getConnectableOwner() const override"
+                        "core::BaseConnectableOwner * getConnectableOwner() const override",
+                        "bool isDeleting() override"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -373,6 +375,7 @@
                     ],
                     "methods": [
                         "BaseAssistInSofaObject()",
+                        "bool isDeleting() override",
                         "void object_added_in_sofa() override",
                         "Iterable<core::BaseConnectable> getSofaConnectable() const override",
                         "Iterable<core::BaseConnectable> getConnectable() const override",
@@ -381,7 +384,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "fd7cfe3b88458bf1",
+            "file_hash": "34f43baf02bbe1d7",
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
@@ -774,7 +777,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "4e5b716b4fb6a961",
+            "file_hash": "3ff0f525271d2f4e",
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.h": {
