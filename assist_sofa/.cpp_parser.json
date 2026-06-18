@@ -777,7 +777,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "3ff0f525271d2f4e",
+            "file_hash": "4e5b716b4fb6a961",
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.h": {
