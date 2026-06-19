@@ -6,6 +6,7 @@
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
+#include <sofa/defaulttype/RigidTypes.h>
 
 //////////////////////////////////////////////////////
 /////Evil hack to access private members            //
@@ -148,11 +149,13 @@ static void initSofaDefaultWrapper(void) __attribute__((constructor));
 static void initSofaDefaultWrapper(void) {
     SofaWrapperFactory::add<sofa::core::objectmodel::BaseComponent>([](sofa::core::objectmodel::BaseComponent * obj) { return new DefaultSofaObject(obj); });
 
-    SofaReadDataVec::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3d> > >(&read_cpu_data_vec<double,sofa::type::Vec3d>);
-    SofaReadDataVec::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3f> > >(&read_cpu_data_vec<float,sofa::type::Vec3f>);
+    SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> > >(&read_cpu_data_vec<double,sofa::defaulttype::Rigid3dTypes::Coord>);
 
-    SofaWriteDataVec::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3d> > >(&write_cpu_data_vec<double,sofa::type::Vec3d>);
-    SofaWriteDataVec::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3f> > >(&write_cpu_data_vec<float,sofa::type::Vec3f>);
+    SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3d> > >(&read_cpu_data_vec<double,sofa::type::Vec3d>);
+    SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3f> > >(&read_cpu_data_vec<float,sofa::type::Vec3f>);
+
+    SofaWriteDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3d> > >(&write_cpu_data_vec<double,sofa::type::Vec3d>);
+    SofaWriteDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3f> > >(&write_cpu_data_vec<float,sofa::type::Vec3f>);
 }
 
 }

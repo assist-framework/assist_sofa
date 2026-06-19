@@ -105,8 +105,8 @@ struct SofaWriteDataVecTag {
 
 using SofaWrapperFactory=SofaWrapperFactoryTag::Factory;
 
-using SofaReadDataVec=SofaReadDataVecTag::Factory;
-using SofaWriteDataVec=SofaWriteDataVecTag::Factory;
+using SofaReadDataVecFactory=SofaReadDataVecTag::Factory;
+using SofaWriteDataVecFactory=SofaWriteDataVecTag::Factory;
 
 AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * obj);
 inline AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject::SPtr obj) { return toAssistObject(obj.get()); }

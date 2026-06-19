@@ -58,11 +58,11 @@ static void initPlugin(void) {
     plugin->loadPlugin();
 
 
-    SofaReadDataVec::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3d> > >(&read_gpu_data_vec<double,sofa::type::Vec3d>);
-    SofaReadDataVec::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3f> > >(&read_gpu_data_vec<float,sofa::type::Vec3f>);
+    SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3d> > >(&read_gpu_data_vec<double,sofa::type::Vec3d>);
+    SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3f> > >(&read_gpu_data_vec<float,sofa::type::Vec3f>);
 
-    SofaWriteDataVec::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3d> > >(&write_gpu_data_vec<double,sofa::type::Vec3d>);
-    SofaWriteDataVec::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3f> > >(&write_gpu_data_vec<float,sofa::type::Vec3f>);
+    SofaWriteDataVecFactory::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3d> > >(&write_gpu_data_vec<double,sofa::type::Vec3d>);
+    SofaWriteDataVecFactory::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3f> > >(&write_gpu_data_vec<float,sofa::type::Vec3f>);
 
 
 }
