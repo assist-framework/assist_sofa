@@ -6,6 +6,7 @@
 #include <assist/sofaplugin/AssistSofaNode.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/visual/Utils.h>
+#include <assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h>
 
 namespace assist::visual {
 
@@ -108,7 +109,7 @@ public:
         }
     }
 
-    double drawPins(NodeView * fw,double sz_x) {
+    double drawPins(BaseNodeViewer * fw,double sz_x) {
         auto res = core::makeMultiIterable<NodePinGui>();
 
         res.addTransform(m_node->getSofaObject()->getDataFields(),[](auto p) {
@@ -139,7 +140,7 @@ public:
         return width;
     }
 
-    void draw(NodeView * fw) override {
+    void draw(BaseNodeViewer * fw) override {
         Vec2d pos = p_position.getValue();
         double sz_x = p_size.getValue()[0];
 
@@ -228,7 +229,7 @@ public:
         m_absolute_position = Vec2d(p.x,p.y);
     }
 
-    void draw_detached(NodeView * fw) {
+    void draw_detached(BaseNodeViewer * fw) {
         if (! m_node->isDetached()) return;
         draw(fw);
     }
@@ -238,7 +239,7 @@ public:
         external.insert(c);
     }
 
-    double draw_connected_external_pins(NodeView * fw, double sz) {
+    double draw_connected_external_pins(BaseNodeViewer * fw, double sz) {
         std::unordered_set<core::BaseConnectable*> external;
         for (auto n : core::Context::getRootContext()->getNodes()) {
             for (auto conn : n->getConnections()) {
@@ -297,7 +298,7 @@ public:
         return sz_in + sz_out;
     }
 
-    Vec2d draw_in_sofa(NodeView * fw, double x,double y,double sz_x,double inc) {
+    Vec2d draw_in_sofa(BaseNodeViewer * fw, double x,double y,double sz_x,double inc) {
         if (m_node->isDetached()) {
             return m_in_tree.draw_in_tree(fw,x,y,sz_x-inc);
         } else {
@@ -374,9 +375,9 @@ public:
         m_absolute_position = Vec2d(p.x,p.y);
     }
 
-    void resizeAction(NodeView * /*fw*/) override {}
+    void resizeAction(BaseNodeViewer * /*fw*/) override {}
 
-    void menuAction(NodeView * /*fw*/) override {
+    void menuAction(BaseNodeViewer * /*fw*/) override {
         ImGui::Text("%s",getName());
 
         if (m_node->isDetached()) {
@@ -436,12 +437,12 @@ public:
 
     }
 
-    void doubleClickAction(NodeView * /*fw*/) override {
+    void doubleClickAction(BaseNodeViewer * /*fw*/) override {
         if(isExpanded()) shrink();
         else expand();
     }
 
-    void drawTreeMenu(NodeView * ) override {
+    void drawTreeMenu(BaseNodeViewer * ) override {
         visual::TreeViewFactory::invoke(m_node);
     }
 
@@ -497,9 +498,9 @@ public:
 
     sofa::simulation::Node * getSofaNode() { return m_node->getSofaObject(); }
 
-    core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
+    core::BaseNode::SPtr duplicate(BaseNodeViewer * ) override { return NULL; }
 
-    void renderWidget(int , NodeView * ) override {}
+    void renderWidget(int , BaseNodeViewer * ) override {}
 
     core::ContainerContext * getContext() const override { return m_node->getContainerContext(); }
 
@@ -515,11 +516,11 @@ private:
         , m_ID(this)
         {}
 
-        void dragAction(NodeView * /*fw*/, Vec2d ) override {}
+        void dragAction(BaseNodeViewer * /*fw*/, Vec2d ) override {}
 
-        void resizeAction(NodeView * /*fw*/) override {}
+        void resizeAction(BaseNodeViewer * /*fw*/) override {}
 
-        void menuAction(NodeView * /*fw*/) override {
+        void menuAction(BaseNodeViewer * /*fw*/) override {
             if (m_parent->m_node->isDetached()) {
                 if (ImGui::Button("Attach")) {
                     m_parent->p_detached.setValue(false);
@@ -533,7 +534,7 @@ private:
             }
         }
 
-        void doubleClickAction(NodeView * /*fw*/) override {
+        void doubleClickAction(BaseNodeViewer * /*fw*/) override {
             ed::ClearSelection();
             ed::SelectNode(m_parent->getId());
             ed::NavigateToSelection(false);
@@ -543,11 +544,11 @@ private:
 
         // }
 
-        void drawTreeMenu(NodeView * ) override {
+        void drawTreeMenu(BaseNodeViewer * ) override {
             visual::TreeViewFactory::invoke(m_parent->m_node);
         }
 
-        Vec2d draw_in_tree(NodeView * /*fw*/, double x,double y,double sz_x) {
+        Vec2d draw_in_tree(BaseNodeViewer * /*fw*/, double x,double y,double sz_x) {
             ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(0.6,0.1,0.0,0.9));
             // ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 255);
 

@@ -2,7 +2,6 @@
 
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/visual/drawing/TaskNodeGui.h>
-#include <assist/visual/NodeView.h>
 #include <assist/sofa/SofaWrapperGui.h>
 #include <assist/sofaplugin/SofaFactory.h>
 #include <assist/sofa/widget/SofaDataWidget.h>
@@ -21,15 +20,15 @@ public:
     }
     virtual ~SofaObjectRefGui() { }
 
-    void dragAction(NodeView * /*fw*/, Vec2d /*displacement*/) override {}
+    void dragAction(BaseNodeViewer * /*fw*/, Vec2d /*displacement*/) override {}
 
-    void resizeAction(NodeView * /*fw*/) override {
+    void resizeAction(BaseNodeViewer * /*fw*/) override {
         // std::cout << m_node->getName() << " menu action " << std::endl;
     }
 
     // void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {};
 
-    void menuAction(NodeView * /*fw*/) override {
+    void menuAction(BaseNodeViewer * /*fw*/) override {
         static char s_filter[256];
 
         ImGui::Text("%s",m_node->getName());
@@ -71,11 +70,11 @@ public:
         }
     }
 
-    void drawTreeMenu(NodeView * /*fw*/) override {
+    void drawTreeMenu(BaseNodeViewer * /*fw*/) override {
         visual::TreeViewFactory::invoke(m_node);
     }
 
-    void doubleClickAction(NodeView * /*fw*/) override {
+    void doubleClickAction(BaseNodeViewer * /*fw*/) override {
         visual::MainWindow * mw = visual::MainWindow::getActiveWindow();
         std::string path = m_node->getSofa()->getPathName();
 
@@ -91,7 +90,7 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    float drawHeader(NodeView * /*fw*/,double sz_x) {
+    float drawHeader(BaseNodeViewer * /*fw*/,double sz_x) {
         std::string taskType = m_node->getClassName();
 
         double name_size = ImGui::CalcTextSize(m_node->getName()).x;
@@ -111,7 +110,7 @@ public:
         return std::max(name_size,class_template_size)+20;
     }
 
-    float drawPins(NodeView * fw,double sz_x) {
+    float drawPins(BaseNodeViewer * fw,double sz_x) {
 
         auto res =core::makeMultiIterable<NodePinGui>();
         res.addTransform(m_node->getParams(),[](auto p) { return NodeEditor::toPinGui(p); });
@@ -185,11 +184,11 @@ public:
         }
     }
 
-    Vec4f getColor(NodeView * fw) {
+    Vec4f getColor(BaseNodeViewer * fw) {
         return fw->get_task_color();
     }
 
-    Vec2d draw_in_sofa(NodeView * fw, double x, double y, double sz_x,double inc) {
+    Vec2d draw_in_sofa(BaseNodeViewer * fw, double x, double y, double sz_x,double inc) {
         Vec4f c = getColor(fw);
 
         ed::PushStyleColor(ed::StyleColor_NodeBg, ImVec4(c[0],c[1],c[2],c[3]));

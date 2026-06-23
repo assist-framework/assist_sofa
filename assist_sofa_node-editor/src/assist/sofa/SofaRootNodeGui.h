@@ -1,7 +1,6 @@
 #pragma once
 
 #include <assist/sofaplugin/SofaRoot.h>
-#include <assist/visual/NodeView.h>
 #include <assist/visual/drawing/BaseNodeGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
 #include <assist/sofa/SofaNodeRefGui.h>
@@ -27,9 +26,9 @@ public:
 
     inline ed::NodeId getId() const override { return m_ID; }
 
-    void renderWidget(int ,NodeView * ) override {}
+    void renderWidget(int ,BaseNodeViewer * ) override {}
 
-    void menuAction(NodeView * /*fw*/) override {
+    void menuAction(BaseNodeViewer * /*fw*/) override {
         ImGui::Text("%s",m_node->getName());
         ImGui::Separator();
 
@@ -108,12 +107,12 @@ public:
         }
     }
 
-    void doubleClickAction(NodeView * /*fw*/) override {
+    void doubleClickAction(BaseNodeViewer * /*fw*/) override {
        if (isExpanded()) shrink();//group();
        else expand();
     }
 
-    void drawTreeMenu(NodeView * /*fw*/) override {
+    void drawTreeMenu(BaseNodeViewer * /*fw*/) override {
         visual::TreeViewFactory::invoke(m_node);
     }
 
@@ -125,9 +124,9 @@ public:
 
     }
 
-    core::BaseNode::SPtr duplicate(NodeView * ) override { return NULL; }
+    core::BaseNode::SPtr duplicate(BaseNodeViewer * ) override { return NULL; }
 
-    double drawPins(NodeView * fw,double sz_x) {
+    double drawPins(BaseNodeViewer * fw,double sz_x) {
         float sz_out = 0;
 
         for (auto c : m_node->getConnectable()) {
@@ -139,7 +138,7 @@ public:
         return sz_out;
     }
 
-    void draw(NodeView * fw) override {
+    void draw(BaseNodeViewer * fw) override {
         sofaplugin::SofaRoot * node = m_node;
         if (!node) return;
 
@@ -197,7 +196,7 @@ public:
         m_absolute_position = Vec2d(p.x,p.y);
     }
 
-    void draw_sofa_rectangle(NodeView * /*fw*/,float sz_x,float sz_y) {
+    void draw_sofa_rectangle(BaseNodeViewer * /*fw*/,float sz_x,float sz_y) {
         Vec2d const& position = p_position.getValue();
         ImVec2 pos(position[0], position[1] + ed::GetNodeSize(getId()).y);
 
@@ -213,7 +212,7 @@ public:
         drawList->AddRect(posHeader,posHeader + size_resize,ImColor(200, 200, 200, 200),editorStyle.NodeRounding,3.0,0);
     }
 
-    void show_nodes_detached(sofaplugin::SofaRoot * node,NodeView * fw) {
+    void show_nodes_detached(sofaplugin::SofaRoot * node,BaseNodeViewer * fw) {
         sofa::simulation::Node * sofa_root = node->getSofaObject();
         auto &child = sofa_root->child;
         for (unsigned i=0;i<child.size();i++) {
@@ -224,7 +223,7 @@ public:
         }
     }
 
-    float show_nodes_in_sofa(sofaplugin::SofaRoot * node,NodeView * fw) {
+    float show_nodes_in_sofa(sofaplugin::SofaRoot * node,BaseNodeViewer * fw) {
         Vec2d const& pos = p_position.getValue();
         double width = p_size.getValue()[0];
 
@@ -266,7 +265,7 @@ public:
         return sz_x;
     }
 
-    float drawHeader(NodeView * , float size) override {
+    float drawHeader(BaseNodeViewer * , float size) override {
         return doDrawHeader(size, m_node->getName(), "SofaRoot");
     }
 
@@ -327,7 +326,7 @@ public:
         external.insert(c);
     }
 
-    float draw_connected_external_pins(NodeView * fw, double sz) {
+    float draw_connected_external_pins(BaseNodeViewer * fw, double sz) {
         std::unordered_set<core::BaseConnectable*> external;
         for (auto n : core::Context::getRootContext()->getNodes()) {
             for (auto conn : n->getConnections()) {
@@ -390,9 +389,6 @@ private:
     ed::NodeId m_ID;
     
     std::set<core::BaseConnectable*> m_export;
-
-protected:
-
 
 };
 

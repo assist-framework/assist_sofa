@@ -1,5 +1,5 @@
 #include <assist/visual/NodeGuiFactory.h>
-#include <assist/visual/PinFactory.h>
+#include <assist/visual/NodeGuiFactory.h>
 #include <assist/sofa/SofaRootNodeGui.h>
 #include <assist/sofaplugin/AssistSofaContext.h>
 
