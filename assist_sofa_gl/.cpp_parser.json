@@ -350,7 +350,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "41c9fcbfce0cf9dd",
+            "file_hash": "fd78d24459131f91",
             "include_path": "assist/sofa/gl/SofaSpringInteraction.h"
         },
         "src/assist/sofa/initPlugin.cpp": {

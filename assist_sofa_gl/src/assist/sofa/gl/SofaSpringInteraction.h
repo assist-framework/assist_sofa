@@ -58,6 +58,8 @@ public:
     }
 
     void draw(const sofa::core::visual::VisualParams * vparams) override {
+        if (! vparams->drawTool()) return;
+
         if (m_state) {
             sofa::type::Vec3d p(m_state->getPX(m_indice),m_state->getPY(m_indice),m_state->getPZ(m_indice));
             vparams->drawTool()->drawSphere(p, 0.5);
