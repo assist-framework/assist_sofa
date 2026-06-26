@@ -34,13 +34,13 @@
             <SparseGridTopology name="HexaTop" cellWidth="0.7" fileTopology="data/mesh/Armadillo_simplified.obj"/>
             <TetrahedronSetTopologyContainer name="TetraContainer"/>
             <TetrahedronSetTopologyModifier name="Modifier"/>
-            <Hexa2TetraTopologicalMapping swapping="false" output="@TetraContainer" input="@HexaTop"/>
+            <Hexa2TetraTopologicalMapping swapping="false" input="@HexaTop" output="@TetraContainer"/>
         </Node>
         <Node name="DeformArmadillo1">
             <EulerImplicitSolver/>
-            <MShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" use_precond="true" update_step="1" preconditioner="@precond"/>
+            <MShewchukPCGLinearSolver name="linear_solver" iterations="50" tolerance="0.0001" preconditioner="@precond" update_step="1" use_precond="true"/>
             <CudaFullIncomingSparseMatrix name="AsyncMat" template="float"/>
-            <MCudaSparseLDLSolver name="precond" updateStep="1" blockSize="100" contactMethod="@ContactMethod" precondMethod="@precondMethod" manager="Async" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" matrix="@AsyncMat"/>
+            <MCudaSparseLDLSolver name="precond" updateStep="1" blockSize="100" matrix="@AsyncMat" _template="CompressedRowSparseMatrixMat3x3f,CudaBaseVectorf,Async" manager="Async" precondMethod="@precondMethod" contactMethod="@ContactMethod"/>
             <PrecondGPUND name="precondMethod" template="f"/>
             <ContactIsolatingDOFBlock name="ContactMethod" useLastInfo="true" dimisodof="1000" template="f"/>
 
@@ -53,7 +53,7 @@
             <Node name="Surf">
                 <TriangleSetTopologyContainer name="Container" tags="LDI"/>
                 <TriangleSetTopologyModifier name="Modifier"/>
-                <Tetra2TriangleTopologicalMapping flipNormals="false" output="@Container" input="@../Container"/>
+                <Tetra2TriangleTopologicalMapping flipNormals="false" input="@../Container" output="@Container"/>
                 <MechanicalObject name="ms" template="CudaVec3f"/>
                 <CudaVisualModel name="VM" ambient="0.1 0 0 1" diffuse="0.0 1.0 0.0 1.0" useVBO="false" computeNormals="true" template="CudaVec3f"/>
                 <IdentityMapping/>

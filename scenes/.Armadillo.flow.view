@@ -52,19 +52,22 @@
     <CustomGui>
         <CustomGuiContext name="BaseCustomGUI_101517350426480" window="108068956389936"/>
         <NodeView name="NodeView_108068963508592"/>
-        <OpenGlViewer name="OpenGlViewer_110322632464912" window="100064507377744" camera_dynamic="AbsoluteCamera">
-            <GLRenderingFrame>
-                <Camera name="AbsoluteCamera" position="0 -5.06937 50" distance="144.54"/>
-                <VisualFlags>
-                    <SofaDisplayFlag/>
-                    <LightFlags/>
-                    <GeneralFlags/>
-                </VisualFlags>
-            </GLRenderingFrame>
+        <OpenGlViewer name="OpenGlViewer_110322632464912" window="100064507377744">
+            <GLRenderingFrame/>
             <GLMenu>
                 <GLModelInsight/>
-                <RenderingMenu/>
-                <GLInteractionMenu/>
+                <RenderingMenu>
+                    <VisualFlags>
+                        <SofaDisplayFlag/>
+                        <LightFlags/>
+                        <GeneralFlags/>
+                    </VisualFlags>
+                </RenderingMenu>
+                <GLInteractionMenu>
+                    <Camera>
+                        <AbsoluteCamera name="AbsoluteCamera" distance="144.54" orientation="-0.00267415 -0.99687 -0.0688934 0.0386943"/>
+                    </Camera>
+                </GLInteractionMenu>
             </GLMenu>
         </OpenGlViewer>
         <NodeView name="NodeView_105799268402928" window="108068956389936"/>
