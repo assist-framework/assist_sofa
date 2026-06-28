@@ -281,8 +281,7 @@
                         "AssistSofaObject()",
                         "sofa::core::objectmodel::BaseObject * getSofa() const override",
                         "char * getName() const override",
-                        "std::string getClassName() const override",
-                        "bool isDeleting() override"
+                        "std::string getClassName() const override"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -348,8 +347,7 @@
                         "char * getName() const override",
                         "std::string getClassName() const override",
                         "unsigned execID() override",
-                        "core::BaseConnectableOwner * getConnectableOwner() const override",
-                        "bool isDeleting() override"
+                        "core::BaseConnectableOwner * getConnectableOwner() const override"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -375,7 +373,6 @@
                     ],
                     "methods": [
                         "BaseAssistInSofaObject()",
-                        "bool isDeleting() override",
                         "void object_added_in_sofa() override",
                         "Iterable<core::BaseConnectable> getSofaConnectable() const override",
                         "Iterable<core::BaseConnectable> getConnectable() const override",
@@ -384,7 +381,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "34f43baf02bbe1d7",
+            "file_hash": "9ce81d16d7f0320d",
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
