@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(assist_pylib_sofa_sofapython)
+project(assist_pylib_sofapython3)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic -Wno-deprecated -Wno-deprecated-declarations)

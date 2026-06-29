@@ -1,9 +1,9 @@
 {
     "dependencies": "assist_pylib;assist_sofa",
-    "module": "assist_pylib_sofa",
+    "module": "assist_pylib_sofapython3",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_hash": "908f613474d1b536",
+            "file_hash": "37cf46485f4bf925",
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/pybinding/BaseObjectBinding.cpp": {
