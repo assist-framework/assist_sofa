@@ -11,16 +11,6 @@ set(SOFA_ALLOW_FETCH_DEPENDENCIES ON CACHE INTERNAL "")
 
 set(metis_FIND_VERSION_EXACT FALSE)
 
-    # set(SOFA_PLUGIN_DIR "${CMAKE_BINARY_DIR}/install/lib" CACHE INTERNAL "")
-    # set(SOFA_SOURCE_DIR ${PLUGIN_PATH} CACHE INTERNAL "")
-
-    # file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Compat)
-    # file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include/Sofa.Component.Compat)
-
-# list(APPEND CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/lib/cmake")
-# list(APPEND CMAKE_PREFIX_PATH ${CMAKE_BINARY_DIR}/lib/cmake)
-
-
 macro(sofa_find_package)
 endmacro()
 
@@ -154,43 +144,6 @@ macro(add_sofa)
 endmacro()
 
 
-macro(sofa_python_callback TARGET_NAME)
-    set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
-
-    get_target_property(_type ${TARGET_NAME} TYPE)
-
-    if(_type STREQUAL "INTERFACE_LIBRARY")
-        target_compile_options(${TARGET_NAME} INTERFACE
-            -Wno-deprecated-declarations
-            -Wno-extra-semi
-        )
-    else()
-        target_compile_options(${TARGET_NAME} PRIVATE
-            -Wno-deprecated-declarations
-            -Wno-extra-semi
-        )
-    endif()
-
-    if ("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
-        target_compile_definitions(${TARGET_NAME} PRIVATE SOFACUDA_HAVE_SOFA_GL=1)
-        target_compile_options(${TARGET_NAME} PRIVATE -w)
-    endif()
-
-    assist_target_link_library(${TARGET_NAME})
-
-    assist_find_global_property(ASSIST_AUTOLOAD "${TARGET_NAME}" IDX_AUTOLOAD)
-    if (NOT IDX_AUTOLOAD EQUAL -1)
-        assist_get_target_property(${TARGET_NAME} INTERNAL_LINK)
-        file(APPEND "${ASSIST_INSTALL_LIBS}/_autoload" "${TARGET_NAME}:${INTERNAL_LINK}\n")
-    endif()
-
-
-    if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
-        file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
-    endif()
-
-    _export(TARGETS ${TARGET_NAME} FILE "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Targets.cmake")
-endmacro()
 
 
 macro(add_sofa_plugin)
@@ -199,18 +152,6 @@ macro(add_sofa_plugin)
     assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "sofa_plugin_callback")
     assist_add_subdirectory(${ARGN})
     assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
-endmacro()
-
-macro(add_sofa_python)
-    assist_get_global_property(ASSIST_ACTIVATION_CALLBACK)
-    set(OLD_CALLBACK "${ASSIST_ACTIVATION_CALLBACK}")
-    assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "sofa_python_callback")
-    assist_add_subdirectory(${ARGN})
-    assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
-
-    add_custom_target(copy_python3 ALL
-        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_BINARY_DIR}/lib/python3 ${ASSIST_INSTALL_LIBS}/python3
-    )
 endmacro()
 
 macro(install_sofa_macros)
