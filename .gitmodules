@@ -1,0 +1,6 @@
+[submodule "sofa"]
+	path = sofa
+	url = https://github.com/sofa-framework/sofa.git
+[submodule "Tight-Inclusion"]
+	path = Tight-Inclusion
+	url = https://github.com/sofa-framework/Tight-Inclusion
