@@ -5,6 +5,7 @@ if (NOT "${SOFA_FILES}" STREQUAL "")
     file(REMOVE ${SOFA_FILES})
 endif()
 
+set(Sofa_VERSION 1 CACHE INTERNAL "")
 #set(SOFA_ALLOW_FETCH_DEPENDENCIES ON CACHE INTERNAL "")
 # list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/cmake/Modules/)
 # list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/Sofa/framework/Config/cmake/Modules)
