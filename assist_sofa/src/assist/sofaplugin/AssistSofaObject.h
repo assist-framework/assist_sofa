@@ -9,16 +9,31 @@
 
 namespace assist::sofaplugin {
 
-class AssistSofaObjectWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner, public virtual core::ParamsContainer {
+class AssistSofaObjectWrapper : public virtual core::BaseConnectableOwner, public virtual core::InternalDataOwner, public virtual core::ParamsContainer, public virtual core::BaseLinkContainer {
 protected:
     core::InternalDataContainer m_internalData;
 
 public:
+    struct accessor {
+        accessor(AssistSofaObjectWrapper * o) : owner(o) {}
+
+        sofa::core::objectmodel::BaseObject * getSofa() {
+            return owner->getSofa();
+        }
+        sofa::core::objectmodel::BaseObject * getSofa() const {
+            return owner->getSofa();
+        }
+
+    private:
+        AssistSofaObjectWrapper * owner;
+    };
+    DataOut<accessor> l_accessor;
 
     typedef boost::intrusive_ptr<AssistSofaObjectWrapper> SPtr;
 
     AssistSofaObjectWrapper()
     : m_internalData(this)
+    , l_accessor(_init(accessor(this), "accessor", "Accessor providing access to the SofaObject."))
     , m_is_dynamic(true)
     {}
 
@@ -96,8 +111,8 @@ class BaseAssistInSofaObject : public virtual AssistSofaObjectWrapper,
 public:
 
     BaseAssistInSofaObject()
-    : AssistSofaObjectWrapper()
-    , core::BaseLinkContainer()
+    : core::BaseLinkContainer()
+    , AssistSofaObjectWrapper()
     , core::TaskContainer()
     , core::SignalContainer()
     {}
