@@ -6,7 +6,7 @@ if (NOT "${SOFA_FILES}" STREQUAL "")
 endif()
 
 set(Sofa_VERSION 1 CACHE INTERNAL "")
-set(SOFA_ROOT /home/hadrien/travail/Assist-dev/assist/simulation/assist_sofa/sofa/)
+set(SOFA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assist/simulation/assist_sofa/sofa/")
 
 #set(SOFA_ALLOW_FETCH_DEPENDENCIES ON CACHE INTERNAL "")
 # list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/cmake/Modules/)
