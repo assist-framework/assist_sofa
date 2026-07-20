@@ -23,9 +23,9 @@ add_assist_plugin(assist_sofa_imgui)
 add_assist_plugin(assist_sofa_gl)
 add_assist_plugin(assist_sofa_imgui_gl)
 add_assist_plugin(assist_sofa_node-editor)
-add_assist_plugin(assist_xml_sofa)
-add_assist_plugin(assist_xml_sofa_gl)
-add_assist_plugin(assist_xml_sofa_node-editor)
+add_assist_plugin(assist_treeio_sofa)
+add_assist_plugin(assist_treeio_sofa_gl)
+add_assist_plugin(assist_treeio_sofa_node-editor)
 add_assist_plugin(assist_sofa_sm)
 
 

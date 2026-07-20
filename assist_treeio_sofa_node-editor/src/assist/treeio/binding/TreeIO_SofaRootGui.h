@@ -1,32 +1,32 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaRootNodeGui.h>
-#include <assist/xml/XML_BaseNodeGui.h>
-#include <assist/xml/XML_SofaNodeGui.h>
 #include <assist/sofa/SofaNodeRefGui.h>
+#include <assist/treeio/TreeIOFactory.h>
+#include <assist/treeio/binding/TreeIO_BaseNodeGui.h>
+#include <assist/treeio/binding/TreeIO_SofaNodeGui.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_SofaRootNodeGui {
+namespace TreeIO_SofaRootNodeGui {
 
     bool save(visual::SofaRootNodeGui * gui, TreeElement * baseNodeGui) {
         auto root = dynamic_cast<sofaplugin::SofaRoot*>(gui->getNode());
         if (!root) return false;
 
-        XML_BaseNodeGui::save(gui,baseNodeGui);
+        TreeIO_BaseNodeGui::save(gui,baseNodeGui);
 
         for (auto it=root->getSofaObject()->object.begin();it!=root->getSofaObject()->object.end();it++) {
             auto assist = gui->getGuiObject((*it).get());
-            xml::XMLSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
+            TreeIOSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
         }
 
         for (auto it=root->getSofaObject()->child.begin();it!=root->getSofaObject()->child.end();it++) {
             auto assist = gui->getGuiNode((*it).get());
             auto elm = baseNodeGui->addChild("Node");
-            xml::XMLSaveFactory::invoke(assist,typeid(*assist),elm);
+            TreeIOSaveFactory::invoke(assist,typeid(*assist),elm);
         }
 
         return true;
@@ -36,7 +36,7 @@ namespace XML_SofaRootNodeGui {
         auto n = dynamic_cast<sofaplugin::SofaRoot*>(root->getNode());
         if (!n) return false;
 
-        XML_BaseNodeGui::load(root,loadedInternalData);
+        TreeIO_BaseNodeGui::load(root,loadedInternalData);
 
         for (auto c : loadedInternalData->childs()) {
             std::string name;
@@ -65,7 +65,7 @@ namespace XML_SofaRootNodeGui {
                     continue;
                 }
 
-                xml::XMLLoadFactory::invoke(ogui,c);
+                TreeIOLoadFactory::invoke(ogui,c);
             } else {
                 sofa::core::objectmodel::BaseObject * obj =n->getSofaObject()->getObject(name);
                 if (!obj) {
@@ -85,7 +85,7 @@ namespace XML_SofaRootNodeGui {
                     continue;
                 }
 
-                xml::XMLLoadFactory::invoke(ogui,c);
+                TreeIOLoadFactory::invoke(ogui,c);
             }
         }
 
@@ -94,8 +94,8 @@ namespace XML_SofaRootNodeGui {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<visual::SofaRootNodeGui>(&load);
-        XMLSaveFactory::add<visual::SofaRootNodeGui>(&save);
+        TreeIOLoadFactory::add<visual::SofaRootNodeGui>(&load);
+        TreeIOSaveFactory::add<visual::SofaRootNodeGui>(&save);
 
     }
 

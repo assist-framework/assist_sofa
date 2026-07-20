@@ -1,15 +1,15 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
-#include <assist/xml/SaveStatus.h>
+#include <assist/treeio/SaveStatus.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_AssistSofaParamsWrapper {
+namespace TreeIO_AssistSofaParamsWrapper {
 
     class AssistSofaConnectionLoading : public BaseConnectionLoading {
     public:
@@ -46,7 +46,7 @@ namespace XML_AssistSofaParamsWrapper {
                 core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst);
 
                 if (node) {
-                    if (auto pin = dynamic_cast<core::BaseDataSignal*>(XMLGetConnectableFactory::invoke(node,name_pin_dst))) {
+                    if (auto pin = dynamic_cast<core::BaseDataSignal*>(TreeIOGetConnectableFactory::invoke(node,name_pin_dst))) {
                         swrapper->connect(pin);
                         if (swrapper->isConnected(pin)) {
                             return true;
@@ -137,7 +137,7 @@ namespace XML_AssistSofaParamsWrapper {
             if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
                 parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(wrapper,val)));
             }
-            wrapper->internalData().get_or_create<xml::SaveStatus>(val);
+            wrapper->internalData().get_or_create<SaveStatus>(val);
             attr->bind(wrapper);
             return true;
         }
@@ -147,8 +147,8 @@ namespace XML_AssistSofaParamsWrapper {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
-        XMLSaveFactory::add<sofaplugin::AssistSofaParamsWrapper>(&save);
+        TreeIOLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
+        TreeIOSaveFactory::add<sofaplugin::AssistSofaParamsWrapper>(&save);
     }
 
 }

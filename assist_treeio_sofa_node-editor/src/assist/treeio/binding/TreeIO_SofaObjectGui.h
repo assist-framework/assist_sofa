@@ -1,14 +1,14 @@
 #pragma once
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
-#include <assist/xml/XML_BaseNodeGui.h>
-#include <assist/xml/XML_InternalData.h>
+#include <assist/treeio/TreeIOFactory.h>
+#include <assist/treeio/binding/TreeIO_BaseNodeGui.h>
+#include <assist/treeio/binding/TreeIO_InternalData.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_SofaObjectRefGui {
+namespace TreeIO_SofaObjectRefGui {
 
     // bool save(visual::SofaObjectRefGui * gui, TreeElement * baseNodeGui) {
     //     auto object = gui->getNode();
@@ -16,21 +16,21 @@ namespace XML_SofaObjectRefGui {
 
     //     auto elm = baseNodeGui->addChild(object->getClassName());
     //     elm->writeAttribute("name",object->getName());
-    //     XML_InternalData::save(gui,elm);
+    //     TreeIO_InternalData::save(gui,elm);
 
     //     return true;
     // }
 
     // bool load(visual::SofaObjectRefGui * sofa, TreeElement * loadedInternalData) {
-    //     // XML_InternalData::load(sofa,loadedInternalData);
+    //     // TreeIO_InternalData::load(sofa,loadedInternalData);
 
     //     return true;
     // }
 
     // static void initPlugin(void) __attribute__((constructor));
     // static void initPlugin(void) {
-    //     XMLLoadFactory::add<visual::SofaObjectRefGui>(&load);
-    //     XMLSaveFactory::add<visual::SofaObjectRefGui>(&save);
+    //     TreeIOLoadFactory::add<visual::SofaObjectRefGui>(&load);
+    //     TreeIOSaveFactory::add<visual::SofaObjectRefGui>(&save);
     // }
 
 }

@@ -1,20 +1,20 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
+#include <assist/treeio/SaveStatus.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
-#include <assist/xml/XML_SofaParamsWrapper.h>
-#include <assist/xml/XML_SofaRoot.h>
-#include <assist/xml/SaveStatus.h>
-#include <assist/xml/XML_BaseParams.h>
-#include <assist/xml/XML_Container.h>
+#include <assist/treeio/binding/TreeIO_SofaParamsWrapper.h>
+#include <assist/treeio/binding/TreeIO_SofaRoot.h>
+#include <assist/treeio/binding/TreeIO_BaseParams.h>
+#include <assist/treeio/binding/TreeIO_Container.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_BaseAssistSofaWrapper {
+namespace TreeIO_BaseAssistSofaWrapper {
 
-    //Capture all unbinded data in the XML to restore value at save time
+    //Capture all unbinded data in the TreeIO to restore value at save time
     class SofaNodeLoaded : public core::InternalData {
     public:
         SofaNodeLoaded(TreeElement * e) {
@@ -35,28 +35,28 @@ namespace XML_BaseAssistSofaWrapper {
 
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::toAssistData(*it);
-            if (wrapper) XMLLoadFactory::invoke(wrapper,parent);
+            if (wrapper) TreeIOLoadFactory::invoke(wrapper,parent);
         }
 
         for (auto it=object->getDataAliases().cbegin();it!=object->getDataAliases().cend();it++) {
             auto wrapper = sofaplugin::toAssistData(it->second);
-            if (wrapper) XMLLoadFactory::invoke(wrapper,parent);
+            if (wrapper) TreeIOLoadFactory::invoke(wrapper,parent);
         }
 
         if (auto pc = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(object)) {
-            XML_ParamsContainer::load(pc,parent);
-            XML_BaseLinkContainer::load(pc,parent);
-            XML_TaskContainer::load(pc,parent);
+            TreeIO_ParamsContainer::load(pc,parent);
+            TreeIO_BaseLinkContainer::load(pc,parent);
+            TreeIO_TaskContainer::load(pc,parent);
         }
 
         //Capture all the data that are not loaded by params/data/tasks/assist-links...
-        //If data are captured the XML value is stored in the SaveStatus internal data
-        //It not we store it in the SofaNodeLoaded of the component in order to restore all XML params
-        //This is iomportant since sofa has specific xml tags that are not data or anything but used in canCreate methods
+        //If data are captured the TreeIO value is stored in the SaveStatus internal data
+        //It not we store it in the SofaNodeLoaded of the component in order to restore all TreeIO params
+        //This is iomportant since sofa has specific TreeIO tags that are not data or anything but used in canCreate methods
         object->internalData().get_or_create<SofaNodeLoaded>(parent);
 
         //Process sofa links AFTER the creation of SofaNodeLoaded structure
-        //This enforces that links set from XML will be restored in saved files !
+        //This enforces that links set from TreeIO will be restored in saved files !
         for (auto it=object->getSofa()->getLinks().cbegin();it!=object->getSofa()->getLinks().cend();it++) {
             if (auto attr = parent->Attribute((*it)->getName())) attr->bind(object);
         }
@@ -67,7 +67,7 @@ namespace XML_BaseAssistSofaWrapper {
 
         //Process error for non captured data
         for (auto attr : parent->attributes()) {
-            std::cerr << "[XMLLoader] " << object->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << object->getName() << std::endl;
+            std::cerr << "[TreeIOLoader] " << object->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << object->getName() << std::endl;
         }
 
         parent->bind(object);
@@ -79,31 +79,31 @@ namespace XML_BaseAssistSofaWrapper {
         auto loaded = object->internalData().get<SofaNodeLoaded>();
 
         if (loaded && loaded->m_loaded.count("src")) {
-            //ignore data that are not in the initial xml --> everithing should be loaded by @src.
+            //ignore data that are not in the initial TreeIO --> everithing should be loaded by @src.
             for (auto data : object->getDataFields()) {
                 auto wrapper = sofaplugin::toAssistData(data);
                 if (!wrapper) continue;
-                if (!wrapper->internalData().get<xml::SaveStatus>()) continue;
+                if (!wrapper->internalData().get<SaveStatus>()) continue;
 
-                XMLSaveFactory::invoke(wrapper,elm);
+                TreeIOSaveFactory::invoke(wrapper,elm);
             }
         } else {
             for (auto data : object->getDataFields()) {
                 auto wrapper = sofaplugin::toAssistData(data);
-                if (wrapper) XMLSaveFactory::invoke(wrapper,elm);
+                if (wrapper) TreeIOSaveFactory::invoke(wrapper,elm);
             }
         }
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(object)) {
-            XML_ParamsContainer::save(pc,elm);
+            TreeIO_ParamsContainer::save(pc,elm);
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(object)) {
-            XML_BaseLinkContainer::save(lc,elm);
+            TreeIO_BaseLinkContainer::save(lc,elm);
         }
 
         if (auto tc = dynamic_cast<core::TaskContainer*>(object)) {
-            XML_TaskContainer::save(tc,elm);
+            TreeIO_TaskContainer::save(tc,elm);
         }
 
         elm->bind(object);
@@ -124,8 +124,8 @@ namespace XML_BaseAssistSofaWrapper {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<sofaplugin::AssistSofaObjectWrapper>(&load);
-        XMLSaveFactory::add<sofaplugin::AssistSofaObjectWrapper>(&save);
+        TreeIOLoadFactory::add<sofaplugin::AssistSofaObjectWrapper>(&load);
+        TreeIOSaveFactory::add<sofaplugin::AssistSofaObjectWrapper>(&save);
     }
 }
 
