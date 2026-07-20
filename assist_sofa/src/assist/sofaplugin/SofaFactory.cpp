@@ -150,6 +150,10 @@ static void initSofaDefaultWrapper(void) {
     SofaWrapperFactory::add<sofa::core::objectmodel::BaseComponent>([](sofa::core::objectmodel::BaseComponent * obj) { return new DefaultSofaObject(obj); });
 
     SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> > >(&read_cpu_data_vec<double,sofa::defaulttype::Rigid3dTypes::Coord>);
+    SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Deriv> > >(&read_cpu_data_vec<double,sofa::defaulttype::Rigid3dTypes::Deriv>);
+
+    SofaWriteDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> > >(&write_cpu_data_vec<double,sofa::defaulttype::Rigid3dTypes::Coord>);
+    SofaWriteDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Deriv> > >(&write_cpu_data_vec<double,sofa::defaulttype::Rigid3dTypes::Deriv>);
 
     SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3d> > >(&read_cpu_data_vec<double,sofa::type::Vec3d>);
     SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3f> > >(&read_cpu_data_vec<float,sofa::type::Vec3f>);

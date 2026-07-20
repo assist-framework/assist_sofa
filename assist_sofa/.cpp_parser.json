@@ -803,7 +803,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "6e5bba9b5bd0638c",
+            "file_hash": "970559b1d1e7a4d0",
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.h": {
@@ -853,7 +853,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "386f70c6aa5f08ac",
+            "file_hash": "f44fcf3c7df4677d",
             "include_path": "assist/sofaplugin/SofaFactory.h"
         },
         "src/assist/sofaplugin/SofaParamsWrapper.h": {
