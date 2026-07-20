@@ -1,33 +1,33 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaRootNodeGui.h>
-#include <assist/xml/XML_BaseNodeGui.h>
+#include <assist/treeio/binding/TreeIO_BaseNodeGui.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_SofaNodeRefGui {
+namespace TreeIO_SofaNodeRefGui {
 
     bool save(visual::SofaNodeRefGui * gui, TreeElement * baseNodeGui) {
         auto root = gui->getSofaNode();
         if (!root) return false;
 
-        XML_BaseNodeGui::save(gui,baseNodeGui);
+        TreeIO_BaseNodeGui::save(gui,baseNodeGui);
         baseNodeGui->writeAttribute("name",gui->getSofaNode()->getName());
 
         auto & objects = root->object;
         for (auto it=objects.begin();it!=objects.end();it++) {
             auto assist = gui->getGuiObject(*it);
-            xml::XMLSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
+            TreeIOSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
         }
 
         auto & childs = root->child;
         for (auto it=childs.begin();it!=childs.end();it++) {
             auto assist = gui->getGuiNode(*it);
             auto celm = baseNodeGui->addChild("Node");
-            xml::XMLSaveFactory::invoke(assist,typeid(*assist),celm);
+            TreeIOSaveFactory::invoke(assist,typeid(*assist),celm);
         }
 
         return true;
@@ -37,7 +37,7 @@ namespace XML_SofaNodeRefGui {
         auto n = gui->getSofaNode();
         if (!n) return false;
 
-        XML_BaseNodeGui::load(gui,loadedInternalData);
+        TreeIO_BaseNodeGui::load(gui,loadedInternalData);
 
         for (auto c : loadedInternalData->childs()) {
             std::string name;
@@ -66,7 +66,7 @@ namespace XML_SofaNodeRefGui {
                     continue;
                 }
 
-                xml::XMLLoadFactory::invoke(ogui,c);
+                TreeIOLoadFactory::invoke(ogui,c);
             } else {
                 sofa::core::objectmodel::BaseObject * obj = n->getObject(name);
                 if (!obj) {
@@ -86,7 +86,7 @@ namespace XML_SofaNodeRefGui {
                     continue;
                 }
 
-                xml::XMLLoadFactory::invoke(ogui,c);
+                TreeIOLoadFactory::invoke(ogui,c);
             }
         }
 
@@ -95,8 +95,8 @@ namespace XML_SofaNodeRefGui {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<visual::SofaNodeRefGui>(&load);
-        XMLSaveFactory::add<visual::SofaNodeRefGui>(&save);
+        TreeIOLoadFactory::add<visual::SofaNodeRefGui>(&load);
+        TreeIOSaveFactory::add<visual::SofaNodeRefGui>(&save);
     }
 
 }
