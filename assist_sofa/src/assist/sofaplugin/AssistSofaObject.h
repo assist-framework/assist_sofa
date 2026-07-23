@@ -47,7 +47,11 @@ public:
 
     core::ContainerContext * getContainerContext() const override;
 
-    virtual Iterable<core::BaseConnectable> getConnectable() const { return getSofaConnectable(); }
+    virtual Iterable<core::BaseConnectable> getConnectable() const { 
+        return core::makeMultiIterable<core::BaseConnectable>()
+            .add(core::makeSingleIterable<core::BaseConnectable>(&l_accessor))
+            .add(getSofaConnectable()); 
+    }
 
     virtual Iterable<core::BaseConnectable> getSofaConnectable() const = 0;
 

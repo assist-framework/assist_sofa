@@ -410,7 +410,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "771907281f727c6c",
+            "file_hash": "c8d8bc2a0bc64a09",
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
