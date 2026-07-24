@@ -126,8 +126,10 @@ namespace AST_BaseAssistSofaWrapper {
                 attr->setValue(it->second);
                 elm->addAttribute(attr);
 
-                if (it->first == "template") attr->bind(object);
-                else if (object->getSofa()->findData(it->first)) attr->bind(object);
+                if (it->first == "template") {
+                    elm->setTemplalte(it->second);
+                    // attr->bind(object);
+                } else if (object->getSofa()->findData(it->first)) attr->bind(object);
             }
         }
 
