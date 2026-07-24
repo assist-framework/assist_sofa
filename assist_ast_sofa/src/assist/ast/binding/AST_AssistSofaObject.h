@@ -19,7 +19,7 @@ namespace AST_BaseAssistSofaWrapper {
             m_loaded.clear();
             if (! e->getTemplateName().empty()) m_loaded["template"] = e->getTemplateName();
             auto attr_src = e->getAttribute("src");
-            if (attr_src->hasValue()) {
+            if (attr_src && attr_src->hasValue()) {
                 m_loaded["src"] = attr_src->getValue();
                 attr_src->bind(e);
             }

@@ -61,22 +61,24 @@ namespace AST_SofaRoot {
 
     void load_tree(sofa::simulation::Node * root,AstElement * parent);
 
-    void load_sofa_object(sofa::simulation::Node * root,AstElement * parent) {
+    void load_sofa_object(sofa::simulation::Node * root,AstNodeElement * parent) {
         sofa::core::objectmodel::BaseObjectDescription desc_create;
-        desc_create.setAttribute("type",parent->Value());
-        if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template")->get());
+        desc_create.setAttribute("type",parent->getClassName());
+        desc_create.setAttribute("template",parent->getTemplateName());
 
 //            std::vector<std::pair<std::string,std::string>> link_in_sofa;
 //            std::vector<std::pair<std::string,std::string>> link_in_assist;
 
-        for (auto attr : parent->attributes()) {
+        for (auto attr : parent->getAttributes()) {
 //                if ((*it)->get().size() && (*it)->get()[0] == BaseConnectionLoading::linkStr()[0]) {
 //                    link_in_assist.push_back(std::pair<std::string,std::string>((*it)->Value(),(*it)->get()));
 //                } else
+            if (! attr.second->hasValue()) continue;
 
             //if we can find the link in sofa we immediately add it there
-            if (attr->get().size() && attr->get()[0] == BaseConnectionLoading::linkStr()[0]) continue;
-            else desc_create.setAttribute(attr->Value(),attr->get());
+            // if (value.size() && value[0] == BaseConnectionLoading::linkStr()[0]) continue;
+            // else
+                desc_create.setAttribute(attr.first,attr.second->getValue());
 
 //                 if ((*it)->get().size() && (*it)->get()[0] == '@') {
 // //                    if (can_link_in_sofa(root,(*it)->Value(),(*it)->get())) {
@@ -97,7 +99,7 @@ namespace AST_SofaRoot {
             AstLoadFactory::invoke(assist,parent);
             assist->setUserCreated();
         } else {
-            std::cerr << "Cannot create object type " << parent->Value() << " : ";
+            std::cerr << "Cannot create object type " << parent->getClassName() << " : ";
             const auto & attrs = desc_create.getAttributeMap();
             for (auto a = attrs.cbegin();a!=attrs.cend();a++) {
                 std::string val = (std::string) a->second;
@@ -112,40 +114,42 @@ namespace AST_SofaRoot {
         }
     }
 
-    void load_sofa_node(sofa::simulation::Node * root,AstElement * parent) {
+    void load_sofa_node(sofa::simulation::Node * root,AstNodeElement * parent) {
         // auto new_node = sofa::core::objectmodel::New<sofa::simulation::Node>();
         auto new_node = sofa::core::objectmodel::New<sofaplugin::AssistSofaNode>();
         sofa::core::objectmodel::BaseObjectDescription desc;
-        for (auto attr : parent->attributes()) {
-            desc.setAttribute(attr->Value(),attr->get());
+        for (auto attr : parent->getAttributes()) {
+            if (attr.second->hasValue())
+                desc.setAttribute(attr.first,attr.second->getValue());
         }
         new_node->parse(&desc);
 
         root->addChild(new_node);
 
         for (auto it=new_node->getDataFields().cbegin();it!=new_node->getDataFields().cend();it++) {
-            if (auto attr = parent->Attribute((*it)->getName())) {
-                attr->bind(sofaplugin::toAssistData(*it));
-            }
+            auto attr = parent->getAttribute((*it)->getName());
+            if (attr && attr->hasValue()) attr->bind(sofaplugin::toAssistData(*it));
         }
 
         for (auto it=new_node->getDataAliases().cbegin();it!=new_node->getDataAliases().cend();it++) {
-            if (auto attr = parent->Attribute(it->first)) {
-                attr->bind(sofaplugin::toAssistData(it->second));
-            }
+            auto attr = parent->getAttribute(it->first);
+            if (attr && attr->hasValue()) attr->bind(sofaplugin::toAssistData(it->second));
         }
 
         parent->bind(new_node.get());
 
-        for (auto c : parent->childs()) {
-            load_tree(new_node.get(),c);
+        for (auto c : parent->getChilds()) {
+            load_tree(new_node.get(),c.get());
         }
     }
 
-    void load_tree(sofa::simulation::Node * root,AstElement * parent) {
-        if (parent->Value() == "RequiredPlugin") return;
+    void load_tree(sofa::simulation::Node * root,AstElement * elmt) {
+        AstNodeElement * parent = elmt->as<AstNodeElement>();
+        if (!parent) return;
 
-        if (parent->Value() == "Node") {
+        if (parent->getClassName() == "RequiredPlugin") return;
+
+        if (parent->getClassName() == "Node") {
             load_sofa_node(root,parent);
         } else {
             load_sofa_object(root,parent);
@@ -214,17 +218,20 @@ namespace AST_SofaRoot {
         return NULL;
     }
 
-    bool load(sofaplugin::SofaRoot * root,AstElement * parent) {
+    bool load(sofaplugin::SofaRoot * root,AstElement * elmt) {
+        AstNodeElement * parent = elmt->as<AstNodeElement>();
+        if (!parent) return false;
+
         sofa::core::objectmodel::BaseObjectDescription desc;
-        for (auto attr : parent->attributes()) {
-            if (auto p = root->getParam(attr->Value())) {
+        for (auto attr : parent->getAttributes()) {
+            if (auto p = root->getParam(attr.first)) {
                 AstLoadFactory::invoke(p,parent);
-            } else if (auto n = getNamedObject(root,attr->Value())) {
+            } else if (auto n = getNamedObject(root,attr.first)) {
                 AstLoadFactory::invoke(n,parent);
             } /*else if (auto n = getTaskObject(root,attr->Value())) {
                 AstLoadFactory::invoke(n,parent);
-            }*/ else {
-                desc.setAttribute(attr->Value(),attr->get());
+            }*/ else if (attr.second->hasValue()){
+                desc.setAttribute(attr.first,attr.second->getValue() );
                 //std::cerr << root->getClassName() << " has no attribute " << attr->Value() << ". cannot load attribute in node " << root->getName() << std::endl;
             }
         }
@@ -235,41 +242,50 @@ namespace AST_SofaRoot {
         //At delete it restor the current dir to the previous value
         auto dir = setSofaCurrentDirectory(root);
         std::cout << "[AST Sofa] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
-        for (auto c : parent->childs()) {
-            load_tree(root->getSofaObject(),c);
+        for (auto c : parent->getChilds()) {
+            load_tree(root->getSofaObject(),c.get());
         }
 
         return true;
     }
 
 
-    void save_child_nodes(sofa::simulation::Node * node,AstElement * root) {
+    void save_child_nodes(sofa::simulation::Node * node,AstNodeElement * root) {
         for (unsigned i=0;i<node->object.size();i++) {
             sofaplugin::AssistSofaObjectWrapper * assist = sofaplugin::toAssistObject(node->object[i]);
             if (assist->getClassName() == "RequiredPlugin") continue;
             if (assist->isDynamicCreation()) continue;
 
-            auto sofa = root->addChild(assist->getClassName());
-            AstSaveFactory::invoke(assist,sofa);
+            auto sofa = AstNodeElement::create(assist->getClassName(),"","");
+            root->addChild(sofa);
+            AstSaveFactory::invoke(assist,sofa.get());
         }
 
         for (unsigned i=0;i<node->child.size();i++) {
-            auto n = root->addChild("Node");
-            n->addAttribute("name",node->child[i]->getName())->bind(node->child[i].get());
-            save_child_nodes(node->child[i].get(),n);
+            auto n = AstNodeElement::create("Node","","");
+            root->addChild(n);
+
+            auto attr_name = AstAttribute::create("name");
+            attr_name->setValue(node->child[i]->getName());
+            attr_name->bind(node->child[i].get());
+            n->addAttribute(attr_name);
+
+            save_child_nodes(node->child[i].get(),n.get());
             n->bind(node->child[i].get());
         }
     }
 
 
-    bool save(sofaplugin::SofaRoot * node,AstElement * root) {
+    bool save(sofaplugin::SofaRoot * node,AstElement * elmt) {
+        AstNodeElement * root = elmt->as<AstNodeElement>();
+        if (!root) return false;
+
         root->bind(node);
 
 //        root->getParent()->addNewLine();
 
         AST_ParamsContainer::save(node,root);
         AST_BaseLinkContainer::save(node,root);
-
 
         save_child_nodes(node->getSofaObject(),root);
 
@@ -278,6 +294,7 @@ namespace AST_SofaRoot {
         return true;
     }
 
+#ifdef AST
     static core::BaseConnectable* get_connectable_sofa_object(sofa::core::objectmodel::BaseComponent* sofa,const AstConnectionPath & path) {
         auto wrapper = sofaplugin::toAssistObject(sofa);
         if (!wrapper) return NULL;
@@ -359,7 +376,7 @@ namespace AST_SofaRoot {
                     }
                 }
 
-                for (auto signal_out : ctx->getOutputSignals()) 
+                for (auto signal_out : ctx->getOutputSignals())
                     if (signal_out->getName() == nodeName) return signal_out;
             }
 
@@ -390,17 +407,19 @@ namespace AST_SofaRoot {
             return NULL;
         }
     }
-
+#endif
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         AstLoadFactory::add<sofaplugin::SofaRoot>(&load);
         AstSaveFactory::add<sofaplugin::SofaRoot>(&save);
 
+#ifdef AST
         AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);
         AstGetConnectableFactory::add<sofa::core::objectmodel::BaseComponent>(&get_connectable_sofa_object);
         AstGetConnectableFactory::add<sofa::simulation::Node>(&get_connectable_sofa_node);
         AstGetConnectableFactory::add<sofaplugin::AssistSofaContext>(&get_connectable_AssistSofaContext);
+#endif
     }
 
 }

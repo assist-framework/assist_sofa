@@ -17,7 +17,7 @@
                     "namespace": "AST_BaseAssistSofaWrapper"
                 }
             },
-            "file_hash": "6d5df92476910342",
+            "file_hash": "e99a672cfe03b108",
             "include_path": "assist/ast/binding/AST_AssistSofaObject.h"
         },
         "src/assist/ast/binding/AST_SofaParamsWrapper.h": {
@@ -47,11 +47,11 @@
                     "namespace": "AST_AssistSofaParamsWrapper"
                 }
             },
-            "file_hash": "e55d325d6dedcb2f",
+            "file_hash": "542017867601b740",
             "include_path": "assist/ast/binding/AST_SofaParamsWrapper.h"
         },
         "src/assist/ast/binding/AST_SofaRoot.h": {
-            "file_hash": "53d96d1f84e45e9e",
+            "file_hash": "b50aed5dd52cebb9",
             "include_path": "assist/ast/binding/AST_SofaRoot.h"
         },
         "src/assist/ast/initPlugin.cpp": {

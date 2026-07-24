@@ -92,7 +92,9 @@ namespace AST_AssistSofaParamsWrapper {
         AstParamContainer * pc = elmt->as<AstParamContainer>();
         if (!pc) return false;
 
-        auto attr_value = pc->getAttribute("value");
+        auto attr_value = pc->getAttribute(wrapper->getName());
+        if (! attr_value) return false;
+
         if (load_value(wrapper,attr_value) || load_proxies(wrapper,attr_value) || load_connections<sofaplugin::AssistSofaParamsWrapper,AssistSofaConnectionLoading>(wrapper,attr_value)) {
             attr_value->bind(wrapper);
         }
