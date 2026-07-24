@@ -1,7 +1,61 @@
 {
-    "dependencies": "assist_core;assist_treeio;assist_sofa",
-    "module": "assist_treeio_sofa",
+    "dependencies": "assist_core;assist_ast;assist_sofa",
+    "module": "assist_ast_sofa",
     "sources": {
+        "src/assist/ast/binding/AST_AssistSofaObject.h": {
+            "classes": {
+                "SofaNodeLoaded": {
+                    "bases": [
+                        "core::InternalData"
+                    ],
+                    "members": {
+                        "m_loaded": "std::unordered_map<std::string,std::string>"
+                    },
+                    "methods": [
+                        "SofaNodeLoaded(AstElement * e)"
+                    ],
+                    "namespace": "AST_BaseAssistSofaWrapper"
+                }
+            },
+            "file_hash": "79d364a863a9828b",
+            "include_path": "assist/ast/binding/AST_AssistSofaObject.h"
+        },
+        "src/assist/ast/binding/AST_SofaParamsWrapper.h": {
+            "classes": {
+                "AssistSofaConnectionLoading": {
+                    "bases": [
+                        "BaseConnectionLoading"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_data(data)",
+                                "m_link_path(val)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_link_path": "std::string"
+                    },
+                    "methods": [
+                        "AssistSofaConnectionLoading(sofaplugin::AssistSofaParamsWrapper * data,const std::string & val)",
+                        "bool load() override"
+                    ],
+                    "namespace": "AST_AssistSofaParamsWrapper"
+                }
+            },
+            "file_hash": "3d4cc2d898b12e6a",
+            "include_path": "assist/ast/binding/AST_SofaParamsWrapper.h"
+        },
+        "src/assist/ast/binding/AST_SofaRoot.h": {
+            "file_hash": "4986b9bcec77b19a",
+            "include_path": "assist/ast/binding/AST_SofaRoot.h"
+        },
+        "src/assist/ast/initPlugin.cpp": {
+            "file_hash": "78fb829aa1ab11bd",
+            "include_path": "assist/ast/initPlugin.cpp"
+        },
         "src/assist/treeio/binding/TreeIO_AssistSofaObject.h": {
             "classes": {
                 "SofaNodeLoaded": {

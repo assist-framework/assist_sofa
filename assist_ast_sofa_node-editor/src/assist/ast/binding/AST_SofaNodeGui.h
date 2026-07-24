@@ -1,43 +1,43 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/treeio/AstFactory.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaRootNodeGui.h>
 #include <assist/treeio/binding/TreeIO_BaseNodeGui.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_SofaNodeRefGui {
+namespace Ast_SofaNodeRefGui {
 
-    bool save(visual::SofaNodeRefGui * gui, TreeElement * baseNodeGui) {
+    bool save(visual::SofaNodeRefGui * gui, AstElement * baseNodeGui) {
         auto root = gui->getSofaNode();
         if (!root) return false;
 
-        TreeIO_BaseNodeGui::save(gui,baseNodeGui);
+        Ast_BaseNodeGui::save(gui,baseNodeGui);
         baseNodeGui->writeAttribute("name",gui->getSofaNode()->getName());
 
         auto & objects = root->object;
         for (auto it=objects.begin();it!=objects.end();it++) {
             auto assist = gui->getGuiObject(*it);
-            TreeIOSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
+            AstSaveFactory::invoke(assist,typeid(*assist),baseNodeGui);
         }
 
         auto & childs = root->child;
         for (auto it=childs.begin();it!=childs.end();it++) {
             auto assist = gui->getGuiNode(*it);
             auto celm = baseNodeGui->addChild("Node");
-            TreeIOSaveFactory::invoke(assist,typeid(*assist),celm);
+            AstSaveFactory::invoke(assist,typeid(*assist),celm);
         }
 
         return true;
     }
 
-    bool load(visual::SofaNodeRefGui * gui, TreeElement * loadedInternalData) {
+    bool load(visual::SofaNodeRefGui * gui, AstElement * loadedInternalData) {
         auto n = gui->getSofaNode();
         if (!n) return false;
 
-        TreeIO_BaseNodeGui::load(gui,loadedInternalData);
+        AST_BaseNodeGui::load(gui,loadedInternalData);
 
         for (auto c : loadedInternalData->childs()) {
             std::string name;
@@ -66,7 +66,7 @@ namespace TreeIO_SofaNodeRefGui {
                     continue;
                 }
 
-                TreeIOLoadFactory::invoke(ogui,c);
+                AstLoadFactory::invoke(ogui,c);
             } else {
                 sofa::core::objectmodel::BaseObject * obj = n->getObject(name);
                 if (!obj) {
@@ -86,7 +86,7 @@ namespace TreeIO_SofaNodeRefGui {
                     continue;
                 }
 
-                TreeIOLoadFactory::invoke(ogui,c);
+                AstLoadFactory::invoke(ogui,c);
             }
         }
 
@@ -95,8 +95,8 @@ namespace TreeIO_SofaNodeRefGui {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<visual::SofaNodeRefGui>(&load);
-        TreeIOSaveFactory::add<visual::SofaNodeRefGui>(&save);
+        AstLoadFactory::add<visual::SofaNodeRefGui>(&load);
+        AstSaveFactory::add<visual::SofaNodeRefGui>(&save);
     }
 
 }

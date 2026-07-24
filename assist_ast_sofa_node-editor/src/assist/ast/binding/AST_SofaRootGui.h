@@ -4,13 +4,13 @@
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaRootNodeGui.h>
 #include <assist/sofa/SofaNodeRefGui.h>
-#include <assist/treeio/TreeIOFactory.h>
-#include <assist/treeio/binding/TreeIO_BaseNodeGui.h>
-#include <assist/treeio/binding/TreeIO_SofaNodeGui.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/ast/binding/AST_BaseNodeGui.h>
+#include <assist/ast/binding/AST_SofaNodeGui.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_SofaRootNodeGui {
+namespace AST_SofaRootNodeGui {
 
     bool save(visual::SofaRootNodeGui * gui, TreeElement * baseNodeGui) {
         auto root = dynamic_cast<sofaplugin::SofaRoot*>(gui->getNode());

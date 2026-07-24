@@ -1,10 +1,10 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/sofa/gl/SofaRootDrawer.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
 // bool load(sofaplugin::SofaDisplayFlag * flag, TreeElement::SPtr sofa_menu) {
 //     // if (sofa_menu->Attribute("flags")) {

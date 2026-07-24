@@ -20,7 +20,7 @@ find_package(assist_treeio REQUIRED)
 find_package(assist_node-editor REQUIRED)
 find_package(assist_sofa REQUIRED)
 find_package(assist_sofa_node-editor REQUIRED)
-find_package(assist_treeio_node-editor REQUIRED)
+find_package(assist_ast_node-editor REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} )
 

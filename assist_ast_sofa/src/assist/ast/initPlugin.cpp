@@ -1,36 +1,36 @@
-#include <assist/treeio/binding/TreeIO_SofaRoot.h>
-#include <assist/treeio/binding/TreeIO_SofaParamsWrapper.h>
-#include <assist/treeio/binding/TreeIO_AssistSofaObject.h>
+#include <assist/ast/binding/AST_SofaRoot.h>
+#include <assist/ast/binding/AST_SofaParamsWrapper.h>
+#include <assist/ast/binding/AST_AssistSofaObject.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-std::string compute_path_from_sofa_root(sofaplugin::SofaRoot * sofa) {
+AstConnectionPath compute_path_from_sofa_root(sofaplugin::SofaRoot * sofa) {
     return sofa->getName();
 }
 
-std::string compute_path_from_assist_sofa_node(sofaplugin::AssistSofaNode * sofa) {
+AstConnectionPath compute_path_from_assist_sofa_node(sofaplugin::AssistSofaNode * sofa) {
     auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
     if (!assist_root) return sofa->getSofaObject()->getPathName();
-    return TreeIOGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
+    return AstGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
 }
 
 
 std::string compute_path_from_sofa_node_wrapper(sofaplugin::AssistSofaNodeWrapper * sofa) {
     auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
     if (!assist_root) return sofa->getSofaObject()->getPathName();
-    return TreeIOGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
+    return AstGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
 }
 
-std::string compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrapper * sofa) {
+AstConnectionPath compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrapper * sofa) {
     auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofa()->getContext()->getRootContext()));
     if (!assist_root) return sofa->getSofa()->getPathName();
-    return TreeIOGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofa()->getPathName();
+    return AstGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofa()->getPathName();
 
 }
 
 std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * sofa) {
     return (sofa->getConnectableOwner()) ?
-        TreeIOGetConnectablePathFactory::invoke(sofa->getConnectableOwner()) + "." + sofa->getName() : sofa->getName();
+        AstGetConnectablePathFactory::invoke(sofa->getConnectableOwner()) + "." + sofa->getName() : sofa->getName();
 
 }
 
@@ -70,7 +70,7 @@ std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * so
 //                 return c;
 //         }
 
-//         std::cerr << "[TreeIOLoader]" << assist_node->getName() << " has no attribute " << token << std::endl;
+//         std::cerr << "[ASTLoader]" << assist_node->getName() << " has no attribute " << token << std::endl;
 // //         for (auto it=root->getParams().cbegin();it!=root->getParams().cend();it++) if ((*it)->getName() == token) return *it;
 // //         for (auto it=root->getLinks().cbegin();it!=root->getLinks().cend();it++) if ((*it)->getName() == token) return *it;
 // //         for (auto it=root->getDataOuts().cbegin();it!=root->getDataOuts().cend();it++) if ((*it)->getName() == token) return *it;
@@ -95,7 +95,7 @@ std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * so
 //             if (!childNode) continue;
 
 //             if (childNode->getName() == token) {
-//                 return TreeIOGetConnectableFactory::invoke(childNode,rest);
+//                 return AstGetConnectableFactory::invoke(childNode,rest);
 //             }
 //         }
 //     }
@@ -110,14 +110,14 @@ std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * so
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    TreeIOGetConnectablePathFactory::add<sofaplugin::SofaRoot>(&compute_path_from_sofa_root);
-    TreeIOGetConnectablePathFactory::add<sofaplugin::AssistSofaParamsWrapper>(&compute_path_from_sofa_data);
-    TreeIOGetConnectablePathFactory::add<sofaplugin::AssistSofaObjectWrapper>(&compute_path_from_sofa_object);
-    TreeIOGetConnectablePathFactory::add<sofaplugin::AssistSofaNodeWrapper>(&compute_path_from_sofa_node_wrapper);
-    TreeIOGetConnectablePathFactory::add<sofaplugin::AssistSofaNode>(&compute_path_from_assist_sofa_node);
+    AstGetConnectablePathFactory::add<sofaplugin::SofaRoot>(&compute_path_from_sofa_root);
+    AstGetConnectablePathFactory::add<sofaplugin::AssistSofaParamsWrapper>(&compute_path_from_sofa_data);
+    AstGetConnectablePathFactory::add<sofaplugin::AssistSofaObjectWrapper>(&compute_path_from_sofa_object);
+    AstGetConnectablePathFactory::add<sofaplugin::AssistSofaNodeWrapper>(&compute_path_from_sofa_node_wrapper);
+    AstGetConnectablePathFactory::add<sofaplugin::AssistSofaNode>(&compute_path_from_assist_sofa_node);
 
-    // TreeIOGetConnectableFactory::add<sofaplugin::SofaRoot>(&getConnectableInSofaRoot);
-    // TreeIOGetConnectableFactory::add<sofa::simulation::Node>(&getConnectableInSofaNode);
+    // AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&getConnectableInSofaRoot);
+    // AstGetConnectableFactory::add<sofa::simulation::Node>(&getConnectableInSofaNode);
 }
 
 

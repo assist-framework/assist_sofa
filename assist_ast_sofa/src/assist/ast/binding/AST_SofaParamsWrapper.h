@@ -1,15 +1,15 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
-#include <assist/treeio/SaveStatus.h>
+#include <assist/ast/AstSaveStatus.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_AssistSofaParamsWrapper {
+namespace AST_AssistSofaParamsWrapper {
 
     class AssistSofaConnectionLoading : public BaseConnectionLoading {
     public:
@@ -46,7 +46,7 @@ namespace TreeIO_AssistSofaParamsWrapper {
                 core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst);
 
                 if (node) {
-                    if (auto pin = dynamic_cast<core::BaseDataSignal*>(TreeIOGetConnectableFactory::invoke(node,name_pin_dst))) {
+                    if (auto pin = dynamic_cast<core::BaseDataSignal*>(AstGetConnectableFactory::invoke(node,name_pin_dst))) {
                         swrapper->connect(pin);
                         if (swrapper->isConnected(pin)) {
                             return true;
@@ -76,7 +76,7 @@ namespace TreeIO_AssistSofaParamsWrapper {
     };
 
     std::string save_value(sofaplugin::AssistSofaParamsWrapper * c) {
-        if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
+        if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
             std::ostringstream is;
             if (s->save(c,is)) return is.str();
             else return "";
@@ -91,7 +91,7 @@ namespace TreeIO_AssistSofaParamsWrapper {
     }
 
 
-    static bool save(sofaplugin::AssistSofaParamsWrapper * c, TreeElement * component) {
+    static bool save(sofaplugin::AssistSofaParamsWrapper * c, AstElement * component) {
         std::string link = c->getLinked() ? "" : save_value(c);
 
         //Export in context
@@ -131,7 +131,7 @@ namespace TreeIO_AssistSofaParamsWrapper {
         return true;
     }
 
-    static bool load(sofaplugin::AssistSofaParamsWrapper * wrapper, TreeElement * parent) {
+    static bool load(sofaplugin::AssistSofaParamsWrapper * wrapper, AstElement * parent) {
         if (auto attr = parent->Attribute(wrapper->getName())) {
             std::string val = attr->get();
             if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
@@ -147,8 +147,8 @@ namespace TreeIO_AssistSofaParamsWrapper {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
-        TreeIOSaveFactory::add<sofaplugin::AssistSofaParamsWrapper>(&save);
+        AstLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
+        AstSaveFactory::add<sofaplugin::AssistSofaParamsWrapper>(&save);
     }
 
 }

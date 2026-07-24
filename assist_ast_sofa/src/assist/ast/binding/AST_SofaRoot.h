@@ -1,10 +1,10 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
-#include <assist/treeio/binding/TreeIO_SofaParamsWrapper.h>
+#include <assist/ast/binding/AST_SofaParamsWrapper.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
 #include <sofa/core/ObjectFactory.h>
@@ -12,11 +12,11 @@
 #include <sofa/helper/system/Locale.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaContext.h>
-#include <assist/treeio/binding/TreeIO_Container.h>
+#include <assist/ast/binding/AST_Container.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_SofaRoot {
+namespace AST_SofaRoot {
 
     bool can_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
         if (key == "src") return true;
@@ -59,9 +59,9 @@ namespace TreeIO_SofaRoot {
         return false;
     }
 
-    void load_tree(sofa::simulation::Node * root,TreeElement * parent);
+    void load_tree(sofa::simulation::Node * root,AstElement * parent);
 
-    void load_sofa_object(sofa::simulation::Node * root,TreeElement * parent) {
+    void load_sofa_object(sofa::simulation::Node * root,AstElement * parent) {
         sofa::core::objectmodel::BaseObjectDescription desc_create;
         desc_create.setAttribute("type",parent->Value());
         if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template")->get());
@@ -94,7 +94,7 @@ namespace TreeIO_SofaRoot {
         auto object = sofa::core::ObjectFactory::getInstance()->createObject(root,&desc_create);
         if (object) {
             auto assist = sofaplugin::toAssistObject(object);
-            TreeIOLoadFactory::invoke(assist,parent);
+            AstLoadFactory::invoke(assist,parent);
             assist->setUserCreated();
         } else {
             std::cerr << "Cannot create object type " << parent->Value() << " : ";
@@ -112,7 +112,7 @@ namespace TreeIO_SofaRoot {
         }
     }
 
-    void load_sofa_node(sofa::simulation::Node * root,TreeElement * parent) {
+    void load_sofa_node(sofa::simulation::Node * root,AstElement * parent) {
         // auto new_node = sofa::core::objectmodel::New<sofa::simulation::Node>();
         auto new_node = sofa::core::objectmodel::New<sofaplugin::AssistSofaNode>();
         sofa::core::objectmodel::BaseObjectDescription desc;
@@ -142,7 +142,7 @@ namespace TreeIO_SofaRoot {
         }
     }
 
-    void load_tree(sofa::simulation::Node * root,TreeElement * parent) {
+    void load_tree(sofa::simulation::Node * root,AstElement * parent) {
         if (parent->Value() == "RequiredPlugin") return;
 
         if (parent->Value() == "Node") {
@@ -214,15 +214,15 @@ namespace TreeIO_SofaRoot {
         return NULL;
     }
 
-    bool load(sofaplugin::SofaRoot * root,TreeElement * parent) {
+    bool load(sofaplugin::SofaRoot * root,AstElement * parent) {
         sofa::core::objectmodel::BaseObjectDescription desc;
         for (auto attr : parent->attributes()) {
             if (auto p = root->getParam(attr->Value())) {
-                TreeIOLoadFactory::invoke(p,parent);
+                AstLoadFactory::invoke(p,parent);
             } else if (auto n = getNamedObject(root,attr->Value())) {
-                TreeIOLoadFactory::invoke(n,parent);
+                AstLoadFactory::invoke(n,parent);
             } /*else if (auto n = getTaskObject(root,attr->Value())) {
-                TreeIOLoadFactory::invoke(n,parent);
+                AstLoadFactory::invoke(n,parent);
             }*/ else {
                 desc.setAttribute(attr->Value(),attr->get());
                 //std::cerr << root->getClassName() << " has no attribute " << attr->Value() << ". cannot load attribute in node " << root->getName() << std::endl;
@@ -234,7 +234,7 @@ namespace TreeIO_SofaRoot {
         //This set directory set the current dir while loading sofa.
         //At delete it restor the current dir to the previous value
         auto dir = setSofaCurrentDirectory(root);
-        std::cout << "[TreeIOLoader] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
+        std::cout << "[AST] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
         for (auto c : parent->childs()) {
             load_tree(root->getSofaObject(),c);
         }
@@ -243,14 +243,14 @@ namespace TreeIO_SofaRoot {
     }
 
 
-    void save_child_nodes(sofa::simulation::Node * node,TreeElement * root) {
+    void save_child_nodes(sofa::simulation::Node * node,AstElement * root) {
         for (unsigned i=0;i<node->object.size();i++) {
             sofaplugin::AssistSofaObjectWrapper * assist = sofaplugin::toAssistObject(node->object[i]);
             if (assist->getClassName() == "RequiredPlugin") continue;
             if (assist->isDynamicCreation()) continue;
 
             auto sofa = root->addChild(assist->getClassName());
-            TreeIOSaveFactory::invoke(assist,sofa);
+            AstSaveFactory::invoke(assist,sofa);
         }
 
         for (unsigned i=0;i<node->child.size();i++) {
@@ -262,13 +262,13 @@ namespace TreeIO_SofaRoot {
     }
 
 
-    bool save(sofaplugin::SofaRoot * node,TreeElement * root) {
+    bool save(sofaplugin::SofaRoot * node,AstElement * root) {
         root->bind(node);
 
 //        root->getParent()->addNewLine();
 
-        TreeIO_ParamsContainer::save(node,root);
-        TreeIO_BaseLinkContainer::save(node,root);
+        AST_ParamsContainer::save(node,root);
+        AST_BaseLinkContainer::save(node,root);
 
 
         save_child_nodes(node->getSofaObject(),root);
@@ -319,7 +319,7 @@ namespace TreeIO_SofaRoot {
             if (obj[i]->getClassName() == "RequiredPlugin") continue;
 
             if (obj[i]->getName() == token) {
-                return TreeIOGetConnectableFactory::invoke(obj[i].get(),rest);
+                return AstGetConnectableFactory::invoke(obj[i].get(),rest);
             }
         }
 
@@ -365,7 +365,7 @@ namespace TreeIO_SofaRoot {
 
             std::cerr << ctx->getName() << "\n";
             std::cout << path << "\n";
-            std::cerr << "[TreeIOGetConnectableFactory] must access data" << std::endl;
+            std::cerr << "[AstGetConnectableFactory] must access data" << std::endl;
             return NULL;
         } else {
             std::string nodeName = path.substr(0, n);
@@ -375,14 +375,14 @@ namespace TreeIO_SofaRoot {
             for (auto node : ctx->object.getValue()) {
                 auto assist_node = sofaplugin::toAssistObject(node.get());
                 if (assist_node->getName() == nodeName) {
-                    return TreeIOGetConnectableFactory::invoke(assist_node, restPayload.c_str());
+                    return AstGetConnectableFactory::invoke(assist_node, restPayload.c_str());
                 }
             }
 
             for (auto node : ctx->child.getValue()) {
                 auto assist_node = sofaplugin::toAssistNode(node.get());
                 if (assist_node->getName() == nodeName) {
-                    return TreeIOGetConnectableFactory::invoke(assist_node, restPayload.c_str());
+                    return AstGetConnectableFactory::invoke(assist_node, restPayload.c_str());
                 }
             }
 
@@ -394,13 +394,13 @@ namespace TreeIO_SofaRoot {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<sofaplugin::SofaRoot>(&load);
-        TreeIOSaveFactory::add<sofaplugin::SofaRoot>(&save);
+        AstLoadFactory::add<sofaplugin::SofaRoot>(&load);
+        AstSaveFactory::add<sofaplugin::SofaRoot>(&save);
 
-        TreeIOGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);
-        TreeIOGetConnectableFactory::add<sofa::core::objectmodel::BaseComponent>(&get_connectable_sofa_object);
-        TreeIOGetConnectableFactory::add<sofa::simulation::Node>(&get_connectable_sofa_node);
-        TreeIOGetConnectableFactory::add<sofaplugin::AssistSofaContext>(&get_connectable_AssistSofaContext);
+        AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);
+        AstGetConnectableFactory::add<sofa::core::objectmodel::BaseComponent>(&get_connectable_sofa_object);
+        AstGetConnectableFactory::add<sofa::simulation::Node>(&get_connectable_sofa_node);
+        AstGetConnectableFactory::add<sofaplugin::AssistSofaContext>(&get_connectable_AssistSofaContext);
     }
 
 }

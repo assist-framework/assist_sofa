@@ -16,12 +16,12 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_core REQUIRED)
-find_package(assist_treeio REQUIRED)
+find_package(assist_ast REQUIRED)
 find_package(assist_sofa_gl REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
-target_link_libraries(${PROJECT_NAME} assist_core assist_treeio assist_sofa_gl)
+target_link_libraries(${PROJECT_NAME} assist_core assist_ast assist_sofa_gl)
 
-assist_create_autoload(${PROJECT_NAME} assist_core assist_treeio assist_sofa_gl)
+assist_create_autoload(${PROJECT_NAME} assist_core assist_ast assist_sofa_gl)
 

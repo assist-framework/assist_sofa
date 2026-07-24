@@ -1,7 +1,15 @@
 {
-    "dependencies": "assist_core;assist_treeio;assist_sofa_gl",
+    "dependencies": "assist_core;assist_ast;assist_sofa_gl",
     "module": "assist_treeio_sofa_gl",
     "sources": {
+        "src/assist/ast/binding/AST_SofaCustomGui.h": {
+            "file_hash": "e670c02d41ead223",
+            "include_path": "assist/ast/binding/AST_SofaCustomGui.h"
+        },
+        "src/assist/ast/initPlugin.cpp": {
+            "file_hash": "bc676392b3420f5f",
+            "include_path": "assist/ast/initPlugin.cpp"
+        },
         "src/assist/treeio/binding/TreeIO_SofaCustomGui.h": {
             "file_hash": "e155880ed01eff6f",
             "include_path": "assist/treeio/binding/TreeIO_SofaCustomGui.h"

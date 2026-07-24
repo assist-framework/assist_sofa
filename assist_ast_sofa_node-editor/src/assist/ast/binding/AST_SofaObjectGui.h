@@ -2,13 +2,13 @@
 #include <assist/core/model/Base.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
-#include <assist/treeio/TreeIOFactory.h>
-#include <assist/treeio/binding/TreeIO_BaseNodeGui.h>
-#include <assist/treeio/binding/TreeIO_InternalData.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/ast/binding/AST_BaseNodeGui.h>
+#include <assist/ast/binding/AST_InternalData.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_SofaObjectRefGui {
+namespace AST_SofaObjectRefGui {
 
     // bool save(visual::SofaObjectRefGui * gui, TreeElement * baseNodeGui) {
     //     auto object = gui->getNode();
