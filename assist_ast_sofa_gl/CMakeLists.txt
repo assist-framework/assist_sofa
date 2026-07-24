@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(assist_treeio_sofa_gl)
+project(assist_ast_sofa_gl)
 
 set(CMAKE_CXX_STANDARD 20)
 add_compile_options(-Wall -Wextra -Wpedantic)

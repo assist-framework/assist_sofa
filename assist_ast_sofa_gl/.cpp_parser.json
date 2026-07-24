@@ -1,9 +1,9 @@
 {
     "dependencies": "assist_core;assist_ast;assist_sofa_gl",
-    "module": "assist_treeio_sofa_gl",
+    "module": "assist_ast_sofa_gl",
     "sources": {
         "src/assist/ast/binding/AST_SofaCustomGui.h": {
-            "file_hash": "e670c02d41ead223",
+            "file_hash": "347b05297ea3b633",
             "include_path": "assist/ast/binding/AST_SofaCustomGui.h"
         },
         "src/assist/ast/initPlugin.cpp": {
