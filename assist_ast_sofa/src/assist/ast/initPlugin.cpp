@@ -1,5 +1,5 @@
 #include <assist/ast/binding/AST_SofaRoot.h>
-// #include <assist/ast/binding/AST_AssistSofaObject.h>
+#include <assist/ast/binding/AST_AssistSofaObject.h>
 #include <assist/ast/binding/AST_SofaParamsWrapper.h>
 #include <assist/ast/AstElement.h>
 #include <assist/ast/AstFactory.h>

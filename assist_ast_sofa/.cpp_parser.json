@@ -12,12 +12,12 @@
                         "m_loaded": "std::unordered_map<std::string,std::string>"
                     },
                     "methods": [
-                        "SofaNodeLoaded(AstElement * e)"
+                        "SofaNodeLoaded(AstNodeElement * e)"
                     ],
                     "namespace": "AST_BaseAssistSofaWrapper"
                 }
             },
-            "file_hash": "79d364a863a9828b",
+            "file_hash": "6d5df92476910342",
             "include_path": "assist/ast/binding/AST_AssistSofaObject.h"
         },
         "src/assist/ast/binding/AST_SofaParamsWrapper.h": {
@@ -51,11 +51,11 @@
             "include_path": "assist/ast/binding/AST_SofaParamsWrapper.h"
         },
         "src/assist/ast/binding/AST_SofaRoot.h": {
-            "file_hash": "c392fa2fca8e23f1",
+            "file_hash": "53d96d1f84e45e9e",
             "include_path": "assist/ast/binding/AST_SofaRoot.h"
         },
         "src/assist/ast/initPlugin.cpp": {
-            "file_hash": "64b730d1bf1be462",
+            "file_hash": "b091e28a0caf67c5",
             "include_path": "assist/ast/initPlugin.cpp"
         },
         "src/assist/treeio/binding/TreeIO_AssistSofaObject.h": {

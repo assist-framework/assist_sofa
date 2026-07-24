@@ -234,7 +234,7 @@ namespace AST_SofaRoot {
         //This set directory set the current dir while loading sofa.
         //At delete it restor the current dir to the previous value
         auto dir = setSofaCurrentDirectory(root);
-        std::cout << "[AST] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
+        std::cout << "[AST Sofa] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
         for (auto c : parent->childs()) {
             load_tree(root->getSofaObject(),c);
         }

@@ -4,9 +4,7 @@
 #include <assist/ast/AstFactory.h>
 #include <assist/ast/AstSaveStatus.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
-#include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/ast/binding/AST_SofaParamsWrapper.h>
-#include <assist/ast/binding/AST_SofaRoot.h>
 #include <assist/ast/binding/AST_BaseParams.h>
 #include <assist/ast/binding/AST_Container.h>
 
@@ -17,21 +15,27 @@ namespace AST_BaseAssistSofaWrapper {
     //Capture all unbinded data in the Ast to restore value at save time
     class SofaNodeLoaded : public core::InternalData {
     public:
-        SofaNodeLoaded(AstElement * e) {
+        SofaNodeLoaded(AstNodeElement * e) {
             m_loaded.clear();
-            for (auto a : e->attributes(true)) {
-                if (a->Value() == "template") m_loaded["template"] = a->get();
-                else if (a->Value() == "src") m_loaded["src"] = a->get();
-                else if (! a->getBind()) m_loaded[a->Value()] = a->get();
+            if (! e->getTemplateName().empty()) m_loaded["template"] = e->getTemplateName();
+            auto attr_src = e->getAttribute("src");
+            if (attr_src->hasValue()) {
+                m_loaded["src"] = attr_src->getValue();
+                attr_src->bind(e);
+            }
+
+            for (auto a : e->getAttributes()) {
+                if (! a.second->getBind() && a.second->hasValue())
+                    m_loaded[a.first] = a.second->getValue();
             }
         }
 
         std::unordered_map<std::string,std::string> m_loaded;
     };
 
-    bool load(sofaplugin::AssistSofaObjectWrapper * object,AstElement * parent) {
-        if (auto attr = parent->Attribute("template")) attr->bind(object);
-        if (auto attr = parent->Attribute("src")) attr->bind(object);
+    bool load(sofaplugin::AssistSofaObjectWrapper * object,AstElement * elmt) {
+        AstNodeElement * parent = elmt->as<AstNodeElement>();
+        if (!parent) return false;
 
         for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::toAssistData(*it);
@@ -58,16 +62,19 @@ namespace AST_BaseAssistSofaWrapper {
         //Process sofa links AFTER the creation of SofaNodeLoaded structure
         //This enforces that links set from Ast will be restored in saved files !
         for (auto it=object->getSofa()->getLinks().cbegin();it!=object->getSofa()->getLinks().cend();it++) {
-            if (auto attr = parent->Attribute((*it)->getName())) attr->bind(object);
+            auto attr = parent->getAttribute((*it)->getName());
+            if (attr) attr->bind(object);
         }
 
         for (auto it=object->getSofa()->getLinkAliases().cbegin();it!=object->getSofa()->getLinkAliases().cend();it++) {
-            if (auto attr = parent->Attribute(it->first)) attr->bind(object);
+            auto attr = parent->getAttribute(it->first);
+            if (attr) attr->bind(object);
         }
 
         //Process error for non captured data
-        for (auto attr : parent->attributes()) {
-            std::cerr << "[AstIOLoader] " << object->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << object->getName() << std::endl;
+        for (auto attr : parent->getAttributes()) {
+            if (! attr.second->getBind())
+                std::cerr << "[Ast Sofa] " << object->getClassName() << " has no attribute " << attr.second->getName() << " cannot load attribute in node " << object->getName() << std::endl;
         }
 
         parent->bind(object);
@@ -75,7 +82,10 @@ namespace AST_BaseAssistSofaWrapper {
         return true;
     }
 
-    bool save(sofaplugin::AssistSofaObjectWrapper * object,AstElement * elm) {
+    bool save(sofaplugin::AssistSofaObjectWrapper * object,AstElement * elmt) {
+        AstNodeElement * elm = elmt->as<AstNodeElement>();
+        if (!elm) return false;
+
         auto loaded = object->internalData().get<SofaNodeLoaded>();
 
         if (loaded && loaded->m_loaded.count("src")) {
@@ -110,9 +120,11 @@ namespace AST_BaseAssistSofaWrapper {
 
         if (loaded) {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
-                if (elm->Attribute(it->first)) continue;
+                auto attr = elm->getAttribute(it->first);
+                if (attr && attr->hasValue()) continue;
 
-                auto attr = elm->addAttribute(it->first,it->second);
+                attr->setValue(it->second);
+                elm->addAttribute(attr);
 
                 if (it->first == "template") attr->bind(object);
                 else if (object->getSofa()->findData(it->first)) attr->bind(object);
