@@ -24,36 +24,38 @@
             "classes": {
                 "AssistSofaConnectionLoading": {
                     "bases": [
-                        "BaseConnectionLoading"
+                        "AstConnection"
                     ],
                     "constructors": [
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_data(data)",
-                                "m_link_path(val)"
+                                "m_wrapper(data)",
+                                "m_context(ctx)",
+                                "m_path(val)"
                             ]
                         }
                     ],
                     "members": {
-                        "m_link_path": "std::string"
+                        "m_path": "AstConnectionPath"
                     },
                     "methods": [
-                        "AssistSofaConnectionLoading(sofaplugin::AssistSofaParamsWrapper * data,const std::string & val)",
-                        "bool load() override"
+                        "AssistSofaConnectionLoading(sofaplugin::AssistSofaParamsWrapper * data,core::ContainerContext * ctx, const AstConnectionPath & val)",
+                        "~AssistSofaConnectionLoading()",
+                        "bool do_load() override"
                     ],
                     "namespace": "AST_AssistSofaParamsWrapper"
                 }
             },
-            "file_hash": "5f10287ca6874b0f",
+            "file_hash": "e55d325d6dedcb2f",
             "include_path": "assist/ast/binding/AST_SofaParamsWrapper.h"
         },
         "src/assist/ast/binding/AST_SofaRoot.h": {
-            "file_hash": "c54280bb383bf7b7",
+            "file_hash": "c392fa2fca8e23f1",
             "include_path": "assist/ast/binding/AST_SofaRoot.h"
         },
         "src/assist/ast/initPlugin.cpp": {
-            "file_hash": "78fb829aa1ab11bd",
+            "file_hash": "64b730d1bf1be462",
             "include_path": "assist/ast/initPlugin.cpp"
         },
         "src/assist/treeio/binding/TreeIO_AssistSofaObject.h": {

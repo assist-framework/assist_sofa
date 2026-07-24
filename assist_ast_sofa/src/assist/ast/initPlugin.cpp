@@ -1,37 +1,39 @@
 #include <assist/ast/binding/AST_SofaRoot.h>
+// #include <assist/ast/binding/AST_AssistSofaObject.h>
 #include <assist/ast/binding/AST_SofaParamsWrapper.h>
-#include <assist/ast/binding/AST_AssistSofaObject.h>
+#include <assist/ast/AstElement.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::ast {
 
 AstConnectionPath compute_path_from_sofa_root(sofaplugin::SofaRoot * sofa) {
-    return sofa->getName();
+    return {sofa->getName(),""};
 }
 
 AstConnectionPath compute_path_from_assist_sofa_node(sofaplugin::AssistSofaNode * sofa) {
     auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
-    if (!assist_root) return sofa->getSofaObject()->getPathName();
-    return AstGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
+    if (!assist_root) return {"",sofa->getSofaObject()->getPathName()};
+    return {assist_root->getName(),sofa->getSofaObject()->getPathName()};
 }
 
 
-std::string compute_path_from_sofa_node_wrapper(sofaplugin::AssistSofaNodeWrapper * sofa) {
+AstConnectionPath compute_path_from_sofa_node_wrapper(sofaplugin::AssistSofaNodeWrapper * sofa) {
     auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
-    if (!assist_root) return sofa->getSofaObject()->getPathName();
-    return AstGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofaObject()->getPathName();
+    if (!assist_root) return {"",sofa->getSofaObject()->getPathName()};
+    return {assist_root->getName(), sofa->getSofaObject()->getPathName()};
 }
 
 AstConnectionPath compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrapper * sofa) {
     auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofa()->getContext()->getRootContext()));
-    if (!assist_root) return sofa->getSofa()->getPathName();
-    return AstGetConnectablePathFactory::invoke(assist_root) + "." + sofa->getSofa()->getPathName();
+    if (!assist_root) return {"", sofa->getSofa()->getPathName()};
+    return {assist_root->getName(),sofa->getSofa()->getPathName()};
 
 }
 
-std::string compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * sofa) {
-    return (sofa->getConnectableOwner()) ?
-        AstGetConnectablePathFactory::invoke(sofa->getConnectableOwner()) + "." + sofa->getName() : sofa->getName();
-
+AstConnectionPath compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * sofa) {
+    if (sofa->getConnectableOwner()) return {sofa->getConnectableOwner()->getName(),sofa->getName()};
+    else return {"", sofa->getName()};
 }
 
 // static core::BaseConnectable * getConnectableFromeAssistSofa(sofaplugin::AssistSofaObjectWrapper * obj,const std::string name) {

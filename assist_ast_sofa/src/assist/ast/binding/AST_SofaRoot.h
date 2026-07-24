@@ -278,7 +278,7 @@ namespace AST_SofaRoot {
         return true;
     }
 
-    static core::BaseConnectable* get_connectable_sofa_object(sofa::core::objectmodel::BaseComponent* sofa,const std::string& path) {
+    static core::BaseConnectable* get_connectable_sofa_object(sofa::core::objectmodel::BaseComponent* sofa,const AstConnectionPath & path) {
         auto wrapper = sofaplugin::toAssistObject(sofa);
         if (!wrapper) return NULL;
 
@@ -289,7 +289,7 @@ namespace AST_SofaRoot {
         return NULL;
     }
 
-    static core::BaseConnectable* get_connectable_sofa_node(sofa::simulation::Node* node, const std::string& path) {
+    static core::BaseConnectable* get_connectable_sofa_node(sofa::simulation::Node* node, const AstConnectionPath & path) {
         // --- normalisation : enlever les séparateurs initiaux ---
         std::string p = path;
         while (!p.empty() && (p[0] == '/' || p[0] == '.'))
@@ -337,11 +337,11 @@ namespace AST_SofaRoot {
         return NULL;
     }
 
-    static core::BaseConnectable* get_connectable_sofa_root(sofaplugin::SofaRoot* root, const std::string& path) {
+    static core::BaseConnectable* get_connectable_sofa_root(sofaplugin::SofaRoot* root, const AstConnectionPath & path) {
         return get_connectable_sofa_node(root, path);
     }
 
-    static core::BaseConnectable* get_connectable_AssistSofaContext(sofaplugin::AssistSofaContext* ctx, const std::string& path) {
+    static core::BaseConnectable* get_connectable_AssistSofaContext(sofaplugin::AssistSofaContext* ctx, const AstConnectionPath & path) {
         auto n = path.find('.');
 
         if (n == path.npos) {
