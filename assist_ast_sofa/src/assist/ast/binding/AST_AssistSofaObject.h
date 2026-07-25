@@ -17,16 +17,9 @@ namespace AST_BaseAssistSofaWrapper {
     public:
         SofaNodeLoaded(AstNodeElement * e) {
             m_loaded.clear();
-            if (! e->getTemplateName().empty()) m_loaded["template"] = e->getTemplateName();
-            auto attr_src = e->getAttribute("src");
-            if (attr_src && attr_src->hasValue()) {
-                m_loaded["src"] = attr_src->getValue();
-                attr_src->bind(e);
-            }
-
             for (auto a : e->getAttributes()) {
-                if (! a.second->getBind() && a.second->hasValue())
-                    m_loaded[a.first] = a.second->getValue();
+                if (a.first == "template") continue;
+                m_loaded[a.first] = a.second->getValue();
             }
         }
 
@@ -86,23 +79,23 @@ namespace AST_BaseAssistSofaWrapper {
         AstNodeElement * elm = elmt->as<AstNodeElement>();
         if (!elm) return false;
 
-        auto loaded = object->internalData().get<SofaNodeLoaded>();
 
-        if (loaded && loaded->m_loaded.count("src")) {
-            //ignore data that are not in the initial Ast --> everithing should be loaded by @src.
-            for (auto data : object->getDataFields()) {
-                auto wrapper = sofaplugin::toAssistData(data);
-                if (!wrapper) continue;
-                if (!wrapper->internalData().get<AstSaveStatus>()) continue;
 
-                AstSaveFactory::invoke(wrapper,elm);
-            }
-        } else {
-            for (auto data : object->getDataFields()) {
-                auto wrapper = sofaplugin::toAssistData(data);
-                if (wrapper) AstSaveFactory::invoke(wrapper,elm);
-            }
-        }
+        // if (loaded && loaded->m_loaded.count("src")) {
+        //     //ignore data that are not in the initial Ast --> everithing should be loaded by @src.
+        //     for (auto data : object->getDataFields()) {
+        //         auto wrapper = sofaplugin::toAssistData(data);
+        //         if (!wrapper) continue;
+        //         if (!wrapper->internalData().get<AstSaveStatus>()) continue;
+
+        //         AstSaveFactory::invoke(wrapper,elm);
+        //     }
+        // } else {
+        //     for (auto data : object->getDataFields()) {
+        //         auto wrapper = sofaplugin::toAssistData(data);
+        //         if (wrapper) AstSaveFactory::invoke(wrapper,elm);
+        //     }
+        // }
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(object)) {
             AST_ParamsContainer::save(pc,elm);
@@ -118,20 +111,14 @@ namespace AST_BaseAssistSofaWrapper {
 
         elm->bind(object);
 
+        auto loaded = object->internalData().get<SofaNodeLoaded>();
         if (loaded) {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
-                if (elm->getAttribute(it->first)) continue; // check if the model has already save this attribute
-                //if yes skip else restore loaded value
-
-                if (it->first == "template") {
-                    elm->setTemplalte(it->second);
-                    // attr->bind(object);
-                } else {
+                if (object->getSofa()->findData(it->first)) {
                     auto attr = AstAttribute::create(it->first);
                     attr->setValue(it->second);
                     elm->addAttribute(attr);
-
-                    if (object->getSofa()->findData(it->first)) attr->bind(object);
+                    attr->bind(object);
                 }
             }
         }

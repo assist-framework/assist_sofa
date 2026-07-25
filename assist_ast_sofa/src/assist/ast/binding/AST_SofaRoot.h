@@ -258,7 +258,7 @@ namespace AST_SofaRoot {
 
             auto sofa = AstNodeElement::create(assist->getClassName());
             sofa->setTemplalte(assist->getSofa()->getTemplateName());
-            sofa->setNamespace(assist->getSofa()->getNameSpaceName());
+            // sofa->setNamespace(assist->getSofa()->getNameSpaceName());
 
             root->addChild(sofa);
             AstSaveFactory::invoke(assist,sofa.get());
