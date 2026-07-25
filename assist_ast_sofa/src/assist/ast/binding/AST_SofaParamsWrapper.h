@@ -73,9 +73,8 @@ namespace AST_AssistSofaParamsWrapper {
         AstNodeContainer * pc = elmt->as<AstNodeContainer>();
         if (!pc) return false;
 
-        auto node = AstNodeElement::create("AssistSofaParamsWrapper",
-                                           "",
-                                           "sofaplugin");
+        auto node = AstNodeElement::create("AssistSofaParamsWrapper");
+        node->setNamespace("sofaplugin");
 
         auto attr = AstAttribute::create("value");
         if (save_value(c,attr) || save_proxies(c,attr) || save_connections(c,attr)) {

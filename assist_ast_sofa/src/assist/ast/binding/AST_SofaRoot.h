@@ -256,13 +256,16 @@ namespace AST_SofaRoot {
             if (assist->getClassName() == "RequiredPlugin") continue;
             if (assist->isDynamicCreation()) continue;
 
-            auto sofa = AstNodeElement::create(assist->getClassName(),"","");
+            auto sofa = AstNodeElement::create(assist->getClassName());
+            sofa->setTemplalte(assist->getSofa()->getTemplateName());
+            sofa->setNamespace(assist->getSofa()->getNameSpaceName());
+
             root->addChild(sofa);
             AstSaveFactory::invoke(assist,sofa.get());
         }
 
         for (unsigned i=0;i<node->child.size();i++) {
-            auto n = AstNodeElement::create("Node","","");
+            auto n = AstNodeElement::create("Node");
             root->addChild(n);
 
             auto attr_name = AstAttribute::create("name");
@@ -294,13 +297,14 @@ namespace AST_SofaRoot {
         return true;
     }
 
-#ifdef AST
+
     static core::BaseConnectable* get_connectable_sofa_object(sofa::core::objectmodel::BaseComponent* sofa,const AstConnectionPath & path) {
         auto wrapper = sofaplugin::toAssistObject(sofa);
         if (!wrapper) return NULL;
 
         for (auto c : wrapper->getConnectable()) {
-            if (path == std::string(c->getName())) return c;
+            if (path.node_attribute == c->getName())
+                return c;
         }
 
         return NULL;
@@ -308,7 +312,7 @@ namespace AST_SofaRoot {
 
     static core::BaseConnectable* get_connectable_sofa_node(sofa::simulation::Node* node, const AstConnectionPath & path) {
         // --- normalisation : enlever les séparateurs initiaux ---
-        std::string p = path;
+        std::string p = path.node_attribute;
         while (!p.empty() && (p[0] == '/' || p[0] == '.'))
             p.erase(p.begin());
 
@@ -336,7 +340,7 @@ namespace AST_SofaRoot {
             if (obj[i]->getClassName() == "RequiredPlugin") continue;
 
             if (obj[i]->getName() == token) {
-                return AstGetConnectableFactory::invoke(obj[i].get(),rest);
+                return AstGetConnectableFactory::invoke(obj[i].get(),{"",rest});
             }
         }
 
@@ -347,7 +351,7 @@ namespace AST_SofaRoot {
             if (!childNode) continue;
 
             if (childNode->getName() == token) {
-                return get_connectable_sofa_node(childNode,rest);
+                return get_connectable_sofa_node(childNode,{"",rest});
             }
         }
 
@@ -359,10 +363,10 @@ namespace AST_SofaRoot {
     }
 
     static core::BaseConnectable* get_connectable_AssistSofaContext(sofaplugin::AssistSofaContext* ctx, const AstConnectionPath & path) {
-        auto n = path.find('.');
+        auto n = path.node_attribute.find('.');
 
-        if (n == path.npos) {
-            std::string nodeName = path;
+        if (n == path.node_attribute.npos) { //no '.' ==> assist pin
+            const std::string & nodeName = path.node_attribute;
 
             for (auto c : ctx->getLinks()) if (c->getName() == nodeName) return c;
             for (auto d : ctx->getDataIn()) if (d->getName() == nodeName) return d;
@@ -385,21 +389,21 @@ namespace AST_SofaRoot {
             std::cerr << "[AstGetConnectableFactory] must access data" << std::endl;
             return NULL;
         } else {
-            std::string nodeName = path.substr(0, n);
-            std::string restPayload = path.substr(n + 1);
+            std::string nodeName = path.node_attribute.substr(0, n);
+            std::string restPayload = path.node_attribute.substr(n + 1);
 
 
             for (auto node : ctx->object.getValue()) {
                 auto assist_node = sofaplugin::toAssistObject(node.get());
                 if (assist_node->getName() == nodeName) {
-                    return AstGetConnectableFactory::invoke(assist_node, restPayload.c_str());
+                    return AstGetConnectableFactory::invoke(assist_node, {"",restPayload.c_str()});
                 }
             }
 
             for (auto node : ctx->child.getValue()) {
                 auto assist_node = sofaplugin::toAssistNode(node.get());
                 if (assist_node->getName() == nodeName) {
-                    return AstGetConnectableFactory::invoke(assist_node, restPayload.c_str());
+                    return AstGetConnectableFactory::invoke(assist_node, {"",restPayload.c_str()});
                 }
             }
 
@@ -407,19 +411,16 @@ namespace AST_SofaRoot {
             return NULL;
         }
     }
-#endif
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         AstLoadFactory::add<sofaplugin::SofaRoot>(&load);
         AstSaveFactory::add<sofaplugin::SofaRoot>(&save);
 
-#ifdef AST
-        AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);
         AstGetConnectableFactory::add<sofa::core::objectmodel::BaseComponent>(&get_connectable_sofa_object);
+        AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);
         AstGetConnectableFactory::add<sofa::simulation::Node>(&get_connectable_sofa_node);
         AstGetConnectableFactory::add<sofaplugin::AssistSofaContext>(&get_connectable_AssistSofaContext);
-#endif
     }
 
 }

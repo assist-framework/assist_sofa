@@ -120,16 +120,19 @@ namespace AST_BaseAssistSofaWrapper {
 
         if (loaded) {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
-                auto attr = elm->getAttribute(it->first);
-                if (attr && attr->hasValue()) continue;
-
-                attr->setValue(it->second);
-                elm->addAttribute(attr);
+                if (elm->getAttribute(it->first)) continue; // check if the model has already save this attribute
+                //if yes skip else restore loaded value
 
                 if (it->first == "template") {
                     elm->setTemplalte(it->second);
                     // attr->bind(object);
-                } else if (object->getSofa()->findData(it->first)) attr->bind(object);
+                } else {
+                    auto attr = AstAttribute::create(it->first);
+                    attr->setValue(it->second);
+                    elm->addAttribute(attr);
+
+                    if (object->getSofa()->findData(it->first)) attr->bind(object);
+                }
             }
         }
 
