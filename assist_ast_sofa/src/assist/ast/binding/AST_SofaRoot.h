@@ -59,7 +59,7 @@ namespace AST_SofaRoot {
         return false;
     }
 
-    void load_tree(sofa::simulation::Node * root,AstElement * parent);
+    void load_tree(sofa::simulation::Node * root,AstNodeElement * parent);
 
     void load_sofa_object(sofa::simulation::Node * root,AstNodeElement * parent) {
         sofa::core::objectmodel::BaseObjectDescription desc_create;
@@ -138,15 +138,15 @@ namespace AST_SofaRoot {
 
         parent->bind(new_node.get());
 
-        for (auto c : parent->getChilds()) {
-            load_tree(new_node.get(),c.get());
+        for (auto s : parent->getSections()) {
+            for (auto c : s->getChilds()) {
+                if (auto node_elmt = c->is<AstNodeElement>())
+                    load_tree(new_node.get(),node_elmt);
+            }
         }
     }
 
-    void load_tree(sofa::simulation::Node * root,AstElement * elmt) {
-        AstNodeElement * parent = elmt->as<AstNodeElement>();
-        if (!parent) return;
-
+    void load_tree(sofa::simulation::Node * root,AstNodeElement * parent) {
         if (parent->getClassName() == "RequiredPlugin") return;
 
         if (parent->getClassName() == "Node") {
@@ -242,15 +242,20 @@ namespace AST_SofaRoot {
         //At delete it restor the current dir to the previous value
         auto dir = setSofaCurrentDirectory(root);
         std::cout << "[AST Sofa] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
-        for (auto c : parent->getChilds()) {
-            load_tree(root->getSofaObject(),c.get());
+
+        for (auto s : parent->getSections()) {
+            s->setName("xml");
+            for (AstElementPtr c : s->getChilds()) {
+                if (auto node_elmt = c->is<AstNodeElement>())
+                    load_tree(root->getSofaObject(),node_elmt);
+            }
         }
 
         return true;
     }
 
 
-    void save_child_nodes(sofa::simulation::Node * node,AstNodeElement * root) {
+    void save_child_nodes(sofa::simulation::Node * node,AstSectionElement * section) {
         for (unsigned i=0;i<node->object.size();i++) {
             sofaplugin::AssistSofaObjectWrapper * assist = sofaplugin::toAssistObject(node->object[i]);
             if (assist->getClassName() == "RequiredPlugin") continue;
@@ -260,22 +265,28 @@ namespace AST_SofaRoot {
             sofa->setTemplalte(assist->getSofa()->getTemplateName());
             // sofa->setNamespace(assist->getSofa()->getNameSpaceName());
 
-            root->addChild(sofa);
+            section->addChild(sofa);
             AstSaveFactory::invoke(assist,sofa.get());
+            // sofa->bind(assist->getSofa());
         }
 
         for (unsigned i=0;i<node->child.size();i++) {
             auto n = AstNodeElement::create("Node");
-            root->addChild(n);
 
             auto attr_name = AstAttribute::create("name");
             attr_name->setValue(node->child[i]->getName());
             attr_name->bind(node->child[i].get());
             n->addAttribute(attr_name);
 
-            save_child_nodes(node->child[i].get(),n.get());
+            auto node_section = AstSectionElement::create();
+            save_child_nodes(node->child[i].get(),node_section.get());
+            if (node_section->getChilds().size()) n->addSection(node_section);
+
+            section->addChild(n);
             n->bind(node->child[i].get());
         }
+
+
     }
 
 
@@ -290,9 +301,9 @@ namespace AST_SofaRoot {
         AST_ParamsContainer::save(node,root);
         AST_BaseLinkContainer::save(node,root);
 
-        save_child_nodes(node->getSofaObject(),root);
-
-//        root->getParent()->addNewLine();
+        auto section = AstSectionElement::create("xml");
+        save_child_nodes(node->getSofaObject(),section.get());
+        if (section->getChilds().size()) root->addSection(section);
 
         return true;
     }

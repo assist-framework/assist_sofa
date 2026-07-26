@@ -70,7 +70,7 @@ namespace AST_AssistSofaParamsWrapper {
     };
 
     static bool save(sofaplugin::AssistSofaParamsWrapper * c, AstElement * elmt) {
-        AstNodeContainer * pc = elmt->as<AstNodeContainer>();
+        auto pc = elmt->as<AstNodeElement>();
         if (!pc) return false;
 
         auto attr = AstAttribute::create(c->getName());
