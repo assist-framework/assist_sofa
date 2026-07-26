@@ -245,6 +245,7 @@ namespace AST_SofaRoot {
 
         for (auto s : parent->getSections()) {
             s->setName("xml");
+            s->bind(root);
             for (AstElementPtr c : s->getChilds()) {
                 if (auto node_elmt = c->is<AstNodeElement>())
                     load_tree(root->getSofaObject(),node_elmt);
@@ -302,6 +303,7 @@ namespace AST_SofaRoot {
         AST_BaseLinkContainer::save(node,root);
 
         auto section = AstSectionElement::create("xml");
+        section->bind(node);
         save_child_nodes(node->getSofaObject(),section.get());
         if (section->getChilds().size()) root->addSection(section);
 
