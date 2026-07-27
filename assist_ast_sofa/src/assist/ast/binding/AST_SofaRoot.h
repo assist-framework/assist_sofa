@@ -232,7 +232,6 @@ namespace AST_SofaRoot {
                 AstLoadFactory::invoke(n,parent);
             }*/ else if (attr.second->hasValue()){
                 desc.setAttribute(attr.first,attr.second->getValue() );
-                //std::cerr << root->getClassName() << " has no attribute " << attr->Value() << ". cannot load attribute in node " << root->getName() << std::endl;
             }
         }
         root->getSofaObject()->parse(&desc);
@@ -244,7 +243,7 @@ namespace AST_SofaRoot {
         std::cout << "[AST Sofa] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
 
         for (auto s : parent->getSections()) {
-            s->setName("xml");
+            s->setSectionName("xml");
             s->bind(root);
             for (AstElementPtr c : s->getChilds()) {
                 if (auto node_elmt = c->is<AstNodeElement>())
