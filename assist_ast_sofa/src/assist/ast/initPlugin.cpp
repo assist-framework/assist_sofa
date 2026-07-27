@@ -32,8 +32,10 @@ AstConnectionPath compute_path_from_sofa_object(sofaplugin::AssistSofaObjectWrap
 }
 
 AstConnectionPath compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrapper * sofa) {
-    if (sofa->getConnectableOwner()) return {sofa->getConnectableOwner()->getName(),sofa->getName()};
-    else return {"", sofa->getName()};
+    auto owner = dynamic_cast<sofa::core::objectmodel::BaseComponent *>(sofa->getData()->getOwner());
+    auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(owner->getContext()->getRootContext()));
+    if (!assist_root) return {"",sofa->getData()->getPathName()};
+    else return {assist_root->getName(), sofa->getData()->getPathName()};
 }
 
 // static core::BaseConnectable * getConnectableFromeAssistSofa(sofaplugin::AssistSofaObjectWrapper * obj,const std::string name) {

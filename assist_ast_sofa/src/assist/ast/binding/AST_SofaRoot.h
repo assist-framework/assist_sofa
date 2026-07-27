@@ -63,8 +63,14 @@ namespace AST_SofaRoot {
 
     void load_sofa_object(sofa::simulation::Node * root,AstNodeElement * parent) {
         sofa::core::objectmodel::BaseObjectDescription desc_create;
+
         desc_create.setAttribute("type",parent->getClassName());
-        desc_create.setAttribute("template",parent->getTemplateName());
+
+        auto attr_template = parent->getAttribute("template");
+        if (attr_template) desc_create.setAttribute("template",attr_template->getValue());
+
+        auto attr_namespace = parent->getAttribute("namespace");
+        if (attr_namespace) desc_create.setAttribute("namespace",attr_namespace->getValue());
 
 //            std::vector<std::pair<std::string,std::string>> link_in_sofa;
 //            std::vector<std::pair<std::string,std::string>> link_in_assist;
@@ -95,6 +101,9 @@ namespace AST_SofaRoot {
         //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
         auto object = sofa::core::ObjectFactory::getInstance()->createObject(root,&desc_create);
         if (object) {
+            if (attr_template) attr_template->bind(object.get());
+            if (attr_namespace) attr_namespace->bind(object.get());
+
             auto assist = sofaplugin::toAssistObject(object);
             AstLoadFactory::invoke(assist,parent);
             assist->setUserCreated();
@@ -262,7 +271,22 @@ namespace AST_SofaRoot {
             if (assist->isDynamicCreation()) continue;
 
             auto sofa = AstNodeElement::create(assist->getClassName());
-            sofa->setTemplalte(assist->getSofa()->getTemplateName());
+
+            if (assist->getSofa()->getTemplateName().size()) {
+                auto attr_template = AstAttribute::create("template");
+                attr_template->setValue(assist->getSofa()->getTemplateName());
+                sofa->addAttribute(attr_template);
+                attr_template->bind(assist->getSofa());
+            }
+
+//            if (assist->getSofa()->getNameSpaceName().size()) {
+//                auto attr_namespace = AstAttribute::create("namespace");
+//                attr_namespace->setValue(assist->getSofa()->getNameSpaceName());
+//                sofa->addAttribute(attr_namespace);
+//                attr_namespace->bind(node);
+//            }
+
+//            sofa->setTemplalte(assist->getSofa()->getTemplateName());
             // sofa->setNamespace(assist->getSofa()->getNameSpaceName());
 
             section->addChild(sofa);
