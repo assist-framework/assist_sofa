@@ -177,7 +177,7 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    float drawHeader(BaseNodeViewer * fw,double sz_x) {
+    float drawHeader(BaseNodeViewer * /*fw*/,double sz_x) {
         std::string taskType = m_node->getClassName();
 
         double name_size = ImGui::CalcTextSize(m_node->getName()).x;
