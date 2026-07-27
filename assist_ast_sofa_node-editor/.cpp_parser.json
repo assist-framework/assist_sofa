@@ -1,7 +1,23 @@
 {
-    "dependencies": "assist_core;assist_treeio;assist_node-editor;assist_sofa;assist_sofa_node-editor;assist_treeio_node-editor",
-    "module": "assist_treeio_sofa_node-editor",
+    "dependencies": "assist_core;assist_ast;assist_node-editor;assist_sofa;assist_sofa_node-editor;assist_ast_node-editor",
+    "module": "assist_ast_sofa_node-editor",
     "sources": {
+        "src/assist/ast/binding/AST_SofaNodeGui.h": {
+            "file_hash": "94fc6756e772bcda",
+            "include_path": "assist/ast/binding/AST_SofaNodeGui.h"
+        },
+        "src/assist/ast/binding/AST_SofaObjectGui.h": {
+            "file_hash": "1c4c909f8feb530a",
+            "include_path": "assist/ast/binding/AST_SofaObjectGui.h"
+        },
+        "src/assist/ast/binding/AST_SofaRootGui.h": {
+            "file_hash": "be5cc59c95e0be45",
+            "include_path": "assist/ast/binding/AST_SofaRootGui.h"
+        },
+        "src/assist/ast/initPlugin.cpp": {
+            "file_hash": "e20e14a08baeb7c1",
+            "include_path": "assist/ast/initPlugin.cpp"
+        },
         "src/assist/treeio/binding/TreeIO_SofaNodeGui.h": {
             "file_hash": "747160721a42b5a1",
             "include_path": "assist/treeio/binding/TreeIO_SofaNodeGui.h"

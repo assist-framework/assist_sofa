@@ -1,0 +1,119 @@
+#pragma once
+
+#include <assist/core/model/Base.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
+#include <assist/ast/AstSaveStatus.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/ast/binding/AST_Utils.h>
+
+namespace assist::ast {
+
+namespace AST_AssistSofaParamsWrapper {
+
+    class AssistSofaConnectionLoading : public AstConnection {
+    public:
+
+        typedef std::shared_ptr<AssistSofaConnectionLoading> SPtr;
+
+        AssistSofaConnectionLoading(sofaplugin::AssistSofaParamsWrapper * data,core::ContainerContext * ctx, const AstConnectionPath & val)
+        : m_wrapper(data)
+        , m_context(ctx)
+        , m_path(val)
+        {}
+
+        virtual ~AssistSofaConnectionLoading() {}
+
+        bool do_load() override {
+            if (m_path.node_attribute.empty()) {
+                core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(m_path.path_node));
+                if (node) {
+                    m_wrapper->connect(node);
+                    if (m_wrapper->isConnected(node)) {
+                        return true;
+                    } else {
+                        error() << "[AST Sofa] Cannot connect sofadata " << m_wrapper->getName() << " with " << node->getName() << m_path.path_node;
+                        return false;
+                    }
+                } else {
+                    error() << "[AST Sofa] no node found with name " << m_path.path_node;
+                    return false;
+                }
+            } else {
+                const std::string & name_node_dst = m_path.path_node;
+                const std::string & name_pin_dst = m_path.node_attribute;
+
+                auto connectable = AstGetConnectableFactory::invoke(m_context,m_path);
+                if (auto pin = dynamic_cast<core::BaseDataSignal*>(connectable)) {
+                    m_wrapper->connect(pin);
+                    if (m_wrapper->isConnected(pin)) {
+                        return true;
+                    } else {
+                        error() << "[AST Sofa] Cannot connect sofa path " << m_wrapper->getName() << " with " << m_path;
+                        return false;
+                    }
+                } else {
+                    error() << "[AST Sofa] no pin found with name " << name_pin_dst << " in node " << name_node_dst;
+                    return false;
+                }
+            }
+
+
+            error() << "[AST Sofa] " << m_wrapper->getName() << " not implemented connection to " << m_path << std::endl;
+            return false;
+        }
+
+    private:
+       sofaplugin::AssistSofaParamsWrapper * m_wrapper;
+       core::ContainerContext * m_context;
+       AstConnectionPath m_path;
+    };
+
+    static bool save(sofaplugin::AssistSofaParamsWrapper * c, AstElement * elmt) {
+        auto pc = elmt->as<AstNodeElement>();
+        if (!pc) return false;
+
+        auto attr = AstAttribute::create(c->getName());
+        if (save_value(c,attr) || save_proxies(c,attr) || save_connections(c,attr)) {
+            pc->addAttribute(attr);
+            attr->bind(c);
+        }
+
+        // pc->addChild(node);
+
+        return true;
+    }
+
+    static bool load(sofaplugin::AssistSofaParamsWrapper * wrapper, AstElement * elmt) {
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
+
+        auto attr_value = pc->getAttribute(wrapper->getName());
+        if (! attr_value) return false;
+
+        if (load_value(wrapper,attr_value) || load_proxies(wrapper,attr_value) || load_connections<sofaplugin::AssistSofaParamsWrapper,AssistSofaConnectionLoading>(wrapper,attr_value)) {
+            attr_value->bind(wrapper);
+        }
+
+        // if (auto attr = parent->Attribute(wrapper->getName())) {
+        //     std::string val = attr->get();
+        //     if (val.size() && val[0] == BaseConnectionLoading::linkStr()[0]) {
+        //         parent->getRoot()->add_connection(AssistSofaConnectionLoading::SPtr(new AssistSofaConnectionLoading(wrapper,val)));
+        //     }
+        //     wrapper->internalData().get_or_create<SaveStatus>(val);
+        //     attr->bind(wrapper);
+        //     return true;
+        // }
+
+        return false;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        AstLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
+        AstSaveFactory::add<sofaplugin::AssistSofaParamsWrapper>(&save);
+    }
+
+}
+
+}

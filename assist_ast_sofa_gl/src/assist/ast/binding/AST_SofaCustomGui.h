@@ -1,12 +1,12 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/sofa/gl/SofaRootDrawer.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-// bool load(sofaplugin::SofaDisplayFlag * flag, TreeElement::SPtr sofa_menu) {
+// bool load(sofaplugin::SofaDisplayFlag * flag, AstElement::SPtr sofa_menu) {
 //     // if (sofa_menu->Attribute("flags")) {
 //     //     auto flags = getGLRenderingFrame()->getDisplayFlag();
 //     //     auto sofa_flag = flags.get_or_create<SofaDisplayFlag>().get();
@@ -26,8 +26,8 @@ namespace assist::treeio {
 //     return true;
 // }
 
-// bool save(sofaplugin::SofaDisplayFlag * flag,  TreeElement::SPtr menu) {
-//     // auto sofa_menu = core::helper::TreeElement::create("SofaCustomGui");
+// bool save(sofaplugin::SofaDisplayFlag * flag,  AstElement::SPtr menu) {
+//     // auto sofa_menu = core::helper::AstElement::create("SofaCustomGui");
 //     // std::stringstream ss_flags;
 
 //     // auto flags = getGLRenderingFrame()->getDisplayFlag();

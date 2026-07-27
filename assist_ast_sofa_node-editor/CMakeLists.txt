@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(assist_treeio_sofa_node-editor)
+project(assist_ast_sofa_node-editor)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
@@ -16,25 +16,25 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_core REQUIRED)
-find_package(assist_treeio REQUIRED)
+find_package(assist_ast REQUIRED)
 find_package(assist_node-editor REQUIRED)
 find_package(assist_sofa REQUIRED)
 find_package(assist_sofa_node-editor REQUIRED)
-find_package(assist_treeio_node-editor REQUIRED)
+find_package(assist_ast_node-editor REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} )
 
 target_link_libraries(${PROJECT_NAME} assist_core
-                                      assist_treeio
+                                      assist_ast
                                       assist_node-editor
                                       assist_sofa
                                       assist_sofa_node-editor
-                                      assist_treeio_node-editor
+                                      assist_ast_node-editor
                                   )
 
 assist_create_autoload(${PROJECT_NAME} assist_core
-                                       assist_treeio
+                                       assist_ast
                                        assist_node-editor
                                        assist_sofa
                                        assist_sofa_node-editor
-                                       assist_treeio_node)
+                                       assist_ast_node)
