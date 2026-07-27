@@ -289,22 +289,34 @@
                     "bases": [
                         "core::BaseConnectableOwner",
                         "core::InternalDataOwner",
-                        "core::ParamsContainer"
+                        "core::ParamsContainer",
+                        "core::BaseLinkContainer"
                     ],
                     "constructors": [
                         {
                             "base_calls": [],
                             "initializers": [
+                                "owner(o)"
+                            ]
+                        },
+                        {
+                            "base_calls": [],
+                            "initializers": [
                                 "m_internalData(this)",
+                                "l_accessor(_init(accessor(this), \"accessor\", \"Accessor providing access to the SofaObject.\"))",
                                 "m_is_dynamic(true)"
                             ]
                         }
                     ],
                     "members": {
+                        "l_accessor": "DataOut<accessor>",
                         "m_internalData": "core::InternalDataContainer",
                         "m_is_dynamic": "bool"
                     },
                     "methods": [
+                        "accessor(AssistSofaObjectWrapper * o)",
+                        "sofa::core::objectmodel::BaseObject * getSofa()",
+                        "sofa::core::objectmodel::BaseObject * getSofa() const",
                         "AssistSofaObjectWrapper()",
                         "~AssistSofaObjectWrapper()",
                         "char * getName() const override",
@@ -379,9 +391,26 @@
                         "bool isChild(core::BaseConnectableOwner * o) override"
                     ],
                     "namespace": "assist::sofaplugin"
+                },
+                "accessor": {
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "owner(o)"
+                            ]
+                        }
+                    ],
+                    "internal-class": "AssistSofaObjectWrapper",
+                    "methods": [
+                        "accessor(AssistSofaObjectWrapper * o)",
+                        "sofa::core::objectmodel::BaseObject * getSofa()",
+                        "sofa::core::objectmodel::BaseObject * getSofa() const"
+                    ],
+                    "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "9ce81d16d7f0320d",
+            "file_hash": "c8d8bc2a0bc64a09",
             "include_path": "assist/sofaplugin/AssistSofaObject.h"
         },
         "src/assist/sofaplugin/AssistSofaTypes.cpp": {
@@ -774,7 +803,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "6e5bba9b5bd0638c",
+            "file_hash": "970559b1d1e7a4d0",
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.h": {
@@ -824,7 +853,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "386f70c6aa5f08ac",
+            "file_hash": "f44fcf3c7df4677d",
             "include_path": "assist/sofaplugin/SofaFactory.h"
         },
         "src/assist/sofaplugin/SofaParamsWrapper.h": {

@@ -93,7 +93,7 @@ struct SofaReadDataVecTag {
 struct SofaWriteDataVecTag {
 
     static std::shared_ptr<core::BaseWriteVecAccessor> defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
-        std::cerr << "[SofaReadDataVec] : Cannot find handler for type " << core::helper::NameDecoder::decodeFullName(runtime_type) << std::endl;
+        std::cerr << "[SofaWriteDataVec] : Cannot find handler for type " << core::helper::NameDecoder::decodeFullName(runtime_type) << std::endl;
         return NULL;
     }
 

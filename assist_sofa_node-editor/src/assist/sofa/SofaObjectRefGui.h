@@ -9,12 +9,99 @@
 
 namespace assist::visual {
 
+static void drawSofaIcon(ImDrawList* drawList, const ImRect& rect, ImU32 color, SocketType type, ImU32 innerColor);
+
+class SocketSofaObjectAccessor_Out : public SocketData_Out {
+public:
+    SocketSofaObjectAccessor_Out(core::BaseDataOut * owner, NodePinGui * pin)
+    : SocketData_Out(owner,pin)
+    {}
+
+    void drawIcon() const override {
+        int alpha = INVALID_ALPHA;
+
+        if (m_owner->getLinked() && m_owner->getLinked()->isValid())
+            alpha = VALID_ALPHA;
+
+        if (ImGui::IsRectVisible(ImVec2(PIN_ICON_SIZE, PIN_ICON_SIZE))) {
+            ImColor color = type_to_color(m_owner->getDataTypeInfo(),alpha);
+
+            auto cursorPos = ImGui::GetCursorScreenPos();
+            auto drawList  = ImGui::GetWindowDrawList();
+
+            ImRect rect(cursorPos,cursorPos + ImVec2(PIN_ICON_SIZE, PIN_ICON_SIZE));
+
+            drawSofaIcon(drawList,rect,color,OUTPUT,ImColor(32,32,32,alpha));
+        }
+
+        ImGui::Dummy(ImVec2(PIN_ICON_SIZE, PIN_ICON_SIZE));
+    }
+};
+
+
+class SofaObjectAccessorGui : public NodePinGui, public OutputPin {
+public:
+
+    typedef std::shared_ptr<DataLinkOutPin> SPtr;
+
+    SofaObjectAccessorGui(core::BaseDataOut *  l)
+        : m_owner(l)
+        , m_pin_out(l, this)
+    {}
+
+    virtual ~SofaObjectAccessorGui () {}
+
+    PinType getPinType() override { return PIN_OUTPUT; }
+
+    const char * getName() const override { return m_owner->getName(); }
+
+    bool isVisible() const override {
+        return m_pin_out.isVisible();
+    }
+
+    void setVisible(bool b) override {
+        m_pin_out.setVisibility(b);
+    }
+
+    float do_draw(BaseNodeViewer * fw,unsigned size) override {
+        auto owner = m_owner;
+        if(!owner) return 0.0;
+    
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + size - PIN_ICON_SIZE - size_padding_x());
+        m_pin_out.draw(fw);
+
+        return PIN_ICON_SIZE;
+    }
+
+    void get_links(std::unordered_set<LinkGui*> & links) override {
+        m_pin_out.get_links(links);
+    }
+
+    BaseSocket * getOutSocket() override { return &m_pin_out; }
+
+    Iterable<BaseSocket> input_sockets() override {
+        return core::makeEmptyIterable<BaseSocket>();
+    }
+
+    Iterable<BaseSocket> output_sockets() override {
+        return core::makeSingleIterable<BaseSocket>(&m_pin_out);
+    }
+
+private:
+    friend class SofaObjectRefGui;
+    core::BaseDataOut * m_owner;
+    SocketSofaObjectAccessor_Out m_pin_out;
+};
+
+
+
 class SofaObjectRefGui : public NodeActionGui, public core::InternalData {
 public:
 
     SofaObjectRefGui(sofaplugin::AssistSofaObjectWrapper * node)
     : m_ID(this)
     , m_node(node)
+    , m_accessor_pin(&m_node->l_accessor)
     {
         m_has_pin = false;
     }
@@ -90,7 +177,7 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    float drawHeader(BaseNodeViewer * /*fw*/,double sz_x) {
+    float drawHeader(BaseNodeViewer * fw,double sz_x) {
         std::string taskType = m_node->getClassName();
 
         double name_size = ImGui::CalcTextSize(m_node->getName()).x;
@@ -226,7 +313,46 @@ private:
     std::set<core::BaseConnectable*> m_hidden_assist;
     // std::set<sofaplugin::SofaParamsWrapper*> m_show_sofa;
     bool m_has_pin;
+    SofaObjectAccessorGui m_accessor_pin;
 };
+
+void drawSofaIcon(
+    ImDrawList* drawList,
+    const ImRect& rect,
+    ImU32 color,
+    SocketType /*type*/,
+    ImU32 innerColor)
+{
+    const float rect_w =
+        rect.GetWidth();
+
+
+    const float outlineScale =
+        rect_w / 24.0f;
+
+    ImVec2 center((rect.Min.x + rect.Max.x) * 0.5, (rect.Min.y + rect.Max.y) * 0.5);
+    ImVec2 left(-0.5, 0.5), right(0.5, 0.5), top(0, -0.4);
+
+    drawList->PathClear();
+
+    drawList->PathLineTo(center + 0.5 * rect_w * left);
+    drawList->PathLineTo(center + 0.5 * rect_w * right);
+    drawList->PathLineTo(center + 0.5 * rect_w * top);
+    drawList->PathLineTo(center + 0.5 * rect_w * left);
+
+    if (innerColor & 0xFF000000)
+    {
+        drawList->AddConvexPolyFilled(
+            drawList->_Path.Data,
+            drawList->_Path.Size,
+            innerColor);
+    }
+
+    drawList->PathStroke(
+        color,
+        false,
+        2.0f * outlineScale);
+}
 
 
 }
