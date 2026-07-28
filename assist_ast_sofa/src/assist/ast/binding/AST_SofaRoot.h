@@ -252,7 +252,7 @@ namespace AST_SofaRoot {
         std::cout << "[AST Sofa] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
 
         for (auto s : parent->getSections()) {
-            s->setSectionName("xml");
+            s->setParser("xml");
             s->bind(root);
             for (AstElementPtr c : s->getChilds()) {
                 if (auto node_elmt = c->is<AstNodeElement>())
@@ -325,8 +325,9 @@ namespace AST_SofaRoot {
         AST_ParamsContainer::save(node,root);
         AST_BaseLinkContainer::save(node,root);
 
-        auto section = AstSectionElement::create("xml");
+        auto section = AstSectionElement::create();
         section->bind(node);
+        section->setParser("xml");
         save_child_nodes(node->getSofaObject(),section.get());
         if (section->getChilds().size()) root->addSection(section);
 

@@ -51,7 +51,7 @@
             "include_path": "assist/ast/binding/AST_SofaParamsWrapper.h"
         },
         "src/assist/ast/binding/AST_SofaRoot.h": {
-            "file_hash": "9913f2a22dd71993",
+            "file_hash": "bccf2cf6e55c5092",
             "include_path": "assist/ast/binding/AST_SofaRoot.h"
         },
         "src/assist/ast/initPlugin.cpp": {
