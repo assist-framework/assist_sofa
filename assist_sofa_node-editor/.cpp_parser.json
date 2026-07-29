@@ -104,7 +104,7 @@
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.cpp": {
-            "file_hash": "5c92f77240c2c110",
+            "file_hash": "7538cd2b036c4b0c",
             "include_path": "assist/sofa/SofaObjectRefGui.cpp"
         },
         "src/assist/sofa/SofaObjectRefGui.h": {
@@ -169,14 +169,12 @@
                             "base_calls": [],
                             "initializers": [
                                 "m_ID(this)",
-                                "m_node(node)",
-                                "m_accessor_pin(&m_node->l_accessor)"
+                                "m_node(node)"
                             ]
                         }
                     ],
                     "members": {
                         "m_ID": "ed::NodeId",
-                        "m_accessor_pin": "SofaObjectAccessorGui",
                         "m_has_pin": "bool",
                         "m_hidden_assist": "std::set<core::BaseConnectable*>"
                     },
@@ -190,7 +188,7 @@
                         "void doubleClickAction(BaseNodeViewer * ) override",
                         "std::string getInternalDataName()",
                         "ed::NodeId getId() const override",
-                        "float drawHeader(BaseNodeViewer * ,double sz_x)",
+                        "float drawHeader(BaseNodeViewer * fw,double sz_x)",
                         "float drawPins(BaseNodeViewer * fw,double sz_x)",
                         "Iterable<BaseSocket> input_sockets()",
                         "Iterable<BaseSocket> output_sockets()",
@@ -205,7 +203,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "aff484701ed81f88",
+            "file_hash": "36df053c11d7a68e",
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
         "src/assist/sofa/SofaRootNodeGui.cpp": {

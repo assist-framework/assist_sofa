@@ -101,7 +101,6 @@ public:
     SofaObjectRefGui(sofaplugin::AssistSofaObjectWrapper * node)
     : m_ID(this)
     , m_node(node)
-    , m_accessor_pin(&m_node->l_accessor)
     {
         m_has_pin = false;
     }
@@ -177,7 +176,7 @@ public:
 
     ed::NodeId getId() const override { return m_ID; }
 
-    float drawHeader(BaseNodeViewer * /*fw*/,double sz_x) {
+    float drawHeader(BaseNodeViewer * fw,double sz_x) {
         std::string taskType = m_node->getClassName();
 
         double name_size = ImGui::CalcTextSize(m_node->getName()).x;
@@ -186,6 +185,11 @@ public:
         // double size_x = std::max(name_size,class_template_size);
         ImVec2 posc = ImGui::GetCursorPos();
 
+        ImGui::SetCursorPosX(posc.x + sz_x - PIN_ICON_SIZE);
+        auto pin = NodeEditor::toPinGui(m_node->getDataInterface());
+        pin->draw(fw,sz_x);
+        ImGui::SetCursorPos(posc);
+
         ImGui::SetCursorPosX(posc[0] + (sz_x - name_size - 10) * 0.5);
         ImGui::TextUnformatted(m_node->getName());
 
@@ -193,6 +197,8 @@ public:
         ImGui::SetCursorPosX(posc[0] + (sz_x - class_template_size - 10) * 0.5);
         ImGui::TextUnformatted(taskType.c_str());
         ImGui::PopStyleColor();
+
+
 
         return std::max(name_size,class_template_size)+20;
     }
@@ -313,7 +319,6 @@ private:
     std::set<core::BaseConnectable*> m_hidden_assist;
     // std::set<sofaplugin::SofaParamsWrapper*> m_show_sofa;
     bool m_has_pin;
-    SofaObjectAccessorGui m_accessor_pin;
 };
 
 void drawSofaIcon(

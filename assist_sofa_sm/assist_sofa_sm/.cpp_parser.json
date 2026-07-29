@@ -26,7 +26,7 @@
             "include_path": "assist/sofa/SM_SofaData.cpp"
         },
         "src/assist/sofa/SM_SofaData.h": {
-            "file_hash": "aff37060fdc5dea4",
+            "file_hash": "56d1297c6b08f88",
             "include_path": "assist/sofa/SM_SofaData.h"
         },
         "src/assist/sofa/SofaSharedMemory.cpp": {
