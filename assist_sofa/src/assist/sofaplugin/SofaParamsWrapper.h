@@ -76,10 +76,9 @@ public:
     };
 
     AssistSofaParamsWrapper(core::BaseConnectableOwner * o, sofa::core::objectmodel::BaseData * d)
-        : m_owner(o)
-        , m_sofa_data(d)
-        , m_internalData(this)
-        , m_link_in_assist(NULL)
+    : m_owner(o)
+    , m_sofa_data(d)
+    , m_link_in_assist(NULL)
     {
         m_sofa_data->addOutput(this);
         addFlag(NO_SAVE);
@@ -315,8 +314,6 @@ public:
         data->copyVoidValueFromData((BaseDataSignal *) this);
     }
 
-    core::InternalDataContainer & internalData() override { return m_internalData; }
-
     void endEdit() override { m_sofa_data->endEditVoidPtr(); }
 
     void update() override { std::cerr << "UPDATE IS CALLED in SofaDataLinkIn " << std::endl; }
@@ -334,7 +331,6 @@ public:
 private:
     core::BaseConnectableOwner * m_owner;
     sofa::core::objectmodel::BaseData * m_sofa_data;
-    core::InternalDataContainer m_internalData;
     BaseAssistSofaInput::SPtr m_link_in_assist;
 
     const std::type_info& getRealDataTypeInfo() const override {

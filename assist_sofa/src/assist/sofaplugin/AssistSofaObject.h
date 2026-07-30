@@ -22,16 +22,12 @@ class AssistSofaObjectWrapper : public virtual core::BaseConnectableOwner,
                                 public virtual core::ParamsContainer,
                                 public virtual core::BaseLinkContainer,
                                 public virtual core::ExposeInterface<SofaObjectAccessor> {
-protected:
-    core::InternalDataContainer m_internalData;
-
 public:
 
     typedef boost::intrusive_ptr<AssistSofaObjectWrapper> SPtr;
 
     AssistSofaObjectWrapper()
-    : m_internalData(this)
-    , m_is_dynamic(true)
+    : m_is_dynamic(true)
     {}
 
     virtual ~AssistSofaObjectWrapper() {}
@@ -65,8 +61,6 @@ public:
     const sofa::type::vector<sofa::core::objectmodel::BaseLink*> & getLinks() { return getSofa()->getLinks(); }
 
     const std::multimap<std::string, sofa::core::objectmodel::BaseLink*>& getLinkAliases() { return getSofa()->getLinkAliases(); }
-
-    virtual core::InternalDataContainer & internalData() override { return m_internalData; }
 
     sofa::core::objectmodel::BaseData * findSofaData(const std::string & name) {
         auto it = getSofa()->getDataAliases().find(name);
@@ -103,8 +97,6 @@ protected:
 };
 
 class BaseAssistInSofaObject : public virtual AssistSofaObjectWrapper,
-                               public virtual core::ParamsContainer,
-                               public virtual core::BaseLinkContainer,
                                public virtual core::TaskContainer,
                                public virtual core::SignalContainer {
 public:
@@ -216,6 +208,7 @@ public:
 
     core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner*) this; }
 
+    bool isFinalized() const override { return getContainerContext() != NULL; }
 };
 
 }

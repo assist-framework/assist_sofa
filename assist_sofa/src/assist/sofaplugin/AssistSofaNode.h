@@ -161,13 +161,10 @@ public:
     AssistSofaNode()
     : d_accessor(_init(SofaNodeAccessor(this), "accessor","Accessor to sofa node"))
     , signal_visitor(d_accessor.toConnectable())
-    , m_internalData(this)
     , m_sofa_ownership(this) {
         m_tid = std::this_thread::get_id();
         addListener(this);
     }
-
-    core::InternalDataContainer & internalData() override { return m_internalData; }
 
     sofa::simulation::Node * getSofaObject() const override { return m_sofa_ownership.get(); }
 
@@ -200,7 +197,6 @@ public:
     // const char * getHelp() const override { return "AssistSofaNode to forward visitors to assist"; }
 
 private:
-    core::InternalDataContainer m_internalData;
     sofa::simulation::Node::SPtr m_sofa_ownership;
     std::thread::id m_tid;
 };

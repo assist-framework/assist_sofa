@@ -277,13 +277,9 @@ private:
 class SofaNodeWrapper : public virtual AssistSofaNodeWrapper {
 public:
 
-
-
     SofaNodeWrapper(sofa::simulation::Node * node)
     : m_node(node)
-    , m_internalData(this) {}
-
-    core::InternalDataContainer & internalData() override { return m_internalData; }
+    {}
 
     sofa::simulation::Node * getSofaObject() const override { return m_node; }
 
@@ -299,7 +295,6 @@ public:
 
 private:
     sofa::simulation::Node * m_node;
-    core::InternalDataContainer m_internalData;
 };
 
 
