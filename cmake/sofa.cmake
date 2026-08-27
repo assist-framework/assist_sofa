@@ -60,10 +60,10 @@ macro(sofa_plugin_callback TARGET_NAME)
         )
     endif()
 
-#    if ("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
-#        target_compile_definitions(${TARGET_NAME} PRIVATE SOFACUDA_HAVE_SOFA_GL=1)
-#        target_compile_options(${TARGET_NAME} PRIVATE -w)
-#    endif()
+    if ("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
+       target_compile_definitions(${TARGET_NAME} PRIVATE SOFACUDA_HAVE_SOFA_GL=1)
+       target_compile_options(${TARGET_NAME} PRIVATE -w)
+    endif()
 
     assist_target_link_library(${TARGET_NAME})
 
