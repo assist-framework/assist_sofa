@@ -76,7 +76,7 @@
                         "double drawPins(BaseNodeViewer * fw,double sz_x)",
                         "void draw(BaseNodeViewer * fw) override",
                         "void draw_detached(BaseNodeViewer * fw)",
-                        "void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c)",
+                        "void find_external(sofaplugin::AssistSofaNodeWrapper * node, std::unordered_set<core::BaseConnectable*> & external)",
                         "double draw_connected_external_pins(BaseNodeViewer * fw, double sz)",
                         "Vec2d draw_in_sofa(BaseNodeViewer * fw, double x,double y,double sz_x,double inc)",
                         "void resizeAction(BaseNodeViewer * ) override",
@@ -100,7 +100,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "ebb26b259c244627",
+            "file_hash": "5b02785a5a47699e",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.cpp": {
@@ -256,13 +256,13 @@
                         "bool is_hidden(core::BaseConnectable* c)",
                         "Iterable<BaseSocket> input_sockets() override",
                         "Iterable<BaseSocket> output_sockets() override",
-                        "void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c)",
+                        "void find_external(sofaplugin::AssistSofaNodeWrapper * node, std::unordered_set<core::BaseConnectable*> & external)",
                         "float draw_connected_external_pins(BaseNodeViewer * fw, double sz)"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "7be1011de4064714",
+            "file_hash": "3b2436133513d294",
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
         "src/assist/sofa/SofaWrapperGui.cpp": {

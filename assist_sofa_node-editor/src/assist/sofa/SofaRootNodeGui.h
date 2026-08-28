@@ -135,6 +135,11 @@ public:
             sz_out = std::max(sz_out, data_link->draw(fw,sz_x));
         }
 
+        if (! isExpanded()) {
+            float sz = draw_connected_external_pins(fw,sz_x);
+            sz_out = std::max(sz_out,sz);
+        }
+
         return sz_out;
     }
 
@@ -156,11 +161,6 @@ public:
         auto posc = ImGui::GetCursorPos();
         m_header_size[0] = drawHeader(fw, width);
         m_header_size[0] = std::max(drawPins(fw,width),m_header_size[0]);
-
-        if (! isExpanded()) {
-            float sz = draw_connected_external_pins(fw,width);
-            m_header_size[0] = std::max((float) m_header_size[0],sz);
-        }
 
         m_header_size[1] = ImGui::GetCursorPosY() - posc.y;
 
@@ -321,25 +321,40 @@ public:
         return res;
     }
 
-    void add_external(std::unordered_set<core::BaseConnectable*> & external,core::BaseConnectable* c) {
-        if (c->getConnectableOwner() == m_node) return;
-        external.insert(c);
+    void find_external(sofaplugin::AssistSofaNodeWrapper * node, std::unordered_set<core::BaseConnectable*> & external) {
+        for (unsigned i=0;i<node->getSofaObject()->object.size();i++) {
+            auto assist = sofaplugin::toAssistObject(node->getSofaObject()->object[i].get());
+            if (assist == NULL) continue;
+
+            for (auto c : assist->getConnectable()) {
+                auto pin = NodeEditor::toPinGui(c);
+                if (pin->isVisible()) external.insert(c);
+            }
+        }
+
+        for (unsigned i=0;i<node->getSofaObject()->child.size();i++) {
+            auto assist = sofaplugin::toAssistNode(node->getSofaObject()->child[i].get());
+            if (assist == NULL) continue;
+            if (assist->isDetached()) continue;
+            find_external(assist,external);
+        }
     }
 
     float draw_connected_external_pins(BaseNodeViewer * fw, double sz) {
         std::unordered_set<core::BaseConnectable*> external;
-        for (auto n : core::Context::getRootContext()->getNodes()) {
-            for (auto conn : n->getConnections()) {
-                if (m_node->isChild(conn->first->getConnectableOwner()) && ! m_node->isChild(conn->second->getConnectableOwner())) {
-                    add_external(external,conn->first);
-                } else if (! m_node->isChild(conn->first->getConnectableOwner()) && m_node->isChild(conn->second->getConnectableOwner())) {
-                    add_external(external,conn->second);
-                }
-            }
-        }
+        find_external(m_node,external);
+        // for (auto n : core::Context::getRootContext()->getNodes()) {
+        //     for (auto conn : n->getConnections()) {
+        //         if (m_node->isChild(conn->first->getConnectableOwner()) && ! m_node->isChild(conn->second->getConnectableOwner())) {
+        //             add_external(external,conn->first);
+        //         } else if (! m_node->isChild(conn->first->getConnectableOwner()) && m_node->isChild(conn->second->getConnectableOwner())) {
+        //             add_external(external,conn->second);
+        //         }
+        //     }
+        // }
 
-        float sz_in = 0;
-        float sz_out = 0;
+        double sz_in = 0;
+        double sz_out = 0;
 
         float px = ImGui::GetCursorPosX();
         float py = ImGui::GetCursorPosY();
@@ -348,8 +363,8 @@ public:
             auto pin = NodeEditor::toPinGui(*it);
 
             for (auto s : pin->input_sockets()) {
-                if (s->isVisible()) {
-                    float name_size = ImGui::CalcTextSize((*it)->getName()).x;
+                if (s->isForcedVisible()) {
+                    double name_size = ImGui::CalcTextSize((*it)->getName()).x;
                     s->draw(fw);
                     ImGui::SameLine();
                     ImGui::Text("%s",s->getName());
@@ -363,7 +378,7 @@ public:
             auto pin = NodeEditor::toPinGui(*it);
 
             for (auto s : pin->output_sockets()) {
-                if (s->isVisible()) {
+                if (s->isForcedVisible()) {
                     auto name_size = ImGui::CalcTextSize(s->getName());
 
                     float pin_y = ImGui::GetCursorPosY();
@@ -376,10 +391,11 @@ public:
                     ImGui::SetCursorPosY(pin_y);
                     s->draw(fw);
 
-                    sz_out = std::max(sz_out,name_size.x+PIN_ICON_SIZE);
+                    sz_out = std::max(sz_out,(double) name_size.x+PIN_ICON_SIZE);
                 }
             }
         }
+        ImGui::Dummy(ImVec2(0,0));
 
         return sz_in + sz_out;
     }
