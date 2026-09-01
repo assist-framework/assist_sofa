@@ -110,48 +110,20 @@ public:
     }
 
     double drawPins(BaseNodeViewer * fw,double sz_x) {
-        // auto res = core::makeMultiIterable<NodePinGui>();
+        auto res = core::makeMultiIterable<NodePinGui>();
 
-        // res.addTransform(m_node->getSofaObject()->getDataFields(),[](auto p) {
-        //     return NodeEditor::toPinGui(sofaplugin::toAssistData(p));
-        // });
+        res.addTransform(m_node->getConnectable(), [](auto l) { return NodeEditor::toPinGui(l); });
 
-        // if (auto pc = dynamic_cast<core::ParamsContainer*>(m_node))
-        //     res.addTransform(pc->getParams(),[](auto l) { return NodeEditor::toPinGui(l); });
+        if (auto* tc = dynamic_cast<core::TaskContainer*>(m_node))
+            res.addTransform(tc->getTasks(),[](auto l) { return NodeEditor::toPinGui(l); });        
 
-        // if (auto pc = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
-        //     res.addTransform(pc->getLinks(),[](auto l) { return NodeEditor::toPinGui(l); });
-        //     res.addTransform(pc->getDataIn(),[](auto p) { return NodeEditor::toPinGui(p); });
-        //     res.addTransform(pc->getDataOut(),[](auto p) { return NodeEditor::toPinGui(p); });
-        // }
+        double width = NodeEditor::drawPins(fw,std::move(res),sz_x);
 
-        // // if (auto* tc = dynamic_cast<core::BaseLocalTask*>(m_node))
-        // //     res.addTransform(tc->getOutputSignals(),[](auto l) { return NodeEditor::toPinGui(l); });
-
-        // if (auto* tc = dynamic_cast<core::TaskContainer*>(m_node))
-        //     res.addTransform(tc->getTasks(),[](auto l) { return NodeEditor::toPinGui(l); });
-
-        // double width = NodeEditor::drawPins(fw,std::move(res),sz_x);
-
-        // if (!isExpanded()) {
-        //     width = std::max(draw_connected_external_pins(fw,sz_x),width);
-        // }
-
-        // return width;
-        float sz_out = 0;
-
-        for (auto c : m_node->getConnectable()) {
-            auto data_link = NodeEditor::toPinGui(c);
-            if(!data_link) continue;
-            sz_out = std::max(sz_out, data_link->draw(fw,sz_x));
+        if (!isExpanded()) {
+            width = std::max(draw_connected_external_pins(fw,sz_x),width);
         }
 
-        if (! isExpanded()) {
-            float sz = draw_connected_external_pins(fw,sz_x);
-            sz_out = std::max(sz_out,sz);
-        }
-
-        return sz_out;
+        return width;
     }
 
     void draw(BaseNodeViewer * fw) override {

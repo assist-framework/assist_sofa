@@ -100,7 +100,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "5b02785a5a47699e",
+            "file_hash": "e409dc5429506f1c",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.cpp": {
