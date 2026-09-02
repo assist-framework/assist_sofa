@@ -208,7 +208,7 @@ public:
 
     core::BaseConnectableOwner * getConnectableOwner() const override { return (core::BaseConnectableOwner*) this; }
 
-    bool isFinalized() const override { return getContainerContext() != NULL; }
+    bool isFinalized() const override { return true; }
 };
 
 }
