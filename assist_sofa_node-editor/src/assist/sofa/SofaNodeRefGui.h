@@ -10,22 +10,6 @@
 
 namespace assist::visual {
 
-class SofaNodeRefGui;
-
-class SofaNodeFrameNode {
-public:
-    explicit SofaNodeFrameNode(SofaNodeRefGui* state);
-    ~SofaNodeFrameNode();
-    SofaNodeFrameNode(SofaNodeFrameNode&&) noexcept;
-    SofaNodeFrameNode& operator=(SofaNodeFrameNode&&) noexcept;
-    Vec2d drawInTree(BaseNodeViewer* view, double x, double y, double width, double indent);
-    void drawDetached(BaseNodeViewer* view);
-
-private:
-    struct Impl;
-    std::unique_ptr<Impl> m_impl;
-};
-
 class SofaNodeRefGui : public virtual BaseNodeGui, public virtual ExpandableNodeGui {
 public:
 
@@ -51,6 +35,8 @@ public:
     }
 
     virtual ~SofaNodeRefGui() { }
+
+    void buildFrame(FrameNode& frame) const override;
 
     const std::type_info & getOwnerType() override { return typeid(*m_node); }
 
@@ -139,7 +125,7 @@ public:
             for (auto c : assist->getConnectable()) {
                 auto pin = NodeEditor::toPinGui(c);
                 if (!pin) continue;
-                if (pin->isVisible()) external.insert(c);
+                external.insert(c);
             }
         }
 
@@ -285,7 +271,7 @@ public:
     core::ContainerContext * getContext() const override { return m_node->getContainerContext(); }
 
 private:
-    friend class SofaNodeFrameNode;
+    friend struct FrameNode;
     sofaplugin::AssistSofaNodeWrapper * m_node;
 
 

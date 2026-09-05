@@ -10,8 +10,6 @@
 
 namespace assist::visual {
 
-class SofaRootFrameRenderer;
-
 class SofaRootNodeGui : public GeneralNodeGui, public virtual ExpandableNodeGui {
 public:
 
@@ -188,7 +186,7 @@ public:
 
             for (auto c : assist->getConnectable()) {
                 auto pin = NodeEditor::toPinGui(c);
-                if (pin->isVisible()) external.insert(c);
+                if (pin) external.insert(c);
             }
         }
 
@@ -201,7 +199,7 @@ public:
     }
 
 private:
-    friend class SofaRootFrameRenderer;
+    friend struct FrameNode;
     sofaplugin::SofaRoot * m_node;
     ed::NodeId m_ID;
     

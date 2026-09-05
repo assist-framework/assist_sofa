@@ -3,28 +3,7 @@
     "module": "assist_sofa_node-editor",
     "sources": {
         "src/assist/sofa/SofaNodeRefGui.cpp": {
-            "classes": {
-                "SofaNodeFrameNode::Impl": {
-                    "members": {
-                        "children": "std::vector<std::unique_ptr<SofaNodeFrameNode>>",
-                        "externalInputs": "std::vector<BaseSocket*>",
-                        "externalOutputs": "std::vector<BaseSocket*>",
-                        "objects": "std::vector<std::unique_ptr<SofaObjectFrameNode>>",
-                        "pinStorage": "std::vector<std::unique_ptr<FramePin>>",
-                        "pins": "std::vector<FramePin*>"
-                    },
-                    "methods": [
-                        "Impl(SofaNodeRefGui* value)",
-                        "double drawExternalPins(BaseNodeViewer* view, double width)",
-                        "double drawPins(BaseNodeViewer* view, double width)",
-                        "Vec2d drawPlaceholder(double x, double y, double width)",
-                        "Vec2d drawAttached(BaseNodeViewer* view, double x, double y, double width, double indent)",
-                        "void drawStandalone(BaseNodeViewer* view)"
-                    ],
-                    "namespace": "assist::visual"
-                }
-            },
-            "file_hash": "9eabd6c8a75601bf",
+            "file_hash": "c294115a43eaf3dc",
             "include_path": "assist/sofa/SofaNodeRefGui.cpp"
         },
         "src/assist/sofa/SofaNodeRefGui.h": {
@@ -56,12 +35,6 @@
                         "void drawTreeMenu(BaseNodeViewer * ) override",
                         "ed::NodeId getId() const override"
                     ],
-                    "namespace": "assist::visual"
-                },
-                "SofaNodeFrameNode": {
-                    "members": {
-                        "m_impl": "std::unique_ptr<Impl>"
-                    },
                     "namespace": "assist::visual"
                 },
                 "SofaNodeRefGui": {
@@ -123,23 +96,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "493b7509462bf221",
+            "file_hash": "23a2eac619921490",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.cpp": {
-            "classes": {
-                "SofaObjectFrameNode::Impl": {
-                    "members": {
-                        "pins": "std::vector<FramePin*>",
-                        "storage": "std::vector<std::unique_ptr<FramePin>>"
-                    },
-                    "methods": [
-                        "Impl(SofaObjectRefGui* value)"
-                    ],
-                    "namespace": "assist::visual"
-                }
-            },
-            "file_hash": "a4730909b11d886",
+            "file_hash": "f0cf0393b15894a1",
             "include_path": "assist/sofa/SofaObjectRefGui.cpp"
         },
         "src/assist/sofa/SofaObjectRefGui.h": {
@@ -194,12 +155,6 @@
                     ],
                     "namespace": "assist::visual"
                 },
-                "SofaObjectFrameNode": {
-                    "members": {
-                        "m_impl": "std::unique_ptr<Impl>"
-                    },
-                    "namespace": "assist::visual"
-                },
                 "SofaObjectRefGui": {
                     "bases": [
                         "NodeActionGui",
@@ -241,46 +196,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "4571d4a41ee4927d",
+            "file_hash": "2b429a60f2727ee0",
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
         "src/assist/sofa/SofaRootNodeGui.cpp": {
-            "classes": {
-                "SofaRootFrameRenderer": {
-                    "bases": [
-                        "FrameNodeRenderer"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "m_state(state)",
-                                "m_pins(frame.directPins)"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "m_externalInputs": "std::vector<BaseSocket*>",
-                        "m_externalOutputs": "std::vector<BaseSocket*>",
-                        "m_nodes": "std::unordered_map<SofaNodeRefGui*, std::unique_ptr<SofaNodeFrameNode>>",
-                        "m_objects": "std::unordered_map<SofaObjectRefGui*, std::unique_ptr<SofaObjectFrameNode>>",
-                        "m_pinStorage": "std::vector<std::unique_ptr<FramePin>>",
-                        "m_pins": "std::vector<FramePin*>"
-                    },
-                    "methods": [
-                        "SofaRootFrameRenderer(SofaRootNodeGui* state, const FrameNode& frame)",
-                        "void draw(const FrameNode&, BaseNodeViewer* view) override",
-                        "double drawPins(BaseNodeViewer* view, double width)",
-                        "float drawExternalPins(BaseNodeViewer* view, double width)",
-                        "void drawTreeOutline(float width, float height)",
-                        "float drawTree(sofaplugin::SofaRoot* model, BaseNodeViewer* view)",
-                        "void drawDetached(sofaplugin::SofaRoot* model, BaseNodeViewer* view)",
-                        "void captureObjects(sofa::simulation::Node* node)"
-                    ],
-                    "namespace": "assist::visual"
-                }
-            },
-            "file_hash": "9444e70e9cc09d58",
+            "file_hash": "2803ffa163091880",
             "include_path": "assist/sofa/SofaRootNodeGui.cpp"
         },
         "src/assist/sofa/SofaRootNodeGui.h": {
@@ -327,7 +247,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "98f8bde00df477e9",
+            "file_hash": "80ad3bb62004b6f8",
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
         "src/assist/sofa/SofaWrapperGui.cpp": {

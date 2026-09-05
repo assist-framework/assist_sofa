@@ -9,21 +9,6 @@
 
 namespace assist::visual {
 
-class SofaObjectRefGui;
-
-class SofaObjectFrameNode {
-public:
-    explicit SofaObjectFrameNode(SofaObjectRefGui* state);
-    ~SofaObjectFrameNode();
-    SofaObjectFrameNode(SofaObjectFrameNode&&) noexcept;
-    SofaObjectFrameNode& operator=(SofaObjectFrameNode&&) noexcept;
-    Vec2d draw(BaseNodeViewer* view, double x, double y, double width, double indent);
-
-private:
-    struct Impl;
-    std::unique_ptr<Impl> m_impl;
-};
-
 class SocketSofaObjectAccessor_Out : public SocketData_Out {
 public:
     SocketSofaObjectAccessor_Out(core::BaseDataOut * owner, NodePinGui * pin)
@@ -95,6 +80,8 @@ public:
         m_has_pin = false;
     }
     virtual ~SofaObjectRefGui() { }
+
+    void buildFrame(FrameNode& frame) const;
 
     void dragAction(BaseNodeViewer * /*fw*/, Vec2d /*displacement*/) override {}
 
@@ -242,7 +229,7 @@ public:
     sofaplugin::AssistSofaObjectWrapper * getNode() { return m_node; }
 
 private:
-    friend class SofaObjectFrameNode;
+    friend struct FrameNode;
     ed::NodeId m_ID;
     sofaplugin::AssistSofaObjectWrapper * m_node;
     std::set<core::BaseConnectable*> m_hidden_assist;
