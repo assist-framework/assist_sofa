@@ -13,6 +13,13 @@ void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
     frame.placeholderId = m_in_tree.getId();
     frame.title = m_node->getName();
     frame.detached = m_node->isDetached();
+    auto* self = const_cast<SofaNodeRefGui*>(this);
+    frame.expandable = true;
+    frame.expanded = isExpanded();
+    frame.setExpanded = [self](bool expanded) {
+        if (expanded) self->expand(); else self->shrink();
+    };
+    frame.translatePersistent = [self](Vec2d offset) { self->translate(offset); };
 
     for (auto* value : m_node->getConnectable()) frame.addPin(value);
     if (auto* tasks = dynamic_cast<core::TaskContainer*>(m_node)) {

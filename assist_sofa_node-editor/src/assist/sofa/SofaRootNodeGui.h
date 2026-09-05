@@ -27,6 +27,7 @@ public:
     inline ed::NodeId getId() const override { return m_ID; }
 
     void buildFrame(FrameNode& frame) const override;
+    bool frameChildrenVisible() const override { return isExpanded(); }
 
     void menuAction(BaseNodeViewer * /*fw*/) override {
         ImGui::Text("%s",m_node->getName());

@@ -15,7 +15,7 @@ public:
     : SocketData_Out(owner,pin)
     {}
 
-    SocketIconKind iconKind() const override { return SocketIconKind::Sofa; }
+    SocketIconKind iconKind() const override { return SocketIconKind::Diamond; }
 };
 
 

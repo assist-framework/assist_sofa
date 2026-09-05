@@ -3,7 +3,7 @@
     "module": "assist_sofa_node-editor",
     "sources": {
         "src/assist/sofa/SofaNodeRefGui.cpp": {
-            "file_hash": "c294115a43eaf3dc",
+            "file_hash": "58f3b49c45e43a60",
             "include_path": "assist/sofa/SofaNodeRefGui.cpp"
         },
         "src/assist/sofa/SofaNodeRefGui.h": {
@@ -72,6 +72,7 @@
                     "methods": [
                         "SofaNodeRefGui(sofaplugin::AssistSofaNodeWrapper * node)",
                         "~SofaNodeRefGui()",
+                        "bool frameChildrenVisible() const override",
                         "std::type_info & getOwnerType() override",
                         "char * getName() const override",
                         "void deleteNode() override",
@@ -96,7 +97,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "23a2eac619921490",
+            "file_hash": "97298fed86e00461",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.cpp": {
@@ -196,11 +197,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "2b429a60f2727ee0",
+            "file_hash": "2bbb393676e968a",
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
         "src/assist/sofa/SofaRootNodeGui.cpp": {
-            "file_hash": "2803ffa163091880",
+            "file_hash": "290a266ba09bad73",
             "include_path": "assist/sofa/SofaRootNodeGui.cpp"
         },
         "src/assist/sofa/SofaRootNodeGui.h": {
@@ -228,6 +229,7 @@
                     "methods": [
                         "SofaRootNodeGui(sofaplugin::SofaRoot * node)",
                         "ed::NodeId getId() const override",
+                        "bool frameChildrenVisible() const override",
                         "void menuAction(BaseNodeViewer * ) override",
                         "void get_links(std::unordered_set<LinkGui*> & links) override",
                         "void doubleClickAction(BaseNodeViewer * ) override",
@@ -247,7 +249,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "80ad3bb62004b6f8",
+            "file_hash": "65755b01a4969ad1",
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
         "src/assist/sofa/SofaWrapperGui.cpp": {

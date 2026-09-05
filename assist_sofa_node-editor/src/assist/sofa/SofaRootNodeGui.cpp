@@ -6,11 +6,18 @@ namespace assist::visual {
 
 void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
     if (frame.configured) return;
+    GeneralNodeGui::buildFrame(frame);
+    auto* self = const_cast<SofaRootNodeGui*>(this);
     frame.configured = true;
     frame.layout = FrameNodeLayout::TreeRoot;
     frame.layoutPolicy = FrameLayoutPolicy::Continuous;
     frame.title = m_node->getName();
     frame.subtitle = "SofaRoot";
+    frame.expandable = true;
+    frame.expanded = isExpanded();
+    frame.setExpanded = [self](bool expanded) {
+        if (expanded) self->expand(); else self->shrink();
+    };
 
     for (auto* value : m_node->getConnectable()) frame.addPin(value);
     frame.finalizePins();

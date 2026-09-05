@@ -37,6 +37,7 @@ public:
     virtual ~SofaNodeRefGui() { }
 
     void buildFrame(FrameNode& frame) const override;
+    bool frameChildrenVisible() const override { return isExpanded(); }
 
     const std::type_info & getOwnerType() override { return typeid(*m_node); }
 
