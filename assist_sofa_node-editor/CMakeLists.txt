@@ -17,6 +17,8 @@ file(GLOB_RECURSE HEADER_FILES
 file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
+list(APPEND SOURCE_FILES "src/assist/sofa/SofaNodeRefGui.cpp")
+list(REMOVE_DUPLICATES SOURCE_FILES)
 
 find_package(assist_core REQUIRED)
 find_package(assist_sofa REQUIRED)

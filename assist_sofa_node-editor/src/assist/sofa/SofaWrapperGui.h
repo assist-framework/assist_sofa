@@ -90,26 +90,11 @@ public:
 
     const char * getName() const override { return m_owner->getName(); }
 
-    float do_draw(BaseNodeViewer * fw,unsigned sz) override {
-        auto owner = m_owner;
-        if(!owner) return 0.0;
-
-        auto name_size = ImGui::CalcTextSize(owner->getName());
-        float posX = ImGui::GetCursorPosX();
-
-
-        m_pin_in.draw(fw);
-        ImGui::SameLine(0);
-
-        ImGui::SetCursorPosX(posX + (sz - name_size.x) * 0.5);
-        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (PIN_ICON_SIZE - name_size.y)/2);
-        ImGui::Text("%s",owner->getName());
-        ImGui::SameLine(0);
-
-        ImGui::SetCursorPosX(posX + sz - PIN_ICON_SIZE - size_padding_x());
-        m_pin_out.draw(fw);
-
-        return name_size.x;
+    void buildFrame(FramePin& frame) override {
+        frame.layout = FramePinLayout::InOutLabel;
+        frame.label = m_owner ? m_owner->getName() : "";
+        frame.inputSocket = &m_pin_in;
+        frame.outputSocket = &m_pin_out;
     }
 
     SocketSofa_In * getPinDataIn() { return &m_pin_in; }
@@ -140,5 +125,3 @@ private:
 };
 
 }
-
-
