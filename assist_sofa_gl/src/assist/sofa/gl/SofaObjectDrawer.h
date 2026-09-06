@@ -12,160 +12,116 @@
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/component/visual/VisualModelImpl.h>
 
-
 #include <sofa/gl/DrawToolGL.h>
-#include <sofa/core/visual/VisualModel.h>
 
 
 namespace assist::sofaplugin {
 
-class SofaObjectDrawer : public gl::VisualModel<sofaplugin::AssistSofaObjectWrapper> {
+class SofaObjectDrawer
+    : public gl::VisualModel<sofaplugin::AssistSofaObjectWrapper> {
 public:
 
     typedef std::shared_ptr<SofaObjectDrawer> SPtr;
 
-//    core::Params<SofaDisplayFlag> d_visualParams;
+    SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper *o)
+        : gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o)
+    {}
 
-    SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o)
-    : gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o)
-//    , d_visualParams(_init("VisualFlags",  "Visual Params"))
+    void computeBBox(assist::gl::BoundingBox &bbox) override
     {
-//        std::map<std::string,bool> & flags = d_visualParams.beginEdit();
+        getThis()->getSofa()->computeBBox(
+            sofa::core::ExecParams::defaultInstance());
 
+        const auto &bbox_sofa = getThis()->getSofa()->f_bbox.getValue();
 
-
-//        d_visualParams.endEdit();
-    }
-
-//    inline bool getFlag(SofaDisplayFlag::SPtr sofa, const std::string & str) {
-////        const SofaDisplayFlag & flags = d_visualParams.getValue();
-////        if (flags.hasFlag(str)) return flags.getFlag(str);
-////        else
-//            return sofa->getFlag(str);
-//    }
-
-    void computeBBox(assist::gl::BoundingBox & bbox) override {
-        getThis()->getSofa()->computeBBox(sofa::core::ExecParams::defaultInstance());
-
-        const auto & bbox_sofa = getThis()->getSofa()->f_bbox.getValue();
         if (bbox_sofa.isValid()) {
             bbox.include(Vector3(bbox_sofa.minBBoxPtr()));
             bbox.include(Vector3(bbox_sofa.maxBBoxPtr()));
         }
     }
 
-    std::string getClassName() const override {
+    std::string getClassName() const override
+    {
         return m_object->getSofa()->getClassName();
     }
 
-     void init(gl::VisualFlags * flag) override {
-         flag->get<SofaDisplayFlag>();
-         sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
-         if (sofa::component::visual::VisualModelImpl * v = dynamic_cast<sofa::component::visual::VisualModelImpl*>(sofa)) {
-             v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
-             v->updateBuffers();
-         }
-         else if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
-             //Needed for SurfaceXRayRenderer because it's a VisualModel and not a VisualModelImpl.
-             //Should it be a VisualModelImpl instead?
-             v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
-         }
-     }
+    void init(gl::VisualFlags *flag) override
+    {
+        flag->get<SofaDisplayFlag>();
 
-    void preDraw(gl::VisualFlags * flag) override {
-//        sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
+        sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
 
-//        SofaDisplayFlag::SPtr sofa_flag = flag->get_or_create<SofaDisplayFlag>();
+        if (auto *v =
+            dynamic_cast<sofa::component::visual::VisualModelImpl *>(sofa)) {
+            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
+            v->updateBuffers();
+        }
+        else if (auto *v =
+                 dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
+            // Needed for SurfaceXRayRenderer because it is a VisualModel
+            // and not a VisualModelImpl.
+            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
+        }
+    }
 
-        // m_vparams.drawTool() = getDrawTools();
-        // m_vparams.setSupported(sofa::core::visual::API_OpenGL);
+    void preDraw(gl::VisualFlags *flag) override
+    {
+        sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
 
-//        glClearDepth(1.0);
-//        if(!glIsEnabled(GL_LIGHTING))
-//            glEnable(GL_LIGHTING);
-//        if(!glIsEnabled(GL_DEPTH_TEST))
-//            glEnable(GL_DEPTH_TEST) ;
+        if (auto *v =
+            dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
 
+            /*
+             * Buffers only need to be updated during the normal rendering pass.
+             * During the outline pass we still execute fwdDraw() because some
+             * SOFA visual models use it to establish rendering state required
+             * by drawVisual().
+             */
+            if (!flag->selectionMaskPass)
+                v->updateVisual(flag->get<SofaDisplayFlag>()->getVParams());
 
-//        glShadeModel(GL_SMOOTH);
-//        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-//        glColor4f(1, 1, 1, 1);
-//        glDisable(GL_COLOR_MATERIAL);
-
-//                sofa::simulation::getSimulation()->updateVisual(root.get());
-
-
-        // m_vparams.displayFlags().setShowAll(flag->getFlag("showAll"));
-        // m_vparams.displayFlags().setShowVisual(flag->getFlag("showVisual"));
-        // m_vparams.displayFlags().setShowVisualModels(flag->getFlag("showVisualModels"));
-
-        // m_vparams.displayFlags().setShowBehavior(flag->getFlag("showBehavior"));
-        // m_vparams.displayFlags().setShowBehaviorModels(flag->getFlag("showBehaviorModels"));
-        // m_vparams.displayFlags().setShowForceFields(flag->getFlag("showForceFields"));
-        // m_vparams.displayFlags().setShowInteractionForceFields(flag->getFlag("showInteractionForceFields"));
-
-        // m_vparams.displayFlags().setShowCollision(flag->getFlag("showCollision"));
-        // m_vparams.displayFlags().setShowCollisionModels(flag->getFlag("showCollisionModels"));
-        // m_vparams.displayFlags().setShowBoundingCollisionModels(flag->getFlag("showBoundingCollisionModels"));
-        // m_vparams.displayFlags().setShowDetectionOutputs(flag->getFlag("showDetectionOutputs"));
-
-        // m_vparams.displayFlags().setShowMapping(flag->getFlag("showMapping"));
-        // m_vparams.displayFlags().setShowMappings(flag->getFlag("showMappings"));
-        // m_vparams.displayFlags().setShowMechanicalMappings(flag->getFlag("showMechanicalMappings"));
-        // m_vparams.displayFlags().setShowOptions(flag->getFlag("showOptions"));
-
-        // m_vparams.displayFlags().setShowAdvancedRendering(flag->getFlag("showAdvancedRendering"));
-        // m_vparams.displayFlags().setShowWireFrame(flag->getFlag("showWireFrame"));
-        // m_vparams.displayFlags().setShowNormals(flag->getFlag("showNormals"));
-
-        // m_vparams.update();
-
-//        gl::VisualModel<SofaObject >::preDraw(flag);
-
-
-        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
-        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
-            v->updateVisual(flag->get<SofaDisplayFlag>()->getVParams());
             v->fwdDraw(flag->get<SofaDisplayFlag>()->getVParams());
         }
     }
 
-    void draw(gl::VisualFlags * flag) override {
-        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
+    void draw(gl::VisualFlags *flag) override
+    {
+        sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
 
-        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+        if (auto *v =
+            dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
             v->drawVisual(flag->get<SofaDisplayFlag>()->getVParams());
-//            v->drawShadow(flag->get<SofaDisplayFlag>()->getVParams());
-        } else {
+        }
+        else {
             sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
         }
     }
 
-    void drawTransparent(gl::VisualFlags * flag) override {
-        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
+    void drawTransparent(gl::VisualFlags *flag) override
+    {
+        sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
 
-        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+        if (auto *v =
+            dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
             v->drawTransparent(flag->get<SofaDisplayFlag>()->getVParams());
         }
-//        else sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
     }
 
-    void postDraw(gl::VisualFlags * flag) override {
-        sofa::core::objectmodel::BaseObject * sofa = getThis()->getSofa();
+    void postDraw(gl::VisualFlags *flag) override
+    {
+        sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
 
-        if (sofa::core::visual::VisualModel * v = dynamic_cast<sofa::core::visual::VisualModel*>(sofa)) {
+        if (auto *v =
+            dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
             v->bwdDraw(flag->get<SofaDisplayFlag>()->getVParams());
         }
     }
 
-    static sofa::gl::DrawToolGL * getDrawTools() {
+    static sofa::gl::DrawToolGL *getDrawTools()
+    {
         static sofa::gl::DrawToolGL s_drawTools;
         return &s_drawTools;
     }
-
-private:
-
-    // sofa::core::visual::VisualParams m_vparams;
 };
 
 }

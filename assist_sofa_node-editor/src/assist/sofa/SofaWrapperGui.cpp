@@ -4,14 +4,13 @@
 namespace assist::visual {
 
 void SocketSofa_In::notify_connected(BaseSocket* s) {
-    is_forced_visible = ! dynamic_cast<SocketSofa_Out*>(s);
+    if (!dynamic_cast<SocketSofa_Out*>(s)) forceVisibleForCurrentFrame();
 }
 
 void SocketSofa_Out::notify_connected(BaseSocket* s) {
-    is_forced_visible = ! dynamic_cast<SocketSofa_In*>(s);
+    if (!dynamic_cast<SocketSofa_In*>(s)) forceVisibleForCurrentFrame();
 }
 
 
 }
-
 
