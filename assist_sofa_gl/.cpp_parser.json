@@ -174,20 +174,20 @@
                         }
                     ],
                     "methods": [
-                        "SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper * o)",
-                        "void computeBBox(assist::gl::BoundingBox & bbox) override",
+                        "SofaObjectDrawer(sofaplugin::AssistSofaObjectWrapper *o)",
+                        "void computeBBox(assist::gl::BoundingBox &bbox) override",
                         "std::string getClassName() const override",
-                        "void init(gl::VisualFlags * flag) override",
-                        "void preDraw(gl::VisualFlags * flag) override",
-                        "void draw(gl::VisualFlags * flag) override",
-                        "void drawTransparent(gl::VisualFlags * flag) override",
-                        "void postDraw(gl::VisualFlags * flag) override",
-                        "sofa::gl::DrawToolGL * getDrawTools()"
+                        "void init(gl::VisualFlags *flag) override",
+                        "void preDraw(gl::VisualFlags *flag) override",
+                        "void draw(gl::VisualFlags *flag) override",
+                        "void drawTransparent(gl::VisualFlags *flag) override",
+                        "void postDraw(gl::VisualFlags *flag) override",
+                        "sofa::gl::DrawToolGL *getDrawTools()"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "c547a78c29a884fc",
+            "file_hash": "95b1abff6d27e0c3",
             "include_path": "assist/sofa/gl/SofaObjectDrawer.h"
         },
         "src/assist/sofa/gl/SofaRootDrawer.cpp": {
