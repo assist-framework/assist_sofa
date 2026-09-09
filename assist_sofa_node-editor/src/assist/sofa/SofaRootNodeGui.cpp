@@ -9,18 +9,17 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
     GeneralNodeGui::buildFrame(frame);
     auto* self = const_cast<SofaRootNodeGui*>(this);
     frame.configured = true;
-    frame.layout = FrameNodeLayout::TreeRoot;
+    frame.layout = getLayout();
+    frame.contextCanvas = frame.layout == FrameNodeLayout::ChildCanvas;
     frame.layoutPolicy = FrameLayoutPolicy::Continuous;
     frame.title = m_node->getName();
     frame.subtitle = "SofaRoot";
+    frame.resolveColor = [](BaseNodeViewer*) { return Vec4f(1.0, 0.3, 0.0, 0.9); };
     frame.expandable = true;
     frame.expanded = isExpanded();
     frame.setExpanded = [self](bool expanded) {
         if (expanded) self->expand(); else self->shrink();
     };
-
-    for (auto* value : m_node->getConnectable()) frame.addPin(value);
-    frame.finalizePins();
 
     std::unordered_set<core::BaseConnectable*> external;
     const_cast<SofaRootNodeGui*>(this)->find_external(m_node, external);
@@ -31,22 +30,34 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
         }
     }
 
+    if (frame.layout == FrameNodeLayout::NoLayout) return;
+    const bool freeChildren = frame.layout == FrameNodeLayout::ChildCanvas;
     auto* root = m_node->getSofaObject();
+    unsigned freeIndex = 0;
     for (auto& object : root->object) {
         if (!object || object->getClassName() == "RequiredPlugin") continue;
         if (auto* objectGui = const_cast<SofaRootNodeGui*>(this)->getGuiObject(object.get())) {
-            FrameNode& child = frame.addChild(FrameNodeLayout::TreeLeaf, nullptr, objectGui);
+            if (freeChildren && !objectGui->hasInitializedPosition())
+                objectGui->setPosition(30 + (freeIndex % 2) * 260, 30 + (freeIndex / 2) * 140);
+            ++freeIndex;
+            FrameNode& child = frame.addChild(freeChildren ? FrameNodeLayout::NoLayout : FrameNodeLayout::TreeLeaf, objectGui);
             objectGui->buildFrame(child);
+            child.layout = freeChildren ? FrameNodeLayout::NoLayout : FrameNodeLayout::TreeLeaf;
         }
     }
     for (auto& childNode : root->child) {
         if (!childNode) continue;
         if (auto* childGui = const_cast<SofaRootNodeGui*>(this)->getGuiNode(childNode.get())) {
+            if (freeChildren && !childGui->hasInitializedPosition())
+                childGui->setPosition(30 + (freeIndex % 2) * 260, 30 + (freeIndex / 2) * 140);
+            ++freeIndex;
             FrameNode* child = nullptr;
             for (FrameNode* existing : frame.children)
                 if (existing && existing->gui == childGui) { child = existing; break; }
-            if (!child) child = &frame.addChild(FrameNodeLayout::TreeBranch, childGui);
+            if (!child) child = &frame.addChild(childGui->getLayout(), childGui);
             childGui->buildFrame(*child);
+            if (!freeChildren) child->layout = FrameNodeLayout::TreeBranch;
+            if (freeChildren) child->expanded = true;
         }
     }
 }

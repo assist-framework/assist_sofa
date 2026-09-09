@@ -22,12 +22,12 @@ public:
     // , d_force_sofa_pins(_init(true,"force_sofa_pin","Force display sofa pins when connected"))
     , m_node(node)
     , m_ID(this)
-    {}
+    { setLayout(FrameNodeLayout::TreeRoot); }
 
     inline ed::NodeId getId() const override { return m_ID; }
 
     void buildFrame(FrameNode& frame) const override;
-    bool frameChildrenVisible() const override { return isExpanded(); }
+    bool frameChildrenVisible() const override { return getLayout() != FrameNodeLayout::NoLayout; }
 
     void menuAction(BaseNodeViewer * /*fw*/) override {
         ImGui::Text("%s",m_node->getName());
@@ -75,6 +75,13 @@ public:
             ImGui::TreePop();
         }
     }
+
+protected:
+    void onLayoutChanged(FrameNodeLayout layout) override {
+        if (layout != FrameNodeLayout::NoLayout) expand();
+    }
+
+public:
 
     void get_links(std::unordered_set<LinkGui*> & links) override {
         sofaplugin::SofaRoot * node = m_node;

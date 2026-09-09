@@ -5,12 +5,15 @@ namespace assist::visual {
 void SofaObjectRefGui::buildFrame(FrameNode& frame) const {
     if (frame.configured) return;
     frame.configured = true;
-    frame.layout = FrameNodeLayout::TreeLeaf;
     frame.layoutPolicy = FrameLayoutPolicy::Continuous;
+    frame.gui = const_cast<SofaObjectRefGui*>(this);
     frame.actionGui = const_cast<SofaObjectRefGui*>(this);
     frame.frameId = m_ID;
     frame.title = m_node->getName();
     frame.subtitle = m_node->getClassName();
+    auto* self = const_cast<SofaObjectRefGui*>(this);
+    frame.resolveColor = [self](BaseNodeViewer* view) { return self->getColor(view); };
+    frame.translatePersistent = [self](Vec2d offset) { self->translate(offset); };
 
     frame.addPin(m_node->getDataInterface(), false, true);
     for (auto* value : m_node->getParams()) frame.addPin(value);

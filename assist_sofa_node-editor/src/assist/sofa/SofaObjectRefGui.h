@@ -70,20 +70,17 @@ private:
 
 
 
-class SofaObjectRefGui : public NodeActionGui, public core::InternalData {
+class SofaObjectRefGui : public BaseNodeGui {
 public:
 
     SofaObjectRefGui(sofaplugin::AssistSofaObjectWrapper * node)
-    : m_ID(this)
-    , m_node(node)
+    : m_node(node)
     {
         m_has_pin = false;
     }
     virtual ~SofaObjectRefGui() { }
 
-    void buildFrame(FrameNode& frame) const;
-
-    void dragAction(BaseNodeViewer * /*fw*/, Vec2d /*displacement*/) override {}
+    void buildFrame(FrameNode& frame) const override;
 
     void resizeAction(BaseNodeViewer * /*fw*/) override {
         // std::cout << m_node->getName() << " menu action " << std::endl;
@@ -151,6 +148,10 @@ public:
     }
 
     std::string getInternalDataName() { return std::string("SofaRef"); }
+    const char* getName() const override { return m_node->getName(); }
+    const std::type_info& getOwnerType() override { return typeid(*m_node); }
+    core::BaseNode::SPtr duplicate(BaseNodeViewer*) override { return nullptr; }
+    core::ContainerContext* getContext() const override { return m_node->getContainerContext(); }
 
     ed::NodeId getId() const override { return m_ID; }
 
@@ -230,7 +231,6 @@ public:
 
 private:
     friend struct FrameNode;
-    ed::NodeId m_ID;
     sofaplugin::AssistSofaObjectWrapper * m_node;
     std::set<core::BaseConnectable*> m_hidden_assist;
     // std::set<sofaplugin::SofaParamsWrapper*> m_show_sofa;

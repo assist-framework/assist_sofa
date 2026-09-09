@@ -5,13 +5,15 @@ namespace assist::visual {
 void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
     if (frame.configured) return;
     frame.configured = true;
-    frame.layout = FrameNodeLayout::TreeBranch;
+    frame.layout = getLayout();
+    frame.contextCanvas = frame.layout == FrameNodeLayout::ChildCanvas;
     frame.layoutPolicy = FrameLayoutPolicy::Continuous;
     frame.gui = const_cast<SofaNodeRefGui*>(this);
     frame.actionGui = const_cast<SofaAttachedPlaceHolder*>(&m_in_tree);
     frame.frameId = m_ID;
     frame.placeholderId = m_in_tree.getId();
     frame.title = m_node->getName();
+    frame.resolveColor = [](BaseNodeViewer*) { return Vec4f(1.0, 0.3, 0.0, 0.9); };
     frame.detached = m_node->isDetached();
     auto* self = const_cast<SofaNodeRefGui*>(this);
     frame.expandable = true;
@@ -42,22 +44,34 @@ void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
         }
     }
 
+    if (frame.layout == FrameNodeLayout::NoLayout) return;
+    const bool freeChildren = frame.layout == FrameNodeLayout::ChildCanvas;
     auto* sofaNode = m_node->getSofaObject();
+    unsigned freeIndex = 0;
     for (auto& object : sofaNode->object) {
         if (!object || object->getClassName() == "RequiredPlugin") continue;
         if (auto* objectGui = getGuiObject(object.get())) {
-            FrameNode& child = frame.addChild(FrameNodeLayout::TreeLeaf, nullptr, objectGui);
+            if (freeChildren && !objectGui->hasInitializedPosition())
+                objectGui->setPosition(30 + (freeIndex % 2) * 260, 30 + (freeIndex / 2) * 140);
+            ++freeIndex;
+            FrameNode& child = frame.addChild(freeChildren ? FrameNodeLayout::NoLayout : FrameNodeLayout::TreeLeaf, objectGui);
             objectGui->buildFrame(child);
+            child.layout = freeChildren ? FrameNodeLayout::NoLayout : FrameNodeLayout::TreeLeaf;
         }
     }
     for (auto& childNode : sofaNode->child) {
         if (!childNode) continue;
         if (auto* childGui = getGuiNode(childNode.get())) {
+            if (freeChildren && !childGui->hasInitializedPosition())
+                childGui->setPosition(30 + (freeIndex % 2) * 260, 30 + (freeIndex / 2) * 140);
+            ++freeIndex;
             FrameNode* child = nullptr;
             for (FrameNode* existing : frame.children)
                 if (existing && existing->gui == childGui) { child = existing; break; }
-            if (!child) child = &frame.addChild(FrameNodeLayout::TreeBranch, childGui);
+            if (!child) child = &frame.addChild(childGui->getLayout(), childGui);
             childGui->buildFrame(*child);
+            if (!freeChildren) child->layout = FrameNodeLayout::TreeBranch;
+            if (freeChildren) child->expanded = true;
         }
     }
 }

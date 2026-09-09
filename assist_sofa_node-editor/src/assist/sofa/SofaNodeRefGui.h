@@ -21,6 +21,7 @@ public:
     , p_detached(_init("detached","Draw node detached"))
     , m_node(node)
     , m_in_tree(this) {
+        setLayout(FrameNodeLayout::ChildCanvas);
         p_detached.add_callback([this](){
             p_size.setValue({0,0});
             m_header_size = {0,0};
@@ -37,7 +38,7 @@ public:
     virtual ~SofaNodeRefGui() { }
 
     void buildFrame(FrameNode& frame) const override;
-    bool frameChildrenVisible() const override { return isExpanded(); }
+    bool frameChildrenVisible() const override { return getLayout() != FrameNodeLayout::NoLayout; }
 
     const std::type_info & getOwnerType() override { return typeid(*m_node); }
 
@@ -143,6 +144,13 @@ public:
 
 
     void resizeAction(BaseNodeViewer * /*fw*/) override {}
+
+protected:
+    void onLayoutChanged(FrameNodeLayout layout) override {
+        if (layout != FrameNodeLayout::NoLayout) expand();
+    }
+
+public:
 
     void menuAction(BaseNodeViewer * /*fw*/) override {
         ImGui::Text("%s",getName());
