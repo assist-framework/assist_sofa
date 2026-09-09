@@ -1078,7 +1078,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "b8060d4227b432f9",
+            "file_hash": "38b39669ebf9ddec",
             "include_path": "assist/sofaplugin/SofaRoot.h"
         },
         "src/assist/sofaplugin/VecReader.cpp": {
