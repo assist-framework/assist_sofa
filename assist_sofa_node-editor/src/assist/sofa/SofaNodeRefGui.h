@@ -145,11 +145,6 @@ public:
 
     void resizeAction(BaseNodeViewer * /*fw*/) override {}
 
-protected:
-    void onLayoutChanged(FrameNodeLayout layout) override {
-        if (layout != FrameNodeLayout::NoLayout) expand();
-    }
-
 public:
 
     void menuAction(BaseNodeViewer * /*fw*/) override {

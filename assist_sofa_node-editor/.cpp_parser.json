@@ -3,7 +3,7 @@
     "module": "assist_sofa_node-editor",
     "sources": {
         "src/assist/sofa/SofaNodeRefGui.cpp": {
-            "file_hash": "6a883c3a1cd03074",
+            "file_hash": "7a69733c6fd726e9",
             "include_path": "assist/sofa/SofaNodeRefGui.cpp"
         },
         "src/assist/sofa/SofaNodeRefGui.h": {
@@ -79,7 +79,6 @@
                         "void get_links(std::unordered_set<LinkGui*> & links) override",
                         "void find_external(sofaplugin::AssistSofaNodeWrapper * node, std::unordered_set<core::BaseConnectable*> & external)",
                         "void resizeAction(BaseNodeViewer * ) override",
-                        "void onLayoutChanged(FrameNodeLayout layout) override",
                         "void menuAction(BaseNodeViewer * ) override",
                         "void doubleClickAction(BaseNodeViewer * ) override",
                         "void drawTreeMenu(BaseNodeViewer * ) override",
@@ -98,11 +97,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "8d173d12f5581dff",
+            "file_hash": "740f485689deb532",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.cpp": {
-            "file_hash": "4da7a1259860d6e8",
+            "file_hash": "f3b49a40216768af",
             "include_path": "assist/sofa/SofaObjectRefGui.cpp"
         },
         "src/assist/sofa/SofaObjectRefGui.h": {
@@ -202,7 +201,7 @@
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
         "src/assist/sofa/SofaRootNodeGui.cpp": {
-            "file_hash": "f06fbbf502909601",
+            "file_hash": "260b67c3a755fe7f",
             "include_path": "assist/sofa/SofaRootNodeGui.cpp"
         },
         "src/assist/sofa/SofaRootNodeGui.h": {
@@ -232,7 +231,6 @@
                         "ed::NodeId getId() const override",
                         "bool frameChildrenVisible() const override",
                         "void menuAction(BaseNodeViewer * ) override",
-                        "void onLayoutChanged(FrameNodeLayout layout) override",
                         "void get_links(std::unordered_set<LinkGui*> & links) override",
                         "void doubleClickAction(BaseNodeViewer * ) override",
                         "void drawTreeMenu(BaseNodeViewer * ) override",
@@ -251,7 +249,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "1abf863d0da13ef2",
+            "file_hash": "b54d9e7c6557e5c1",
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
         "src/assist/sofa/SofaWrapperGui.cpp": {

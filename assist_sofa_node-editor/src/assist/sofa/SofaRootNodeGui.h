@@ -76,11 +76,6 @@ public:
         }
     }
 
-protected:
-    void onLayoutChanged(FrameNodeLayout layout) override {
-        if (layout != FrameNodeLayout::NoLayout) expand();
-    }
-
 public:
 
     void get_links(std::unordered_set<LinkGui*> & links) override {

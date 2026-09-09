@@ -7,7 +7,6 @@ void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
     frame.configured = true;
     frame.layout = getLayout();
     frame.contextCanvas = frame.layout == FrameNodeLayout::ChildCanvas;
-    frame.layoutPolicy = FrameLayoutPolicy::Continuous;
     frame.gui = const_cast<SofaNodeRefGui*>(this);
     frame.actionGui = const_cast<SofaAttachedPlaceHolder*>(&m_in_tree);
     frame.frameId = m_ID;

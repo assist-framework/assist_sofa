@@ -11,7 +11,6 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
     frame.configured = true;
     frame.layout = getLayout();
     frame.contextCanvas = frame.layout == FrameNodeLayout::ChildCanvas;
-    frame.layoutPolicy = FrameLayoutPolicy::Continuous;
     frame.title = m_node->getName();
     frame.subtitle = "SofaRoot";
     frame.resolveColor = [](BaseNodeViewer*) { return Vec4f(1.0, 0.3, 0.0, 0.9); };

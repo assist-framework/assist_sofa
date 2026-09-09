@@ -5,7 +5,6 @@ namespace assist::visual {
 void SofaObjectRefGui::buildFrame(FrameNode& frame) const {
     if (frame.configured) return;
     frame.configured = true;
-    frame.layoutPolicy = FrameLayoutPolicy::Continuous;
     frame.gui = const_cast<SofaObjectRefGui*>(this);
     frame.actionGui = const_cast<SofaObjectRefGui*>(this);
     frame.frameId = m_ID;
