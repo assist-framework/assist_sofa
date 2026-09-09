@@ -123,6 +123,12 @@ public:
     }
 
     virtual ~SofaRoot() {
+        // ASSIST owns SofaRoot through std::shared_ptr while SOFA uses
+        // intrusive_ptr. Releasing the self-reference here recursively deletes
+        // an object whose std::shared_ptr deleter is already running.
+        // Detach the bridge reference; Python/SOFA transient references have
+        // already released their own counts before graph destruction.
+        m_sofa_ownership.detach();
         while (object.size()) { removeObject(object[0]); }
         while (child.size()) { removeChild(child[0]); }
     }
