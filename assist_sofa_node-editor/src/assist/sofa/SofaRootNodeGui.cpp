@@ -39,9 +39,9 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
             if (freeChildren && !objectGui->hasInitializedPosition())
                 objectGui->setPosition(30 + (freeIndex % 2) * 260, 30 + (freeIndex / 2) * 140);
             ++freeIndex;
-            FrameNode& child = frame.addChild(freeChildren ? FrameNodeLayout::NoLayout : FrameNodeLayout::TreeLeaf, objectGui);
+            FrameNode& child = frame.addChild(freeChildren ? objectGui->getLayout() : FrameNodeLayout::TreeLeaf, objectGui);
             objectGui->buildFrame(child);
-            child.layout = freeChildren ? FrameNodeLayout::NoLayout : FrameNodeLayout::TreeLeaf;
+            child.layout = freeChildren ? objectGui->getLayout() : FrameNodeLayout::TreeLeaf;
         }
     }
     for (auto& childNode : root->child) {

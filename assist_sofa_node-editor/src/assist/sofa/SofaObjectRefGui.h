@@ -76,6 +76,7 @@ public:
     SofaObjectRefGui(sofaplugin::AssistSofaObjectWrapper * node)
     : m_node(node)
     {
+        setLayout(FrameNodeLayout::TreeLeaf);
         m_has_pin = false;
     }
     virtual ~SofaObjectRefGui() { }

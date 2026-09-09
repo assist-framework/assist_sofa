@@ -21,7 +21,7 @@ public:
     , p_detached(_init("detached","Draw node detached"))
     , m_node(node)
     , m_in_tree(this) {
-        setLayout(FrameNodeLayout::ChildCanvas);
+        setLayout(FrameNodeLayout::TreeRoot);
         p_detached.add_callback([this](){
             p_size.setValue({0,0});
             m_header_size = {0,0};

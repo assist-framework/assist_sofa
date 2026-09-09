@@ -123,6 +123,7 @@ public:
 
     Iterable<core::BaseConnectable> getConnectable() const override {
         auto res = core::makeMultiIterable<core::BaseConnectable>();
+        res.addSingle(getDataInterface());
         res.add(getSofaConnectable());
         res.add(getConnectableParams());
         res.addContainer(m_input_links);
@@ -212,4 +213,3 @@ public:
 };
 
 }
-
