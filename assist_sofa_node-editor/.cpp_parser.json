@@ -3,7 +3,7 @@
     "module": "assist_sofa_node-editor",
     "sources": {
         "src/assist/sofa/SofaNodeRefGui.cpp": {
-            "file_hash": "c0f2825b24deebff",
+            "file_hash": "90a396c0bea8d4ee",
             "include_path": "assist/sofa/SofaNodeRefGui.cpp"
         },
         "src/assist/sofa/SofaNodeRefGui.h": {
