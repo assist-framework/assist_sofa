@@ -256,7 +256,7 @@ public:
 
 private:
     SofaRoot * getRoot() {
-        for (auto n : core::Context::getRootContext()->getNodes()) {
+        for (auto n : core::RootContext::getRootContext()->getNodes()) {
             if (SofaRoot * root = dynamic_cast<SofaRoot*>(n)) {
                 return root;
             }
@@ -270,7 +270,7 @@ private:
     }
 
     void add_picking_to_sofa() {
-        for (auto n : core::Context::getRootContext()->getNodes()) {
+        for (auto n : core::RootContext::getRootContext()->getNodes()) {
             if (SofaRoot * root = dynamic_cast<SofaRoot*>(n)) {
                 PickingVisitor v(getForceField()->m_picked_origin,
                                  getForceField()->m_picked_dir);

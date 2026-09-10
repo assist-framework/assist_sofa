@@ -128,7 +128,7 @@ public:
     }
 
     void object_added_in_sofa() override {
-        getSofa()->setName(assist::core::Context::getRootContext()->makeUniqueName(getClassName()));
+        getSofa()->setName(assist::core::RootContext::getRootContext()->makeUniqueName(getClassName()));
     }
 
 private:

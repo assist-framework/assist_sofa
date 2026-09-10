@@ -26,7 +26,7 @@ namespace AST_AssistSofaParamsWrapper {
 
         bool do_load() override {
             if (m_path.node_attribute.empty()) {
-                core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(m_path.path_node));
+                core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::RootContext::getRootContext()->getData(m_path.path_node));
                 if (node) {
                     m_wrapper->connect(node);
                     if (m_wrapper->isConnected(node)) {

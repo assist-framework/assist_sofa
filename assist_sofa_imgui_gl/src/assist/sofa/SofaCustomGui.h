@@ -75,7 +75,7 @@
 //     void draw_menu() {
 //         ImGui::BeginChild("Animation", ImVec2(0, 85),true);
 
-//         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+//         for (auto it=core::RootContext::getRootContext()->getNodes().cbegin();it!=core::RootContext::getRootContext()->getNodes().cend();it++) {
 //             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
 // //                sofa::simulation::Node * node = root->getSofaObject();
 //                 if (root->d_accessor.getValue().isAnimated()) {
@@ -165,7 +165,7 @@
 //         double height = ImGui::GetContentRegionAvail().y;
 
 //         ImGui::BeginChildFrame(reinterpret_cast<unsigned long>(this),ImVec2(width,height - 10),false);
-//         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+//         for (auto it=core::RootContext::getRootContext()->getNodes().cbegin();it!=core::RootContext::getRootContext()->getNodes().cend();it++) {
 //             if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
 //                 addTreeObjects(root->getSofaObject(),width,false);
 //             }
@@ -186,7 +186,7 @@
 //     }
 
 // //    void animate() {
-// ////        for (auto it=core::Context::getRootContext()->getGroups().cbegin();it!=core::Context::getRootContext()->getGroups().cend();it++) {
+// ////        for (auto it=core::RootContext::getRootContext()->getGroups().cbegin();it!=core::RootContext::getRootContext()->getGroups().cend();it++) {
 // ////            if (std::shared_ptr<SofaRoot> root = std::dynamic_pointer_cast<SofaRoot>(*it)) {
 // ////                a->animate();
 // ////            }
@@ -194,7 +194,7 @@
 // //    }
 
 // //    void stop() {
-// //        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+// //        for (auto it=core::RootContext::getRootContext()->getTasks().cbegin();it!=core::RootContext::getRootContext()->getTasks().cend();it++) {
 // //            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
 // //                a->stop();
 // //            }
@@ -202,7 +202,7 @@
 // //    }
 
 // //    void step() {
-// //        for (auto it=core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+// //        for (auto it=core::RootContext::getRootContext()->getTasks().cbegin();it!=core::RootContext::getRootContext()->getTasks().cend();it++) {
 // //            if (std::shared_ptr<SofaAnimate> a = std::dynamic_pointer_cast<SofaAnimate>(*it)) {
 // //                a->step();
 // //            }
@@ -255,9 +255,9 @@
 //     }
 
 // //    SofaObject::SPtr findSofaObject(sofa::core::objectmodel::BaseObject * sofa) {
-// //        assist::core::Context::getRootContext()->allocate_fast_access<SofaObject>();
+// //        assist::core::RootContext::getRootContext()->allocate_fast_access<SofaObject>();
 
-// //        auto sofa_objects = assist::core::Context::getRootContext()->getFastAccess<SofaObject>()->get();
+// //        auto sofa_objects = assist::core::RootContext::getRootContext()->getFastAccess<SofaObject>()->get();
 // //        for (auto it=sofa_objects.cbegin();it!=sofa_objects.cend();it++) {
 // //            if ((*it)->getSofaObject() == sofa) {
 // //                return *it;

@@ -17,7 +17,7 @@ public:
 
     void draw_menu() override {
 
-        auto sofa_root = core::Context::getRootContext()
+        auto sofa_root = core::RootContext::getRootContext()
                              ->getFastAccess<sofaplugin::SofaRoot>();
 
         for (auto it = sofa_root->cbegin(); it != sofa_root->cend(); ++it) {

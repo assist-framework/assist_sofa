@@ -47,7 +47,7 @@
                     "namespace": "AST_AssistSofaParamsWrapper"
                 }
             },
-            "file_hash": "a131db99af40d725",
+            "file_hash": "3abd96d34b1d7fca",
             "include_path": "assist/ast/binding/AST_SofaParamsWrapper.h"
         },
         "src/assist/ast/binding/AST_SofaRoot.h": {
