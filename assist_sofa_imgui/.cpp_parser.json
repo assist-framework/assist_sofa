@@ -92,7 +92,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "bd22873a436e3203",
+            "file_hash": "39b6b69943cce2f7",
             "include_path": "assist/sofa/widget/initPlugin.cpp"
         }
     }
