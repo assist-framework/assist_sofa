@@ -27,5 +27,7 @@ add_assist_plugin(assist_ast_sofa)
 add_assist_plugin(assist_ast_sofa_gl)
 add_assist_plugin(assist_ast_sofa_node-editor)
 add_assist_plugin(assist_sofa_sm)
+add_assist_plugin(assist_pylib_sofa)
+add_assist_plugin(assist_pylib_sofa_cuda)
 
 
