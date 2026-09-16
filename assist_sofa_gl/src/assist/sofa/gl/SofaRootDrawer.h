@@ -29,19 +29,9 @@ public:
 
     typedef std::shared_ptr<SofaRootDrawer> SPtr;
 
-    // core::Params<SofaDisplayFlag> d_visualParams;
-
     SofaRootDrawer(SofaRoot * p)
     : gl::VisualModel<SofaRoot>(p)
-   // , d_visualParams(_init("VisualFlags",  "Visual Params"))
     {}
-
-//     inline bool getFlag(SofaDisplayFlag::SPtr sofa, const std::string & str) {
-// //        const SofaDisplayFlag & flags = d_visualParams.getValue();
-// //        if (flags.hasFlag(str)) return flags.getFlag(str);
-// //        else
-//         return sofa->getFlag(str);
-//     }
 
     Iterable<BaseVisualModel> getChilds() override {
         auto res = core::makeMultiIterable<BaseVisualModel>();
@@ -59,29 +49,6 @@ public:
         });
 
         return res;
-
-//        for(auto it = m_object->getSofaObject()->child.begin(); it!=m_object->getSofaObject()->child.end(); ++it) {
-//            auto assist = sofaplugin::toAssistNode(*it);
-//            if (! assist) continue;
-//            auto w = assist->internalData().get<BaseVisualModel>();
-//            if (w==NULL) {
-//                auto widget = gl::VisualFactory::invoke(assist,this);
-//                if (widget != NULL) {
-//                    assist->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
-//                }
-//            }
-//        }
-
-//        for(auto it = m_object->getSofaObject()->object.begin(); it!=m_object->getSofaObject()->object.end(); ++it) {
-//            auto assist = sofaplugin::toAssistObject(*it);
-//            auto w = assist->internalData().get<BaseVisualModel>();
-//            if (w==NULL) {
-//                auto widget = gl::VisualFactory::invoke(assist,this);
-//                if (widget != NULL) {
-//                    assist->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
-//                }
-//            }
-//        }
     }
 
     // class VisualComputeBBoxVisitor : public sofa::simulation::BaseMechanicalVisitor {

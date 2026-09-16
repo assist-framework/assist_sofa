@@ -5,7 +5,7 @@
 #include <assist/ast/AstFactory.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/ast/AstParser.h>
-#include <assist/core/components/RTScheduler.h>
+#include <sofa/simulation/RequiredPlugin.h>
 
 namespace assist::ast {
 
@@ -18,6 +18,26 @@ public:
 
     const char * getName() const override { return parser_name(); }
 
+    static void copy_node(sofa::simulation::Node * src,sofa::simulation::Node * dst) {
+        for (auto p : src->getDataFields()) {
+            auto dst_data = dst->findData(p->getName());
+            if (dst_data) dst_data->read(p->getValueString());
+        }
+
+        const auto objects = src->object;
+        for (const auto& obj : objects)
+        {
+            src->removeObject(obj);
+            dst->addObject(obj);
+        }
+
+        for (auto n : src->child) {
+            auto new_node = sofa::core::objectmodel::New<sofaplugin::AssistSofaNode>();
+            dst->addChild(new_node);
+            copy_node(n.get(),new_node.get());
+        }
+    }
+
     bool read(std::istream& in,ast::AstElement * elmt) override {
         auto ast_root = elmt->as<ast::AstRootElement>();
         if (!ast_root) return false;
@@ -27,6 +47,49 @@ public:
 
         std::string scene(assist::core::helper::FileRepository::getScenePath());
         sofa::helper::system::DataRepository.addLastPath(scene);
+        sofa::simulation::graph::init();
+
+        auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
+        plugin->setName("Assist.Sofa");
+
+        auto* plugins = plugin->d_pluginName.beginEdit();
+
+        plugins->push_back("Sofa.Component.Visual");
+
+        plugins->push_back("Sofa.Component.AnimationLoop");
+
+        plugins->push_back("Sofa.Component.Constraint.Lagrangian.Solver");
+        plugins->push_back("Sofa.Component.Constraint.Lagrangian.Correction");
+
+        plugins->push_back("Sofa.Component.Collision.Detection.Algorithm");
+        plugins->push_back("Sofa.Component.Collision.Detection.Intersection");
+        plugins->push_back("Sofa.Component.Collision.Geometry");
+        plugins->push_back("Sofa.Component.Collision.Response.Contact");
+
+        plugins->push_back("Sofa.Component.IO.Mesh");
+
+        plugins->push_back("Sofa.Component.Topology.Container.Grid");
+        plugins->push_back("Sofa.Component.Topology.Container.Constant");
+
+        plugins->push_back("Sofa.Component.ODESolver.Backward");
+
+        plugins->push_back("Sofa.Component.LinearSolver.Iterative");
+        plugins->push_back("Sofa.Component.LinearSystem");
+
+        plugins->push_back("Sofa.Component.StateContainer");
+        plugins->push_back("Sofa.Component.Mass");
+
+        plugins->push_back("Sofa.Component.SolidMechanics.FEM.Elastic");
+
+        plugins->push_back("Sofa.Component.Mapping.Linear");
+
+        plugins->push_back("Sofa.GL.Component.Shader");
+        plugins->push_back("Sofa.GL.Component.Rendering3D");
+        plugin->d_pluginName.endEdit();
+
+        plugin->loadPlugin();
+
+        sofaplugin::SofaRoot::SPtr sofa_root(new sofaplugin::SofaRoot());
         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
 
         if (root == NULL)
@@ -35,15 +98,15 @@ public:
             return false;
         }
 
-        sofaplugin::SofaRoot::SPtr sofa_root(new sofaplugin::SofaRoot(root));
+        copy_node(root.get(), sofa_root->getSofaObject());
+
         core::RootContext::getRootContext()->moveNode(sofa_root);
-        // sofa_root->init();
 
         return true;
     }
 
     bool write(std::ostream& ,const AstElement * ,unsigned = 0) override {
-        return true;
+        return false;
     }
 
 

@@ -5,6 +5,7 @@
 namespace assist::sofaplugin::gl {
 
 int AssistNodeClass = assist::gl::OpenglFactory::RegisterGL()
+.add<AssistNodeDrawer>()
 .add<SofaNodeDrawer>();
 
 

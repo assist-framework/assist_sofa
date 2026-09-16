@@ -112,18 +112,22 @@
                 "assist::gl::OpenglFactory": {
                     "RegisterGL": [
                         {
+                            "class": "AssistNodeDrawer",
+                            "params": []
+                        },
+                        {
                             "class": "SofaNodeDrawer",
                             "params": []
                         }
                     ]
                 }
             },
-            "file_hash": "c157617b217d61c9",
+            "file_hash": "8fe0c5e6fa0c2de1",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.cpp"
         },
         "src/assist/sofa/gl/SofaNodeDrawer.h": {
             "classes": {
-                "SofaNodeDrawer": {
+                "AssistNodeDrawer": {
                     "bases": [
                         "gl::VisualModel<sofaplugin::AssistSofaNode>"
                     ],
@@ -136,13 +140,34 @@
                         }
                     ],
                     "methods": [
-                        "SofaNodeDrawer(sofaplugin::AssistSofaNode * p)",
+                        "AssistNodeDrawer(sofaplugin::AssistSofaNode * p)",
                         "Iterable<BaseVisualModel> getChilds() override"
+                    ],
+                    "namespace": "assist::sofaplugin"
+                },
+                "SofaNodeDrawer": {
+                    "bases": [
+                        "gl::BaseVisualModel"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_node(p)"
+                            ]
+                        }
+                    ],
+                    "methods": [
+                        "SofaNodeDrawer(sofa::simulation::Node * p)",
+                        "Iterable<BaseVisualModel> getChilds() override",
+                        "char *getName() const override",
+                        "std::string getClassName() const override",
+                        "std::string getGlClassName() const override"
                     ],
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "ef4592474bfd7d0b",
+            "file_hash": "18effbe6579faa3b",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.h"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.cpp": {
@@ -227,7 +252,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "9ade071607af95e",
+            "file_hash": "53b8bae988abc157",
             "include_path": "assist/sofa/gl/SofaRootDrawer.h"
         },
         "src/assist/sofa/gl/SofaSpringInteraction.cpp": {

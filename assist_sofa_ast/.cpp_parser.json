@@ -64,13 +64,14 @@
                         "char * parser_name()",
                         "char * parser_ext()",
                         "char * getName() const override",
+                        "void copy_node(sofa::simulation::Node * src,sofa::simulation::Node * dst)",
                         "bool read(std::istream& in,ast::AstElement * elmt) override",
                         "bool write(std::ostream& ,const AstElement * ,unsigned = 0) override"
                     ],
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "24ee205c2021d179",
+            "file_hash": "45eb848d50dac707",
             "include_path": "assist/ast/initPlugin.cpp"
         },
         "src/assist/treeio/binding/TreeIO_AssistSofaObject.h": {
