@@ -1,6 +1,6 @@
 {
     "dependencies": "assist_core;assist_ast;assist_sofa_gl",
-    "module": "assist_ast_sofa_gl",
+    "module": "assist_sofa_ast_gl",
     "sources": {
         "src/assist/ast/binding/AST_SofaCustomGui.h": {
             "file_hash": "347b05297ea3b633",

@@ -1,6 +1,6 @@
 {
     "dependencies": "assist_core;assist_ast;assist_sofa",
-    "module": "assist_ast_sofa",
+    "module": "assist_sofa_ast",
     "sources": {
         "src/assist/ast/binding/AST_AssistSofaObject.h": {
             "classes": {
@@ -55,7 +55,22 @@
             "include_path": "assist/ast/binding/AST_SofaRoot.h"
         },
         "src/assist/ast/initPlugin.cpp": {
-            "file_hash": "18fd026e57faf478",
+            "classes": {
+                "SofaParser": {
+                    "bases": [
+                        "ast::AstParser"
+                    ],
+                    "methods": [
+                        "char * parser_name()",
+                        "char * parser_ext()",
+                        "char * getName() const override",
+                        "bool read(std::istream& in,ast::AstElement * elmt) override",
+                        "bool write(std::ostream& ,const AstElement * ,unsigned = 0) override"
+                    ],
+                    "namespace": "assist::ast"
+                }
+            },
+            "file_hash": "24ee205c2021d179",
             "include_path": "assist/ast/initPlugin.cpp"
         },
         "src/assist/treeio/binding/TreeIO_AssistSofaObject.h": {

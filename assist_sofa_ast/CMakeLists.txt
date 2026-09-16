@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(assist_ast_sofa)
+project(assist_sofa_ast)
 
 set(CMAKE_CXX_STANDARD 20)
 add_compile_options(-Wall -Wextra -Wpedantic)

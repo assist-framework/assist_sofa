@@ -96,12 +96,25 @@ public:
 
     sofa::core::objectmodel::DataCallback c_callback;
 
+    SofaRoot(sofa::simulation::Node::SPtr node)
+    : d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
+    , d_accessor(_init(SofaRootAccessor(this), "root", "Root accessor for Sofa node"))
+    , signal_visitor(&d_accessor)
+    , m_sofa_ownership(node)
+    {
+        build_root();
+    }
+
     SofaRoot()
     : d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
     , d_accessor(_init(SofaRootAccessor(this), "root", "Root accessor for Sofa node"))
     , signal_visitor(&d_accessor)
     , m_sofa_ownership(this)
     {
+        build_root();
+    }
+
+    void build_root() {
         d_name.add_callback([this](){
             if (d_name.getValue().getName() != name.getValue()) {
                 name.setValue(d_name.getValue().getName());

@@ -1,6 +1,6 @@
 {
     "dependencies": "assist_core;assist_ast;assist_node-editor;assist_sofa;assist_sofa_node-editor;assist_ast_node-editor",
-    "module": "assist_ast_sofa_node-editor",
+    "module": "assist_sofa_ast_node-editor",
     "sources": {
         "src/assist/ast/binding/AST_SofaNodeGui.h": {
             "file_hash": "94fc6756e772bcda",

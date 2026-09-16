@@ -1013,6 +1013,15 @@
                                 "d_sofa_path(_init(\"sofa_path\", \"External path to search for sofa data\"))",
                                 "d_accessor(_init(SofaRootAccessor(this), \"root\", \"Root accessor for Sofa node\"))",
                                 "signal_visitor(&d_accessor)",
+                                "m_sofa_ownership(node)"
+                            ]
+                        },
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_sofa_path(_init(\"sofa_path\", \"External path to search for sofa data\"))",
+                                "d_accessor(_init(SofaRootAccessor(this), \"root\", \"Root accessor for Sofa node\"))",
+                                "signal_visitor(&d_accessor)",
                                 "m_sofa_ownership(this)"
                             ]
                         }
@@ -1036,7 +1045,9 @@
                         "void stop() const",
                         "double getFPS() const",
                         "core::InternalSignal<sofaplugin::SofaVisitorEvent> * getVisitorSignal() const override",
+                        "SofaRoot(sofa::simulation::Node::SPtr node)",
                         "SofaRoot()",
+                        "void build_root()",
                         "~SofaRoot()",
                         "char * getName() const override",
                         "void setName(const std::string & n)",
@@ -1078,7 +1089,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "38b39669ebf9ddec",
+            "file_hash": "bb40e3082fe20f28",
             "include_path": "assist/sofaplugin/SofaRoot.h"
         },
         "src/assist/sofaplugin/VecReader.cpp": {

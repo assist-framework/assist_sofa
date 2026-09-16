@@ -4,8 +4,55 @@
 #include <assist/ast/AstElement.h>
 #include <assist/ast/AstFactory.h>
 #include <assist/sofaplugin/SofaRoot.h>
+#include <assist/ast/AstParser.h>
+#include <assist/core/components/RTScheduler.h>
 
 namespace assist::ast {
+
+class SofaParser : public ast::AstParser {
+public:
+
+    static const char * parser_name() { return "sofa"; }
+
+    static const char * parser_ext() { return ".scn"; }
+
+    const char * getName() const override { return parser_name(); }
+
+    bool read(std::istream& in,ast::AstElement * elmt) override {
+        auto ast_root = elmt->as<ast::AstRootElement>();
+        if (!ast_root) return false;
+
+        std::ostringstream oss;
+        oss << in.rdbuf();
+
+        std::string scene(assist::core::helper::FileRepository::getScenePath());
+        sofa::helper::system::DataRepository.addLastPath(scene);
+        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
+
+        if (root == NULL)
+        {
+            std::cout << "Error loadling sofa file : " << scene << std::endl;
+            return false;
+        }
+
+        sofaplugin::SofaRoot::SPtr sofa_root(new sofaplugin::SofaRoot(root));
+        core::RootContext::getRootContext()->moveNode(sofa_root);
+        // sofa_root->init();
+
+        return true;
+    }
+
+    bool write(std::ostream& ,const AstElement * ,unsigned = 0) override {
+        return true;
+    }
+
+
+};
+
+
+int SofaregisteryParser = ast::AstParserRegistry::registerParser<SofaParser>();
+
+
 
 AstConnectionPath compute_path_from_sofa_root(sofaplugin::SofaRoot * sofa) {
     return {sofa->getName(),""};
