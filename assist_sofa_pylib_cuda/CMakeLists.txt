@@ -18,19 +18,19 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_pylib REQUIRED )
-find_package(assist_pylib_sofa REQUIRED )
+find_package(assist_sofa_pylib REQUIRED )
 find_package(assist_sofa_cuda REQUIRED )
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
     assist_pylib
-    assist_pylib_sofa
+    assist_sofa_pylib
     assist_sofa_cuda
 )
 
 assist_create_autoload(${PROJECT_NAME}
     assist_pylib
-    assist_pylib_sofa
+    assist_sofa_pylib
     assist_sofa_cuda
 )
             

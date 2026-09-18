@@ -1,6 +1,6 @@
 {
-    "dependencies": "assist_pylib;assist_pylib_sofa;assist_sofa_cuda",
-    "module": "assist_pylib_sofa_cuda",
+    "dependencies": "assist_pylib;assist_sofa_pylib;assist_sofa_cuda",
+    "module": "assist_sofa_pylib_cuda",
     "sources": {
         "src/assist/SofaCudaPyTypeConversion.cpp": {
             "factories": {
