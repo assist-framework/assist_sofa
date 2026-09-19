@@ -14,10 +14,32 @@ set(SOFA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assist/simulation/assist_sofa/sofa/")
 
 set(metis_FIND_VERSION_EXACT FALSE)
 
+
+# SOFA may link the local static libspdlog.a into shared libraries.  ROS 2 loads
+# its own shared spdlog at runtime; exporting both implementations from the same
+# process can cause ELF symbol interposition and ABI/lifetime corruption.
+#
+# Hide only symbols originating from libspdlog.a.  Do not use --exclude-libs,ALL:
+# other static libraries may intentionally provide symbols to SOFA plugins.
+macro(sofa_hide_static_spdlog TARGET_NAME)
+    if(UNIX AND NOT APPLE AND TARGET ${TARGET_NAME})
+        get_target_property(_assist_sofa_type ${TARGET_NAME} TYPE)
+        if(_assist_sofa_type STREQUAL "SHARED_LIBRARY"
+           OR _assist_sofa_type STREQUAL "MODULE_LIBRARY"
+           OR _assist_sofa_type STREQUAL "EXECUTABLE")
+            target_link_options(${TARGET_NAME} PRIVATE
+                "-Wl,--exclude-libs,libspdlog.a"
+            )
+        endif()
+    endif()
+endmacro()
+
+
 macro(sofa_framework_callback TARGET_NAME)
     set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
     
-    assist_target_link_library(${TARGET_NAME})    
+    assist_target_link_library(${TARGET_NAME})
+    sofa_hide_static_spdlog(${TARGET_NAME})
 
     if (EXISTS "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake")
         file(RENAME "${CMAKE_BINARY_DIR}/lib/cmake/${TARGET_NAME}Config.cmake" "${CMAKE_BINARY_DIR}/lib/assist/${TARGET_NAME}Config.cmake")
@@ -66,6 +88,7 @@ macro(sofa_plugin_callback TARGET_NAME)
     endif()
 
     assist_target_link_library(${TARGET_NAME})
+    sofa_hide_static_spdlog(${TARGET_NAME})
 
     #Generate a plugin file
     assist_generate_plugin(${TARGET_NAME})
