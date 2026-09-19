@@ -2,7 +2,7 @@
 
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
-#include <sofa/core/objectmodel/Context.h>
+#include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/defaulttype/typeinfo/NameOnlyTypeInfo.h>
 
 #include <assist/core/model/tasks/TaskInputs.h>
@@ -38,7 +38,7 @@ public:
 
         Sentinelle destroySentinelle() const override { return Sentinelle(this); }
 
-        virtual ~BaseAssistSofaInput() {
+        ~BaseAssistSofaInput() override {
             destroySentinelle();
             m_input->del_delete_callback(this);
             m_input->signal_modification.del_callback_on_event(m_trampoline);
@@ -68,7 +68,7 @@ public:
         AssistSofaInputCopyFactoryWrapper(AssistSofaParamsWrapper * owner,core::BaseDataSignal * d)
         : BaseAssistSofaInput(owner,d) {}
 
-        void update() {
+        void update() override {
             m_owner->setForceCast(m_input->getDataTypeInfo());
             m_input->copyVoidValueToData(m_owner);
             m_owner->clearForceCast();
@@ -87,7 +87,7 @@ public:
 
     Sentinelle destroySentinelle() const override { return Sentinelle(this); }
 
-    virtual ~AssistSofaParamsWrapper() {
+    ~AssistSofaParamsWrapper() override {
         destroySentinelle();
         delInput();
     }

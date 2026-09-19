@@ -2,7 +2,7 @@
 
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
-#include <sofa/core/objectmodel/Context.h>
+#include <sofa/core/objectmodel/BaseContext.h>
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/ObjectFactory.h>
 
@@ -122,7 +122,7 @@ public:
         m_tid = std::this_thread::get_id();
     }
 
-    virtual ~SofaRoot() {
+    ~SofaRoot() override {
         // ASSIST owns SofaRoot through std::shared_ptr while SOFA uses
         // intrusive_ptr. Releasing the self-reference here recursively deletes
         // an object whose std::shared_ptr deleter is already running.

@@ -30,7 +30,7 @@ public:
     : m_is_dynamic(true)
     {}
 
-    virtual ~AssistSofaObjectWrapper() {}
+    ~AssistSofaObjectWrapper() override {}
 
     virtual std::string getClassName() const = 0;
 
@@ -193,7 +193,7 @@ public:
     }
 
     Sentinelle destroySentinelle() const override { return Sentinelle(this); }
-    virtual ~AssistTaskSofaObject() {
+    ~AssistTaskSofaObject() override {
         destroySentinelle();
     }
 

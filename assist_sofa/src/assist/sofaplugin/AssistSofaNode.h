@@ -77,7 +77,7 @@ public:
 
     void setDetached(bool b) { m_detached = b; }
 
-    virtual core::ContainerContext * getContainerContext() const override = 0;
+    core::ContainerContext * getContainerContext() const override = 0;
 
     bool isChild(core::BaseConnectableOwner * o) {
         if (o == this) return true;

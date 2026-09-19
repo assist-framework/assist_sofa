@@ -35,7 +35,7 @@ public:
         }
     }
 
-    virtual ~SofaNodeRefGui() { }
+    ~SofaNodeRefGui() override { }
 
     void buildFrame(FrameNode& frame) const override;
     bool frameChildrenVisible() const override { return getLayout() != FrameNodeLayout::NoLayout; }

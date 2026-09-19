@@ -150,7 +150,7 @@ public:
         }
     }
 
-    sofa::simulation::Visitor::Result processNodeTopDown(sofa::simulation::Node* node) {
+    sofa::simulation::Visitor::Result processNodeTopDown(sofa::simulation::Node* node) override {
         for_each(this, node, node->mechanicalState, &PickingVisitor::processMstate);
         return sofa::simulation::Visitor::RESULT_CONTINUE;
     }

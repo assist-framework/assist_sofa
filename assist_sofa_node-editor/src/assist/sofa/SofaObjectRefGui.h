@@ -29,7 +29,7 @@ public:
         , m_pin_out(l, this)
     {}
 
-    virtual ~SofaObjectAccessorGui () {}
+    ~SofaObjectAccessorGui () override {}
 
     PinType getPinType() override { return PIN_OUTPUT; }
 
@@ -79,7 +79,7 @@ public:
         setLayout(FrameNodeLayout::TreeLeaf);
         m_has_pin = false;
     }
-    virtual ~SofaObjectRefGui() { }
+    ~SofaObjectRefGui() override { }
 
     void buildFrame(FrameNode& frame) const override;
 
@@ -160,7 +160,7 @@ public:
 
 
 
-    Iterable<BaseSocket> input_sockets() {
+    Iterable<BaseSocket> input_sockets() override {
         auto res = core::makeMultiIterable<BaseSocket>();
 
         for (auto s : m_node->getConnectable()) {
@@ -172,7 +172,7 @@ public:
         return res;
     }
 
-    Iterable<BaseSocket> output_sockets() {
+    Iterable<BaseSocket> output_sockets() override {
         auto res = core::makeMultiIterable<BaseSocket>();
 
         for (auto s : m_node->getConnectable()) {
@@ -184,7 +184,7 @@ public:
         return res;
     }
 
-    void get_links(std::unordered_set<LinkGui*> & links) {
+    void get_links(std::unordered_set<LinkGui*> & links) override {
         for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
             auto wrapper = sofaplugin::toAssistData(*it);
             if( wrapper==NULL) continue;

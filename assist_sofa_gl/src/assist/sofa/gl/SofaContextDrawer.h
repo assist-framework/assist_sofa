@@ -13,7 +13,7 @@
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/simulation/VisualVisitor.h>
 #include <sofa/simulation/UpdateContextVisitor.h>
-#include <sofa/simulation/UpdateMappingEndEvent.h>
+#include <sofa/simulation/events/UpdateMappingEndEvent.h>
 #include <sofa/core/behavior/BaseMechanicalState.h>
 #include <sofa/simulation/VectorOperations.h>
 #include <sofa/core/behavior/MultiVec.h>
