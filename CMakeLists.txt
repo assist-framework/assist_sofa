@@ -3,6 +3,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/sofa.cmake)
 
 setAssistString(OpenGL_GL_PREFERENCE "LEGACY")
 setAssistOption(SOFA_BUILD_TESTS OFF)
+setAssistOption(LIBRARY_SOFA_TESTING ON)
 setAssistOption(SOFA_FETCH_SOFAGLFW OFF)
 setAssistOption(SOFA_ALLOW_FETCH_DEPENDENCIES OFF)
 
