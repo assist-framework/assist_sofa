@@ -1,7 +1,7 @@
 #pragma once
 
 #include <sofa/core/objectmodel/BaseComponent.h>
-#include <sofa/simulation/graph/DAGSimulation.h>
+#include <sofa/simulation/Simulation.h>
 
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/model/tasks/TaskRequirements.h>

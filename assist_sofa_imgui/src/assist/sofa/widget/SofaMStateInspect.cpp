@@ -1,3 +1,6 @@
+#if defined(__clang__)
+#pragma clang diagnostic ignored "-Wkeyword-macro"
+#endif
 #include <assist/visual/widget/WidgetFactory.h>
 #include <assist/sofa/widget/SofaEventWidget.h>
 #include <assist/visual/VisualFactory.h>

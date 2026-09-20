@@ -5,7 +5,7 @@
 #include <sofa/helper/system/FileRepository.h>
 #include <filesystem>
 #include <sofa/helper/BackTrace.h>
-#include <sofa/simulation/graph/DAGSimulation.h>
+#include <sofa/simulation/Simulation.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/helper/FileRepository.h>

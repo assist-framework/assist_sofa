@@ -57,7 +57,7 @@
             "include_path": "assist/sofa/widget/SofaEventWidget.h"
         },
         "src/assist/sofa/widget/SofaMStateInspect.cpp": {
-            "file_hash": "4474c9bde4399a57",
+            "file_hash": "cc0d74eae7ab89d4",
             "include_path": "assist/sofa/widget/SofaMStateInspect.cpp"
         },
         "src/assist/sofa/widget/SofaParamExporter.cpp": {

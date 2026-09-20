@@ -3,7 +3,7 @@
     "module": "assist_sofa",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_hash": "4e4408e2fe72e111",
+            "file_hash": "9c6743b12588bfdf",
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/sofaplugin/AssistSofaBlock.h": {
@@ -667,7 +667,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "4d87fb8aaf39863e",
+            "file_hash": "388a0337967b94fa",
             "include_path": "assist/sofaplugin/SofaAnimate.h"
         },
         "src/assist/sofaplugin/SofaData.cpp": {
@@ -772,7 +772,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "53c01c5898e39722",
+            "file_hash": "9b93d73d9f9eb40c",
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.h": {
@@ -971,6 +971,14 @@
         },
         "src/assist/sofaplugin/SofaRoot.h": {
             "classes": {
+                "OpenTimer": {
+                    "internal-class": "SofaRoot",
+                    "members": {
+                        "name": "std::string",
+                        "ref": "AssistTimer::RecordRef"
+                    },
+                    "namespace": "assist::sofaplugin"
+                },
                 "SofaNodeWrapper": {
                     "bases": [
                         "AssistSofaNodeWrapper"
@@ -1023,6 +1031,8 @@
                         "d_sofa_path": "Params<std::string>",
                         "m_sofa_ownership": "sofa::simulation::Node::SPtr",
                         "m_tid": "std::thread::id",
+                        "name": "std::string",
+                        "ref": "AssistTimer::RecordRef",
                         "signal_visitor": "core::InternalSignal<SofaVisitorEvent>"
                     },
                     "methods": [
@@ -1045,9 +1055,9 @@
                         "void step()",
                         "Iterable<core::BaseConnectable> getConnectable() const override",
                         "core::ContainerContext * getContainerContext() const override",
-                        "void insert_in_records(std::vector<assist::core::helper::AdvancedTimer::Record> & records,const assist::core::helper::AdvancedTimer::Time_t & start,\n                                 assist::core::helper::AdvancedTimer::RecordType type, const std::string & name, long time_sofa,unsigned level,double d)",
-                        "void close_begin_in_records(std::vector<assist::core::helper::AdvancedTimer::Record> & records,const assist::core::helper::AdvancedTimer::Time_t & start,\n                                      const std::string & name, long time_sofa)",
-                        "void insert_in_records(sofa::type::vector<sofa::helper::Record> & sofa_records, std::vector<assist::core::helper::AdvancedTimer::Record> & records_data,const assist::core::helper::AdvancedTimer::Time_t & start)"
+                        "char * stable_sofa_timer_name(const std::string & name)",
+                        "assist::core::helper::AdvancedTimer::Time_t sofa_record_time(\n        long source_time,\n        long source_origin,\n        const assist::core::helper::AdvancedTimer::Time_t & assist_begin,\n        const assist::core::helper::AdvancedTimer::Time_t & assist_end)",
+                        "void replay_sofa_records(\n        const sofa::type::vector<sofa::helper::Record> & sofa_records,\n        const assist::core::helper::AdvancedTimer::Time_t & assist_begin,\n        const assist::core::helper::AdvancedTimer::Time_t & assist_end)"
                     ],
                     "namespace": "assist::sofaplugin"
                 },
@@ -1077,7 +1087,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "f98abcbda1895376",
+            "file_hash": "8786bde766a1eaf",
             "include_path": "assist/sofaplugin/SofaRoot.h"
         },
         "src/assist/sofaplugin/VecReader.cpp": {

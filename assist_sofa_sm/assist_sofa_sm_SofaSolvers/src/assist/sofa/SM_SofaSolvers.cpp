@@ -8,7 +8,7 @@ namespace assist::shared_memory::SofaSolvers {
     static void initPlugin(void) __attribute__((constructor));
 
     template<class SOLVER>
-    void getMatrixFromSolver(SOLVER * solver, SmCallMethodFactory::sm_Args * /*args*/,SmCallMethodFactory::sm_Return * ret) {
+    void getMatrixFromSolver(SOLVER * solver, SmCallMethodFactory::sm_Args * /*args*/,SmCallMethodFactory::sm_Return * ret [[maybe_unused]]) {
         std::cout << "GET MATRIX : " << solver->getName() << std::endl;
         // std::cout << solver->getMatrix()->colSize() << std::endl;
         // std::vector<typename SOLVER::Real> cols;
