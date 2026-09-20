@@ -1,9 +1,15 @@
 #pragma once
 
+#include <algorithm>
+#include <chrono>
+#include <mutex>
+#include <set>
+#include <string>
+#include <thread>
+#include <vector>
+
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
-#include <sofa/core/objectmodel/BaseContext.h>
-#include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/ObjectFactory.h>
 
 #include <sofa/core/ExecParams.h>
@@ -15,7 +21,6 @@
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/core/objectmodel/BaseNode.h>
 #include <sofa/simulation/Simulation.h>
-#include <sofa/helper/system/SetDirectory.h>
 #include <sofa/helper/system/Locale.h>
 
 #include <assist/core/model/BaseData.h>
@@ -59,7 +64,7 @@ public:
     public:
 
         SofaRootAccessor(sofaplugin::SofaRoot * r)
-        : m_root(r) {}
+            : m_root(r) {}
 
         bool isAnimated() const {
             return core::helper::Scheduler::hasSchedulingData(m_root);
@@ -97,10 +102,10 @@ public:
     sofa::core::objectmodel::DataCallback c_callback;
 
     SofaRoot()
-    : d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
-    , d_accessor(_init(SofaRootAccessor(this), "root", "Root accessor for Sofa node"))
-    , signal_visitor(&d_accessor)
-    , m_sofa_ownership(this)
+        : d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
+        , d_accessor(_init(SofaRootAccessor(this), "root", "Root accessor for Sofa node"))
+        , signal_visitor(&d_accessor)
+        , m_sofa_ownership(this)
     {
         d_name.add_callback([this](){
             if (d_name.getValue().getName() != name.getValue()) {
@@ -157,43 +162,47 @@ public:
     void init() override { sofa::simulation::node::initRoot(getSofaObject()); }
 
     inline void step() {
-        static sofa::type::vector<sofa::helper::Record> s_sofa_records;
-        // static const std::thread::id sofa_id = std::thread::id();
+        using AssistTimer = assist::core::helper::AdvancedTimer;
 
-        if (assist::core::helper::AdvancedTimer::isActivatedTimer()) {
-            assist::core::helper::AdvancedTimer::TimerRecord & records = assist::core::helper::AdvancedTimer::getRecords(std::this_thread::get_id());
-            // records.setName("Sofa");
+        // The SOFA profiler stores its records in a caller-provided buffer. Keep
+        // one buffer per worker thread: this avoids allocations without sharing a
+        // mutable trace between two concurrently animated SOFA scenes.
+        thread_local sofa::type::vector<sofa::helper::Record> sofa_records;
+        sofa_records.clear();
 
-            s_sofa_records.clear();
+        // `Sofa` is an explicit Assist timer root. It is therefore usable as a
+        // capture scope and, importantly, as an exact N-call trigger. The explicit
+        // timestamps below ensure that conversion/replay overhead is NOT charged
+        // to the SOFA simulation itself.
+        const AssistTimer::Time_t assist_begin = AssistTimer::getTime();
+        AssistTimer::RecordRef sofa_ref = AssistTimer::stepBeginAt("Sofa", assist_begin);
+        const bool capture_sofa = sofa_ref.valid();
 
-            if (! records.isActivated()) sofa::helper::setCurRecords(NULL);
-            else sofa::helper::setCurRecords(&s_sofa_records);
-        }
+        // Never leave SOFA pointing to an old buffer when profiling is disabled.
+        // The pointer is intentionally valid only during node::animate().
+        sofa::helper::setCurRecords(capture_sofa ? &sofa_records : nullptr);
+        sofa::simulation::node::animate(this, getDt());
+        const AssistTimer::Time_t assist_end = AssistTimer::getTime();
+        sofa::helper::setCurRecords(nullptr);
 
-        sofa::simulation::node::animate(this,getDt());
+        if (capture_sofa && !sofa_records.empty())
+            replay_sofa_records(sofa_records, assist_begin, assist_end);
 
-        if (!s_sofa_records.empty()) {
-            assist::core::helper::AdvancedTimer::TimerRecord & records = assist::core::helper::AdvancedTimer::getRecords(std::this_thread::get_id());
-
-            std::vector<assist::core::helper::AdvancedTimer::Record> & records_data = records.getRecords(records.getIdWork());
-            const assist::core::helper::AdvancedTimer::Time_t & start = records.getStartPeriod(records.getIdWork());
-            insert_in_records(s_sofa_records, records_data,start);
-
-            s_sofa_records.clear();
-        }
-
+        // Close with the timestamp sampled immediately after animate(), not after
+        // replay_sofa_records(): profiler conversion time is deliberately excluded.
+        AssistTimer::stepEndAt(sofa_ref, assist_end);
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
         return core::makeMultiIterable<core::BaseConnectable>()
-                .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
-                .add(getConnectableParams())
-                .addContainer(m_input_links)
-                .addContainer(m_output_links)
-                .addContainer(m_inout_links)
-                .addContainer(m_list_input)
-                .addContainer(m_data_out)
-                ;
+        .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
+            .add(getConnectableParams())
+            .addContainer(m_input_links)
+            .addContainer(m_output_links)
+            .addContainer(m_inout_links)
+            .addContainer(m_list_input)
+            .addContainer(m_data_out)
+            ;
     }
 
     Iterable<core::Connection> getConnections() const override;
@@ -204,79 +213,109 @@ public:
 
 private:
     std::thread::id m_tid;
-    sofa::simulation::Node::SPtr m_sofa_ownership;    
+    sofa::simulation::Node::SPtr m_sofa_ownership;
 
 
-    static void insert_in_records(std::vector<assist::core::helper::AdvancedTimer::Record> & records,const assist::core::helper::AdvancedTimer::Time_t & start,
-                                 assist::core::helper::AdvancedTimer::RecordType type, const std::string & name, long time_sofa,unsigned level,double d) {
-
-        static std::set<std::string> s_sofa_timer_name;
-        long start_value_us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::time_point_cast<std::chrono::microseconds>(start).time_since_epoch()).count();
-        long ell = time_sofa - start_value_us;
-
-        int i = records.size();
-        records.resize(i+1);
-
-        while (i>=1) {
-            long value_us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::time_point_cast<std::chrono::microseconds>(records[i].start_time).time_since_epoch()).count();
-            if (value_us<ell) break;
-            records[i] = records[i-1];
-            i--;
-        }
-
-        auto it = s_sofa_timer_name.find(name);
-        if (it == s_sofa_timer_name.cend()) {
-            s_sofa_timer_name.insert(name);
-            it = s_sofa_timer_name.find(name);
-        }
-
-        records[i].label = (*it).c_str();
-        records[i].type = type;
-        records[i].level = level;
-        records[i].valid = (type == assist::core::helper::AdvancedTimer::TIMER) ? false : true;
-        records[i].data = d;
-        records[i].start_time = start + std::chrono::microseconds(ell);
-        records[i].end_time = records[i].start_time;
+    static const char * stable_sofa_timer_name(const std::string & name) {
+        // AdvancedTimer's legacy raw record keeps a const char*. SOFA names are
+        // created dynamically, so keep one stable copy for the lifetime of the
+        // process. The replay itself happens after the timed section, therefore
+        // this mutex has no effect on the measured SOFA cost.
+        static std::set<std::string> names;
+        static std::mutex names_mutex;
+        std::lock_guard<std::mutex> lock(names_mutex);
+        return names.insert(name).first->c_str();
     }
 
-    static void close_begin_in_records(std::vector<assist::core::helper::AdvancedTimer::Record> & records,const assist::core::helper::AdvancedTimer::Time_t & start,
-                                      const std::string & name, long time_sofa) {
+    static assist::core::helper::AdvancedTimer::Time_t sofa_record_time(
+        long source_time,
+        long source_origin,
+        const assist::core::helper::AdvancedTimer::Time_t & assist_begin,
+        const assist::core::helper::AdvancedTimer::Time_t & assist_end) {
 
-        int i = records.size()-1;
-        while (i>=0) {
-            if (records[i].label == name &&
-                records[i].type == assist::core::helper::AdvancedTimer::TIMER &&
-                records[i].valid == false) {
+        using AssistTimer = assist::core::helper::AdvancedTimer;
 
-                long start_value_us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::time_point_cast<std::chrono::microseconds>(start).time_since_epoch()).count();
-                long ell = time_sofa - start_value_us;
+        // SOFA Record::time is expressed in microseconds. Do not mix its clock
+        // epoch with std::chrono::steady_clock: only the relative delta is used.
+        const long long delta_us = std::max<long long>(
+            0,
+            static_cast<long long>(source_time) - static_cast<long long>(source_origin));
 
-                records[i].end_time = start + std::chrono::microseconds(ell);
-                records[i].valid = true;
-                return;
+        AssistTimer::Time_t result = assist_begin + std::chrono::microseconds(delta_us);
+
+        // A different underlying clock implementation should never create an
+        // impossible child event outside the measured animate() interval.
+        if (result < assist_begin)
+            result = assist_begin;
+        if (result > assist_end)
+            result = assist_end;
+        return result;
+    }
+
+    static void replay_sofa_records(
+        const sofa::type::vector<sofa::helper::Record> & sofa_records,
+        const assist::core::helper::AdvancedTimer::Time_t & assist_begin,
+        const assist::core::helper::AdvancedTimer::Time_t & assist_end) {
+
+        using AssistTimer = assist::core::helper::AdvancedTimer;
+
+        if (sofa_records.empty())
+            return;
+
+        // Relative clock conversion is intentional: the new Assist profiler uses
+        // steady_clock, while SOFA owns its own timer clock/epoch.
+        const long source_origin = sofa_records.front().time;
+
+        struct OpenTimer {
+            std::string name;
+            AssistTimer::RecordRef ref;
+        };
+        std::vector<OpenTimer> open_timers;
+        open_timers.reserve(32);
+
+        for (const auto & sofa_record : sofa_records) {
+            const std::string name =
+                sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(
+                    sofa_record.id);
+            const char * stable_name = stable_sofa_timer_name(name);
+            const AssistTimer::Time_t event_time =
+                sofa_record_time(sofa_record.time, source_origin, assist_begin, assist_end);
+
+            if (sofa_record.type == sofa::helper::Record::RSTEP_BEGIN) {
+                OpenTimer timer;
+                timer.name = name;
+                timer.ref = AssistTimer::stepBeginAt(stable_name, event_time);
+                open_timers.push_back(std::move(timer));
             }
-            i--;
-        }
-    }
+            else if (sofa_record.type == sofa::helper::Record::RSTEP_END) {
+                // SOFA traces are normally strictly nested. Search backwards as a
+                // defensive measure because identical timer names can be nested.
+                auto match = open_timers.end();
+                for (auto it = open_timers.end(); it != open_timers.begin();) {
+                    --it;
+                    if (it->name == name) {
+                        match = it;
+                        break;
+                    }
+                }
 
-    static void insert_in_records(sofa::type::vector<sofa::helper::Record> & sofa_records, std::vector<assist::core::helper::AdvancedTimer::Record> & records_data,const assist::core::helper::AdvancedTimer::Time_t & start) {
-        unsigned level = 0;
-        for (unsigned i=0;i<sofa_records.size();i++) {
-            std::string name = sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(sofa_records[i].id);
-
-            if (sofa_records[i].type == sofa::helper::Record::RSTEP_BEGIN) {
-                insert_in_records(records_data,start,assist::core::helper::AdvancedTimer::TIMER,
-                                 name,sofa_records[i].time,level,0.0);
-                level++;
-            } else if (sofa_records[i].type == sofa::helper::Record::RSTEP_END) {
-                close_begin_in_records(records_data,start,name,sofa_records[i].time);
-                level--;
-            } else if (sofa_records[i].type == sofa::helper::Record::RVAL_SET) {
-                insert_in_records(records_data,start,assist::core::helper::AdvancedTimer::VALSET,
-                                 name,sofa_records[i].time,level,sofa_records[i].val);
+                if (match != open_timers.end()) {
+                    AssistTimer::stepEndAt(match->ref, event_time);
+                    open_timers.erase(match);
+                }
+            }
+            else if (sofa_record.type == sofa::helper::Record::RVAL_SET) {
+                AssistTimer::valSetAt(stable_name, sofa_record.val, event_time);
             }
         }
+
+        // A malformed/incomplete external trace must never leave an Assist timer
+        // frame open, otherwise all subsequent hierarchy and self-time values are
+        // corrupted. Close any residual SOFA frames at the animate() boundary.
+        for (auto it = open_timers.rbegin(); it != open_timers.rend(); ++it)
+            AssistTimer::stepEndAt(it->ref, assist_end);
     }
+
 };
 
 
@@ -284,7 +323,7 @@ class SofaNodeWrapper : public virtual AssistSofaNodeWrapper {
 public:
 
     SofaNodeWrapper(sofa::simulation::Node * node)
-    : m_node(node)
+        : m_node(node)
     {}
 
     sofa::simulation::Node * getSofaObject() const override { return m_node; }
@@ -295,8 +334,8 @@ public:
 
     Iterable<core::BaseConnectable> getConnectable() const override {
         return core::makeFilterIterable<core::BaseConnectable>(getSofaObject()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
-                            return sofaplugin::toAssistData(data);
-                        });
+            return sofaplugin::toAssistData(data);
+        });
     }
 
 private:
