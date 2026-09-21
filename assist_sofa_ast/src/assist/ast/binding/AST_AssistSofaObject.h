@@ -66,8 +66,11 @@ namespace AST_BaseAssistSofaWrapper {
 
         //Process error for non captured data
         for (auto attr : parent->getAttributes()) {
-            if (! attr.second->getBind())
+            if (attr.first == "src") {
+                attr.second->bind(object);
+            } else if (! attr.second->getBind()) {
                 std::cerr << "[Ast Sofa] " << object->getClassName() << " has no attribute '" << attr.second->getName() << "' cannot load attribute in node " << object->getName() << std::endl;
+            }
         }
 
         parent->bind(object);
