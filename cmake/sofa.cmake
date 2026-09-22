@@ -61,6 +61,8 @@ endmacro()
 macro(sofa_plugin_callback TARGET_NAME)
     set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
 
+    assist_configure_target(${TARGET_NAME})
+
     get_target_property(_type ${TARGET_NAME} TYPE)
 
     if(_type STREQUAL "INTERFACE_LIBRARY")

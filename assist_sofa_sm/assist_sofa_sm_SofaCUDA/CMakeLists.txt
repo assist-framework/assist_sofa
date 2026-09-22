@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.10)
 project(assist_sofa_sm_SOFACUDA)
 
 set(CMAKE_CXX_STANDARD 17)
-add_compile_options(-Wall -Wextra -Wpedantic)
-set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 
 include_directories(src/)
 
