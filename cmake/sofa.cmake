@@ -67,13 +67,13 @@ macro(sofa_plugin_callback TARGET_NAME)
 
     if(_type STREQUAL "INTERFACE_LIBRARY")
         target_compile_options(${TARGET_NAME} INTERFACE
-            -Wno-deprecated-declarations
-            -Wno-extra-semi
+            "$<$<COMPILE_LANGUAGE:CXX>:-Wno-deprecated-declarations>"
+            "$<$<COMPILE_LANGUAGE:CXX>:-Wno-extra-semi>"
         )
     else()
         target_compile_options(${TARGET_NAME} PRIVATE
-            -Wno-deprecated-declarations
-            -Wno-extra-semi
+            "$<$<COMPILE_LANGUAGE:CXX>:-Wno-deprecated-declarations>"
+            "$<$<COMPILE_LANGUAGE:CXX>:-Wno-extra-semi>"
         )
     endif()
 
