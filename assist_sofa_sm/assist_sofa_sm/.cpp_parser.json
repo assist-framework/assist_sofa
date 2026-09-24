@@ -18,7 +18,7 @@
                     ]
                 }
             },
-            "file_hash": "232a396dd65085eb",
+            "file_hash": "10548769b7086982",
             "include_path": "assist/sofa/SM_SofaAccessor.cpp"
         },
         "src/assist/sofa/SM_SofaData.cpp": {
@@ -28,6 +28,97 @@
         "src/assist/sofa/SM_SofaData.h": {
             "file_hash": "56d1297c6b08f88",
             "include_path": "assist/sofa/SM_SofaData.h"
+        },
+        "src/assist/sofa/SM_SofaRemoteControl.cpp": {
+            "classes": {
+                "BlenderMouseForceField": {
+                    "bases": [
+                        "sofa::core::behavior::BaseForceField"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "sofa::core::behavior::BaseForceField()",
+                                "m_index(-1)",
+                                "m_stiffness(1.0)",
+                                "m_state(nullptr)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_force": "std::vector<double>",
+                        "m_index": "int",
+                        "m_stiffness": "double",
+                        "ray_direction": "sofa::type::Vec3d",
+                        "ray_origin": "sofa::type::Vec3d"
+                    },
+                    "methods": [
+                        "BlenderMouseForceField()",
+                        "void addForce(const sofa::core::MechanicalParams*, sofa::core::MultiVecDerivId fId) override",
+                        "void addDForce(const sofa::core::MechanicalParams*, sofa::core::MultiVecDerivId) override",
+                        "SReal getPotentialEnergy(const sofa::core::MechanicalParams*) const override",
+                        "void addKToMatrix(const sofa::core::MechanicalParams*, const sofa::core::behavior::MultiMatrixAccessor*) override",
+                        "void draw(const sofa::core::visual::VisualParams* vparams) override",
+                        "void attach(sofa::core::behavior::BaseMechanicalState* state, int index)",
+                        "void detach()",
+                        "bool attached() const",
+                        "void setStiffness(double value)"
+                    ],
+                    "namespace": "assist::shared_memory"
+                },
+                "BlenderPickingVisitor": {
+                    "bases": [
+                        "sofa::simulation::Visitor"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "sofa::simulation::Visitor(sofa::core::ExecParams::defaultInstance())",
+                                "m_origin(origin)",
+                                "m_direction(direction)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_direction": "sofa::type::Vec3d",
+                        "m_index": "int",
+                        "m_min_distance": "double",
+                        "m_origin": "sofa::type::Vec3d"
+                    },
+                    "methods": [
+                        "BlenderPickingVisitor(const sofa::type::Vec3d& origin, const sofa::type::Vec3d& direction)",
+                        "sofa::simulation::Visitor::Result processNodeTopDown(sofa::simulation::Node* node) override",
+                        "sofa::simulation::Visitor::Result processMstate(sofa::simulation::Node*, sofa::core::behavior::BaseMechanicalState* state)",
+                        "sofa::core::behavior::BaseMechanicalState * state() const",
+                        "int index() const"
+                    ],
+                    "namespace": "assist::shared_memory"
+                },
+                "SofaRemoteSpringController": {
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_root(root)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_force": "BlenderMouseForceField::SPtr"
+                    },
+                    "methods": [
+                        "SofaRemoteSpringController(SofaRoot* root)",
+                        "~SofaRemoteSpringController()",
+                        "void handle(const RemotePointerEvent& event)",
+                        "void deactivate()"
+                    ],
+                    "namespace": "assist::shared_memory"
+                }
+            },
+            "file_hash": "2125cce8a134bc16",
+            "include_path": "assist/sofa/SM_SofaRemoteControl.cpp"
         },
         "src/assist/sofa/SofaSharedMemory.cpp": {
             "file_hash": "890a736a4ca8b327",

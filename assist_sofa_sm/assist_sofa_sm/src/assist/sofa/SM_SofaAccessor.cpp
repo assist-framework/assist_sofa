@@ -67,6 +67,78 @@ namespace assist::shared_memory {
         return {NULL,NULL};
     }
 
+    static GraphConnectableDescription describeSofaConnectable(core::BaseConnectable* c,
+                                                                    const std::string& parentPath) {
+        GraphConnectableDescription desc;
+        if (!c) return desc;
+        desc.name = c->getName() ? c->getName() : "";
+        desc.path = parentPath.empty() ? desc.name : parentPath + "." + desc.name;
+        desc.help = c->getHelp() ? c->getHelp() : "";
+        desc.input = c->isInputConnectable();
+        desc.output = c->isOutputConnectable();
+        desc.readable = SharedMemoryFactoryRead::has_handler(c);
+        if (auto* data = dynamic_cast<core::BaseData*>(c))
+            desc.type = core::helper::NameDecoder::decodeFullName(data->getDataTypeInfo());
+        else
+            desc.type = core::helper::NameDecoder::decodeFullName(typeid(*c));
+        return desc;
+    }
+
+    static GraphNodeDescription describeSofaObject(sofa::core::objectmodel::BaseComponent* object,
+                                                   const std::string& parentPath) {
+        GraphNodeDescription desc;
+        if (!object) return desc;
+
+        desc.name = object->getName();
+        desc.path = parentPath.empty() ? desc.name : parentPath + "." + desc.name;
+        desc.class_name = object->getClassName();
+        desc.kind = "sofa_object";
+
+        if (auto* wrapper = sofaplugin::toAssistObject(object)) {
+            for (auto* c : wrapper->getConnectable()) {
+                if (c) desc.connectables.push_back(describeSofaConnectable(c, desc.path));
+            }
+        }
+        return desc;
+    }
+
+    static GraphNodeDescription describeSofaNode(sofa::simulation::Node* node,
+                                                 const std::string& parentPath) {
+        GraphNodeDescription desc;
+        if (!node) return desc;
+
+        desc.name = node->getName();
+        desc.path = parentPath.empty() ? desc.name : parentPath + "." + desc.name;
+        desc.class_name = "sofa::simulation::Node";
+        desc.kind = "sofa_node";
+
+        for (const auto& object : node->object) {
+            if (!object || object->getClassName() == "RequiredPlugin") continue;
+            desc.children.push_back(describeSofaObject(object.get(), desc.path));
+        }
+        for (const auto& child : node->child) {
+            if (child) desc.children.push_back(describeSofaNode(child.get(), desc.path));
+        }
+        return desc;
+    }
+
+    static void describeSofaRootChildren(sofaplugin::SofaRoot* root,
+                                         const std::string& parentPath,
+                                         std::vector<GraphNodeDescription>& children) {
+        if (!root) return;
+
+        // SofaRoot is already represented by the surrounding Assist node.
+        // Expose its SOFA objects and child Nodes underneath that node rather
+        // than duplicating the root itself in the browser.
+        for (const auto& object : root->object) {
+            if (!object || object->getClassName() == "RequiredPlugin") continue;
+            children.push_back(describeSofaObject(object.get(), parentPath));
+        }
+        for (const auto& child : root->child) {
+            if (child) children.push_back(describeSofaNode(child.get(), parentPath));
+        }
+    }
+
     PayloadObject getConnectableFromSofaRoot(sofaplugin::SofaRoot* node,const char * payload) {
         for (auto c : node->getConnectable()) {
             if (std::string(c->getName()) == std::string(payload) ) {
@@ -142,6 +214,7 @@ namespace assist::shared_memory {
         GetBaseFromPayload::add<sofa::core::objectmodel::BaseComponent>(&getConnectableFromBaseAssistInSofaObject);
         GetBaseFromPayload::add<sofaplugin::SofaRoot>(&getConnectableFromSofaRoot);
         GetBaseFromPayload::add<sofaplugin::AssistSofaContext>(&getBaseFromAssistSofaContext);
+        GraphDescribeChildren::add<sofaplugin::SofaRoot>(&describeSofaRootChildren);
 
         // SharedMemoryFactoryRead::add<sofa::core::objectmodel::Data<sofa::gpu::cuda::CudaVector<sofa::type::Vec3u>>>(&read_sofa_vector_sm<unsigned,SHM_TYPE_UINT32>);
     }
