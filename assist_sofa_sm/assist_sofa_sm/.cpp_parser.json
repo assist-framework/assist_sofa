@@ -41,7 +41,6 @@
                             "initializers": [
                                 "sofa::core::behavior::BaseForceField()",
                                 "m_index(-1)",
-                                "m_stiffness(1.0)",
                                 "m_state(nullptr)"
                             ]
                         }
@@ -49,7 +48,7 @@
                     "members": {
                         "m_force": "std::vector<double>",
                         "m_index": "int",
-                        "m_stiffness": "double",
+                        "m_settings": "std::shared_ptr<SofaRemoteSpringSettings>",
                         "ray_direction": "sofa::type::Vec3d",
                         "ray_origin": "sofa::type::Vec3d"
                     },
@@ -63,7 +62,7 @@
                         "void attach(sofa::core::behavior::BaseMechanicalState* state, int index)",
                         "void detach()",
                         "bool attached() const",
-                        "void setStiffness(double value)"
+                        "void setSettings(std::shared_ptr<SofaRemoteSpringSettings> settings)"
                     ],
                     "namespace": "assist::shared_memory"
                 },
@@ -101,23 +100,31 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_root(root)"
+                                "m_root(root)",
+                                "m_settings(std::move(settings))"
                             ]
                         }
                     ],
                     "members": {
-                        "m_force": "BlenderMouseForceField::SPtr"
+                        "m_force": "BlenderMouseForceField::SPtr",
+                        "m_settings": "std::shared_ptr<SofaRemoteSpringSettings>"
                     },
                     "methods": [
-                        "SofaRemoteSpringController(SofaRoot* root)",
+                        "SofaRemoteSpringController(SofaRoot* root, std::shared_ptr<SofaRemoteSpringSettings> settings)",
                         "~SofaRemoteSpringController()",
                         "void handle(const RemotePointerEvent& event)",
                         "void deactivate()"
                     ],
                     "namespace": "assist::shared_memory"
+                },
+                "SofaRemoteSpringSettings": {
+                    "members": {
+                        "stiffness": "std::atomic<double>"
+                    },
+                    "namespace": "assist::shared_memory"
                 }
             },
-            "file_hash": "2125cce8a134bc16",
+            "file_hash": "9d56e422cba9d91d",
             "include_path": "assist/sofa/SM_SofaRemoteControl.cpp"
         },
         "src/assist/sofa/SofaSharedMemory.cpp": {

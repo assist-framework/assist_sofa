@@ -12,10 +12,14 @@
 #include <sofa/type/Vec.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace assist::shared_memory {
@@ -41,6 +45,31 @@ static bool root_is_alive(SofaRoot* candidate)
     return std::find(roots.begin(), roots.end(), candidate) != roots.end();
 }
 
+struct SofaRemoteSpringSettings {
+    std::atomic<double> stiffness{1.0};
+};
+
+static std::mutex g_spring_settings_mutex;
+static std::unordered_map<SofaRoot*, std::shared_ptr<SofaRemoteSpringSettings>> g_spring_settings;
+
+static void prune_spring_settings(const std::vector<SofaRoot*>& roots)
+{
+    std::unordered_set<SofaRoot*> alive(roots.begin(), roots.end());
+    std::lock_guard<std::mutex> guard(g_spring_settings_mutex);
+    for (auto it = g_spring_settings.begin(); it != g_spring_settings.end();) {
+        if (!alive.count(it->first)) it = g_spring_settings.erase(it);
+        else ++it;
+    }
+}
+
+static std::shared_ptr<SofaRemoteSpringSettings> spring_settings_for(SofaRoot* root)
+{
+    std::lock_guard<std::mutex> guard(g_spring_settings_mutex);
+    auto& settings = g_spring_settings[root];
+    if (!settings) settings = std::make_shared<SofaRemoteSpringSettings>();
+    return settings;
+}
+
 class BlenderMouseForceField : public sofa::core::behavior::BaseForceField {
 public:
     SOFA_CLASS(BlenderMouseForceField, sofa::core::behavior::BaseForceField);
@@ -48,7 +77,6 @@ public:
     BlenderMouseForceField()
         : sofa::core::behavior::BaseForceField()
         , m_index(-1)
-        , m_stiffness(1.0)
         , m_state(nullptr)
     {
         setName("BlenderMouseForceField");
@@ -67,9 +95,10 @@ public:
             std::fill(m_force.begin(), m_force.end(), 0.0);
 
         const unsigned dim = m_state->getDerivDimension();
-        if (dim > 0) m_force[m_index * dim + 0] = force[0] * m_stiffness;
-        if (dim > 1) m_force[m_index * dim + 1] = force[1] * m_stiffness;
-        if (dim > 2) m_force[m_index * dim + 2] = force[2] * m_stiffness;
+        const double stiffness = m_settings ? m_settings->stiffness.load(std::memory_order_relaxed) : 1.0;
+        if (dim > 0) m_force[m_index * dim + 0] = force[0] * stiffness;
+        if (dim > 1) m_force[m_index * dim + 1] = force[1] * stiffness;
+        if (dim > 2) m_force[m_index * dim + 2] = force[2] * stiffness;
         m_state->addFromBuffer(fId.getId(m_state), m_force.data(), m_force.size());
     }
 
@@ -114,7 +143,7 @@ public:
     }
 
     bool attached() const { return m_state != nullptr; }
-    void setStiffness(double value) { m_stiffness = value; }
+    void setSettings(std::shared_ptr<SofaRemoteSpringSettings> settings) { m_settings = std::move(settings); }
 
     sofa::type::Vec3d ray_origin;
     sofa::type::Vec3d ray_direction{0.0, 0.0, -1.0};
@@ -122,7 +151,7 @@ public:
 private:
     int m_index;
     std::vector<double> m_force;
-    double m_stiffness;
+    std::shared_ptr<SofaRemoteSpringSettings> m_settings;
     sofa::core::behavior::BaseMechanicalState* m_state;
 };
 
@@ -175,7 +204,8 @@ private:
 
 class SofaRemoteSpringController {
 public:
-    explicit SofaRemoteSpringController(SofaRoot* root) : m_root(root) {}
+    SofaRemoteSpringController(SofaRoot* root, std::shared_ptr<SofaRemoteSpringSettings> settings)
+        : m_root(root), m_settings(std::move(settings)) {}
     ~SofaRemoteSpringController() { deactivate(); }
 
     void handle(const RemotePointerEvent& event)
@@ -191,7 +221,7 @@ public:
             BlenderMouseForceField::SPtr force(new BlenderMouseForceField());
             force->ray_origin = origin;
             force->ray_direction = direction;
-            force->setStiffness(1.0);
+            force->setSettings(m_settings);
 
             BlenderPickingVisitor visitor(origin, direction);
             visitor.execute(m_root->getSofaObject());
@@ -218,6 +248,7 @@ public:
 
 private:
     SofaRoot* m_root = nullptr;
+    std::shared_ptr<SofaRemoteSpringSettings> m_settings;
     BlenderMouseForceField::SPtr m_force;
 };
 
@@ -281,12 +312,14 @@ static std::vector<RemoteToolRegistration> sofa_tools()
 {
     std::vector<RemoteToolRegistration> out;
     const auto roots = current_roots();
+    prune_spring_settings(roots);
     for (size_t index = 0; index < roots.size(); ++index) {
         SofaRoot* root = roots[index];
         if (!root) continue;
         std::string root_name = root->getName() ? root->getName() : "";
         if (root_name.empty()) root_name = "SofaRoot " + std::to_string(index + 1);
-        auto controller = std::make_shared<SofaRemoteSpringController>(root);
+        auto settings = spring_settings_for(root);
+        auto controller = std::make_shared<SofaRemoteSpringController>(root, settings);
 
         RemoteToolRegistration tool;
         tool.description.id = "sofa/" + std::to_string(index) + "/spring";
@@ -296,6 +329,36 @@ static std::vector<RemoteToolRegistration> sofa_tools()
         tool.description.channel = "sofa.spring." + std::to_string(index);
         tool.description.shortcut = "Ctrl+LMB";
         tool.description.poll_interval_ms = 5;
+
+        RemoteParameterRegistration stiffness;
+        stiffness.description.id = "stiffness";
+        stiffness.description.label = "Stiffness";
+        stiffness.description.description = "Spring stiffness applied by the Blender pointer interaction";
+        stiffness.description.type = RemoteParameterType::Double;
+        stiffness.description.minimum = 0.0;
+        stiffness.description.maximum = 1.0e9;
+        stiffness.description.step = 0.1;
+        stiffness.description.default_value = "1.0";
+        stiffness.get_value = [settings]() {
+            return std::to_string(settings->stiffness.load(std::memory_order_relaxed));
+        };
+        stiffness.set_value = [settings](const std::string& text, std::string* error) {
+            try {
+                size_t consumed = 0;
+                const double value = std::stod(text, &consumed);
+                if (consumed != text.size() || !std::isfinite(value) || value < 0.0 || value > 1.0e9) {
+                    if (error) *error = "stiffness must be a finite value between 0 and 1e9";
+                    return false;
+                }
+                settings->stiffness.store(value, std::memory_order_relaxed);
+                return true;
+            } catch (...) {
+                if (error) *error = "invalid floating-point stiffness value: " + text;
+                return false;
+            }
+        };
+        tool.parameters.push_back(std::move(stiffness));
+
         tool.on_event = [controller](pid_t, const RemotePointerEvent& event) { controller->handle(event); };
         tool.on_deactivate = [controller](pid_t) { controller->deactivate(); };
         out.push_back(std::move(tool));
