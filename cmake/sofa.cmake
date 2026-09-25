@@ -107,8 +107,7 @@ macro(sofa_plugin_callback TARGET_NAME)
 
 endmacro()
 
-macro(add_sofa)
-    get_plugin_path(${ARGV0})
+function(add_sofa)
     get_plugin_path(${ARGV0} PLUGIN_PATH)
 
     if(EXISTS ${PLUGIN_PATH})
@@ -121,18 +120,18 @@ macro(add_sofa)
         assist_add_subdirectory(${ARGN})
         assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
     endif()
-endmacro()
+endfunction()
 
 
 
 
-macro(add_sofa_plugin)
+function(add_sofa_plugin)
     assist_get_global_property(ASSIST_ACTIVATION_CALLBACK)
     set(OLD_CALLBACK "${ASSIST_ACTIVATION_CALLBACK}")
     assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "sofa_plugin_callback")
     assist_add_subdirectory(${ARGN})
     assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
-endmacro()
+endfunction()
 
 macro(install_sofa_macros)
     if (EXISTS ${CMAKE_BINARY_DIR}/lib/cmake/SofaMacros.cmake)
