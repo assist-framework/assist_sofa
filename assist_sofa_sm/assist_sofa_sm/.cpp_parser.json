@@ -18,7 +18,7 @@
                     ]
                 }
             },
-            "file_hash": "10548769b7086982",
+            "file_hash": "4d4d17debd8a4ae9",
             "include_path": "assist/sofa/SM_SofaAccessor.cpp"
         },
         "src/assist/sofa/SM_SofaData.cpp": {

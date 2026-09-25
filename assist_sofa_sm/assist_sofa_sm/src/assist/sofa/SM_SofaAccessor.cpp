@@ -77,6 +77,7 @@ namespace assist::shared_memory {
         desc.input = c->isInputConnectable();
         desc.output = c->isOutputConnectable();
         desc.readable = SharedMemoryFactoryRead::has_handler(c);
+        desc.writable = SharedMemoryFactoryWrite::has_handler(c);
         if (auto* data = dynamic_cast<core::BaseData*>(c))
             desc.type = core::helper::NameDecoder::decodeFullName(data->getDataTypeInfo());
         else
