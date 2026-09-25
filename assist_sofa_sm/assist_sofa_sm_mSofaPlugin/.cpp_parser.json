@@ -1,0 +1,24 @@
+{
+    "dependencies": "assist_sofa;mSofaCudaSolver;assist_shared_memory",
+    "module": "assist_sofa_sm_mSofaPlugin",
+    "sources": {
+        "src/assist/sofa/SM_mSofaSolvers.cpp": {
+            "factories": {
+                "SmCallMethodFactory": {
+                    "RegisterObjectMethod": [
+                        {
+                            "class": "SOLVER",
+                            "params": [
+                                "\"getMatrix\"",
+                                "\"Return the matric in shared memory\"",
+                                "&getMatrixFromSolver<SOLVER>"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_hash": "f5d26a71396bbe08",
+            "include_path": "assist/sofa/SM_mSofaSolvers.cpp"
+        }
+    }
+}
