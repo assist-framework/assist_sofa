@@ -139,8 +139,28 @@ private:
 };
 
 template<class Real, class T>
+class SofaLiveReadVecAccessor final : public core::ReadVecAccessor<Real> {
+public:
+    using Vec = sofa::type::vector<T>;
+
+    explicit SofaLiveReadVecAccessor(sofa::core::objectmodel::Data<Vec> * data) : m_data(data) {}
+
+    unsigned size() const override { return m_data->getValue().size(); }
+    unsigned value_size() const override { return sizeof(T)/sizeof(Real); }
+    unsigned raw_size() const override { return m_data->getValue().size()*sizeof(T); }
+    const std::type_info * getValTypeInfo() const override { return &typeid(T); }
+    const std::type_info * getVecTypeInfo() const override { return &typeid(Vec); }
+    const Real * data() const override { return reinterpret_cast<const Real*>(m_data->getValue().data()); }
+    const Real * get(unsigned i) const override { return reinterpret_cast<const Real*>(&m_data->getValue()[i]); }
+    void update() override {}
+
+private:
+    sofa::core::objectmodel::Data<Vec> * m_data;
+};
+
+template<class Real, class T>
 std::shared_ptr<core::BaseReadVecAccessor> read_cpu_data_vec(sofa::core::objectmodel::Data<sofa::type::vector<T> > * vec) {
-    return std::shared_ptr<core::BaseReadVecAccessor>(new core::TReadVecAccessor<Real, sofa::type::vector<T> >(&vec->getValue()));
+    return std::make_shared<SofaLiveReadVecAccessor<Real,T>>(vec);
 }
 
 template<class Real, class T>

@@ -770,9 +770,34 @@
                         "void object_added_in_sofa() override"
                     ],
                     "namespace": "assist::sofaplugin"
+                },
+                "SofaLiveReadVecAccessor": {
+                    "bases": [
+                        "core::ReadVecAccessor<Real>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_data(data)"
+                            ]
+                        }
+                    ],
+                    "methods": [
+                        "SofaLiveReadVecAccessor(sofa::core::objectmodel::Data<Vec> * data)",
+                        "unsigned size() const override",
+                        "unsigned value_size() const override",
+                        "unsigned raw_size() const override",
+                        "std::type_info * getValTypeInfo() const override",
+                        "std::type_info * getVecTypeInfo() const override",
+                        "Real * data() const override",
+                        "Real * get(unsigned i) const override",
+                        "void update() override"
+                    ],
+                    "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "9b93d73d9f9eb40c",
+            "file_hash": "fb505551a376ca35",
             "include_path": "assist/sofaplugin/SofaFactory.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.h": {
