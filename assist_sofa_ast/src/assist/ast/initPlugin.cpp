@@ -122,11 +122,10 @@ AstConnectionPath compute_path_from_sofa_root(sofaplugin::SofaRoot * sofa) {
 }
 
 AstConnectionPath compute_path_from_assist_sofa_node(sofaplugin::AssistSofaNode * sofa) {
-    auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
-    if (!assist_root) return {"",sofa->getSofaObject()->getPathName()};
-    return {assist_root->getName(),sofa->getSofaObject()->getPathName()};
+    auto * root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));
+    return root ? AstConnectionPath{root->getName(),sofa->getSofaObject()->getPathName()}
+                : AstConnectionPath{"",sofa->getSofaObject()->getPathName()};
 }
-
 
 AstConnectionPath compute_path_from_sofa_node_wrapper(sofaplugin::AssistSofaNodeWrapper * sofa) {
     auto assist_root = sofaplugin::toAssistNode(dynamic_cast<sofa::simulation::Node *>(sofa->getSofaObject()->getContext()->getRootContext()));

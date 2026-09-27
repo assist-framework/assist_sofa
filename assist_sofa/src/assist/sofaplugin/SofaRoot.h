@@ -32,6 +32,7 @@
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/model/links/Signals.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
+#include <assist/sofaplugin/SofaFactory.h>
 #include <sofa/helper/AdvancedTimer.h>
 
 namespace sofa::helper {
@@ -128,6 +129,8 @@ public:
     }
 
     ~SofaRoot() override {
+        unwatchSofaSubtree(this);
+        releaseSofaWrappers(this);
         // ASSIST owns SofaRoot through std::shared_ptr while SOFA uses
         // intrusive_ptr. Releasing the self-reference here recursively deletes
         // an object whose std::shared_ptr deleter is already running.
@@ -148,15 +151,14 @@ public:
     }
 
     sofa::simulation::Node * getSofaObject() const override { return (sofa::simulation::Node * ) this; }
+    core::InternalSignal<SofaVisitorEvent> * getVisitorSignal() const override { return const_cast<core::InternalSignal<SofaVisitorEvent>*>(&signal_visitor); }
+
+    void notifyVisitor(sofa::simulation::Visitor * action, SofaVisitorEvent::SOFA_TYPE type) override {
+        signal_visitor.notify_event(action,type);
+    }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
-        if (std::this_thread::get_id() == m_tid) {
-            signal_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
-            sofa::simulation::Node::executeVisitor(action,precomputedOrder);
-            signal_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
-        } else {
-            sofa::simulation::Node::executeVisitor(action,precomputedOrder);
-        }
+        executeSofaVisitorWithSignals(this, action, precomputedOrder, m_tid);
     }
 
     void init() override { sofa::simulation::node::initRoot(getSofaObject()); }
@@ -319,27 +321,55 @@ private:
 };
 
 
-class SofaNodeWrapper : public virtual AssistSofaNodeWrapper {
+class SofaNodeWrapper : public virtual AssistSofaNodeWrapper, public virtual core::BaseNode {
 public:
 
+    class SofaNodeAccessor : public SofaAccessor {
+    public:
+        SofaNodeAccessor(SofaNodeWrapper * wrapper) : m_wrapper(wrapper) {}
+        sofa::simulation::Node * getSofa() const override { return m_wrapper->getSofaObject(); }
+        core::InternalSignal<SofaVisitorEvent> * getVisitorSignal() const override { return &m_wrapper->signal_visitor; }
+    private:
+        SofaNodeWrapper * m_wrapper;
+    };
+
+    Params<SofaNodeAccessor> d_accessor;
+    core::InternalSignal<SofaVisitorEvent> signal_visitor;
+
     SofaNodeWrapper(sofa::simulation::Node * node)
-        : m_node(node)
+        : d_accessor(_init(SofaNodeAccessor(this), "accessor", "Accessor to the SOFA node"))
+        , signal_visitor(d_accessor.toConnectable())
+        , m_node(node)
+        , m_tid(std::this_thread::get_id())
     {}
 
     sofa::simulation::Node * getSofaObject() const override { return m_node; }
+    core::InternalSignal<SofaVisitorEvent> * getVisitorSignal() const override { return const_cast<core::InternalSignal<SofaVisitorEvent>*>(&signal_visitor); }
+
+    const char * getName() const override { return m_node->getName().c_str(); }
+
+    void notifyVisitor(sofa::simulation::Visitor * action, SofaVisitorEvent::SOFA_TYPE type) override {
+        signal_visitor.notify_event(action,type);
+    }
+
+    void executeVisitor(sofa::simulation::Visitor * action, bool precomputedOrder=false) {
+        executeSofaVisitorWithSignals(m_node, action, precomputedOrder, m_tid);
+    }
 
     core::ContainerContext * getContainerContext() const override {
-        return dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext())->getContainerContext();
+        auto * root = dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext());
+        return root ? root->getContainerContext() : nullptr;
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
-        return core::makeFilterIterable<core::BaseConnectable>(getSofaObject()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) {
-            return sofaplugin::toAssistData(data);
-        });
+        return core::makeMultiIterable<core::BaseConnectable>()
+            .addFilter(getSofaObject()->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
+            .add(getConnectableParams());
     }
 
 private:
     sofa::simulation::Node * m_node;
+    std::thread::id m_tid;
 };
 
 

@@ -25,9 +25,76 @@
 
 namespace assist::sofaplugin {
 
-static std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>> s_objects_wrapper;
-static std::unordered_map<sofa::core::objectmodel::BaseData *,std::shared_ptr<AssistSofaParamsWrapper>> s_data_wrapper;
-static std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>> s_nodes_wrapper;
+// SofaRoot releases its wrappers while SOFA objects are still alive. Keep the
+// registries available through process teardown, regardless of DSO order.
+static auto & s_objects_wrapper = *new std::unordered_map<sofa::core::objectmodel::BaseObject *,std::shared_ptr<AssistSofaObjectWrapper>>;
+class SofaDataLifetimeObserver;
+struct DataWrapperEntry {
+    std::shared_ptr<AssistSofaParamsWrapper> wrapper;
+    SofaDataLifetimeObserver * observer;
+};
+static auto & s_data_wrapper = *new std::unordered_map<sofa::core::objectmodel::BaseData *,DataWrapperEntry>;
+static auto & s_nodes_wrapper = *new std::unordered_map<sofa::simulation::Node *,std::shared_ptr<AssistSofaNodeWrapper>>;
+
+static void releaseSofaDataWrapper(sofa::core::objectmodel::BaseData * data, bool destroyedBySofa);
+
+class SofaDataLifetimeObserver : public sofa::core::objectmodel::DDGNode {
+public:
+    explicit SofaDataLifetimeObserver(sofa::core::objectmodel::BaseData * data) : m_data(data), m_detaching(false) { data->addOutput(this); }
+    void update() override {}
+    void notifyEndEdit() override {}
+    void detach() {
+        m_detaching = true;
+        m_data->delOutput(this);
+        m_data = nullptr;
+    }
+protected:
+    void doDelInput(DDGNode * input) override {
+        DDGNode::doDelInput(input);
+        if (m_detaching) return;
+        releaseSofaDataWrapper(m_data, true);
+        m_data = nullptr;
+        delete this;
+    }
+private:
+    sofa::core::objectmodel::BaseData * m_data;
+    bool m_detaching;
+};
+
+static void releaseSofaDataWrapper(sofa::core::objectmodel::BaseData * data, bool destroyedBySofa) {
+    auto it = s_data_wrapper.find(data);
+    if (it == s_data_wrapper.end()) return;
+    auto wrapper = std::move(it->second.wrapper);
+    auto * observer = it->second.observer;
+    s_data_wrapper.erase(it);
+    wrapper->invalidateSofaData();
+    wrapper.reset();
+    if (!destroyedBySofa) {
+        observer->detach();
+        delete observer;
+    }
+}
+
+void releaseSofaObjectWrappers(sofa::core::objectmodel::BaseObject * object) {
+    if (!object) return;
+    for (auto * data : object->getDataFields()) releaseSofaDataWrapper(data, false);
+    s_objects_wrapper.erase(object);
+}
+
+void releaseSofaWrappers(sofa::simulation::Node * root) {
+    if (!root) return;
+    for (auto & child : root->child) releaseSofaWrappers(child.get());
+    for (auto & object : root->object) releaseSofaObjectWrappers(object.get());
+    for (auto * data : root->getDataFields()) releaseSofaDataWrapper(data, false);
+    s_nodes_wrapper.erase(root);
+}
+
+AssistSofaNodeWrapper * findAssistNode(sofa::simulation::Node * node) {
+    if (auto * root = dynamic_cast<SofaRoot*>(node)) return root;
+    if (auto * assist = dynamic_cast<AssistSofaNode*>(node)) return assist;
+    auto it = s_nodes_wrapper.find(node);
+    return it == s_nodes_wrapper.end() ? nullptr : it->second.get();
+}
 
 Iterable<SofaEntry > SofaEntry::getSofaEntries() {
     std::vector<sofa::core::ObjectFactory::ClassEntry::SPtr> sofa_raw;
@@ -63,11 +130,9 @@ AssistSofaObjectWrapper * toAssistObject(sofa::core::objectmodel::BaseObject * o
 }
 
 AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data) {
-    for (auto it=data->getOutputs().cbegin();it!=data->getOutputs().cend();it++) {
-        if (auto res = dynamic_cast<AssistSofaParamsWrapper*>(*it)) {
-            return res;
-        }
-    }
+    if (!data) return nullptr;
+    auto existing = s_data_wrapper.find(data);
+    if (existing != s_data_wrapper.end()) return existing->second.wrapper.get();
 
     auto owner = data->getOwner();
     if (!owner) {
@@ -82,7 +147,10 @@ AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data)
             return NULL;
         }
 
-        return new AssistSofaParamsWrapper(assist,data);
+        auto wrapper = std::make_shared<AssistSofaParamsWrapper>(assist,data);
+        auto * result = wrapper.get();
+        s_data_wrapper.emplace(data, DataWrapperEntry{std::move(wrapper),new SofaDataLifetimeObserver(data)});
+        return result;
     } else if(auto node = dynamic_cast<sofa::simulation::Node*>(owner)) {
         auto assist = toAssistNode(node);
         if (!assist) {
@@ -90,7 +158,10 @@ AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data)
             return NULL;
         }
 
-        return new AssistSofaParamsWrapper(assist,data);
+        auto wrapper = std::make_shared<AssistSofaParamsWrapper>(assist,data);
+        auto * result = wrapper.get();
+        s_data_wrapper.emplace(data, DataWrapperEntry{std::move(wrapper),new SofaDataLifetimeObserver(data)});
+        return result;
     }
 
     std::cerr << "AssistSofaParamsWrapper::base is null : " << core::helper::NameDecoder::decodeFullName(typeid(*owner)) << std::endl;
@@ -100,8 +171,7 @@ AssistSofaParamsWrapper * toAssistData(sofa::core::objectmodel::BaseData * data)
 
 AssistSofaNodeWrapper * toAssistNode(sofa::simulation::Node * obj) {
     if (obj == NULL) return NULL;
-    if (auto w = dynamic_cast<SofaRoot*>(obj)) return w;
-    if (auto w = dynamic_cast<AssistSofaNodeWrapper*>(obj)) return w;
+    if (auto * existing = findAssistNode(obj)) return existing;
 
     auto it = s_nodes_wrapper.find(obj);
     if (it == s_nodes_wrapper.cend()) {

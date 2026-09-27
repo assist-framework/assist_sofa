@@ -22,6 +22,10 @@ class AssistSofaObjectWrapper;
 class AssistSofaNodeWrapper;
 class AssistSofaParamsWrapper;
 
+void releaseSofaWrappers(sofa::simulation::Node * root);
+void releaseSofaObjectWrappers(sofa::core::objectmodel::BaseObject * object);
+AssistSofaNodeWrapper * findAssistNode(sofa::simulation::Node * node);
+
 class SofaEntry {
 public:
 

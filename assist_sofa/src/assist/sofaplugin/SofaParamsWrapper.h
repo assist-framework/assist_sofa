@@ -17,7 +17,7 @@ namespace assist::sofaplugin {
 template<class T>
 class ConvTypeWrapper;
 
-class AssistSofaParamsWrapper : public core::DataForceCast, public sofa::core::objectmodel::DDGNode {
+class AssistSofaParamsWrapper : public core::DataForceCast {
 public:
 
     typedef std::shared_ptr<AssistSofaParamsWrapper> SPtr;
@@ -80,7 +80,6 @@ public:
     , m_sofa_data(d)
     , m_link_in_assist(NULL)
     {
-        m_sofa_data->addOutput(this);
         addFlag(NO_SAVE);
     }
 
@@ -90,6 +89,14 @@ public:
     ~AssistSofaParamsWrapper() override {
         destroySentinelle();
         delInput();
+    }
+
+    void invalidateSofaData() {
+        if (m_link_in_assist) {
+            m_link_in_assist->del_delete_callback(this);
+            m_link_in_assist.reset();
+        }
+        m_sofa_data = nullptr;
     }
 
     core::BaseConnectableOwner * getConnectableOwner() const override { return m_owner; }
@@ -197,18 +204,6 @@ public:
         return getLinked() == l;
     }
 
-    void doDelInput(DDGNode* n) override {
-        sofa::core::objectmodel::DDGNode::doDelInput(n);
-        delete this;
-    }
-
-    void doDelOutput(DDGNode* n) override {
-        sofa::core::objectmodel::DDGNode::doDelOutput(n);
-        // m_link_in_assist= NULL;
-        delInput();
-        // delOutput(NULL);
-    }
-
     bool canForceCast(const std::type_info & t) override {
         return AssistSofaConvFactory::canCast(getDataTypeInfo(),t);
     }
@@ -259,7 +254,7 @@ public:
     }
 
     /// Notify links that the DGNode has been modified
-    void notifyEndEdit() override {
+    void notifyEndEdit() {
         //        m_sofa_data->updateIfDirty();//setDirtyValue();
         signal_modification.notify_event(this);
     }
@@ -316,7 +311,7 @@ public:
 
     void endEdit() override { m_sofa_data->endEditVoidPtr(); }
 
-    void update() override { std::cerr << "UPDATE IS CALLED in SofaDataLinkIn " << std::endl; }
+    void update() { std::cerr << "UPDATE IS CALLED in SofaDataLinkIn " << std::endl; }
 
     sofa::core::objectmodel::BaseData * getData() { return m_sofa_data; }
 

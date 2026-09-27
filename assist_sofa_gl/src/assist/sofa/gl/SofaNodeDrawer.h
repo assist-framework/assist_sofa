@@ -25,28 +25,19 @@ namespace assist::sofaplugin {
 
 class AssistNodeDrawer : public gl::VisualModel<sofaplugin::AssistSofaNode> {
 public:
-
     typedef std::shared_ptr<AssistNodeDrawer> SPtr;
-
-    AssistNodeDrawer(sofaplugin::AssistSofaNode * p)
-    : gl::VisualModel<sofaplugin::AssistSofaNode>(p)
-    {}
+    AssistNodeDrawer(sofaplugin::AssistSofaNode * node) : gl::VisualModel<sofaplugin::AssistSofaNode>(node) {}
 
     Iterable<BaseVisualModel> getChilds() override {
         auto res = core::makeMultiIterable<BaseVisualModel>();
-
         res.addFilter(m_object->getSofaObject()->child,[](auto sofa) -> BaseVisualModel * {
-            auto assist = sofaplugin::toAssistNode(sofa);
-            if (! assist) return NULL;
-            return assist::gl::to_gl(assist);
+            auto * wrapper = sofaplugin::toAssistNode(sofa);
+            return wrapper ? assist::gl::to_gl(wrapper) : nullptr;
         });
-
         res.addFilter(m_object->getSofaObject()->object,[](auto sofa) -> BaseVisualModel * {
-            auto assist = sofaplugin::toAssistObject(sofa);
-            if (! assist) return NULL;
-            return assist::gl::to_gl(assist);
+            auto * wrapper = sofaplugin::toAssistObject(sofa);
+            return wrapper ? assist::gl::to_gl(wrapper) : nullptr;
         });
-
         return res;
     }
 };

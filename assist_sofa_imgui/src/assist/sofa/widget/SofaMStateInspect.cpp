@@ -236,9 +236,8 @@ static void draw_sofanode_as_tab(sofaplugin::AssistSofaNodeWrapper * assist_obj)
     }
 }
 
-static void draw_assist_sofanode_as_tree(sofaplugin::AssistSofaNode * assist_obj) { draw_sofanode_as_tree(assist_obj); }
-
-static void draw_assist_sofanode_as_tab(sofaplugin::AssistSofaNode * assist_obj) { draw_sofanode_as_tab(assist_obj); }
+static void draw_assist_sofanode_as_tree(sofaplugin::AssistSofaNode * node) { draw_sofanode_as_tree(node); }
+static void draw_assist_sofanode_as_tab(sofaplugin::AssistSofaNode * node) { draw_sofanode_as_tab(node); }
 
 static void initialize_sofa_inspect(void) __attribute__((constructor));
 static void initialize_sofa_inspect(void) {
@@ -251,11 +250,11 @@ static void initialize_sofa_inspect(void) {
     visual::TreeViewFactory::add<AssistSofaNodeWrapper>(&draw_sofanode_as_tree);
     visual::TabViewFactory::add<AssistSofaNodeWrapper>(&draw_sofanode_as_tab);
 
-
     visual::TreeViewFactory::add<AssistSofaNode>(&draw_assist_sofanode_as_tree);
     visual::TabViewFactory::add<AssistSofaNode>(&draw_assist_sofanode_as_tab);
 
-}
+
 
 }
 
+}
