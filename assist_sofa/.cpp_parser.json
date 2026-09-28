@@ -996,6 +996,7 @@
                     "members": {
                         "m_entry": "core::TypeConvFactory::TypeConvEntry::SPtr",
                         "m_link_in_assist": "BaseAssistSofaInput::SPtr",
+                        "m_sofa_callback": "sofa::core::objectmodel::DataCallback",
                         "m_trampoline": "core::Trampoline<core::TaskEvent_Modification>"
                     },
                     "methods": [
@@ -1069,7 +1070,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "568c06ea262b003c",
+            "file_hash": "6519ef45a72e9ead",
             "include_path": "assist/sofaplugin/SofaParamsWrapper.h"
         },
         "src/assist/sofaplugin/SofaRoot.cpp": {

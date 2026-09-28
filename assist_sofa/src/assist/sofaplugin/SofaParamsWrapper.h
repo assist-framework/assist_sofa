@@ -81,6 +81,10 @@ public:
     , m_link_in_assist(NULL)
     {
         addFlag(NO_SAVE);
+        if (m_sofa_data) {
+            m_sofa_callback.addInputs({m_sofa_data});
+            m_sofa_callback.addCallback([this]() { notifyEndEdit(); });
+        }
     }
 
 
@@ -88,6 +92,7 @@ public:
 
     ~AssistSofaParamsWrapper() override {
         destroySentinelle();
+        if (m_sofa_data) m_sofa_callback.delInput(m_sofa_data);
         delInput();
     }
 
@@ -326,6 +331,7 @@ public:
 private:
     core::BaseConnectableOwner * m_owner;
     sofa::core::objectmodel::BaseData * m_sofa_data;
+    sofa::core::objectmodel::DataCallback m_sofa_callback;
     BaseAssistSofaInput::SPtr m_link_in_assist;
 
     const std::type_info& getRealDataTypeInfo() const override {

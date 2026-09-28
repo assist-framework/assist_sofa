@@ -34,6 +34,15 @@ PyObject * SofaModule::get_data_value(PyObject *,PyObject * args) {
     return PyUnicode_FromString(data->getValueString().c_str());
 }
 
+PyObject * SofaModule::init(PyObject *,PyObject * args) {
+    const char * path=nullptr;
+    if(!PyArg_ParseTuple(args,"s",&path)) return nullptr;
+    auto * root=find_sofa_root(path);
+    if(!root) return AssistPython::returnError(std::string("No SofaRoot at path ")+path);
+    root->init();
+    return AssistPython::returnNone();
+}
+
 PyObject * SofaModule::step(PyObject *,PyObject * args) {
     const char * path=nullptr;
     unsigned count=1;

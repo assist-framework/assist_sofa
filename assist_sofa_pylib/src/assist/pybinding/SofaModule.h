@@ -10,12 +10,14 @@ public:
     static PyObject * get_sofa_root(PyObject * self,PyObject * args);
     static PyObject * get_data_value(PyObject * self,PyObject * args);
     static PyObject * step(PyObject * self,PyObject * args);
+    static PyObject * init(PyObject * self,PyObject * args);
 
     static PyModuleDef * getModule() {
         static PyMethodDef libassist_pybinding_sofa_Methods[] = {
             {"get_sofa_root",get_sofa_root,METH_VARARGS,"get_sofa_root(path): return the SOFA node wrapped by an ASSIST SofaRoot."},
             {"get_data_value",get_data_value,METH_VARARGS,"get_data_value(root, node, object, data): return a SOFA data value as text."},
             {"step",step,METH_VARARGS,"step(path[, count]): advance an ASSIST SofaRoot without a GUI."},
+            {"init",init,METH_VARARGS,"init(path): initialize a SOFA root without SofaPython3."},
             {NULL, NULL, 0, NULL}        /* Sentinel */
         };
 

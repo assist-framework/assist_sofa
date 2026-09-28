@@ -452,7 +452,7 @@
             "include_path": "assist/pybinding/NodeBinding.cpp"
         },
         "src/assist/pybinding/SofaModule.cpp": {
-            "file_hash": "3315dd68791bbdee",
+            "file_hash": "bc803963b56b49c",
             "include_path": "assist/pybinding/SofaModule.cpp"
         },
         "src/assist/pybinding/SofaModule.h": {
@@ -464,7 +464,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "df92e8f536d73a31",
+            "file_hash": "2984c7498757640c",
             "include_path": "assist/pybinding/SofaModule.h"
         },
         "src/assist/pybinding/SofaPyTypeConversion.cpp": {
