@@ -6,6 +6,7 @@
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/ast/AstParser.h>
 #include <sofa/simulation/RequiredPlugin.h>
+#include <sofa/simulation/common/SceneLoaderXML.h>
 
 namespace assist::ast {
 
@@ -32,7 +33,8 @@ public:
         }
 
         for (auto n : src->child) {
-            auto new_node = sofa::core::objectmodel::New<sofaplugin::AssistSofaNode>();
+            auto new_node = sofa::core::objectmodel::New<sofa::simulation::Node>();
+            new_node->setName(n->getName());
             dst->addChild(new_node);
             copy_node(n.get(),new_node.get());
         }
@@ -46,7 +48,7 @@ public:
         oss << in.rdbuf();
 
         std::string scene(assist::core::helper::FileRepository::getScenePath());
-        sofa::helper::system::DataRepository.addLastPath(scene);
+        sofa::helper::system::DataRepository.addLastPath(assist::core::helper::FileRepository::getParentDirectory(scene));
         sofa::simulation::graph::init();
 
         auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
@@ -90,7 +92,7 @@ public:
         plugin->loadPlugin();
 
         sofaplugin::SofaRoot::SPtr sofa_root(new sofaplugin::SofaRoot());
-        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
+        sofa::simulation::Node::SPtr root = sofa::simulation::SceneLoaderXML::loadFromMemory(scene.c_str(), oss.str().c_str());
 
         if (root == NULL)
         {

@@ -324,6 +324,15 @@ private:
 class SofaNodeWrapper : public virtual AssistSofaNodeWrapper, public virtual core::BaseNode {
 public:
 
+    class VisitorSignal : public core::InternalSignal<SofaVisitorEvent> {
+    public:
+        VisitorSignal(SofaNodeWrapper * wrapper, core::SignalContainer * owner)
+        : core::InternalSignal<SofaVisitorEvent>(owner), m_wrapper(wrapper) {}
+        void onInputConnected() override { m_wrapper->promote(); }
+    private:
+        SofaNodeWrapper * m_wrapper;
+    };
+
     class SofaNodeAccessor : public SofaAccessor {
     public:
         SofaNodeAccessor(SofaNodeWrapper * wrapper) : m_wrapper(wrapper) {}
@@ -334,17 +343,18 @@ public:
     };
 
     Params<SofaNodeAccessor> d_accessor;
-    core::InternalSignal<SofaVisitorEvent> signal_visitor;
+    VisitorSignal signal_visitor;
 
     SofaNodeWrapper(sofa::simulation::Node * node)
         : d_accessor(_init(SofaNodeAccessor(this), "accessor", "Accessor to the SOFA node"))
-        , signal_visitor(d_accessor.toConnectable())
+        , signal_visitor(this, d_accessor.toConnectable())
         , m_node(node)
         , m_tid(std::this_thread::get_id())
     {}
 
     sofa::simulation::Node * getSofaObject() const override { return m_node; }
-    core::InternalSignal<SofaVisitorEvent> * getVisitorSignal() const override { return const_cast<core::InternalSignal<SofaVisitorEvent>*>(&signal_visitor); }
+    void promote() { m_node = promoteSofaNode(m_node, this); }
+    core::InternalSignal<SofaVisitorEvent> * getVisitorSignal() const override { return const_cast<VisitorSignal *>(&signal_visitor); }
 
     const char * getName() const override { return m_node->getName().c_str(); }
 

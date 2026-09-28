@@ -126,9 +126,9 @@ public:
         watchSofaSubtree(child);
     }
 
-    void onBeginRemoveChild(sofa::simulation::Node */*parent*/, sofa::simulation::Node *child) override {
+    void onBeginRemoveChild(sofa::simulation::Node *parent, sofa::simulation::Node *child) override {
         unwatchSofaSubtree(child);
-        releaseSofaWrappers(child);
+        if (!isPromotingSofaNode(parent) && !isPromotingSofaNode(child)) releaseSofaWrappers(child);
     }
 
     void onBeginAddObject(sofa::simulation::Node */*parent*/,sofa::core::objectmodel::BaseComponent *object) override {
@@ -137,8 +137,8 @@ public:
         }
     }
 
-    void onBeginRemoveObject(sofa::simulation::Node */*parent*/, sofa::core::objectmodel::BaseComponent *object) override {
-        releaseSofaObjectWrappers(object);
+    void onBeginRemoveObject(sofa::simulation::Node *parent, sofa::core::objectmodel::BaseComponent *object) override {
+        if (!isPromotingSofaNode(parent)) releaseSofaObjectWrappers(object);
     }
 
     virtual Iterable<core::BaseConnectable> getConnectable() const = 0;
@@ -191,11 +191,13 @@ public:
         signal_visitor.notify_event(action,type);
     }
 
+    void inheritInitialization(bool value) { initialized = value; }
+
     void executeVisitor(sofa::simulation::Visitor * action, bool precomputedOrder=false) override {
         if (std::this_thread::get_id() == m_tid) {
-            signal_visitor.notify_event(action,SofaVisitorEvent::EVENT_START);
+            if (auto * wrapper = findAssistNode(this)) wrapper->notifyVisitor(action,SofaVisitorEvent::EVENT_START);
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
-            signal_visitor.notify_event(action,SofaVisitorEvent::EVENT_END);
+            if (auto * wrapper = findAssistNode(this)) wrapper->notifyVisitor(action,SofaVisitorEvent::EVENT_END);
         } else {
             sofa::simulation::Node::executeVisitor(action,precomputedOrder);
         }

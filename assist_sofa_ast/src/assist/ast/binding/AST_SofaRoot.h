@@ -124,7 +124,7 @@ namespace AST_SofaRoot {
     }
 
     void load_sofa_node(sofa::simulation::Node * root,AstNodeElement * parent) {
-        auto new_node = sofa::core::objectmodel::New<sofaplugin::AssistSofaNode>();
+        auto new_node = sofa::core::objectmodel::New<sofa::simulation::Node>();
         sofa::core::objectmodel::BaseObjectDescription desc;
         for (auto attr : parent->getAttributes()) {
             if (attr.second->hasValue())

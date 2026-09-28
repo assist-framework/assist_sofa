@@ -23,10 +23,13 @@ namespace assist::sofaplugin {
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
 
-    static sofa::gl::DrawToolGL m_drawTools;
+    // SOFA's GL tool destroys GPU resources in its destructor. Plugin/static
+    // teardown may run after the last GLFW context is gone (or in assist_main,
+    // which never creates one), so keep this process-wide tool alive until exit.
+    static auto * m_drawTools = new sofa::gl::DrawToolGL();
     sofa::core::visual::VisualParams * vparams = sofa::core::visual::VisualParams::defaultInstance();
 
-    vparams->drawTool() = &m_drawTools;
+    vparams->drawTool() = m_drawTools;
     vparams->setSupported(sofa::core::visual::API_OpenGL);
 
     auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
@@ -38,4 +41,3 @@ static void initPlugin(void) {
 }
 
 }
-

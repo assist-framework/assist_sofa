@@ -147,18 +147,18 @@
                 },
                 "SofaNodeDrawer": {
                     "bases": [
-                        "gl::BaseVisualModel"
+                        "gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>"
                     ],
                     "constructors": [
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_node(p)"
+                                "gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p)"
                             ]
                         }
                     ],
                     "methods": [
-                        "SofaNodeDrawer(sofa::simulation::Node * p)",
+                        "SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p)",
                         "Iterable<BaseVisualModel> getChilds() override",
                         "char *getName() const override",
                         "std::string getClassName() const override",
@@ -167,7 +167,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "de56bff537ca13f3",
+            "file_hash": "e248d1ff969b6860",
             "include_path": "assist/sofa/gl/SofaNodeDrawer.h"
         },
         "src/assist/sofa/gl/SofaObjectDrawer.cpp": {
@@ -379,7 +379,7 @@
             "include_path": "assist/sofa/gl/SofaSpringInteraction.h"
         },
         "src/assist/sofa/initPlugin.cpp": {
-            "file_hash": "e58bb5af25058f9b",
+            "file_hash": "bec3068d98f4411c",
             "include_path": "assist/sofa/initPlugin.cpp"
         }
     }

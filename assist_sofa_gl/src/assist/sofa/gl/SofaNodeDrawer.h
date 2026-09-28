@@ -42,24 +42,23 @@ public:
     }
 };
 
-class SofaNodeDrawer : public gl::BaseVisualModel {
+class SofaNodeDrawer : public gl::VisualModel<sofaplugin::AssistSofaNodeWrapper> {
 public:
-    typedef sofa::simulation::Node INTERNAL_OBJECT;
     typedef std::shared_ptr<SofaNodeDrawer> SPtr;
 
-    SofaNodeDrawer(sofa::simulation::Node * p)
-    : m_node(p) {}
+    SofaNodeDrawer(sofaplugin::AssistSofaNodeWrapper * p)
+    : gl::VisualModel<sofaplugin::AssistSofaNodeWrapper>(p) {}
 
     Iterable<BaseVisualModel> getChilds() override {
         auto res = core::makeMultiIterable<BaseVisualModel>();
 
-        res.addFilter(m_node->child,[](auto sofa) -> BaseVisualModel * {
+        res.addFilter(m_object->getSofaObject()->child,[](auto sofa) -> BaseVisualModel * {
             auto assist = sofaplugin::toAssistNode(sofa);
             if (! assist) return NULL;
             return assist::gl::to_gl(assist);
         });
 
-        res.addFilter(m_node->object,[](auto sofa) -> BaseVisualModel * {
+        res.addFilter(m_object->getSofaObject()->object,[](auto sofa) -> BaseVisualModel * {
             auto assist = sofaplugin::toAssistObject(sofa);
             if (! assist) return NULL;
             return assist::gl::to_gl(assist);
@@ -69,7 +68,7 @@ public:
     }
 
     const char *getName() const override {
-        return m_node->getName().c_str();
+        return m_object->getSofaObject()->getName().c_str();
     }
 
     std::string getClassName() const override
@@ -82,8 +81,6 @@ public:
         return core::helper::NameDecoder::decodeClassName(typeid(sofa::simulation::Node));
     }
 
-private:
-    sofa::simulation::Node * m_node;
 };
 
 }

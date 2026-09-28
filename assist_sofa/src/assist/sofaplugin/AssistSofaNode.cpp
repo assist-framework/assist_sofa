@@ -6,7 +6,7 @@ namespace assist::sofaplugin {
 
 sofa::simulation::Node * AssistSofaNodeWrapper::add_node(const char* name)
 {
-    auto new_node = sofa::core::objectmodel::New<AssistSofaNode>();
+    auto new_node = sofa::core::objectmodel::New<sofa::simulation::Node>();
     if(strlen(name) > 0)
         new_node->setName(name);
     else

@@ -51,7 +51,7 @@
             "include_path": "assist/ast/binding/AST_SofaParamsWrapper.h"
         },
         "src/assist/ast/binding/AST_SofaRoot.h": {
-            "file_hash": "c82bc6c63e9e7e84",
+            "file_hash": "bc035f54ff2fa4d5",
             "include_path": "assist/ast/binding/AST_SofaRoot.h"
         },
         "src/assist/ast/initPlugin.cpp": {
@@ -71,7 +71,7 @@
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "7ff61ea6f1da8ee9",
+            "file_hash": "1ce7309ea0eef5a9",
             "include_path": "assist/ast/initPlugin.cpp"
         },
         "src/assist/treeio/binding/TreeIO_AssistSofaObject.h": {

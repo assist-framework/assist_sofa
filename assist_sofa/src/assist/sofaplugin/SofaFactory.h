@@ -25,6 +25,8 @@ class AssistSofaParamsWrapper;
 void releaseSofaWrappers(sofa::simulation::Node * root);
 void releaseSofaObjectWrappers(sofa::core::objectmodel::BaseObject * object);
 AssistSofaNodeWrapper * findAssistNode(sofa::simulation::Node * node);
+bool isPromotingSofaNode(sofa::simulation::Node * node);
+sofa::simulation::Node * promoteSofaNode(sofa::simulation::Node * node, AssistSofaNodeWrapper * wrapper);
 
 class SofaEntry {
 public:
