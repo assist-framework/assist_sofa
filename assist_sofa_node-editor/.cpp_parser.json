@@ -97,7 +97,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "ad52c3a4e0538df6",
+            "file_hash": "bf22a1fe4dfb7375",
             "include_path": "assist/sofa/SofaNodeRefGui.h"
         },
         "src/assist/sofa/SofaObjectRefGui.cpp": {
@@ -197,7 +197,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "8a748fe0b63fc19a",
+            "file_hash": "4a6096c0a5414002",
             "include_path": "assist/sofa/SofaObjectRefGui.h"
         },
         "src/assist/sofa/SofaRootNodeGui.cpp": {
@@ -249,7 +249,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "b54d9e7c6557e5c1",
+            "file_hash": "8f588435658bb8d1",
             "include_path": "assist/sofa/SofaRootNodeGui.h"
         },
         "src/assist/sofa/SofaWrapperGui.cpp": {
