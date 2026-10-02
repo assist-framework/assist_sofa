@@ -1070,7 +1070,7 @@
                     "namespace": "assist::sofaplugin"
                 }
             },
-            "file_hash": "6519ef45a72e9ead",
+            "file_hash": "db6da5abe33fdb58",
             "include_path": "assist/sofaplugin/SofaParamsWrapper.h"
         },
         "src/assist/sofaplugin/SofaRoot.cpp": {
