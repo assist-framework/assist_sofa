@@ -85,6 +85,7 @@ public:
             m_sofa_callback.addInputs({m_sofa_data});
             m_sofa_callback.addCallback([this]() { notifyEndEdit(); });
         }
+        update_validity();
     }
 
 
@@ -102,6 +103,7 @@ public:
             m_link_in_assist.reset();
         }
         m_sofa_data = nullptr;
+        update_validity();
     }
 
     core::BaseConnectableOwner * getConnectableOwner() const override { return m_owner; }
@@ -326,7 +328,7 @@ public:
 
     BaseAssistSofaInput::SPtr getLinkIn() { return m_link_in_assist; }
 
-    bool updateDataValid() override { return true; }
+    bool updateDataValid() override { return m_sofa_data != nullptr; }
 
 private:
     core::BaseConnectableOwner * m_owner;
