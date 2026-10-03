@@ -17,7 +17,7 @@
                     "namespace": "AST_BaseAssistSofaWrapper"
                 }
             },
-            "file_hash": "b5f95423412c206c",
+            "file_hash": "56136d8e06d3e8b1",
             "include_path": "assist/ast/binding/AST_AssistSofaObject.h"
         },
         "src/assist/ast/binding/AST_SofaParamsWrapper.h": {

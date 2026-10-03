@@ -40,6 +40,12 @@ namespace AST_BaseAssistSofaWrapper {
             if (wrapper) AstLoadFactory::invoke(wrapper,parent);
         }
 
+        for (auto data : object->getDataFields()) {
+            auto wrapper = sofaplugin::toAssistData(data);
+            if (wrapper && !parent->getAttribute(wrapper->getName()))
+                wrapper->internalData().get_or_create<AstSaveStatus>(AstSaveStatus::MODE_FORCE_NOSAVE);
+        }
+
         if (auto pc = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(object)) {
             AST_ParamsContainer::load(pc,parent);
             AST_BaseLinkContainer::load(pc,parent);
@@ -84,21 +90,10 @@ namespace AST_BaseAssistSofaWrapper {
 
 
 
-        // if (loaded && loaded->m_loaded.count("src")) {
-        //     //ignore data that are not in the initial Ast --> everithing should be loaded by @src.
-        //     for (auto data : object->getDataFields()) {
-        //         auto wrapper = sofaplugin::toAssistData(data);
-        //         if (!wrapper) continue;
-        //         if (!wrapper->internalData().get<AstSaveStatus>()) continue;
-
-        //         AstSaveFactory::invoke(wrapper,elm);
-        //     }
-        // } else {
-        //     for (auto data : object->getDataFields()) {
-        //         auto wrapper = sofaplugin::toAssistData(data);
-        //         if (wrapper) AstSaveFactory::invoke(wrapper,elm);
-        //     }
-        // }
+        for (auto data : object->getDataFields()) {
+            auto wrapper = sofaplugin::toAssistData(data);
+            if (wrapper) AstSaveFactory::invoke(wrapper,elm);
+        }
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(object)) {
             AST_ParamsContainer::save(pc,elm);
@@ -117,6 +112,7 @@ namespace AST_BaseAssistSofaWrapper {
         auto loaded = object->internalData().get<SofaNodeLoaded>();
         if (loaded) {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
+                if (elm->isExcluded(it->first) || elm->getAttribute(it->first)) continue;
                 if (object->getSofa()->findData(it->first)) {
                     auto attr = AstAttribute::create(it->first);
                     attr->setValue(it->second);
@@ -137,4 +133,3 @@ namespace AST_BaseAssistSofaWrapper {
 }
 
 }
-
