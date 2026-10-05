@@ -66,40 +66,7 @@
             "include_path": "assist/sofaplugin/AssistSofaContext.h"
         },
         "src/assist/sofaplugin/AssistSofaConvFactory.cpp": {
-            "factories": {
-                "AssistSofaConvFactory": {
-                    "Register": [
-                        {
-                            "class": "bool,int",
-                            "params": []
-                        },
-                        {
-                            "class": "Vec3d",
-                            "namespace": "assist::Vec3d,sofa::type",
-                            "params": []
-                        },
-                        {
-                            "class": "vector",
-                            "namespace": "std",
-                            "params": [],
-                            "template": "assist::Vec3d"
-                        },
-                        {
-                            "class": "vector",
-                            "namespace": "std",
-                            "params": [],
-                            "template": "assist::Vec3u"
-                        },
-                        {
-                            "class": "vector",
-                            "namespace": "std",
-                            "params": [],
-                            "template": "assist::Rigid3d"
-                        }
-                    ]
-                }
-            },
-            "file_hash": "f9b71e2a9a77e754",
+            "file_hash": "946dd8a870f5ef29",
             "include_path": "assist/sofaplugin/AssistSofaConvFactory.cpp"
         },
         "src/assist/sofaplugin/AssistSofaConvFactory.h": {
@@ -129,6 +96,112 @@
             },
             "file_hash": "d73179052c31cdc",
             "include_path": "assist/sofaplugin/AssistSofaConvFactory.h"
+        },
+        "src/assist/sofaplugin/AssistSofaNativeTypes.cpp": {
+            "factories": {
+                "": {
+                    "RegisterSofaTypeConversion": [
+                        {
+                            "class": "Vec",
+                            "namespace": "Vec2d, sofa::type",
+                            "params": [],
+                            "template": "2, double"
+                        },
+                        {
+                            "class": "Vec",
+                            "namespace": "Vec4d, sofa::type",
+                            "params": [],
+                            "template": "4, double"
+                        },
+                        {
+                            "class": "Vec",
+                            "namespace": "Vec2f, sofa::type",
+                            "params": [],
+                            "template": "2, float"
+                        },
+                        {
+                            "class": "Vec",
+                            "namespace": "Vec3f, sofa::type",
+                            "params": [],
+                            "template": "3, float"
+                        },
+                        {
+                            "class": "Vec",
+                            "namespace": "Vec4f, sofa::type",
+                            "params": [],
+                            "template": "4, float"
+                        },
+                        {
+                            "class": "Vec",
+                            "namespace": "Vec6f, sofa::type",
+                            "params": [],
+                            "template": "6, float"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "int"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "float"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "std::string"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec2d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec4d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec6d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec2f"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec3f"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec4f"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec6f"
+                        }
+                    ]
+                }
+            },
+            "file_hash": "56f1b3ee20175980",
+            "include_path": "assist/sofaplugin/AssistSofaNativeTypes.cpp"
         },
         "src/assist/sofaplugin/AssistSofaNode.cpp": {
             "classes": {
@@ -572,24 +645,32 @@
                 }
             },
             "factories": {
+                "AssistSofaConvFactory": {
+                    "Register": [
+                        {
+                            "class": "FLOW_T, SOFA_T",
+                            "params": []
+                        }
+                    ]
+                },
                 "core::TypeConvFactory": {
                     "RegisterConversion": [
                         {
-                            "class": "FLOW_T,SOFA_T",
+                            "class": "FLOW_T, SOFA_T",
                             "params": [
-                                "[](const FLOW_T * in,SOFA_T * out) {            toSofa<FLOW_T,SOFA_T>(*in,*out);        }"
+                                "[](const FLOW_T * in, SOFA_T * out) {                toSofa<FLOW_T, SOFA_T>(*in, *out);            }"
                             ]
                         },
                         {
-                            "class": "SOFA_T,FLOW_T",
+                            "class": "SOFA_T, FLOW_T",
                             "params": [
-                                "[](const SOFA_T * in,FLOW_T * out) {            fromSofa<FLOW_T,SOFA_T>(*out,*in);        }"
+                                "[](const SOFA_T * in, FLOW_T * out) {                fromSofa<FLOW_T, SOFA_T>(*out, *in);            }"
                             ]
                         }
                     ]
                 }
             },
-            "file_hash": "5a5d0122299f5fa7",
+            "file_hash": "f44ecdacb291af78",
             "include_path": "assist/sofaplugin/AssistSofaTypes.h"
         },
         "src/assist/sofaplugin/SofaAnimate.cpp": {
@@ -708,35 +789,102 @@
         },
         "src/assist/sofaplugin/SofaData.cpp": {
             "factories": {
-                "core::ObjectFactory": {
-                    "RegisterData": [
+                "registration": {
+                    "": [
                         {
                             "class": "vector",
                             "namespace": "sofa::type",
                             "params": [
-                                "\"Assist data for a vector of doubles using SOFA types.\""
+                                "\"Assist data for sofa::type::vector<sofa::Index>.\""
                             ],
-                            "template": "double"
-                        },
+                            "template": "sofa::Index"
+                        }
+                    ]
+                },
+                "registration        ": {
+                    "": [
                         {
-                            "class": "Vec3",
-                            "namespace": "sofa::type",
+                            "class": "Vec2d",
                             "params": [
-                                "\"Assist data for a 3D vector using SOFA types.\""
+                                "\"Assist data for sofa::type::Vec<2,double>.\""
                             ]
                         },
                         {
-                            "class": "vector",
-                            "namespace": "sofa::type",
+                            "class": "Vec3d",
                             "params": [
-                                "\"Assist data for a vector of 3D vectors using SOFA types.\""
-                            ],
-                            "template": "sofa::type::Vec3"
+                                "\"Assist data for sofa::type::Vec<3,double>.\""
+                            ]
                         },
                         {
-                            "class": "RigidCoord3d",
+                            "class": "Vec4d",
                             "params": [
-                                "\"Assist data for a rigid 3D coordinate using SOFA types.\""
+                                "\"Assist data for sofa::type::Vec<4,double>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec6d",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<6,double>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec2f",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<2,float>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec3f",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<3,float>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec4f",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<4,float>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec6f",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<6,float>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec2i",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<2,int>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec3i",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<3,int>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec4i",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<4,int>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec2u",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<2,unsigned>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec3u",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<3,unsigned>.\""
+                            ]
+                        },
+                        {
+                            "class": "Vec4u",
+                            "params": [
+                                "\"Assist data for sofa::type::Vec<4,unsigned>.\""
                             ]
                         },
                         {
@@ -747,12 +895,10 @@
                             ]
                         },
                         {
-                            "class": "vector",
-                            "namespace": "sofa::type",
+                            "class": "RigidCoord3d",
                             "params": [
-                                "\"Assist data for a vector of rigid 3D coordinates using SOFA types.\""
-                            ],
-                            "template": "RigidCoord3d"
+                                "\"Assist data for a rigid 3D coordinate using SOFA types.\""
+                            ]
                         },
                         {
                             "class": "RigidDeriv3d",
@@ -764,22 +910,150 @@
                             "class": "vector",
                             "namespace": "sofa::type",
                             "params": [
-                                "\"Assist data for a vector of rigid 3D derivatives using SOFA types.\""
+                                "\"Assist data for sofa::type::vector<float>.\""
                             ],
-                            "template": "RigidDeriv3d"
+                            "template": "float"
                         },
                         {
                             "class": "vector",
                             "namespace": "sofa::type",
                             "params": [
-                                "\"Assist data for a vector of unsigned integers using SOFA types.\""
+                                "\"Assist data for sofa::type::vector<double>.\""
+                            ],
+                            "template": "double"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for sofa::type::vector<int>.\""
+                            ],
+                            "template": "int"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for sofa::type::vector<unsigned>.\""
                             ],
                             "template": "unsigned"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for sofa::type::vector<std::string>.\""
+                            ],
+                            "template": "std::string"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for nested SOFA double vectors.\""
+                            ],
+                            "template": "sofa::type::vector<double"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec2d values.\""
+                            ],
+                            "template": "Vec2d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec3d values.\""
+                            ],
+                            "template": "Vec3d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec4d values.\""
+                            ],
+                            "template": "Vec4d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec6d values.\""
+                            ],
+                            "template": "Vec6d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec2i values.\""
+                            ],
+                            "template": "Vec2i"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec3i values.\""
+                            ],
+                            "template": "Vec3i"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec4i values.\""
+                            ],
+                            "template": "Vec4i"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec2u values.\""
+                            ],
+                            "template": "Vec2u"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec3u values.\""
+                            ],
+                            "template": "Vec3u"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a SOFA vector of Vec4u values.\""
+                            ],
+                            "template": "Vec4u"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a vector of rigid 3D coordinates using SOFA types.\""
+                            ],
+                            "template": "RigidCoord3d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "sofa::type",
+                            "params": [
+                                "\"Assist data for a vector of rigid 3D derivatives using SOFA types.\""
+                            ],
+                            "template": "RigidDeriv3d"
                         }
                     ]
                 }
             },
-            "file_hash": "a2d8c4a53b9a7fe2",
+            "file_hash": "61abf815aa131e0e",
             "include_path": "assist/sofaplugin/SofaData.cpp"
         },
         "src/assist/sofaplugin/SofaFactory.cpp": {
