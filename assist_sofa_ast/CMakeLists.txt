@@ -22,5 +22,8 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
 target_link_libraries(${PROJECT_NAME} assist_core assist_ast assist_sofa)
 
+assist_create_plugin(${PROJECT_NAME}
+    "description=SOFA scene AST loader for .scn files"
+    "persistence=silent"
+    "ast-loader=extension=.scn ast=scene")
 assist_create_autoload(${PROJECT_NAME} assist_core assist_ast assist_sofa)
-
