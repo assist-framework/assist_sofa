@@ -8,6 +8,27 @@ endif()
 set(Sofa_VERSION 1 CACHE INTERNAL "")
 set(SOFA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assist/simulation/assist_sofa/sofa/")
 
+# SOFA's install macros intentionally key relocatable paths on
+# CMAKE_PROJECT_NAME.  When SOFA is embedded in ASSIST, CMAKE_PROJECT_NAME is
+# the top-level ASSIST project rather than "Sofa", so the upstream macros look
+# for ASSIST_*_RELOCATABLE_PATH and otherwise emit a warning even for the valid
+# RELOCATABLE value "plugins".  Provide only those top-level aliases; no SOFA
+# source file needs to be patched.
+if(CMAKE_PROJECT_NAME)
+    foreach(_assist_sofa_relocatable_type applications plugins projects)
+        string(TOUPPER
+            "${CMAKE_PROJECT_NAME}_${_assist_sofa_relocatable_type}_RELOCATABLE_PATH"
+            _assist_sofa_relocatable_var)
+        set(${_assist_sofa_relocatable_var}
+            "${_assist_sofa_relocatable_type}"
+            CACHE INTERNAL
+            "SOFA relocatable path alias for the embedded ASSIST build"
+            FORCE)
+    endforeach()
+    unset(_assist_sofa_relocatable_type)
+    unset(_assist_sofa_relocatable_var)
+endif()
+
 #set(SOFA_ALLOW_FETCH_DEPENDENCIES ON CACHE INTERNAL "")
 # list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/cmake/Modules/)
 # list(APPEND CMAKE_MODULE_PATH ${PLUGIN_PATH}/Sofa/framework/Config/cmake/Modules)
