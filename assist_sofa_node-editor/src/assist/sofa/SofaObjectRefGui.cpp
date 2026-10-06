@@ -13,6 +13,8 @@ void SofaObjectRefGui::buildFrame(FrameNode& frame) const {
     auto* self = const_cast<SofaObjectRefGui*>(this);
     frame.resolveColor = [self](BaseNodeViewer* view) { return self->getColor(view); };
     frame.translatePersistent = [self](Vec2d offset) { self->translate(offset); };
+    frame.restrictSignalSources = true;
+    frame.includeForcedSignalSources = true;
 
     frame.addPin(m_node->getDataInterface(), false, true);
     for (auto* value : m_node->getParams()) frame.addPin(value);

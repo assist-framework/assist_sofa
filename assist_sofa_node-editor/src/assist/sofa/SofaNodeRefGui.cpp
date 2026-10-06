@@ -34,6 +34,9 @@ void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
         return Vec4f(1.0, 0.3, 0.0, 0.9);
     };
     frame.detached = m_node->isDetached();
+    frame.restrictSignalSources = true;
+    frame.includeForcedSignalSources = true;
+    frame.taskProjectionShowsChildren = false;
 
     // Expansion behavior is intentionally NOT implemented here.
     // EditorFrameGraph::bindNodeCapabilities() is the single bridge from
@@ -67,6 +70,9 @@ void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
     self->find_external(m_node, external);
 
     for (auto* value : external) {
+        if (auto* owner = dynamic_cast<core::InternalDataOwner*>(value))
+            if (auto* record = frame.addPin(owner, false))
+                frame.signalSourcePins.push_back(record);
         if (auto* pin = NodeEditor::toPinGui(value)) {
             for (auto* socket : pin->input_sockets())
                 frame.externalInputs.push_back(socket);

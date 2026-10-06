@@ -19,10 +19,16 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
     frame.setExpanded = [self](bool expanded) {
         if (expanded) self->expand(); else self->shrink();
     };
+    frame.restrictSignalSources = true;
+    frame.includeForcedSignalSources = true;
+    frame.taskProjectionShowsChildren = false;
 
     std::unordered_set<core::BaseConnectable*> external;
     const_cast<SofaRootNodeGui*>(this)->find_external(m_node, external);
     for (auto* value : external) {
+        if (auto* owner = dynamic_cast<core::InternalDataOwner*>(value))
+            if (auto* record = frame.addPin(owner, false))
+                frame.signalSourcePins.push_back(record);
         if (auto* pin = NodeEditor::toPinGui(value)) {
             for (auto* socket : pin->input_sockets()) frame.externalInputs.push_back(socket);
             for (auto* socket : pin->output_sockets()) frame.externalOutputs.push_back(socket);
