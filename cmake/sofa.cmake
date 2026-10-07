@@ -7,6 +7,8 @@ endif()
 
 set(Sofa_VERSION 1 CACHE INTERNAL "")
 set(SOFA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assist/simulation/assist_sofa/sofa/")
+# Persist the embedded SOFA root across deferred plugin callbacks.
+set_property(GLOBAL PROPERTY ASSIST_EMBEDDED_SOFA_ROOT "${SOFA_ROOT}")
 
 # SOFA's install macros intentionally key relocatable paths on
 # CMAKE_PROJECT_NAME.  When SOFA is embedded in ASSIST, CMAKE_PROJECT_NAME is
@@ -60,10 +62,18 @@ macro(sofa_framework_callback TARGET_NAME)
     endif()
 
     ##DISABLE WARNINGS IN SOFA
+    # CMake >= 3.25 can mark a target's exported include directories as system
+    # for consumers without copying/re-injecting generator-expression properties.
+    # This suppresses diagnostics originating inside embedded upstream SOFA headers
+    # while preserving warnings at Assist/user-plugin call sites.
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.25")
+        set_property(TARGET ${TARGET_NAME} PROPERTY SYSTEM TRUE)
+    endif()
+
     get_target_property(_target_type ${TARGET_NAME} TYPE)
-    if(_target_type STREQUAL "INTERFACE_LIBRARY")
-        target_compile_options(${TARGET_NAME} INTERFACE -w)
-    else()
+    # Interface libraries have no translation units of their own.  Do not
+    # propagate -w to consumers: SYSTEM include propagation is sufficient.
+    if(NOT _target_type STREQUAL "INTERFACE_LIBRARY")
         target_compile_options(${TARGET_NAME} PRIVATE -w)
         if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
             target_compile_options(${TARGET_NAME} PRIVATE -fno-var-tracking-assignments)
@@ -86,16 +96,27 @@ macro(sofa_plugin_callback TARGET_NAME)
 
     get_target_property(_type ${TARGET_NAME} TYPE)
 
-    if(_type STREQUAL "INTERFACE_LIBRARY")
-        target_compile_options(${TARGET_NAME} INTERFACE
-            "$<$<COMPILE_LANGUAGE:CXX>:-Wno-deprecated-declarations>"
-            "$<$<COMPILE_LANGUAGE:CXX>:-Wno-extra-semi>"
-        )
-    else()
-        target_compile_options(${TARGET_NAME} PRIVATE
-            "$<$<COMPILE_LANGUAGE:CXX>:-Wno-deprecated-declarations>"
-            "$<$<COMPILE_LANGUAGE:CXX>:-Wno-extra-semi>"
-        )
+    # Only the plugins physically belonging to the embedded upstream SOFA tree
+    # are vendor code. Historical/user-controlled plugins under project/sofa
+    # must keep the normal Assist warning policy.
+    get_target_property(_assist_sofa_plugin_source_dir ${TARGET_NAME} SOURCE_DIR)
+    get_property(_assist_sofa_root GLOBAL PROPERTY ASSIST_EMBEDDED_SOFA_ROOT)
+    set(_assist_sofa_upstream_plugin FALSE)
+    if(_assist_sofa_plugin_source_dir AND _assist_sofa_root)
+        cmake_path(IS_PREFIX _assist_sofa_root "${_assist_sofa_plugin_source_dir}"
+                   NORMALIZE _assist_sofa_upstream_plugin)
+    endif()
+
+    if(_assist_sofa_upstream_plugin)
+        if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.25")
+            set_property(TARGET ${TARGET_NAME} PROPERTY SYSTEM TRUE)
+        endif()
+        if(NOT _type STREQUAL "INTERFACE_LIBRARY")
+            target_compile_options(${TARGET_NAME} PRIVATE -w)
+            if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+                target_compile_options(${TARGET_NAME} PRIVATE -fno-var-tracking-assignments)
+            endif()
+        endif()
     endif()
 
     if ("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
