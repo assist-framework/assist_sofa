@@ -26,9 +26,11 @@ target_link_libraries(${PROJECT_NAME}
     assist_shared_memory
 )
 
-assist_create_autoload(${PROJECT_NAME}
-    assist_sofa
-    SofaSolvers
-    assist_shared_memory
-)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_sofa
+SofaSolvers
+assist_shared_memory
+]])
             

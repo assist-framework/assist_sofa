@@ -6,9 +6,6 @@ if (NOT "${SOFA_FILES}" STREQUAL "")
 endif()
 
 set(Sofa_VERSION 1 CACHE INTERNAL "")
-set(SOFA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/assist/simulation/assist_sofa/sofa/")
-# Persist the embedded SOFA root across deferred plugin callbacks.
-set_property(GLOBAL PROPERTY ASSIST_EMBEDDED_SOFA_ROOT "${SOFA_ROOT}")
 
 # SOFA's install macros intentionally key relocatable paths on
 # CMAKE_PROJECT_NAME.  When SOFA is embedded in ASSIST, CMAKE_PROJECT_NAME is
@@ -166,6 +163,14 @@ function(add_sofa)
     get_plugin_path(${ARGV0} PLUGIN_PATH)
 
     if(EXISTS ${PLUGIN_PATH})
+        # The embedded SOFA root is the directory that was actually resolved by
+        # add_sofa(), not a path reconstructed from the include context of this
+        # helper. Keep it visible while configuring SOFA and persist the exact
+        # resolved root for deferred plugin callbacks.
+        set(SOFA_ROOT "${PLUGIN_PATH}")
+        set(SOFA_ROOT "${PLUGIN_PATH}" PARENT_SCOPE)
+        set_property(GLOBAL PROPERTY ASSIST_EMBEDDED_SOFA_ROOT "${PLUGIN_PATH}")
+
         set(SOFA_PLUGIN_DIR "${CMAKE_BINARY_DIR}/install/lib" CACHE INTERNAL "")
         set(SOFA_SOURCE_DIR ${PLUGIN_PATH} CACHE INTERNAL "")
 
