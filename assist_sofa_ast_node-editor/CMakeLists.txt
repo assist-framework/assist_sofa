@@ -31,9 +31,13 @@ target_link_libraries(${PROJECT_NAME} assist_core
                                       assist_ast_node-editor
                                   )
 
-assist_create_autoload(${PROJECT_NAME} assist_core
-                                       assist_ast
-                                       assist_node-editor
-                                       assist_sofa
-                                       assist_sofa_node-editor
-                                       assist_ast_node)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_core
+assist_ast
+assist_node-editor
+assist_sofa
+assist_sofa_node-editor
+assist_ast_node-editor
+]])

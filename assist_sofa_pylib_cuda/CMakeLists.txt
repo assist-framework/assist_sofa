@@ -27,9 +27,11 @@ target_link_libraries(${PROJECT_NAME}
     assist_sofa_cuda
 )
 
-assist_create_autoload(${PROJECT_NAME}
-    assist_pylib
-    assist_sofa_pylib
-    assist_sofa_cuda
-)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_pylib
+assist_sofa_pylib
+assist_sofa_cuda
+]])
             

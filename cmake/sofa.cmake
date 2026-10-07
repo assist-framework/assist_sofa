@@ -103,8 +103,21 @@ macro(sofa_plugin_callback TARGET_NAME)
     get_property(_assist_sofa_root GLOBAL PROPERTY ASSIST_EMBEDDED_SOFA_ROOT)
     set(_assist_sofa_upstream_plugin FALSE)
     if(_assist_sofa_plugin_source_dir AND _assist_sofa_root)
-        cmake_path(IS_PREFIX _assist_sofa_root "${_assist_sofa_plugin_source_dir}"
-                   NORMALIZE _assist_sofa_upstream_plugin)
+        file(REAL_PATH "${_assist_sofa_root}" _assist_sofa_root_real)
+        file(REAL_PATH "${_assist_sofa_plugin_source_dir}" _assist_sofa_plugin_source_real)
+
+        # This callback is deferred until Assist activates the target. Avoid
+        # cmake_path(IS_PREFIX) here: its path-var contract is fragile when the
+        # root is supplied through deferred/global-property state. Compare the
+        # normalized real paths instead, with a trailing slash to reject sibling
+        # directories such as ".../sofa-old".
+        string(FIND
+            "${_assist_sofa_plugin_source_real}/"
+            "${_assist_sofa_root_real}/"
+            _assist_sofa_prefix_pos)
+        if(_assist_sofa_prefix_pos EQUAL 0)
+            set(_assist_sofa_upstream_plugin TRUE)
+        endif()
     endif()
 
     if(_assist_sofa_upstream_plugin)

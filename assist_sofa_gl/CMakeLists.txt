@@ -33,8 +33,10 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.GL.Component.Rendering3D
 )
 
-assist_create_autoload(${PROJECT_NAME}
-    assist_gl
-    assist_sofa
-)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_gl
+assist_sofa
+]])
             
