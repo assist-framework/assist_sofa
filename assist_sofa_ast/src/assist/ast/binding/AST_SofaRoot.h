@@ -2,6 +2,7 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/ast/AstFactory.h>
+#include <assist/ast/AstPluginState.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/ast/binding/AST_SofaParamsWrapper.h>
@@ -155,7 +156,21 @@ namespace AST_SofaRoot {
     }
 
     void load_tree(sofa::simulation::Node * root,AstNodeElement * parent) {
-        if (parent->getClassName() == "RequiredPlugin") return;
+        if (parent->getClassName() == "RequiredPlugin") {
+            // Embedded legacy SOFA XML keeps its plugin declarations inside the
+            // SofaRoot section. Preserve their original semantics instead of
+            // silently discarding them during XML -> Assist TS migration.
+            const char * keys[]={"plugin","pluginName","name"};
+            for(const char * key:keys) {
+                auto attr=parent->getAttribute(key);
+                if(!attr || !attr->hasValue() || attr->getValue().empty())
+                    continue;
+                if(!AstPluginState::loadPlugin(attr->getValue()))
+                    std::cerr<<"Cannot load required SOFA plugin "<<attr->getValue()<<std::endl;
+                break;
+            }
+            return;
+        }
 
         if (parent->getClassName() == "Node") {
             load_sofa_node(root,parent);
