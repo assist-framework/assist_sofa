@@ -11,9 +11,11 @@
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/helper/system/Locale.h>
+#include <sofa/helper/system/PluginManager.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/ast/binding/AST_Container.h>
+#include <regex>
 
 namespace assist::ast {
 
@@ -165,8 +167,17 @@ namespace AST_SofaRoot {
                 auto attr=parent->getAttribute(key);
                 if(!attr || !attr->hasValue() || attr->getValue().empty())
                     continue;
-                if(!AstPluginState::loadPlugin(attr->getValue()))
-                    std::cerr<<"Cannot load required SOFA plugin "<<attr->getValue()<<std::endl;
+                const std::string name=attr->getValue();
+                bool loaded=false;
+                if(name.rfind("Sofa",0)==0) {
+                    const auto status=sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
+                    loaded=status==sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
+                        status==sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED;
+                } else {
+                    loaded=AstPluginState::loadPlugin(name);
+                }
+                if(!loaded)
+                    std::cerr<<"Cannot load required SOFA plugin "<<name<<std::endl;
                 break;
             }
             return;
@@ -266,6 +277,18 @@ namespace AST_SofaRoot {
         std::cout << "[AST Sofa] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
 
         for (auto s : parent->getSections()) {
+            // The XML parser consumes RequiredPlugin entries before producing
+            // child nodes. Register public SOFA components before that parse.
+            const std::regex required(R"assist(<RequiredPlugin[^>]*(?:pluginName|plugin|name)\s*=\s*['"]([^'"]+)['"])assist");
+            const std::string & source=s->getSourceText();
+            for(std::sregex_iterator it(source.begin(),source.end(),required),end;it!=end;++it) {
+                const std::string name=(*it)[1].str();
+                if(name.rfind("Sofa",0)!=0) continue;
+                const auto status=sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
+                if(status!=sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS &&
+                   status!=sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
+                    std::cerr<<"Cannot load required SOFA plugin "<<name<<std::endl;
+            }
             s->setParser("xml");
             s->bind(root);
             for (AstElementPtr c : s->getChilds()) {
