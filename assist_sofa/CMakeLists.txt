@@ -44,11 +44,18 @@ target_link_libraries(${PROJECT_NAME}
 assist_create_plugin(${PROJECT_NAME}
     description [[SOFA simulation bridge and component integration for Assist]]
     icon [[
-rect-filled 48 72 464 440 darkgray
-rect 48 72 464 440 10 lightgray
-text 256 220 118 lightblue SOFA
-line 116 344 396 344 8 gray
-circle-filled 116 344 16 cyan
-circle-filled 256 344 16 orange
-circle-filled 396 344 16 green
+rect-filled 32 64 480 448 darkgray
+rect 32 64 480 448 8 lightgray
+line 134 246 82 190 16 orange
+line 134 246 142 142 14 orange
+line 134 246 214 200 12 orange
+line 134 246 105 334 14 orange
+line 134 246 217 303 12 orange
+circle-filled 134 246 35 orange
+circle-filled 82 190 22 orange
+circle-filled 142 142 20 orange
+circle-filled 214 200 12 orange
+circle-filled 105 334 20 orange
+circle-filled 217 303 11 orange
+text 328 256 106 lightgray SOFA
 ]])
