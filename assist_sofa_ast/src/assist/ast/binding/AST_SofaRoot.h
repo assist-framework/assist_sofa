@@ -15,6 +15,7 @@
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/ast/binding/AST_Container.h>
+#include <assist/ast/binding/AST_BaseNode.h>
 #include <regex>
 
 namespace assist::ast {
@@ -490,6 +491,10 @@ namespace AST_SofaRoot {
     static void initPlugin(void) {
         AstLoadFactory::add<sofaplugin::SofaRoot>(&load);
         AstSaveFactory::add<sofaplugin::SofaRoot>(&save);
+        // Hybrid ASSIST tasks own their SOFA subtree; load their ASSIST pins
+        // rather than treating them as scene roots (or choosing ambiguously).
+        AstLoadFactory::add<sofaplugin::AssistSofaContext>(&AST_BaseNode::load);
+        AstSaveFactory::add<sofaplugin::AssistSofaContext>(&AST_BaseNode::save);
 
         AstGetConnectableFactory::add<sofa::core::objectmodel::BaseComponent>(&get_connectable_sofa_object);
         AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);

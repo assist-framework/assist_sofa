@@ -74,6 +74,9 @@ namespace AST_BaseAssistSofaWrapper {
         for (auto attr : parent->getAttributes()) {
             if (attr.first == "src") {
                 attr.second->bind(object);
+            } else if (attr.first == "manager" && object->getClassName() == "MCudaSparseLDLSolver") {
+                // Historical solver factory consumes this constructor-only option.
+                attr.second->bind(object);
             } else if (! attr.second->getBind()) {
                 std::cerr << "[Ast Sofa] " << object->getClassName() << " has no attribute '" << attr.second->getName() << "' cannot load attribute in node " << object->getName() << std::endl;
             }
@@ -113,7 +116,8 @@ namespace AST_BaseAssistSofaWrapper {
         if (loaded) {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
                 if (elm->isExcluded(it->first) || elm->getAttribute(it->first)) continue;
-                if (object->getSofa()->findData(it->first)) {
+                if (object->getSofa()->findData(it->first) ||
+                    (it->first == "manager" && object->getClassName() == "MCudaSparseLDLSolver")) {
                     auto attr = AstAttribute::create(it->first);
                     attr->setValue(it->second);
                     elm->addAttribute(attr);
