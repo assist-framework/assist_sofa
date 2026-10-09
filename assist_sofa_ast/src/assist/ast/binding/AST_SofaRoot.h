@@ -16,7 +16,9 @@
 #include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/ast/binding/AST_Container.h>
 #include <assist/ast/binding/AST_BaseNode.h>
+#include <assist/core/helper/PluginRepository.h>
 #include <regex>
+#include <set>
 
 namespace assist::ast {
 
@@ -174,6 +176,8 @@ namespace AST_SofaRoot {
                     const auto status=sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
                     loaded=status==sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
                         status==sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED;
+                    if (loaded)
+                        sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin(name);
                 } else {
                     loaded=AstPluginState::loadPlugin(name);
                 }
@@ -277,6 +281,22 @@ namespace AST_SofaRoot {
         auto dir = setSofaCurrentDirectory(root);
         std::cout << "[AST Sofa] Init Sofa DIR = " << dir.GetCurrentDir() << std::endl;
 
+        // @plugins loads shared libraries through ASSIST; SOFA must also run
+        // their registration entry points before parsing the embedded XML.
+        std::set<std::string> loadedPlugins;
+        core::helper::PluginRepository::getLoadedPlugins(loadedPlugins);
+        core::helper::PluginRepository::getInternalLibs(loadedPlugins);
+        for (const auto & name : loadedPlugins) {
+            if (name.rfind("Sofa.Component.", 0) != 0 &&
+                name.rfind("Sofa.GL.Component.", 0) != 0) continue;
+            const auto status = sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
+            if (status == sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
+                status == sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
+                sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin(name);
+            else
+                std::cerr << "Cannot load required SOFA plugin " << name << std::endl;
+        }
+
         for (auto s : parent->getSections()) {
             // The XML parser consumes RequiredPlugin entries before producing
             // child nodes. Register public SOFA components before that parse.
@@ -289,6 +309,8 @@ namespace AST_SofaRoot {
                 if(status!=sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS &&
                    status!=sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
                     std::cerr<<"Cannot load required SOFA plugin "<<name<<std::endl;
+                else
+                    sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin(name);
             }
             s->setParser("xml");
             s->bind(root);
