@@ -77,6 +77,10 @@ namespace AST_BaseAssistSofaWrapper {
             } else if (attr.first == "manager" && object->getClassName() == "MCudaSparseLDLSolver") {
                 // Historical solver factory consumes this constructor-only option.
                 attr.second->bind(object);
+            } else if (!attr.second->getBind() && object->findSofaData(attr.first)) {
+                // SOFA parsed this field through a Data alias. Its wrapper uses
+                // the canonical name, while SofaNodeLoaded keeps the XML name.
+                attr.second->bind(object);
             } else if (! attr.second->getBind()) {
                 std::cerr << "[Ast Sofa] " << object->getClassName() << " has no attribute '" << attr.second->getName() << "' cannot load attribute in node " << object->getName() << std::endl;
             }
