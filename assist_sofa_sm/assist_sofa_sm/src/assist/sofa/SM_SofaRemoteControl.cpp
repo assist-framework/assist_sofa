@@ -82,7 +82,9 @@ public:
         setName("BlenderMouseForceField");
     }
 
-    void addForce(const sofa::core::MechanicalParams*, sofa::core::MultiVecDerivId fId) override
+    void addForce(const sofa::core::MechanicalParams*, sofa::core::MultiVecDerivId fId,
+                  sofa::core::ConstMultiVecCoordId /*xId*/,
+                  sofa::core::ConstMultiVecDerivId /*vId*/) override
     {
         if (!m_state || m_index < 0 || static_cast<unsigned>(m_index) >= m_state->getSize()) return;
         sofa::type::Vec3d particle(m_state->getPX(m_index), m_state->getPY(m_index), m_state->getPZ(m_index));
