@@ -16,6 +16,7 @@
 #include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/ast/binding/AST_Container.h>
 #include <assist/ast/binding/AST_BaseNode.h>
+#include <assist/ast/binding/LegacyXmlPluginScan.h>
 #include <assist/ast/AstParser.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <filesystem>
@@ -309,7 +310,7 @@ namespace AST_SofaRoot {
     core::BaseConnectable * getNamedObject(sofaplugin::SofaRoot * root,const std::string & path) {
         auto n = path.find('.');
 
-        if (n==path.npos) getAssistConnectable(root,path);
+        if (n==path.npos) return getAssistConnectable(root,path);
         else return getSofaConnectable(root,path,n);
 
         return NULL;
@@ -360,11 +361,7 @@ namespace AST_SofaRoot {
         for (auto s : parent->getSections()) {
             // The XML parser consumes RequiredPlugin entries before producing
             // child nodes. Register public SOFA components before that parse.
-            const std::regex required(R"assist(<RequiredPlugin[^>]*(?:pluginName|plugin|name)\s*=\s*['"]([^'"]+)['"])assist");
-            const std::string & source=s->getSourceText();
-            for(std::sregex_iterator it(source.begin(),source.end(),required),end;it!=end;++it) {
-                const std::string name=(*it)[1].str();
-                if(name.rfind("Sofa",0)!=0 && name!="CSparseSolvers") continue;
+            for (const auto& name : legacy_xml::requiredSofaPlugins(s->getSourceText())) {
                 const auto status=sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
                 if(status!=sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS &&
                    status!=sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
