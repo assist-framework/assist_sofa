@@ -16,9 +16,14 @@
 #include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/ast/binding/AST_Container.h>
 #include <assist/ast/binding/AST_BaseNode.h>
+#include <assist/ast/AstParser.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <regex>
 #include <set>
+#include <sstream>
 
 namespace assist::ast {
 
@@ -161,6 +166,59 @@ namespace AST_SofaRoot {
     }
 
     void load_tree(sofa::simulation::Node * root,AstNodeElement * parent) {
+        if (parent->getClassName() == "include") {
+            auto href = parent->getAttribute("href");
+            if (!href || !href->hasValue()) {
+                std::cerr << "[AST Sofa] XML include requires href" << std::endl;
+                return;
+            }
+            for (const auto & attr : parent->getAttributes()) {
+                if (attr.first != "href") {
+                    std::cerr << "[AST Sofa] Unsupported XML include attribute " << attr.first << std::endl;
+                    return;
+                }
+            }
+
+            const auto path = std::filesystem::absolute(href->getValue()).lexically_normal();
+            std::ifstream stream(path);
+            if (!stream) {
+                std::cerr << "[AST Sofa] Cannot open XML include " << path << std::endl;
+                return;
+            }
+
+            // SOFA inserts the children of a <Node name="Group"> at the
+            // include site. Other include modes need their own merge rules.
+            const std::string source((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
+            const std::regex group(R"(<\s*Node\b[^>]*\bname\s*=\s*['"](?:Group|_Group_)['"])");
+            if (!std::regex_search(source, group)) {
+                std::cerr << "[AST Sofa] Unsupported XML include root in " << path << std::endl;
+                return;
+            }
+
+            static thread_local std::set<std::string> activeIncludes;
+            if (!activeIncludes.insert(path.string()).second) {
+                std::cerr << "[AST Sofa] Recursive XML include " << path << std::endl;
+                return;
+            }
+
+            auto parser = AstParserRegistry::getParserByFilename(path.string());
+            auto included = AstRootElement::create();
+            std::istringstream input(source);
+            if (!parser || !parser->read(input, included.get())) {
+                std::cerr << "[AST Sofa] Cannot parse XML include " << path << std::endl;
+            } else {
+                sofa::helper::system::SetDirectory directory(path.parent_path().string());
+                for (auto section : included->getSections()) {
+                    for (auto child : section->getChilds()) {
+                        if (auto node = child->is<AstNodeElement>())
+                            load_tree(root, node);
+                    }
+                }
+            }
+            activeIncludes.erase(path.string());
+            return;
+        }
+
         if (parent->getClassName() == "RequiredPlugin") {
             // Embedded legacy SOFA XML keeps its plugin declarations inside the
             // SofaRoot section. Preserve their original semantics instead of
@@ -172,7 +230,7 @@ namespace AST_SofaRoot {
                     continue;
                 const std::string name=attr->getValue();
                 bool loaded=false;
-                if(name.rfind("Sofa",0)==0) {
+                if(name.rfind("Sofa",0)==0 || name=="CSparseSolvers") {
                     const auto status=sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
                     loaded=status==sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
                         status==sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED;
@@ -283,12 +341,14 @@ namespace AST_SofaRoot {
 
         // @plugins loads shared libraries through ASSIST; SOFA must also run
         // their registration entry points before parsing the embedded XML.
+        // CSparseSolvers is a SOFA plugin without the usual Sofa.* prefix.
         std::set<std::string> loadedPlugins;
         core::helper::PluginRepository::getLoadedPlugins(loadedPlugins);
         core::helper::PluginRepository::getInternalLibs(loadedPlugins);
         for (const auto & name : loadedPlugins) {
             if (name.rfind("Sofa.Component.", 0) != 0 &&
-                name.rfind("Sofa.GL.Component.", 0) != 0) continue;
+                name.rfind("Sofa.GL.Component.", 0) != 0 &&
+                name != "CSparseSolvers") continue;
             const auto status = sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
             if (status == sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
                 status == sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
@@ -304,7 +364,7 @@ namespace AST_SofaRoot {
             const std::string & source=s->getSourceText();
             for(std::sregex_iterator it(source.begin(),source.end(),required),end;it!=end;++it) {
                 const std::string name=(*it)[1].str();
-                if(name.rfind("Sofa",0)!=0) continue;
+                if(name.rfind("Sofa",0)!=0 && name!="CSparseSolvers") continue;
                 const auto status=sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
                 if(status!=sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS &&
                    status!=sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
