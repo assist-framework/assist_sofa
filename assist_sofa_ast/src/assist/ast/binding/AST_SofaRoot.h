@@ -230,7 +230,7 @@ namespace AST_SofaRoot {
                     continue;
                 const std::string name=attr->getValue();
                 bool loaded=false;
-                if(name.rfind("Sofa",0)==0) {
+                if(name.rfind("Sofa",0)==0 || name=="CSparseSolvers") {
                     const auto status=sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
                     loaded=status==sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
                         status==sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED;
@@ -341,12 +341,14 @@ namespace AST_SofaRoot {
 
         // @plugins loads shared libraries through ASSIST; SOFA must also run
         // their registration entry points before parsing the embedded XML.
+        // CSparseSolvers is a SOFA plugin without the usual Sofa.* prefix.
         std::set<std::string> loadedPlugins;
         core::helper::PluginRepository::getLoadedPlugins(loadedPlugins);
         core::helper::PluginRepository::getInternalLibs(loadedPlugins);
         for (const auto & name : loadedPlugins) {
             if (name.rfind("Sofa.Component.", 0) != 0 &&
-                name.rfind("Sofa.GL.Component.", 0) != 0) continue;
+                name.rfind("Sofa.GL.Component.", 0) != 0 &&
+                name != "CSparseSolvers") continue;
             const auto status = sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
             if (status == sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
                 status == sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
@@ -362,7 +364,7 @@ namespace AST_SofaRoot {
             const std::string & source=s->getSourceText();
             for(std::sregex_iterator it(source.begin(),source.end(),required),end;it!=end;++it) {
                 const std::string name=(*it)[1].str();
-                if(name.rfind("Sofa",0)!=0) continue;
+                if(name.rfind("Sofa",0)!=0 && name!="CSparseSolvers") continue;
                 const auto status=sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
                 if(status!=sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS &&
                    status!=sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
