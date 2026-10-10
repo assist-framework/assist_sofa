@@ -3,6 +3,7 @@
 #include <sofa/helper/system/FileSystem.h>
 #include <sofa/simulation/graph/init.h>
 #include <sofa/helper/system/FileRepository.h>
+#include <sofa/helper/system/PluginManager.h>
 #include <filesystem>
 #include <sofa/helper/BackTrace.h>
 #include <sofa/simulation/Simulation.h>
@@ -75,11 +76,7 @@ static void initPlugin(void) {
 
 //    return 0;
 
-    auto plugin = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
-    plugin->setName("assist_sofa_Sofa.Component");
-    plugin->d_pluginName.beginEdit()->push_back(std::string("Sofa.Component"));
-    plugin->d_pluginName.endEdit();
-    plugin->loadPlugin();
+    sofa::helper::system::PluginManager::getInstance().loadPlugin("Sofa.Component");
 
     // auto plugin_core = sofa::core::objectmodel::New<sofa::simulation::RequiredPlugin>();
     // plugin_core->setName("assist_sofa_Sofa.Simulation.Core");
@@ -97,4 +94,3 @@ static void initPlugin(void) {
 }
 
 }
-
