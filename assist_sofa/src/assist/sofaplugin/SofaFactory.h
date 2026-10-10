@@ -31,7 +31,7 @@ sofa::simulation::Node * promoteSofaNode(sofa::simulation::Node * node, AssistSo
 class SofaEntry {
 public:
 
-    SofaEntry(sofa::core::ObjectFactory::Creator::SPtr creator, const std::string &c, const std::string &t)
+    SofaEntry(sofa::core::ObjectFactory::BaseObjectCreator::SPtr creator, const std::string &c, const std::string &t)
     : m_sofa_creator(creator)
     , m_className(c)
     , m_templateName(t){}
@@ -59,7 +59,7 @@ public:
     static Iterable<SofaEntry> getSofaEntries();
 
 private:
-    sofa::core::ObjectFactory::Creator::SPtr m_sofa_creator;
+    sofa::core::ObjectFactory::BaseObjectCreator::SPtr m_sofa_creator;
     std::string m_className;
     std::string m_templateName;
 

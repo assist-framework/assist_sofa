@@ -357,7 +357,8 @@ void fromSofa(Vec6d & d_flow,const sofa::type::Vec6 & d_sofa) {
 template<>
 void toSofa(const Vec6d & d_flow,sofa::type::Vec6 & d_sofa) {
     d_sofa.clear();
-    d_sofa = sofa::type::Vec6(d_flow.data());
+    d_sofa = sofa::type::Vec6(d_flow[0], d_flow[1], d_flow[2],
+                              d_flow[3], d_flow[4], d_flow[5]);
 }
 
 
