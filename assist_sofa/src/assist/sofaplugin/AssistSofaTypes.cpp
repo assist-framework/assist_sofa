@@ -482,11 +482,55 @@ void toSofa(const std::vector<float> & d_flow, sofa::type::vector<double> & d_so
 
 
 
+// AbaqusInpLoader emits the same unsigned Vec4u storage for quad and tetra
+// indices; SOFA uses two distinct typed topology elements. Preserve all
+// indices and their ordering with explicit copy conversions.
+template<class SofaElement>
+static void toSofaTopology4(const std::vector<Vec4u>& source,
+                            sofa::type::vector<SofaElement>& target) {
+    target.resize(source.size());
+    for (std::size_t i = 0; i < source.size(); ++i)
+        for (unsigned j = 0; j < 4; ++j)
+            target[i][j] = source[i][j];
+}
+
+template<class SofaElement>
+static void fromSofaTopology4(std::vector<Vec4u>& target,
+                              const sofa::type::vector<SofaElement>& source) {
+    target.resize(source.size());
+    for (std::size_t i = 0; i < source.size(); ++i)
+        for (unsigned j = 0; j < 4; ++j)
+            target[i][j] = static_cast<unsigned>(source[i][j]);
+}
+
+template<>
+void toSofa(const std::vector<Vec4u>& source,
+            sofa::type::vector<sofa::core::topology::BaseMeshTopology::Quad>& target) {
+    toSofaTopology4(source, target);
+}
+template<>
+void fromSofa(std::vector<Vec4u>& target,
+              const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Quad>& source) {
+    fromSofaTopology4(target, source);
+}
+template<>
+void toSofa(const std::vector<Vec4u>& source,
+            sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetrahedron>& target) {
+    toSofaTopology4(source, target);
+}
+template<>
+void fromSofa(std::vector<Vec4u>& target,
+              const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetrahedron>& source) {
+    fromSofaTopology4(target, source);
+}
+
 int regSofaConv = RegisterSofaTypeConversion()
 .add<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
 .add<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
 .add<Vec4i,sofa::core::topology::BaseMeshTopology::Tetra>()
 .add<std::vector<Vec3d>, sofa::type::vector<sofa::type::Vec3d>>()
+.add<std::vector<Vec4u>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Quad>>()
+.add<std::vector<Vec4u>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetrahedron>>()
 .add<Rigid, RigidCoord3d>()
 .add<Quatd, sofa::type::Quatd>()
 .add<std::vector<Rigid>, sofa::type::vector<RigidCoord3d>>()

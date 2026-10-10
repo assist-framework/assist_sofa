@@ -25,6 +25,7 @@
 #include <regex>
 #include <set>
 #include <sstream>
+#include <vector>
 
 namespace assist::ast {
 
@@ -173,11 +174,34 @@ namespace AST_SofaRoot {
                 std::cerr << "[AST Sofa] XML include requires href" << std::endl;
                 return;
             }
+
+            // SOFA's historic XML include allows instance-specific overrides:
+            // <include href="write.xml" name="V1" wrec__filename="V1.state"/>
+            // The portion before "__" selects a named object in the included
+            // graph; the portion after it names the object's data field.
+            struct IncludeOverride {
+                std::string objectName;
+                std::string dataName;
+                std::string value;
+            };
+            std::vector<IncludeOverride> overrides;
+            std::string includeName;
             for (const auto & attr : parent->getAttributes()) {
-                if (attr.first != "href") {
-                    std::cerr << "[AST Sofa] Unsupported XML include attribute " << attr.first << std::endl;
-                    return;
+                if (attr.first == "href") continue;
+                if (attr.first == "name") {
+                    includeName = attr.second->getValue();
+                    continue;
                 }
+                const auto separator = attr.first.find("__");
+                if (separator == std::string::npos || separator == 0 ||
+                    separator + 2 >= attr.first.size()) {
+                    std::cerr << "[AST Sofa] Unsupported XML include attribute "
+                              << attr.first << " (expected object__data)" << std::endl;
+                    continue;
+                }
+                overrides.push_back({attr.first.substr(0, separator),
+                                     attr.first.substr(separator + 2),
+                                     attr.second->getValue()});
             }
 
             const auto path = std::filesystem::absolute(href->getValue()).lexically_normal();
@@ -187,19 +211,43 @@ namespace AST_SofaRoot {
                 return;
             }
 
-            // SOFA inserts the children of a <Node name="Group"> at the
-            // include site. Other include modes need their own merge rules.
-            const std::string source((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
-            const std::regex group(R"(<\s*Node\b[^>]*\bname\s*=\s*['"](?:Group|_Group_)['"])");
-            if (!std::regex_search(source, group)) {
-                std::cerr << "[AST Sofa] Unsupported XML include root in " << path << std::endl;
-                return;
-            }
-
             static thread_local std::set<std::string> activeIncludes;
             if (!activeIncludes.insert(path.string()).second) {
                 std::cerr << "[AST Sofa] Recursive XML include " << path << std::endl;
                 return;
+            }
+
+            const std::string source((std::istreambuf_iterator<char>(stream)),
+                                     std::istreambuf_iterator<char>());
+            // Included files have a <Node> document root. The XML AST parser
+            // deliberately returns its *children*, so preserve the root when
+            // it is a named node and flatten only SOFA's Group/_Group_ roots.
+            const std::regex rootTag(R"SOFA(<\s*Node\b([^>]*)>)SOFA");
+            std::smatch rootMatch;
+            if (!std::regex_search(source, rootMatch, rootTag)) {
+                std::cerr << "[AST Sofa] Unsupported XML include root in " << path << std::endl;
+                activeIncludes.erase(path.string());
+                return;
+            }
+            const std::regex xmlAttribute(
+                R"SOFA(([A-Za-z_][A-Za-z0-9_:\-]*)\s*=\s*(['"])(.*?)\2)SOFA");
+            auto wrapped = AstNodeElement::create("Node");
+            for (auto it = std::sregex_iterator(rootMatch[1].first,
+                                                 rootMatch[1].second, xmlAttribute);
+                 it != std::sregex_iterator(); ++it) {
+                auto attribute = AstAttribute::create((*it)[1].str());
+                attribute->setValue((*it)[3].str());
+                wrapped->addAttribute(attribute);
+            }
+            auto rootName = wrapped->getAttribute("name");
+            const bool groupRoot = rootName && rootName->hasValue() &&
+                (rootName->getValue() == "Group" || rootName->getValue() == "_Group_");
+            if (!includeName.empty()) {
+                if (!rootName) {
+                    rootName = AstAttribute::create("name");
+                    wrapped->addAttribute(rootName);
+                }
+                rootName->setValue(includeName);
             }
 
             auto parser = AstParserRegistry::getParserByFilename(path.string());
@@ -208,12 +256,51 @@ namespace AST_SofaRoot {
             if (!parser || !parser->read(input, included.get())) {
                 std::cerr << "[AST Sofa] Cannot parse XML include " << path << std::endl;
             } else {
-                sofa::helper::system::SetDirectory directory(path.parent_path().string());
-                for (auto section : included->getSections()) {
-                    for (auto child : section->getChilds()) {
-                        if (auto node = child->is<AstNodeElement>())
-                            load_tree(root, node);
+                // Apply overrides to the AST before constructing components:
+                // SOFA links/engine inputs must see the overridden value at
+                // factory creation time, not only after the graph was loaded.
+                wrapped->setSections(included->getSections());
+                for (const auto & overrideValue : overrides) {
+                    bool found = false;
+                    auto patch = [&](auto&& self, AstNodeElement * node) -> void {
+                        auto name = node->getAttribute("name");
+                        if (name && name->hasValue() &&
+                            name->getValue() == overrideValue.objectName) {
+                            auto data = node->getAttribute(overrideValue.dataName);
+                            if (!data) {
+                                data = AstAttribute::create(overrideValue.dataName);
+                                node->addAttribute(data);
+                            }
+                            data->setValue(overrideValue.value);
+                            found = true;
+                        }
+                        for (const auto & section : node->getSections()) {
+                            for (const auto & child : section->getChilds()) {
+                                if (auto nested = child->is<AstNodeElement>())
+                                    self(self, nested);
+                            }
+                        }
+                    };
+                    patch(patch, wrapped.get());
+                    if (!found) {
+                        std::cerr << "[AST Sofa] Include override target not found: "
+                                  << overrideValue.objectName << "__"
+                                  << overrideValue.dataName << " in " << path << std::endl;
                     }
+                }
+
+                sofa::helper::system::SetDirectory directory(path.parent_path().string());
+                if (groupRoot && includeName.empty()) {
+                    for (const auto & section : included->getSections()) {
+                        for (const auto & child : section->getChilds()) {
+                            if (auto node = child->is<AstNodeElement>())
+                                load_tree(root, node);
+                        }
+                    }
+                } else {
+                    // A non-Group root or a named include is a real nested
+                    // SOFA node. Do not discard its name, attributes or links.
+                    load_sofa_node(root, wrapped.get());
                 }
             }
             activeIncludes.erase(path.string());
@@ -295,15 +382,19 @@ namespace AST_SofaRoot {
     //}
 
     core::BaseConnectable * getSofaConnectable(sofaplugin::SofaRoot * root,const std::string & path,unsigned n) {
-        std::string obj_path = std::string("@") + path.substr(0,n);;
-        sofa::core::objectmodel::BaseObject * owner;
-        if (root->getSofaObject()->findLinkDest(owner,obj_path,NULL)) {
-            std::string data = path.substr(n+1);
-            return getAssistConnectable(root,data);
-        } else {
-            std::cerr << "Cannot find object with path " << obj_path << std::endl;
+        const std::string objectPath = std::string("@") + path.substr(0, n);
+        sofa::core::objectmodel::BaseObject * owner = nullptr;
+        if (!root->getSofaObject()->findLinkDest(owner, objectPath.c_str(), nullptr)
+            || !owner) {
+            std::cerr << "[AST Sofa] Cannot find object " << objectPath << std::endl;
+            return nullptr;
         }
-        return NULL;
+        const std::string dataName = path.substr(n + 1);
+        if (auto * data = owner->findData(dataName))
+            return sofaplugin::toAssistData(data);
+        std::cerr << "[AST Sofa] Cannot find data '" << dataName
+                  << "' in " << objectPath << std::endl;
+        return nullptr;
     }
 
 
@@ -321,7 +412,14 @@ namespace AST_SofaRoot {
         if (!parent) return false;
 
         sofa::core::objectmodel::BaseObjectDescription desc;
+        // "sofa__Node__Object__data" is a TS-safe qualified SOFA input.
+        // SOFA objects are created by @xml, so its inputs must be bound later.
+        std::vector<std::pair<std::string, AstAttribute::SPtr>> deferredSofaData;
         for (auto attr : parent->getAttributes()) {
+            if (attr.first.rfind("sofa__", 0) == 0) {
+                deferredSofaData.push_back(attr);
+                continue;
+            }
             if (auto p = root->getParam(attr.first)) {
                 AstLoadFactory::invoke(p,parent);
             } else if (auto n = getNamedObject(root,attr.first)) {
@@ -375,6 +473,41 @@ namespace AST_SofaRoot {
                 if (auto node_elmt = c->is<AstNodeElement>())
                     load_tree(root->getSofaObject(),node_elmt);
             }
+        }
+
+        // Bind native Assist outputs to SOFA Data *after* XML construction.
+        // Use AST's existing typed connection loader so links remain editable
+        // and react to changes in the native Abaqus reader.
+        for (const auto & binding : deferredSofaData) {
+            std::string path = binding.first.substr(6);
+            std::size_t offset = 0;
+            while ((offset = path.find("__", offset)) != std::string::npos) {
+                path.replace(offset, 2, "/");
+                ++offset;
+            }
+            const auto dot = path.rfind('/');
+            if (dot == std::string::npos) {
+                std::cerr << "[AST Sofa] Invalid qualified data name "
+                          << binding.first << std::endl;
+                continue;
+            }
+            path[dot] = '.';
+            path.insert(path.begin(), '/');
+            auto * target = getNamedObject(root, path);
+            auto * data = dynamic_cast<sofaplugin::AssistSofaParamsWrapper *>(target);
+            if (!data) {
+                std::cerr << "[AST Sofa] Cannot bind qualified input "
+                          << binding.first << " (" << path << ")" << std::endl;
+                continue;
+            }
+            if (binding.second->hasValue())
+                data->setValueString(binding.second->getValue());
+            if (binding.second->hasConnection()) {
+                load_connections<sofaplugin::AssistSofaParamsWrapper,
+                    AST_AssistSofaParamsWrapper::AssistSofaConnectionLoading>(
+                        data, binding.second);
+            }
+            binding.second->bind(data);
         }
 
         return true;
