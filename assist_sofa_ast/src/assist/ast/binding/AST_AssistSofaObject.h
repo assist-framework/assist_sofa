@@ -1,5 +1,7 @@
 #pragma once
 
+#include <sofa/helper/logging/Messaging.h>
+
 #include <assist/core/model/Base.h>
 #include <assist/ast/AstFactory.h>
 #include <assist/ast/AstSaveStatus.h>
@@ -35,6 +37,79 @@ namespace AST_BaseAssistSofaWrapper {
         return attribute == "color"
             && object->getClassName() == "OglModel"
             && object->getSofa()->findData("material") != nullptr;
+    }
+
+    // MechanicalObject::parse() and VisualModelImpl::parse() consume historical
+    // scalar transform attributes before AST bindings are resolved. They are not
+    // registered Data names: reporting them as unknown produces false errors.
+    // Preserve them verbatim for round-trip compatibility with legacy SofaRoot XML.
+    // Do not extend this exemption to other components or unknown attributes.
+    inline bool isLegacySofaParsedTransform(sofaplugin::AssistSofaObjectWrapper * object,
+                                           const std::string & attribute) {
+        const auto cls = object->getClassName();
+        const bool isMechanical = cls == "MechanicalObject";
+        const bool isOgl = cls == "OglModel";
+        if (!isMechanical && !isOgl) return false;
+
+        const auto hasData = [object](const char * name) {
+            return object->getSofa()->findData(name) != nullptr;
+        };
+
+        if (attribute == "dx" || attribute == "dy" || attribute == "dz")
+            return hasData("translation");
+        if (attribute == "rx" || attribute == "ry" || attribute == "rz")
+            return hasData("rotation");
+        if (attribute == "scale" || attribute == "sx" ||
+            attribute == "sy" || attribute == "sz")
+            return hasData("scale3d");
+
+        if (isMechanical) {
+            if (attribute == "dx2" || attribute == "dy2" || attribute == "dz2")
+                return hasData("translation2");
+            if (attribute == "rx2" || attribute == "ry2" || attribute == "rz2")
+                return hasData("rotation2");
+        }
+        return false;
+    }
+
+    // Keep deprecated SOFA parse-time XML inputs observable without rejecting
+    // scenes: SOFA already consumed their values before this AST load pass.
+    // One non-fatal warning is emitted per legacy attribute on each load.
+    inline void warnLegacySofaAttribute(sofaplugin::AssistSofaObjectWrapper * object,
+                                        const std::string & attribute) {
+        msg_warning("AST Sofa") << "Legacy XML attribute '" << attribute
+                                 << "' on " << object->getClassName()
+                                 << " '" << object->getName()
+                                 << "' was accepted by the SOFA parser for compatibility; "
+                                 << "prefer registered Data fields for new scenes.";
+    }
+
+    // Historical "_field" is a disabled XML setting, not a typo.
+    // It must stay inert and editable. Recognize only a real underlying
+    // SOFA Data/alias or an independently supported XML metadata field.
+    inline bool isDisabledSofaXmlAttribute(sofaplugin::AssistSofaObjectWrapper * object,
+                                           const std::string & attribute) {
+        if (attribute.size() < 2 || attribute.front() != '_' || attribute[1] == '_')
+            return false;
+        const std::string active = attribute.substr(1);
+        if (object->findSofaData(active)) return true;
+        if (active == "src" || active == "name") return true;
+        if (active == "template")
+            return !object->getSofa()->getTemplateName().empty();
+        return isLegacyOglColor(object, active)
+            || isLegacySofaParsedTransform(object, active);
+    }
+
+    // A zero-valued printLog2 is a historical, disabled diagnostic switch.
+    // This compatibility is intentionally not enabled for positive values.
+    inline bool isLegacyDisabledSolverLog(sofaplugin::AssistSofaObjectWrapper * object,
+                                          const std::string & attribute,
+                                          const std::string & value) {
+        if (attribute != "printLog2" || (value != "0" && value != "false"))
+            return false;
+        const auto cls = object->getClassName();
+        return cls == "InvSimuGenericConstraintSolver" ||
+               cls == "BlockGaussSeidelConstraintSolver";
     }
 
     bool load(sofaplugin::AssistSofaObjectWrapper * object,AstElement * elmt) {
@@ -91,6 +166,26 @@ namespace AST_BaseAssistSofaWrapper {
             } else if (isLegacyOglColor(object, attr.first)) {
                 // The legacy parser has already applied the RGBA color to material.
                 // Preserve the original attribute for an editable AST round trip.
+                warnLegacySofaAttribute(object, attr.first);
+                attr.second->bind(object);
+            } else if (isLegacySofaParsedTransform(object, attr.first)) {
+                // SOFA's parse() already populated the corresponding transform Data.
+                warnLegacySofaAttribute(object, attr.first);
+                attr.second->bind(object);
+            } else if (isLegacyDisabledSolverLog(object, attr.first,
+                                                attr.second->getValue())) {
+                msg_warning("AST Sofa") << "Ignored disabled legacy printLog2 on "
+                                        << object->getClassName() << " '"
+                                        << object->getName()
+                                        << "'; original XML value preserved.";
+                attr.second->bind(object);
+            } else if (isDisabledSofaXmlAttribute(object, attr.first)) {
+                // Keep spelling/value for AST save; never activate the Data.
+                msg_warning("AST Sofa") << "Disabled XML attribute '" << attr.first
+                                        << "' on " << object->getClassName()
+                                        << " '" << object->getName()
+                                        << "' ignored: '" << attr.first.substr(1)
+                                        << "' exists. Value retained but inactive.";
                 attr.second->bind(object);
             } else if (!attr.second->getBind() && object->findSofaData(attr.first)) {
                 // SOFA parsed this field through a Data alias. Its wrapper uses
@@ -137,7 +232,10 @@ namespace AST_BaseAssistSofaWrapper {
                 if (elm->isExcluded(it->first) || elm->getAttribute(it->first)) continue;
                 if (object->getSofa()->findData(it->first) ||
                     (it->first == "manager" && object->getClassName() == "MCudaSparseLDLSolver") ||
-                    isLegacyOglColor(object, it->first)) {
+                    isLegacyOglColor(object, it->first) ||
+                    isLegacySofaParsedTransform(object, it->first) ||
+                    isDisabledSofaXmlAttribute(object, it->first) ||
+                    isLegacyDisabledSolverLog(object, it->first, it->second)) {
                     auto attr = AstAttribute::create(it->first);
                     attr->setValue(it->second);
                     elm->addAttribute(attr);

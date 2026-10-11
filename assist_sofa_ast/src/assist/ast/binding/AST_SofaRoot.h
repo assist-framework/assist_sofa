@@ -92,6 +92,16 @@ namespace AST_SofaRoot {
 //                if ((*it)->get().size() && (*it)->get()[0] == BaseConnectionLoading::linkStr()[0]) {
 //                    link_in_assist.push_back(std::pair<std::string,std::string>((*it)->Value(),(*it)->get()));
 //                } else
+            // Never forward "_field" into SOFA's object factory: it is
+            // a deliberately disabled XML value, even when the field exists.
+            if (attr.first.size() > 1 && attr.first.front() == '_') continue;
+            // The removed legacy printLog2=0 option is logging-only, not
+            // a solver parameter. Never pass it to SOFA factory parsing.
+            if (attr.first == "printLog2" &&
+                (attr.second->getValue() == "0" || attr.second->getValue() == "false") &&
+                (parent->getClassName() == "InvSimuGenericConstraintSolver" ||
+                 parent->getClassName() == "BlockGaussSeidelConstraintSolver"))
+                continue;
             if (! attr.second->hasValue()) continue;
 
             //if we can find the link in sofa we immediately add it there
@@ -454,6 +464,28 @@ namespace AST_SofaRoot {
                 sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin(name);
             else
                 std::cerr << "Cannot load required SOFA plugin " << name << std::endl;
+        }
+
+        // Source-verified legacy provider: mSofaSolver registers MEulerImplicit
+        // through MEulerImplicitSolverClass.addAlias("MEulerImplicit").
+        // This older XML often lost RequiredPlugin metadata during TS migration.
+        // Lazily load only when an active XML tag needs this exact provider;
+        // leave the XML class, physics and solver links unchanged.
+        static const std::regex legacyMEulerTag(R"(<\s*MEulerImplicit\b)");
+        static const std::regex xmlComment(R"(<!--[\s\S]*?-->)");
+        bool needsLegacyMEuler = false;
+        for (const auto & section : parent->getSections()) {
+            const auto withoutComments =
+                std::regex_replace(section->getSourceText(), xmlComment, "");
+            if (std::regex_search(withoutComments, legacyMEulerTag)) {
+                needsLegacyMEuler = true;
+                break;
+            }
+        }
+        if (needsLegacyMEuler && !loadedPlugins.count("mSofaSolver")) {
+            if (!AstPluginState::loadPlugin("mSofaSolver"))
+                std::cerr << "[AST Sofa] Cannot load required legacy mSofaSolver "
+                             "for MEulerImplicit" << std::endl;
         }
 
         for (auto s : parent->getSections()) {
