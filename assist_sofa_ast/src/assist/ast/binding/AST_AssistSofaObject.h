@@ -26,6 +26,17 @@ namespace AST_BaseAssistSofaWrapper {
         std::unordered_map<std::string,std::string> m_loaded;
     };
 
+    // SOFA's VisualModelImpl::parse() consumes the historical XML color
+    // attribute through setColor(). It is not a Data field; the AST bridge
+    // must not report it as an unknown attribute after ObjectFactory::createObject.
+    // Limit this compatibility to OglModel to avoid accepting typos elsewhere.
+    inline bool isLegacyOglColor(sofaplugin::AssistSofaObjectWrapper * object,
+                                 const std::string & attribute) {
+        return attribute == "color"
+            && object->getClassName() == "OglModel"
+            && object->getSofa()->findData("material") != nullptr;
+    }
+
     bool load(sofaplugin::AssistSofaObjectWrapper * object,AstElement * elmt) {
         AstNodeElement * parent = elmt->as<AstNodeElement>();
         if (!parent) return false;
@@ -77,6 +88,10 @@ namespace AST_BaseAssistSofaWrapper {
             } else if (attr.first == "manager" && object->getClassName() == "MCudaSparseLDLSolver") {
                 // Historical solver factory consumes this constructor-only option.
                 attr.second->bind(object);
+            } else if (isLegacyOglColor(object, attr.first)) {
+                // The legacy parser has already applied the RGBA color to material.
+                // Preserve the original attribute for an editable AST round trip.
+                attr.second->bind(object);
             } else if (!attr.second->getBind() && object->findSofaData(attr.first)) {
                 // SOFA parsed this field through a Data alias. Its wrapper uses
                 // the canonical name, while SofaNodeLoaded keeps the XML name.
@@ -121,7 +136,8 @@ namespace AST_BaseAssistSofaWrapper {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
                 if (elm->isExcluded(it->first) || elm->getAttribute(it->first)) continue;
                 if (object->getSofa()->findData(it->first) ||
-                    (it->first == "manager" && object->getClassName() == "MCudaSparseLDLSolver")) {
+                    (it->first == "manager" && object->getClassName() == "MCudaSparseLDLSolver") ||
+                    isLegacyOglColor(object, it->first)) {
                     auto attr = AstAttribute::create(it->first);
                     attr->setValue(it->second);
                     elm->addAttribute(attr);
