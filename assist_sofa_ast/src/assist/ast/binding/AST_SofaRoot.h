@@ -75,6 +75,29 @@ namespace AST_SofaRoot {
     void load_tree(sofa::simulation::Node * root,AstNodeElement * parent);
 
     void load_sofa_object(sofa::simulation::Node * root,AstNodeElement * parent) {
+        // Legacy mSofaPlugin is split into independently linked libraries.
+        // Included XML does not necessarily carry its original RequiredPlugin.
+        // Load the exact owning library before looking up these registered
+        // SOFA objects. Never change the requested class or solver semantics.
+        const std::string& className = parent->getClassName();
+        const char* legacyProvider = nullptr;
+        if (className == "CudaIncomingSparseMatrix" ||
+            className == "CudaFullIncomingSparseMatrix" ||
+            className == "MCudaSparseLDLSolver" ||
+            className == "PrecondCPU" ||
+            className == "PrecondGPU" ||
+            className == "PrecondGPUND" ||
+            className == "PrecondCusparse")
+            legacyProvider = "mSofaCudaSolver";
+        else if (className == "MTetrahedronFEMForceField")
+            legacyProvider = "mSofaCudaForceField";
+        else if (className == "MEulerImplicit" ||
+                 className == "MSparseLDLSolver")
+            legacyProvider = "mSofaSolver";
+
+        if (legacyProvider && !AstPluginState::loadPlugin(legacyProvider))
+            std::cerr << "[AST Sofa] Cannot load required legacy plugin "
+                      << legacyProvider << " for " << className << std::endl;
         sofa::core::objectmodel::BaseObjectDescription desc_create;
 
         desc_create.setAttribute("type",parent->getClassName());
@@ -214,7 +237,14 @@ namespace AST_SofaRoot {
                                      attr.second->getValue()});
             }
 
-            const auto path = std::filesystem::absolute(href->getValue()).lexically_normal();
+            // std::filesystem::absolute() uses the process cwd, which does not
+            // reliably follow SOFA's SetDirectory across nested XML includes.
+            // Resolve children against their actual containing XML file.
+            static thread_local std::vector<std::filesystem::path> includeDirectories;
+            const std::filesystem::path hrefPath(href->getValue());
+            const auto path = (hrefPath.is_absolute() ? hrefPath :
+                includeDirectories.empty() ? std::filesystem::absolute(hrefPath) :
+                includeDirectories.back() / hrefPath).lexically_normal();
             std::ifstream stream(path);
             if (!stream) {
                 std::cerr << "[AST Sofa] Cannot open XML include " << path << std::endl;
@@ -299,6 +329,9 @@ namespace AST_SofaRoot {
                     }
                 }
 
+                // Keep the XML directory until recursive child includes finish.
+                // A nested include pushes its own path and restores its parent's.
+                includeDirectories.push_back(path.parent_path());
                 sofa::helper::system::SetDirectory directory(path.parent_path().string());
                 if (groupRoot && includeName.empty()) {
                     for (const auto & section : included->getSections()) {
@@ -312,6 +345,7 @@ namespace AST_SofaRoot {
                     // SOFA node. Do not discard its name, attributes or links.
                     load_sofa_node(root, wrapped.get());
                 }
+                includeDirectories.pop_back();
             }
             activeIncludes.erase(path.string());
             return;
