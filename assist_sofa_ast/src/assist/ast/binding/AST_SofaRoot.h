@@ -19,6 +19,7 @@
 #include <assist/ast/binding/LegacyXmlPluginScan.h>
 #include <assist/ast/AstParser.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <assist/core/helper/FileRepository.h>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -242,6 +243,10 @@ namespace AST_SofaRoot {
             // Resolve children against their actual containing XML file.
             static thread_local std::vector<std::filesystem::path> includeDirectories;
             const std::filesystem::path hrefPath(href->getValue());
+            // XML includes are always local scene dependencies. Restore
+            // missing XMLs beside their referencing TS/XML using
+            // dev/assist_assets/tools/restore_xml_includes.py; the global
+            // Assets repository is reserved for model/data resources.
             const auto path = (hrefPath.is_absolute() ? hrefPath :
                 includeDirectories.empty() ? std::filesystem::absolute(hrefPath) :
                 includeDirectories.back() / hrefPath).lexically_normal();
@@ -387,6 +392,15 @@ namespace AST_SofaRoot {
 
     sofa::helper::system::SetDirectory setSofaCurrentDirectory(sofaplugin::SofaRoot * root) {
         //        std::cout << "ADD SOFA PATH = " << assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath()) << std::endl;
+        // SOFA loaders use sofa::helper::system::DataRepository rather than
+        // Assist FileRepository. Share the same physical asset roots so that
+        // filenames such as Datasets/HumanIRCAD/mesh.obj resolve in both worlds.
+        // assist_assets is already autoloaded by assist_core; no scene plugin
+        // dependency or hardcoded plugin-specific directory is needed.
+        for (const auto & assetRoot :
+             assist::core::helper::FileRepository::getSearchPaths()) {
+            sofa::helper::system::DataRepository.addLastPath(assetRoot);
+        }
         sofa::helper::system::DataRepository.addLastPath(assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath()));
 
         if (root->d_sofa_path.getValue().empty())
