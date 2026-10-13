@@ -73,7 +73,7 @@ public:
         plugins->push_back("Sofa.Component.Topology.Container.Grid");
         plugins->push_back("Sofa.Component.Topology.Container.Constant");
 
-        plugins->push_back("Sofa.Component.ODESolver.Backward");
+        plugins->push_back("Sofa.Component.IntegrationScheme.Backward");
 
         plugins->push_back("Sofa.Component.LinearSolver.Iterative");
         plugins->push_back("Sofa.Component.LinearSystem");
