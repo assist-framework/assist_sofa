@@ -524,6 +524,25 @@ void fromSofa(std::vector<Vec4u>& target,
     fromSofaTopology4(target, source);
 }
 
+template<>
+void fromSofa(Rigid & d_flow, const sofa::type::vector<sofa::type::Vec3d> & d_sofa) {
+    d_flow.getCenter().x() = d_sofa[0].x();
+    d_flow.getCenter().y() = d_sofa[0].y();
+    d_flow.getCenter().z() = d_sofa[0].z();
+}
+
+template<>
+void toSofa(const Rigid & d_flow, sofa::type::vector<sofa::type::Vec3d> & d_sofa) {
+    d_sofa.clear();
+    d_sofa.resize(1);
+    d_sofa[0].x() = d_flow.getCenter()[0];
+    d_sofa[0].y() = d_flow.getCenter()[1];
+    d_sofa[0].z() = d_flow.getCenter()[2];
+}
+
+
+
+
 int regSofaConv = RegisterSofaTypeConversion()
 .add<Vec2i,sofa::core::topology::BaseMeshTopology::Edge>()
 .add<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
@@ -555,6 +574,7 @@ int regSofaConv = RegisterSofaTypeConversion()
 .add<Vec6d, sofa::type::vector<double>>()
 .add<std::vector<double>, sofa::type::Vec6d>()
 .add<std::vector<float>, sofa::type::vector<double>>()
+.add<Rigid, sofa::type::vector<sofa::type::Vec3d>>()
 ;
 
 ;
