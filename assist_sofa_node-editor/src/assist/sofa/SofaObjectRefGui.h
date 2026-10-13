@@ -145,6 +145,8 @@ public:
 
     std::string getInternalDataName() { return std::string("SofaRef"); }
     const char* getName() const override { return m_node->getName(); }
+
+    core::InternalDataOwner* inspectorOwner() const override { return m_node; }
     const std::type_info& getOwnerType() override { return typeid(*m_node); }
     core::BaseNode::SPtr duplicate(BaseNodeViewer*) override { return nullptr; }
     core::ContainerContext* getContext() const override { return m_node->getContainerContext(); }

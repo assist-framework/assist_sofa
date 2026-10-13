@@ -44,6 +44,23 @@ public:
 
     const char * getName() const override { return m_node->getName(); }
 
+    core::InternalDataOwner* inspectorOwner() const override { return m_node; }
+
+    bool canToggleAttachment() const override { return true; }
+    bool presentationDetached() const override { return m_node && m_node->isDetached(); }
+    void setPresentationDetached(bool detached) override {
+        if (!m_node) return;
+        // Reload can leave the serialized presentation parameter and the
+        // live SOFA wrapper out of sync. Update both, including the case where
+        // setting the unchanged parameter does not trigger a callback.
+        if (p_detached.getValue() != detached) p_detached.setValue(detached);
+        if (m_node->isDetached() != detached) {
+            m_node->setDetached(detached);
+            p_size.setValue({0, 0});
+            m_header_size = {0, 0};
+        }
+    }
+
     void deleteNode() override {}
 
     void get_links(std::unordered_set<LinkGui*> & links) override {
@@ -150,16 +167,9 @@ public:
     void menuAction(BaseNodeViewer * /*fw*/) override {
         ImGui::Text("%s",getName());
 
-        if (m_node->isDetached()) {
-            if (ImGui::Button("Attach")) {
-                p_detached.setValue(false);
-                ImGui::CloseCurrentPopup();
-            }
-        } else {
-            if (ImGui::Button("Detach")) {                
-                p_detached.setValue(true);
-                ImGui::CloseCurrentPopup();
-            }
+        if (ImGui::Button(presentationDetached() ? "Attach" : "Detach")) {
+            setPresentationDetached(!presentationDetached());
+            ImGui::CloseCurrentPopup();
         }
 
         ImGui::Separator();
@@ -299,16 +309,9 @@ private:
         void resizeAction(BaseNodeViewer * /*fw*/) override {}
 
         void menuAction(BaseNodeViewer * /*fw*/) override {
-            if (m_parent->m_node->isDetached()) {
-                if (ImGui::Button("Attach")) {
-                    m_parent->p_detached.setValue(false);
-                    ImGui::CloseCurrentPopup();
-                }
-            } else {
-                if (ImGui::Button("Detach")) {
-                    m_parent->p_detached.setValue(true);
-                    ImGui::CloseCurrentPopup();
-                }
+            if (ImGui::Button(m_parent->presentationDetached() ? "Attach" : "Detach")) {
+                m_parent->setPresentationDetached(!m_parent->presentationDetached());
+                ImGui::CloseCurrentPopup();
             }
         }
 
