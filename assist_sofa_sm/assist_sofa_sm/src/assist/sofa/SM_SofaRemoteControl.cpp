@@ -109,7 +109,7 @@ public:
     // Jacobian here (and in addKToMatrix), but leaving it empty matches the
     // existing Assist SofaSpringInteraction behaviour.
     void addDForce(const sofa::core::MechanicalParams*, sofa::core::MultiVecDerivId) override {}
-    SReal getPotentialEnergy(const sofa::core::MechanicalParams*) const override { return 0.0; }
+    SReal getPotentialEnergy(const sofa::core::MechanicalParams* /*mparams*/,sofa::core::ConstMultiVecCoordId /*xId*/) const override { return 0.0; }
     void addKToMatrix(const sofa::core::MechanicalParams*, const sofa::core::behavior::MultiMatrixAccessor*) override {}
 
     void draw(const sofa::core::visual::VisualParams* vparams) override

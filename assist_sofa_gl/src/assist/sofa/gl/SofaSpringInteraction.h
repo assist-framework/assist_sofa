@@ -53,7 +53,9 @@ public:
 //        m_state->addFromBuffer(dfId.getId(m_state),m_dforce.data(),m_dforce.size());
     }
 
-    SReal getPotentialEnergy( const sofa::core::MechanicalParams* /*mparams*/) const override { return 0.0; }
+    SReal getPotentialEnergy(const sofa::core::MechanicalParams* /*mparams*/,sofa::core::ConstMultiVecCoordId /*xId*/) const override {
+        return 0.0;
+    }
 
     void addKToMatrix(const sofa::core::MechanicalParams* /*mparams*/, const sofa::core::behavior::MultiMatrixAccessor* /*matrix*/) override {
 
