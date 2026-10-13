@@ -508,6 +508,7 @@ namespace AST_SofaRoot {
         for (const auto & name : loadedPlugins) {
             if (name.rfind("Sofa.Component.", 0) != 0 &&
                 name.rfind("Sofa.GL.Component.", 0) != 0 &&
+                name != "SofaCUDA.Component" &&
                 name != "CSparseSolvers") continue;
             const auto status = sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
             if (status == sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
