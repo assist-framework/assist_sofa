@@ -64,6 +64,11 @@ static void initPlugin(void) {
 
 //    sofa::helper::curRecordsThread = NULL;
 
+    // Make assets registered by ASSIST plugins available to native SOFA loaders.
+    for (const auto & path : core::helper::FileRepository::getSearchPaths()) {
+        sofa::helper::system::DataRepository.addLastPath(path);
+    }
+
     if (!core::helper::FileRepository::getScenePath().empty()) {
         std::filesystem::path path(core::helper::FileRepository::getScenePath());
         sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(path.parent_path()));
