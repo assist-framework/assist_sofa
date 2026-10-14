@@ -167,13 +167,9 @@ public:
     void menuAction(BaseNodeViewer * /*fw*/) override {
         ImGui::Text("%s",getName());
 
-        if (ImGui::Button(presentationDetached() ? "Attach" : "Detach")) {
-            setPresentationDetached(!presentationDetached());
-            ImGui::CloseCurrentPopup();
-        }
-
-        ImGui::Separator();
-
+        // The NodeView menu owns the attachment action for the persistent
+        // visual GUI. Keeping a second button here could dismiss the popup
+        // on a different frame before the generic action is delivered.
         auto parse = NamespaceMapEntries<sofaplugin::SofaEntry>::parse(sofaplugin::SofaEntry::getSofaEntries());
         if (auto entry = draw_menu_tree<sofaplugin::SofaEntry>("Create Sofa Object",parse, "")) {
             entry->create(m_node->getSofaObject());

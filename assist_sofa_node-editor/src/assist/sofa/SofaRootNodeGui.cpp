@@ -1,11 +1,13 @@
 #include <assist/visual/NodeGuiFactory.h>
 #include <assist/sofa/SofaRootNodeGui.h>
+#include <assist/sofa/SofaFrameExternalPins.h>
 #include <assist/sofaplugin/AssistSofaContext.h>
 
 namespace assist::visual {
 
 void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
     if (frame.configured) return;
+    sofa_frame_external::BuildScope externalPinsScope;
     GeneralNodeGui::buildFrame(frame);
     auto* self = const_cast<SofaRootNodeGui*>(this);
     frame.configured = true;
@@ -23,9 +25,19 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
     frame.includeForcedSignalSources = true;
     frame.taskProjectionShowsChildren = false;
 
-    std::unordered_set<core::BaseConnectable*> external;
-    const_cast<SofaRootNodeGui*>(this)->find_external(m_node, external);
-    for (auto* value : external) {
+    // The expanded root renders external pins on its children; aggregating
+    // every child's data again on the root duplicates tens of thousands of
+    // socket traversals. Preserve the aggregate when folded or in TaskFlow,
+    // and if descendants will not be materialized for this layout.
+    const bool requiresAggregateBoundary =
+        NodeEditor::getActiveProjection() == GraphProjection::TaskFlow ||
+        frame.layout == FrameNodeLayout::NoLayout ||
+        (!isExpanded() && !frame.forceChildren);
+    if (requiresAggregateBoundary) {
+        const auto& external = sofa_frame_external::external_view(m_node);
+        frame.externalInputs.reserve(frame.externalInputs.size() + external.size());
+        frame.externalOutputs.reserve(frame.externalOutputs.size() + external.size());
+        for (auto* value : external) {
         if (auto* owner = dynamic_cast<core::InternalDataOwner*>(value))
             if (auto* record = frame.addPin(owner, false))
                 frame.signalSourcePins.push_back(record);
@@ -33,9 +45,19 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
             for (auto* socket : pin->input_sockets()) frame.externalInputs.push_back(socket);
             for (auto* socket : pin->output_sockets()) frame.externalOutputs.push_back(socket);
         }
+        }
     }
-
-    if (frame.layout == FrameNodeLayout::NoLayout) return;
+    // Collapsed SOFA aggregates display their own boundary and forced-visible
+    // external sockets, but not the descendant rows. Do not recursively
+    // materialize thousands of invisible presentation records in that mode.
+    // The opened context is exceptional: its children are the editor roots.
+    const bool collapsedSubtree =
+        !frame.forceChildren && !isExpanded() &&
+        NodeEditor::getActiveProjection() != GraphProjection::TaskFlow;
+    if (collapsedSubtree)
+        frame.childrenPruned = true;
+    if (frame.layout == FrameNodeLayout::NoLayout || collapsedSubtree)
+        return;
     const bool freeChildren = frame.layout == FrameNodeLayout::ChildCanvas;
     auto* root = m_node->getSofaObject();
     unsigned freeIndex = 0;

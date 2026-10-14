@@ -1,4 +1,5 @@
 #include <assist/sofa/SofaNodeRefGui.h>
+#include <assist/sofa/SofaFrameExternalPins.h>
 
 namespace assist::visual {
 
@@ -7,6 +8,7 @@ void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
     // buildFrame() explicitly after FrameNode::addChild(). FrameGraph/addChild()
     // remain responsible for the actual frame lifecycle.
     if (frame.configured) return;
+    sofa_frame_external::BuildScope externalPinsScope;
     frame.configured = true;
 
     auto* self = const_cast<SofaNodeRefGui*>(this);
@@ -64,12 +66,25 @@ void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
         }
     }
 
-    frame.finalizePins();
+    // The graph performs one global finalizePins() after every pin is configured.
+    // Keep the cache-owned set as a view; avoid rehashing every descendant
+    // into a second set during every active editor frame.
+    // An expanded SOFA branch exposes its descendants through their own
+    // FrameNodes/FramePins. Its aggregate external-socket list is never drawn,
+    // and re-registering every descendant owner here duplicates the work of
+    // the child materialization pass. Collapsed branches still require their
+    // external pins; TaskFlow keeps its synthetic source list; NoLayout can
+    // suppress descendants, so conservatively preserve its boundary records.
+    const bool requiresAggregateBoundary =
+        NodeEditor::getActiveProjection() == GraphProjection::TaskFlow ||
+        frame.layout == FrameNodeLayout::NoLayout ||
+        (!isExpanded() && !frame.forceChildren);
+    if (requiresAggregateBoundary) {
+        const auto& external = sofa_frame_external::external_view(m_node);
+        frame.externalInputs.reserve(frame.externalInputs.size() + external.size());
+        frame.externalOutputs.reserve(frame.externalOutputs.size() + external.size());
 
-    std::unordered_set<core::BaseConnectable*> external;
-    self->find_external(m_node, external);
-
-    for (auto* value : external) {
+        for (auto* value : external) {
         if (auto* owner = dynamic_cast<core::InternalDataOwner*>(value))
             if (auto* record = frame.addPin(owner, false))
                 frame.signalSourcePins.push_back(record);
@@ -80,9 +95,18 @@ void SofaNodeRefGui::buildFrame(FrameNode& frame) const {
             for (auto* socket : pin->output_sockets())
                 frame.externalOutputs.push_back(socket);
         }
+        }
     }
-
-    if (frame.layout == FrameNodeLayout::NoLayout)
+    // Collapsed aggregates keep their external pins; expanded ones expose the
+    // same descendants individually, without a second parent aggregation.
+    // Only the expanded/visible GUI structure needs child FrameNode records.
+    // Force children for the context opened in its own editor canvas.
+    const bool collapsedSubtree =
+        !frame.forceChildren && !isExpanded() &&
+        NodeEditor::getActiveProjection() != GraphProjection::TaskFlow;
+    if (collapsedSubtree)
+        frame.childrenPruned = true;
+    if (frame.layout == FrameNodeLayout::NoLayout || collapsedSubtree)
         return;
 
     const bool freeChildren = frame.layout == FrameNodeLayout::ChildCanvas;

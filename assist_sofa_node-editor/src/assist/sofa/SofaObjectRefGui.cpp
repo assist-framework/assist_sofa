@@ -33,7 +33,8 @@ void SofaObjectRefGui::buildFrame(FrameNode& frame) const {
             for (auto* output : task->getOutputSignals()) frame.addPin(output, false);
         }
     }
-    frame.finalizePins();
+    // All resolved frame records are finalized once, after construction, by
+    // EditorFrameGraph::build(). No provisional sort is needed here.
 }
 
 } // namespace assist::visual
