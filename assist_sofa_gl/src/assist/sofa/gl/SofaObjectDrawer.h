@@ -10,6 +10,8 @@
 #include <sofa/core/visual/VisualParams.h>
 
 #include <sofa/core/visual/VisualModel.h>
+#include <sofa/core/visual/Shader.h>
+#include <sofa/simulation/Node.h>
 #include <sofa/component/visual/VisualModelImpl.h>
 
 #include <sofa/gl/DrawToolGL.h>
@@ -90,7 +92,10 @@ public:
 
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
+            auto * shader = activeShader(sofa);
+            if (shader) shader->start();
             v->drawVisual(flag->get<SofaDisplayFlag>()->getVParams());
+            if (shader) shader->stop();
         }
         else {
             sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
@@ -103,7 +108,10 @@ public:
 
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
+            auto * shader = activeShader(sofa);
+            if (shader) shader->start();
             v->drawTransparent(flag->get<SofaDisplayFlag>()->getVParams());
+            if (shader) shader->stop();
         }
     }
 
@@ -115,6 +123,12 @@ public:
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
             v->bwdDraw(flag->get<SofaDisplayFlag>()->getVParams());
         }
+    }
+
+    static sofa::core::visual::Shader * activeShader(sofa::core::objectmodel::BaseObject * object) {
+        auto * node = dynamic_cast<sofa::simulation::Node *>(object->getContext());
+        auto * shader = node ? node->getShader() : nullptr;
+        return shader && shader->isActive() ? shader : nullptr;
     }
 
     static sofa::gl::DrawToolGL *getDrawTools()
