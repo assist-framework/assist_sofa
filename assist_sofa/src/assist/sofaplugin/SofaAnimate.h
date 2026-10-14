@@ -8,6 +8,10 @@
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/core/type/DataListOption.h>
 
+#include <chrono>
+#include <cmath>
+#include <mutex>
+
 namespace assist::sofaplugin {
 
 class SofaAnimate : public core::SimpleTaskNode
@@ -92,18 +96,51 @@ public:
 
 
 
+// Passive elapsed-wall-time gate: never starts a clock or schedules callbacks.
+class SofaVisitorThrottle {
+public:
+    using Clock = std::chrono::steady_clock;
+    using TimePoint = Clock::time_point;
+
+    bool shouldForward(TimePoint now, double minIntervalMs) {
+        if (!m_hasForwarded || !std::isfinite(minIntervalMs) || minIntervalMs <= 0.0 ||
+            now - m_lastForward >= std::chrono::duration<double, std::milli>(minIntervalMs)) {
+            m_hasForwarded = true;
+            m_lastForward = now;
+            return true;
+        }
+        return false;
+    }
+
+    void reset() { m_hasForwarded = false; }
+
+private:
+    bool m_hasForwarded = false;
+    TimePoint m_lastForward{};
+};
+
 class SofaSignal : public core::SimpleTaskNode
                  , public core::TaskInput_OnSignal<SofaVisitorEvent> {
 public:
 
     static const char * getDescription() {
-        return R"md("Forward visitor through signal on specific visitor")md";
+        return R"md(
+Forward only the selected SOFA visitor event, optionally rate-limited.
+Connect `signal` to a SOFA node accessor (e.g. SofaRoot.root), select
+`visitors`, and connect `fwd` to a downstream task. Use `after = true`
+and `before = false` to forward only after the selected visitor finishes.
+
+`min_interval_ms` is the minimum monotonic wall-clock interval between
+forwarded events; zero disables the filter. Unselected visitors and rejected
+events never update the timer. The component does not start, stop or advance SOFA.
+        )md";
     }
 
     SignalOut<SofaVisitorEvent> d_signal;
     Params<core::ListOption<std::string> > d_seen_visitors;
     Params<bool> d_listen_before;
     Params<bool> d_listen_after;
+    Params<double> p_min_interval_ms;
 
     // -----------------------------------------------
     // Constructor
@@ -114,6 +151,7 @@ public:
     , d_seen_visitors(_init("visitors","Seen visitors in list"))
     , d_listen_before(_init(false,"before","Run the signal before the visitor"))
     , d_listen_after(_init(true,"after","Run the signal after the visitor"))
+    , p_min_interval_ms(_init(0.0, "min_interval_ms", "Minimum elapsed wall-clock milliseconds between forwarded visitor events (0 disables throttle)"))
     {}
 
 
@@ -127,9 +165,21 @@ public:
         if (d_listen_before.getValue() && v->m_type != SofaVisitorEvent::EVENT_START) return;
         if (d_listen_after.getValue() && v->m_type != SofaVisitorEvent::EVENT_END) return;
 
-        if (d_seen_visitors.getValue().getSelected() && (visitor_name == *d_seen_visitors.getValue().getSelected()))
+        const auto* selected = d_seen_visitors.getValue().getSelected();
+        if (!selected || visitor_name != *selected) return;
+
+        bool forward;
+        {
+            std::lock_guard<std::mutex> lock(m_throttleMutex);
+            forward = m_throttle.shouldForward(SofaVisitorThrottle::Clock::now(), p_min_interval_ms.getValue());
+        }
+        if (forward)
             d_signal.notify(v);
     }
+
+private:
+    std::mutex m_throttleMutex;
+    SofaVisitorThrottle m_throttle;
 };
 
 
