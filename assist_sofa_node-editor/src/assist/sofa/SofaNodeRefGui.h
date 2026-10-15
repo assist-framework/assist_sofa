@@ -6,6 +6,7 @@
 #include <assist/sofaplugin/AssistSofaNode.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/visual/Utils.h>
+#include <assist/sofa/SofaPinVisibilityMenu.h>
 #include <assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h>
 
 namespace assist::visual {
@@ -190,32 +191,7 @@ public:
         ImGui::InputText("Filter", s_filter, 256);
         auto filter = visual::to_lower(s_filter);
 
-        std::map<std::string, NodePinGui*> sorted_pins;
-
-        if(ImGui::TreeNode("Pins")) {
-            for (auto c : m_node->getConnectable()) {
-                if (!filter.empty()) {
-                    auto match = visual::to_lower(c->getName()).find(filter) != std::string::npos;
-                    if (!match) continue;
-                }
-                auto pin = NodeEditor::toPinGui(c);
-                if (!pin) continue;
-                auto [_, emplaced] = sorted_pins.try_emplace(c->getName(), pin);
-                if(!emplaced)
-                    std::cerr << "[menuAction] Pin " << c->getName() << " already exists, not added to pin list.\n";
-            }
-
-            for(auto [name, pin] : sorted_pins) {
-                ImGui::PushID(pin);
-                bool b = pin->isExplicitlyVisible();
-                if (ImGui::Checkbox(name.c_str(), &b)) {
-                    pin->setVisible(b);
-                }
-
-                ImGui::PopID();
-            }
-            ImGui::TreePop();
-        }
+        drawSofaPinVisibilityMenu(m_node, filter);
 
 
     }

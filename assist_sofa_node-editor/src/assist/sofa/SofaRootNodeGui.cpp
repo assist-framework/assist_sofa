@@ -9,6 +9,13 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
     if (frame.configured) return;
     sofa_frame_external::BuildScope externalPinsScope;
     GeneralNodeGui::buildFrame(frame);
+    // GeneralNodeGui only registers ASSIST params/links. The SofaRoot also
+    // owns SOFA BaseData wrappers; register their pins in this same frame so
+    // the visibility checkboxes can actually expose them (as on SOFA objects).
+    for (auto* connectable : m_node->getConnectable()) {
+        if (auto* sofa = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(connectable))
+            frame.addPin(sofa);
+    }
     auto* self = const_cast<SofaRootNodeGui*>(this);
     frame.configured = true;
     frame.layout = getLayout();
