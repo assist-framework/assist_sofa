@@ -14,8 +14,9 @@
 
 #include <sofa/core/visual/VisualModel.h>
 #include <sofa/core/visual/Shader.h>
-#include <sofa/core/topology/Topology.h>
 #include <sofa/simulation/Node.h>
+#include <sofa/core/objectmodel/BaseData.h>
+#include <sofa/core/topology/Topology.h>
 #include <sofa/component/visual/VisualModelImpl.h>
 
 #include <sofa/gl/DrawToolGL.h>
@@ -23,6 +24,14 @@
 #include <algorithm>
 #include <limits>
 #include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include <map>
+#include <set>
+#include <vector>
+#include <string>
+#include <cstdint>
+#include <cstring>
 
 
 namespace assist::sofaplugin {
@@ -66,26 +75,15 @@ public:
     void init(gl::VisualFlags *flag) override
     {
         flag->get<SofaDisplayFlag>();
-
-        sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
-
-        if (auto *v =
-            dynamic_cast<sofa::component::visual::VisualModelImpl *>(sofa)) {
-            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
-            v->updateBuffers();
-        }
-        else if (auto *v =
-                 dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
-            // Needed for SurfaceXRayRenderer because it is a VisualModel
-            // and not a VisualModelImpl.
-            v->initVisual(sofa::core::visual::VisualParams::defaultInstance());
-        }
+        // SofaRootDrawer runs VisualInitVisitor for the whole SOFA tree.
+        // Repeating initVisual here recreates OglTexture's GL texture while
+        // its shader sampler still refers to the previous instance.
     }
 
     void preDraw(gl::VisualFlags *flag) override
     {
         sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
-
+        traceTexture("pre-before", sofa);
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
 
@@ -100,53 +98,362 @@ public:
 
             v->fwdDraw(flag->get<SofaDisplayFlag>()->getVParams());
         }
+        traceTexture("pre-after", sofa);
     }
 
     void draw(gl::VisualFlags *flag) override
     {
         sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
 
+        traceTexture("draw-before", sofa);
+
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
-            auto * shader = activeShader(sofa);
-            if (shader) shader->start();
-            v->drawVisual(flag->get<SofaDisplayFlag>()->getVParams());
-            if (shader) shader->stop();
+            // SOFA's shader-textured model must be drawn with its own
+            // node-local textures bound. The global ASSIST passes execute
+            // fwdDraw() for ALL models before drawVisual() for ANY model;
+            // otherwise every model samples the last OglTexture of the scene.
+            // See the [ASSIST-GL-TEX] lifecycle trace from DirectSimulation_Human.
+            auto* params = flag->get<SofaDisplayFlag>()->getVParams();
+            ScopedShaderTextureState scoped(sofa, params);
+            traceTexture("draw-scoped", sofa);
+            v->drawVisual(params);
         }
         else {
             sofa->draw(flag->get<SofaDisplayFlag>()->getVParams());
         }
+        traceTexture("draw-after", sofa);
     }
 
     void drawTransparent(gl::VisualFlags *flag) override
     {
         sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
-
+        traceTexture("transparent-before", sofa);
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
-            auto * shader = activeShader(sofa);
-            if (shader) shader->start();
-            v->drawTransparent(flag->get<SofaDisplayFlag>()->getVParams());
-            if (shader) shader->stop();
+            auto* params = flag->get<SofaDisplayFlag>()->getVParams();
+            ScopedShaderTextureState scoped(sofa, params);
+            traceTexture("transparent-scoped", sofa);
+            v->drawTransparent(params);
         }
+        traceTexture("transparent-after", sofa);
     }
 
     void postDraw(gl::VisualFlags *flag) override
     {
         sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
-
+        traceTexture("post-before", sofa);
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
             v->bwdDraw(flag->get<SofaDisplayFlag>()->getVParams());
         }
+        traceTexture("post-after", sofa);
     }
 
-    static sofa::core::visual::Shader * activeShader(sofa::core::objectmodel::BaseObject * object) {
-        auto * node = dynamic_cast<sofa::simulation::Node *>(object->getContext());
-        auto * shader = node ? node->getShader() : nullptr;
-        return shader && shader->isActive() ? shader : nullptr;
-    }
+private:
+    // Model-local replay of the SOFA VisualDrawVisitor state around shader
+    // visual models only. Do not change GLContext's global pass scheduling:
+    // other ASSIST renderers may depend on separate opaque/translucent passes.
+    class ScopedShaderTextureState {
+    public:
+        ScopedShaderTextureState(
+            sofa::core::objectmodel::BaseObject* object,
+            sofa::core::visual::VisualParams* params)
+            : m_params(params)
+        {
+            if (!object || object->getClassName() != "OglShaderVisualModel")
+                return;
 
+            auto* node = dynamic_cast<sofa::simulation::Node*>(object->getContext());
+            if (!node) return;
+
+            // OglTexture is a separate SOFA VisualModel (not a material of
+            // OglShaderVisualModel). Rebind ALL textures declared on this node,
+            // including normal maps on textureUnit=2, just before the draw.
+            for (auto* visual : node->visualModel) {
+                if (!visual) continue;
+                const std::string type = visual->getClassName();
+                if (type != "OglTexture" && type != "OglTexture2D")
+                    continue;
+                visual->fwdDraw(params);
+                m_textures.push_back(visual);
+                SofaObjectDrawer::traceTexture("scope-bound-texture", visual);
+            }
+            SofaObjectDrawer::traceTexture("scope-after-textures", object);
+
+            // Mirror SOFA's tag-filtered VisualDrawVisitor shader policy,
+            // but only while the correct per-node textures are bound.
+            m_shader = node->getShader(object->getTags());
+            if (m_shader && m_shader->isActive()) {
+                m_shader->start();
+                m_shaderStarted = true;
+            }
+            SofaObjectDrawer::traceTexture("scope-after-shader", object);
+
+            // OglFloat*Attribute / OglInt*Attribute components use
+            // glVertexAttribPointer(index, ..., buffer offset 0).
+            // They are separate SOFA VisualModels. The global preDraw pass
+            // previously configured ALL nodes' vertex attributes before
+            // ANY draw: the last node's buffers silently overwrote each
+            // preceding model's restPosition/restNormal pointers even when
+            // texture and GLSL program were corrected.
+            //
+            // Reapply only this model's node-local attributes directly
+            // before drawVisual; disable them in reverse after drawing.
+            for (auto* visual : node->visualModel) {
+                if (!visual) continue;
+                const std::string type = visual->getClassName();
+                constexpr const char* suffix = "Attribute";
+                constexpr std::size_t suffixLength = 9;
+                if (type.compare(0, 3, "Ogl") != 0 ||
+                    type.size() < suffixLength ||
+                    type.compare(type.size() - suffixLength,
+                                 suffixLength, suffix) != 0)
+                    continue;
+
+                visual->fwdDraw(params);
+                m_attributes.push_back(visual);
+            }
+            SofaObjectDrawer::traceTexture("scope-after-attributes", object);
+        }
+
+        ScopedShaderTextureState(const ScopedShaderTextureState&) = delete;
+        ScopedShaderTextureState& operator=(const ScopedShaderTextureState&) = delete;
+
+        ~ScopedShaderTextureState()
+        {
+            for (auto it = m_attributes.rbegin();
+                 it != m_attributes.rend(); ++it)
+                (*it)->bwdDraw(m_params);
+            if (m_shaderStarted)
+                m_shader->stop();
+            for (auto it = m_textures.rbegin(); it != m_textures.rend(); ++it)
+                (*it)->bwdDraw(m_params);
+        }
+
+    private:
+        sofa::core::visual::VisualParams* m_params;
+        sofa::core::visual::Shader* m_shader = nullptr;
+        bool m_shaderStarted = false;
+        std::vector<sofa::core::visual::VisualModel*> m_textures;
+        std::vector<sofa::core::visual::VisualModel*> m_attributes;
+    };
+
+    static void traceTexture(const char* stage,
+                             sofa::core::objectmodel::BaseObject* object)
+    {
+        if (const char* toggle = std::getenv("ASSIST_GL_TEXTURE_DIAGNOSTICS");
+            !toggle || toggle[0] != '1') return;
+        if (!object) return;
+        const std::string type = object->getClassName();
+        if (type != "OglShaderVisualModel" && type != "OglShader" &&
+            type != "OglTexture" && type != "OglTexture2D" &&
+            type != "OglModel") return;
+
+        static std::map<std::string,
+                        std::set<const sofa::core::objectmodel::BaseObject*> > chosen;
+        auto& models = chosen[type];
+        if (!models.count(object)) {
+            // Bounded once-per-stage trace of representative scene objects.
+            // Capture diaphragm/liver plus several other shader contexts.
+            if (models.size() >= 6) return;
+            models.insert(object);
+        }
+        static std::set<std::string> once;
+        const std::string key = std::to_string(
+            reinterpret_cast<std::uintptr_t>(object)) + ":" + stage;
+        if (!once.insert(key).second) return;
+
+        GLint program = 0, fbo = 0, previousUnit = GL_TEXTURE0, maxUnits = 0;
+        glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+        glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fbo);
+        glGetIntegerv(GL_ACTIVE_TEXTURE, &previousUnit);
+        glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &maxUnits);
+        // GL active texture is restored before returning. Inspect both
+        // texture0 and texture1: SOFA OglTexture defaults to unit 1.
+        struct Unit { GLint binding = 0; bool enabled = false; bool valid = false; };
+        Unit units[2];
+        for (int i = 0; i < 2 && i < maxUnits; ++i) {
+            glActiveTexture(GL_TEXTURE0 + i);
+            glGetIntegerv(GL_TEXTURE_BINDING_2D, &units[i].binding);
+            units[i].enabled = glIsEnabled(GL_TEXTURE_2D) == GL_TRUE;
+            units[i].valid = units[i].binding > 0 &&
+                             glIsTexture(GLuint(units[i].binding)) == GL_TRUE;
+        }
+        glActiveTexture(GLenum(previousUnit));
+
+        static unsigned sequence = 0;
+        std::cerr << "[ASSIST-GL-TEX] #" << ++sequence
+                  << " stage=" << stage
+                  << " object=" << object->getPathName()
+                  << " type=" << type
+                  << " program=" << program
+                  << " fbo=" << fbo
+                  << " activeUnit=" << (previousUnit - GLint(GL_TEXTURE0))
+                  << " u0=" << units[0].binding << "/" << units[0].valid
+                  << "/" << units[0].enabled
+                  << " u1=" << units[1].binding << "/" << units[1].valid
+                  << "/" << units[1].enabled;
+
+        // Include the runtime SOFA Data value at every relevant lifecycle
+        // stage, not only the init-time texture declaration. A texture that
+        // was created successfully may later be disabled or skipped by
+        // OglTexture::fwdDraw() (which checks its Data<bool> enabled).
+        if (type == "OglTexture" || type == "OglTexture2D") {
+            for (const char* name : {"enabled", "textureUnit", "indexShader", "id"}) {
+                if (const auto* data = object->findData(name))
+                    std::cerr << " " << name << "=" << data->getValueString();
+            }
+        }
+
+        // Texture unit 2 matters for normal maps. Record it both after
+        // each OglTexture::fwdDraw and after shader / attribute activation:
+        // this pinpoints exactly which stage drops the normal-map binding.
+        if (std::strstr(stage, "scope-") ||
+            (type == "OglShaderVisualModel" &&
+             !std::strcmp(stage, "draw-scoped"))) {
+            GLint originalUnit = GL_TEXTURE0, unit2Binding = 0, width2 = 0;
+            glGetIntegerv(GL_ACTIVE_TEXTURE, &originalUnit);
+            glActiveTexture(GL_TEXTURE2);
+            glGetIntegerv(GL_TEXTURE_BINDING_2D, &unit2Binding);
+            const bool unit2Enabled = glIsEnabled(GL_TEXTURE_2D) == GL_TRUE;
+            if (unit2Binding > 0)
+                glGetTexLevelParameteriv(GL_TEXTURE_2D, 0,
+                                         GL_TEXTURE_WIDTH, &width2);
+            glActiveTexture(GLenum(originalUnit));
+            std::cerr << " scopedU2=" << unit2Binding
+                      << "/" << (unit2Binding > 0 &&
+                                  glIsTexture(GLuint(unit2Binding)) == GL_TRUE)
+                      << "/" << unit2Enabled
+                      << " width2=" << width2;
+        }
+
+        // Observe shader-input buffer associations *during* the draw,
+        // not in another pass. A nonzero program and correct 2D texture
+        // alone do not guarantee that restPosition/restNormal reference
+        // the correct model's vertex buffers.
+        if (program > 0 && !std::strcmp(stage, "draw-scoped") &&
+            type == "OglShaderVisualModel") {
+            GLfloat ld[4] = {}, la[4] = {}, md[4] = {}, ma[4] = {}, globalAmbient[4] = {};
+            glGetLightfv(GL_LIGHT0, GL_DIFFUSE, ld);
+            glGetLightfv(GL_LIGHT0, GL_AMBIENT, la);
+            glGetMaterialfv(GL_FRONT, GL_DIFFUSE, md);
+            glGetMaterialfv(GL_FRONT, GL_AMBIENT, ma);
+            glGetFloatv(GL_LIGHT_MODEL_AMBIENT, globalAmbient);
+            std::cerr << " lighting=" << (glIsEnabled(GL_LIGHTING) != 0)
+                      << " light0=" << (glIsEnabled(GL_LIGHT0) != 0)
+                      << " L0diff=" << ld[0] << "," << ld[1] << "," << ld[2]
+                      << " L0amb=" << la[0] << "," << la[1] << "," << la[2]
+                      << " frontDiff=" << md[0] << "," << md[1] << "," << md[2]
+                      << " frontAmb=" << ma[0] << "," << ma[1] << "," << ma[2]
+                      << " globalAmb=" << globalAmbient[0] << "," << globalAmbient[1] << "," << globalAmbient[2];
+            GLint activeAttributes = 0;
+            glGetProgramiv(GLuint(program), GL_ACTIVE_ATTRIBUTES,
+                           &activeAttributes);
+            for (GLint i = 0; i < activeAttributes && i < 12; ++i) {
+                GLchar name[128] = {};
+                GLsizei nameLength = 0;
+                GLint components = 0;
+                GLenum attrType = 0;
+                glGetActiveAttrib(GLuint(program), GLuint(i),
+                                  GLsizei(sizeof(name)), &nameLength,
+                                  &components, &attrType, name);
+                if (nameLength <= 0) continue;
+                GLint location = glGetAttribLocation(GLuint(program), name);
+                GLint buffer = 0, enabled = 0;
+                if (location >= 0) {
+                    glGetVertexAttribiv(GLuint(location),
+                                       GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING,
+                                       &buffer);
+                    glGetVertexAttribiv(GLuint(location),
+                                       GL_VERTEX_ATTRIB_ARRAY_ENABLED,
+                                       &enabled);
+                }
+                std::cerr << " attr(" << name << ",loc=" << location
+                          << ",vbo=" << buffer << ",enabled=" << enabled
+                          << ")";
+            }
+
+            // Inspect GLSL sampler/unit configuration while the program
+            // is CURRENT, rather than infer binding correctness from a
+            // nonzero program ID or from fixed-function GL_TEXTURE_2D.
+            // Bound the count to keep default diagnostics manageable.
+            GLint activeUniforms = 0;
+            glGetProgramiv(GLuint(program), GL_ACTIVE_UNIFORMS, &activeUniforms);
+            for (GLint i = 0; i < activeUniforms && i < 32; ++i) {
+                GLchar uniformName[128] = {};
+                GLsizei uniformNameLength = 0;
+                GLint uniformArraySize = 0;
+                GLenum uniformType = 0;
+                glGetActiveUniform(GLuint(program), GLuint(i),
+                                   GLsizei(sizeof(uniformName)),
+                                   &uniformNameLength, &uniformArraySize,
+                                   &uniformType, uniformName);
+                if (uniformNameLength <= 0) continue;
+                const GLint location = glGetUniformLocation(
+                    GLuint(program), uniformName);
+                if (location < 0) continue;
+
+                // Samplers must point to the texture unit used by the
+                // corresponding OglTexture. Scalar/vector uniforms affect
+                // color, normals, procedural texture coordinates and light.
+                if (uniformType == GL_SAMPLER_2D ||
+                    uniformType == GL_SAMPLER_CUBE ||
+                    uniformType == GL_INT || uniformType == GL_BOOL) {
+                    GLint value = -1;
+                    glGetUniformiv(GLuint(program), location, &value);
+                    std::cerr << " uniform(" << uniformName
+                              << ",type=0x" << std::hex << uniformType
+                              << std::dec << ",unitOrInt=" << value << ")";
+                } else if (uniformType == GL_FLOAT ||
+                           uniformType == GL_FLOAT_VEC2 ||
+                           uniformType == GL_FLOAT_VEC3 ||
+                           uniformType == GL_FLOAT_VEC4) {
+                    GLfloat values[4] = {};
+                    glGetUniformfv(GLuint(program), location, values);
+                    std::cerr << " uniform(" << uniformName
+                              << ",floats=" << values[0];
+                    if (uniformType != GL_FLOAT) std::cerr << "," << values[1];
+                    if (uniformType == GL_FLOAT_VEC3 ||
+                        uniformType == GL_FLOAT_VEC4)
+                        std::cerr << "," << values[2];
+                    if (uniformType == GL_FLOAT_VEC4)
+                        std::cerr << "," << values[3];
+                    std::cerr << ")";
+                } else if (uniformType == GL_FLOAT_MAT4 &&
+                           (std::strstr(uniformName, "model") ||
+                            std::strstr(uniformName, "Model"))) {
+                    GLfloat matrix[16] = {};
+                    glGetUniformfv(GLuint(program), location, matrix);
+                    std::cerr << " uniform(" << uniformName
+                              << ",diagonal=" << matrix[0] << ","
+                              << matrix[5] << "," << matrix[10] << ","
+                              << matrix[15] << ")";
+                }
+            }
+
+            GLint previous = GL_TEXTURE0, tex2 = 0;
+            glGetIntegerv(GL_ACTIVE_TEXTURE, &previous);
+            glActiveTexture(GL_TEXTURE2);
+            glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex2);
+            glActiveTexture(GLenum(previous));
+            std::cerr << " u2=" << tex2;
+        }
+
+        // These are SOFA Data declarations, NOT proof of GPU upload success.
+        if (!std::strcmp(stage, "init-after")) {
+            for (const char* name : {"filename", "textureUnit",
+                                     "fileVertexShaders", "fileFragmentShaders",
+                                     "turnOn", "passive", "texturename"}) {
+                if (const auto* data = object->findData(name)) {
+                    std::string value = data->getValueString();
+                    if (value.size() > 140) value.resize(140);
+                    std::cerr << " " << name << "=" << value;
+                }
+            }
+        }
+        std::cerr << '\n';
+    }
 
 public:
     static sofa::gl::DrawToolGL *getDrawTools()
