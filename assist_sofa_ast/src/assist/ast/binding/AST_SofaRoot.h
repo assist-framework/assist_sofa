@@ -111,6 +111,8 @@ namespace AST_SofaRoot {
         auto attr_namespace = parent->getAttribute("namespace");
         if (attr_namespace) desc_create.setAttribute("namespace",attr_namespace->getValue());
 
+        std::vector<std::pair<std::string, std::string>> deferredNumericLinks;
+
 //            std::vector<std::pair<std::string,std::string>> link_in_sofa;
 //            std::vector<std::pair<std::string,std::string>> link_in_assist;
 
@@ -129,6 +131,17 @@ namespace AST_SofaRoot {
                  parent->getClassName() == "BlockGaussSeidelConstraintSolver"))
                 continue;
             if (! attr.second->hasValue()) continue;
+
+            // SOFA parses these numeric arrays before it resolves @Data links,
+            // emitting spurious "replaced by 0" warnings. Resolve the parent
+            // Data after factory construction, before scene initialization.
+            const std::string & value = attr.second->getValue();
+            if (!value.empty() && value.front() == '@' &&
+                (attr.first == "indices" || attr.first == "points" ||
+                 attr.first == "external_points")) {
+                deferredNumericLinks.emplace_back(attr.first, value);
+                continue;
+            }
 
             //if we can find the link in sofa we immediately add it there
             // if (value.size() && value[0] == BaseConnectionLoading::linkStr()[0]) continue;
@@ -165,6 +178,12 @@ namespace AST_SofaRoot {
                       << std::quoted(root->getPathName()) << std::endl;
         }
         if (object) {
+            for (const auto & [name, path] : deferredNumericLinks) {
+                auto * data = object->findData(name);
+                if (!data || !data->setParent(path))
+                    std::cerr << "[AST Sofa] Cannot resolve " << name << " link "
+                              << path << " on " << object->getName() << std::endl;
+            }
             if (attr_template) attr_template->bind(object.get());
             if (attr_namespace) attr_namespace->bind(object.get());
 

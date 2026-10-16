@@ -91,7 +91,21 @@ namespace AST_AssistSofaParamsWrapper {
         auto attr_value = pc->getAttribute(wrapper->getName());
         if (! attr_value) return false;
 
-        if (load_value(wrapper,attr_value) || load_proxies(wrapper,attr_value) || load_connections<sofaplugin::AssistSofaParamsWrapper,AssistSofaConnectionLoading>(wrapper,attr_value)) {
+        bool loadedParentLink = false;
+        if (attr_value->hasValue() && !attr_value->getValue().empty() &&
+            attr_value->getValue().front() == '@' &&
+            (wrapper->getName() == std::string("indices") ||
+             wrapper->getName() == std::string("points") ||
+             wrapper->getName() == std::string("external_points")) &&
+            wrapper->getData()->parentData.isSet()) {
+            // The SOFA Data link was installed before AST binding. Re-reading
+            // its path as a numeric array would only emit a parse warning.
+            if (auto * status = AstSaveStatus::forData(wrapper))
+                status->setLoadedValue(attr_value->getValue(), wrapper->getNbModification());
+            loadedParentLink = true;
+        }
+
+        if (loadedParentLink || load_value(wrapper,attr_value) || load_proxies(wrapper,attr_value) || load_connections<sofaplugin::AssistSofaParamsWrapper,AssistSofaConnectionLoading>(wrapper,attr_value)) {
             attr_value->bind(wrapper);
         }
 
