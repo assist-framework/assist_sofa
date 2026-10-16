@@ -7,26 +7,13 @@
 #include <assist/ast/AstSaveStatus.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/ast/binding/AST_SofaParamsWrapper.h>
+#include <assist/ast/binding/AST_SofaNodeLoaded.h>
 #include <assist/ast/binding/AST_BaseParams.h>
 #include <assist/ast/binding/AST_Container.h>
 
 namespace assist::ast {
 
 namespace AST_BaseAssistSofaWrapper {
-
-    //Capture all unbinded data in the Ast to restore value at save time
-    class SofaNodeLoaded : public core::InternalData {
-    public:
-        SofaNodeLoaded(AstNodeElement * e) {
-            m_loaded.clear();
-            for (auto a : e->getAttributes()) {
-                if (a.first == "template") continue;
-                m_loaded[a.first] = a.second->getValue();
-            }
-        }
-
-        std::unordered_map<std::string,std::string> m_loaded;
-    };
 
     // SOFA's VisualModelImpl::parse() consumes the historical XML color
     // attribute through setColor(). It is not a Data field; the AST bridge

@@ -6,6 +6,7 @@
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/ast/binding/AST_SofaParamsWrapper.h>
+#include <assist/ast/binding/AST_SofaNodeLoaded.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
 #include <sofa/core/ObjectFactory.h>
@@ -604,7 +605,15 @@ namespace AST_SofaRoot {
             if (assist->getClassName() == "RequiredPlugin") continue;
             if (assist->isDynamicCreation()) continue;
 
-            auto sofa = AstNodeElement::create(assist->getClassName());
+            // A SOFA factory alias (e.g. EulerImplicitSolver) can resolve to
+            // a different runtime class (EulerImplicitIntegrationScheme).
+            // Emit the source class so incremental AST matching does not
+            // duplicate the same object under both names on every save.
+            const auto loaded = assist->internalData().get<
+                AST_BaseAssistSofaWrapper::SofaNodeLoaded>();
+            const auto& className = loaded && !loaded->m_originalClassName.empty()
+                ? loaded->m_originalClassName : assist->getClassName();
+            auto sofa = AstNodeElement::create(className);
 
             if (assist->getSofa()->getTemplateName().size()) {
                 auto attr_template = AstAttribute::create("template");
