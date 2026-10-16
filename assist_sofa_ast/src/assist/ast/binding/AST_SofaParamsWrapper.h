@@ -112,6 +112,11 @@ namespace AST_AssistSofaParamsWrapper {
     static void initPlugin(void) {
         AstLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
         AstSaveFactory::add<sofaplugin::AssistSofaParamsWrapper>(&save);
+        AstSaveStatusFactory::add<sofaplugin::AssistSofaParamsWrapper>(
+            [](sofaplugin::AssistSofaParamsWrapper* data) {
+                return data->internalData().get_or_create<AstSaveStatus>(
+                    AstSaveStatus::MODE_FORCE_NOSAVE, true);
+            });
     }
 
 }

@@ -3,6 +3,10 @@
 #include <assist/gl/visual/VisualTool.h>
 #include <assist/gl/GLContext.h>
 #include <assist/sofa/gl/SofaTranslationSource.h>
+#include <assist/sofaplugin/SofaFactory.h>
+#include <assist/sofaplugin/SofaParamsWrapper.h>
+#include <assist/ast/AstSaveStatus.h>
+#include <sofa/core/objectmodel/BaseData.h>
 
 #include <sofa/core/behavior/BaseMechanicalState.h>
 #include <sofa/core/visual/VisualModel.h>
@@ -13,6 +17,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
+#include <vector>
 
 namespace assist::sofaplugin {
 
@@ -37,7 +43,10 @@ public:
         case Mode::Scale:     started = beginScale();       break;
         case Mode::None: break;
         }
-        if (started) m_activeMode = mode;
+        if (started) {
+            m_activeMode = mode;
+            captureEditedFields();
+        }
         return started;
     }
 
@@ -49,6 +58,8 @@ public:
         case Mode::Scale:     endScale(commit);       break;
         case Mode::None: return;
         }
+        if (commit) markCommittedFields();
+        m_transformFieldCounters.clear();
         m_activeMode = Mode::None;
     }
 
@@ -268,6 +279,33 @@ public:
     }
 
 private:
+    // Record source geometry counters once per gesture, not on every preview.
+    void captureEditedFields() {
+        m_transformFieldCounters.clear();
+        auto* state = translationState();
+        auto* object = state
+            ? dynamic_cast<sofa::core::objectmodel::BaseObject*>(state)
+            : static_cast<sofa::core::objectmodel::BaseObject*>(independentVisual());
+        if (!object) return;
+        for (auto* field : object->getDataFields()) {
+            if (!field) continue;
+            const auto& name = field->getName();
+            if (name == "position" || name == "rest_position" ||
+                name == "restPosition" || name == "translation" ||
+                name == "rotation" || name == "scale3d")
+                m_transformFieldCounters.emplace_back(field, field->getCounter());
+        }
+    }
+
+    void markCommittedFields() {
+        for (const auto& [field, counter] : m_transformFieldCounters) {
+            if (field && field->getCounter() != counter) {
+                if (auto* wrapped = sofaplugin::toAssistData(field))
+                    ast::AstSaveStatus::markUserEdited(wrapped);
+            }
+        }
+    }
+
     void applyScaleAroundPivot(const Vec3d& factor)
     {
         auto translate = [&](const Vec3d& offset) {
@@ -310,6 +348,7 @@ private:
 private:
     sofa::core::objectmodel::BaseObject* m_sofaObject = nullptr; // owner is the SOFA wrapper
     Mode m_activeMode = Mode::None;
+    std::vector<std::pair<sofa::core::objectmodel::BaseData*, long>> m_transformFieldCounters;
     sofa::core::behavior::BaseMechanicalState* m_translationState = nullptr;
     sofa::component::visual::VisualModelImpl* m_translationVisual = nullptr;
     Vec3d m_appliedTranslation = Vec3d(0, 0, 0);

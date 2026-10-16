@@ -126,11 +126,8 @@ namespace AST_BaseAssistSofaWrapper {
             if (wrapper) AstLoadFactory::invoke(wrapper,parent);
         }
 
-        for (auto data : object->getDataFields()) {
-            auto wrapper = sofaplugin::toAssistData(data);
-            if (wrapper && !parent->getAttribute(wrapper->getName()))
-                wrapper->internalData().get_or_create<AstSaveStatus>(AstSaveStatus::MODE_FORCE_NOSAVE);
-        }
+        // Missing Data are excluded by the registered SOFA type policy;
+        // do not assign a permanent FORCE_NOSAVE override to each field.
 
         if (auto pc = dynamic_cast<sofaplugin::BaseAssistInSofaObject*>(object)) {
             AST_ParamsContainer::load(pc,parent);
