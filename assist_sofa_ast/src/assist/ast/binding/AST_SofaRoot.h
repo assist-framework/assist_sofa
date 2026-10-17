@@ -34,6 +34,8 @@ namespace assist::ast {
 
 namespace AST_SofaRoot {
 
+    inline thread_local std::vector<std::pair<sofa::core::objectmodel::BaseData *, std::string>> deferredBoolLinks;
+
     bool can_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
         if (key == "src") return true;
 
@@ -138,7 +140,7 @@ namespace AST_SofaRoot {
             const std::string & value = attr.second->getValue();
             if (!value.empty() && value.front() == '@' &&
                 (attr.first == "indices" || attr.first == "points" ||
-                 attr.first == "external_points")) {
+                 attr.first == "external_points" || attr.first == "auto")) {
                 deferredNumericLinks.emplace_back(attr.first, value);
                 continue;
             }
@@ -180,6 +182,10 @@ namespace AST_SofaRoot {
         if (object) {
             for (const auto & [name, path] : deferredNumericLinks) {
                 auto * data = object->findData(name);
+                if (name == "auto" && data) {
+                    deferredBoolLinks.emplace_back(data, path);
+                    continue;
+                }
                 if (!data || !data->setParent(path))
                     std::cerr << "[AST Sofa] Cannot resolve " << name << " link "
                               << path << " on " << object->getName() << std::endl;
@@ -492,6 +498,8 @@ namespace AST_SofaRoot {
         AstNodeElement * parent = elmt->as<AstNodeElement>();
         if (!parent) return false;
 
+        deferredBoolLinks.clear();
+
         sofa::core::objectmodel::BaseObjectDescription desc;
         // "sofa__Node__Object__data" is a TS-safe qualified SOFA input.
         // SOFA objects are created by @xml, so its inputs must be bound later.
@@ -578,6 +586,16 @@ namespace AST_SofaRoot {
                     load_tree(root->getSofaObject(),node_elmt);
             }
         }
+
+        // Boolean links can point to objects declared later in the same XML.
+        // Install them after the whole SOFA tree exists; parsing their @path
+        // as a boolean would otherwise silently turn them into true.
+        for (const auto & [data, path] : deferredBoolLinks) {
+            if (!data->setParent(path))
+                std::cerr << "[AST Sofa] Cannot resolve " << data->getName()
+                          << " link " << path << std::endl;
+        }
+        deferredBoolLinks.clear();
 
         // Bind native Assist outputs to SOFA Data *after* XML construction.
         // Use AST's existing typed connection loader so links remain editable
