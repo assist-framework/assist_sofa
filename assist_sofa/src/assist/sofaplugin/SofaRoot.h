@@ -276,9 +276,11 @@ private:
         open_timers.reserve(32);
 
         for (const auto & sofa_record : sofa_records) {
+            // SOFA value IDs and step IDs use different name registries.
             const std::string name =
-                sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(
-                    sofa_record.id);
+                sofa_record.type == sofa::helper::Record::RVAL_SET
+                    ? sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Val>::IdFactory::getName(sofa_record.id)
+                    : sofa::helper::AdvancedTimer::Id<sofa::helper::AdvancedTimer::Step>::IdFactory::getName(sofa_record.id);
             const char * stable_name = stable_sofa_timer_name(name);
             const AssistTimer::Time_t event_time =
                 sofa_record_time(sofa_record.time, source_origin, assist_begin, assist_end);
