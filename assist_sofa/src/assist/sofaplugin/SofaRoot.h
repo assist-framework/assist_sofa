@@ -26,6 +26,8 @@
 #include <assist/core/model/BaseData.h>
 #include <assist/core/model/nodes/BaseNode.h>
 #include <assist/core/helper/FileRepository.h>
+#include <assist/core/helper/PluginRepository.h>
+#include <filesystem>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/type/FileName.h>
@@ -126,13 +128,40 @@ public:
         addListener(this);
         // initialize();
 
-        // SOFA asset roots registered by ASSIST must also be visible to
-        // SOFA's independent DataRepository before loading legacy XML scenes.
+        // SOFA has its own file repository and does not understand ASSIST's
+        // virtual "Assets/" prefix. Keep the real roots for unprefixed paths,
+        // and mount "Assets" via links inside the build/install tree only.
+        // Never duplicate mesh data or create files in the source tree.
+        namespace fs = std::filesystem;
         auto& dataRepository = sofa::helper::system::DataRepository;
+        const fs::path libDir(assist::core::helper::PluginRepository::getLibDirPath());
+        const auto mountsDir = libDir.parent_path() / "share" / "assist_sofa" / "asset_mounts";
+        unsigned int mountIndex = 0;
         for (const auto& assetRoot : assist::core::helper::FileRepository::getSearchPaths()) {
             const auto& paths = dataRepository.getPaths();
             if (std::find(paths.begin(), paths.end(), assetRoot) == paths.end())
                 dataRepository.addLastPath(assetRoot);
+
+            if (libDir.empty()) continue;
+            const auto mountDir = mountsDir / std::to_string(mountIndex++);
+            const auto link = mountDir / "Assets";
+            std::error_code ec;
+            fs::create_directories(mountDir, ec);
+            if (ec) continue; // Installed read-only: retain direct roots.
+            if (fs::is_symlink(link, ec) && !fs::equivalent(link, assetRoot, ec)) {
+                ec.clear();
+                fs::remove(link, ec); // Remove only our outdated symlink.
+            }
+            if (ec) continue;
+            if (!fs::exists(link, ec)) {
+                ec.clear();
+                fs::create_directory_symlink(assetRoot, link, ec);
+            }
+            if (ec || !fs::equivalent(link, assetRoot, ec)) continue;
+            const std::string mountPath = mountDir.string();
+            const auto& currentPaths = dataRepository.getPaths();
+            if (std::find(currentPaths.begin(), currentPaths.end(), mountPath) == currentPaths.end())
+                dataRepository.addLastPath(mountPath);
         }
         m_tid = std::this_thread::get_id();
     }
