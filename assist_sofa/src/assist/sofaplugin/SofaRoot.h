@@ -25,6 +25,7 @@
 
 #include <assist/core/model/BaseData.h>
 #include <assist/core/model/nodes/BaseNode.h>
+#include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/type/FileName.h>
@@ -125,6 +126,14 @@ public:
         addListener(this);
         // initialize();
 
+        // SOFA asset roots registered by ASSIST must also be visible to
+        // SOFA's independent DataRepository before loading legacy XML scenes.
+        auto& dataRepository = sofa::helper::system::DataRepository;
+        for (const auto& assetRoot : assist::core::helper::FileRepository::getSearchPaths()) {
+            const auto& paths = dataRepository.getPaths();
+            if (std::find(paths.begin(), paths.end(), assetRoot) == paths.end())
+                dataRepository.addLastPath(assetRoot);
+        }
         m_tid = std::this_thread::get_id();
     }
 
