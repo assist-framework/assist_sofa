@@ -93,7 +93,7 @@ public:
              * SOFA visual models use it to establish rendering state required
              * by drawVisual().
              */
-            if (!flag->selectionMaskPass)
+            if (!flag->selectionMaskPass && !flag->shadowPass)
                 v->updateVisual(flag->get<SofaDisplayFlag>()->getVParams());
 
             v->fwdDraw(flag->get<SofaDisplayFlag>()->getVParams());
@@ -106,6 +106,12 @@ public:
         sofa::core::objectmodel::BaseObject *sofa = getThis()->getSofa();
 
         traceTexture("draw-before", sofa);
+
+        // Non-visual SOFA objects often draw interaction/debug overlays;
+        // exclude them from the light-depth shadow map.
+        if (flag->shadowPass &&
+            !dynamic_cast<sofa::core::visual::VisualModel*>(sofa))
+            return;
 
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {

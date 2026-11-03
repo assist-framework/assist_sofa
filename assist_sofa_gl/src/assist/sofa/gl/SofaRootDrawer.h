@@ -113,6 +113,9 @@ public:
     }
 
     void preDraw(gl::VisualFlags * flag) override {
+        // Scene VisualParams/context were updated in the camera pass.
+        // Avoid repeating SOFA visual-context visitors for each light face.
+        if (flag->shadowPass) return;
         auto f = flag->get<SofaDisplayFlag>();
         f->update_sofa_params();
 
