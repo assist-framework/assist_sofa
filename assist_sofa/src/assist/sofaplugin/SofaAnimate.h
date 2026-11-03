@@ -2,13 +2,19 @@
 
 #include <sofa/core/objectmodel/BaseComponent.h>
 #include <sofa/simulation/Simulation.h>
+#include <sofa/simulation/UpdateMappingVisitor.h>
+#include <sofa/simulation/mechanicalvisitor/MechanicalPropagateOnlyPositionAndVelocityVisitor.h>
+#include <sofa/core/MechanicalParams.h>
+#include <sofa/core/ExecParams.h>
 
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/core/type/DataListOption.h>
 
+#include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <cmath>
 #include <mutex>
 
@@ -64,6 +70,9 @@ class SofaStep : public core::SimpleTaskNode
 public:
     core::DataLinkOut<SofaRoot::SofaRootAccessor> d_simulation;
     core::Params<unsigned int> d_nbSteps;
+    core::SignalOut<int> ev_completed;
+
+    std::uint64_t completedSteps() const { return m_completed_steps.load(std::memory_order_acquire); }
 
     static const char * getDescription() {
         return R"md(
@@ -84,6 +93,7 @@ public:
         : core::TaskInput_OnAnySignal("signal","Signal running the task")
         , d_simulation(_init("root", "Simulation data"))
         , d_nbSteps(_init((unsigned) 1, "steps", "Number of performed simulation steps"))
+        , ev_completed(_init("completed", "Emitted after SOFA and its mappings have completed the requested steps"))
     {
         addRequirementsConnected({&d_simulation});
     }
@@ -91,9 +101,41 @@ public:
     void on_any_signal() override {
         for (unsigned i = 0; i < d_nbSteps.getValue(); ++i)
             d_simulation.getValue().step();
+        ev_completed.notify_event(0);
+        m_completed_steps.fetch_add(d_nbSteps.getValue(), std::memory_order_release);
+        m_completed_steps.notify_all();
     }
+
+private:
+    std::atomic<std::uint64_t> m_completed_steps{0};
 };
 
+
+
+class SofaUpdateMapping : public core::SimpleTaskNode,
+                          public core::TaskRequirement_Connected,
+                          public core::TaskInput_OnAnySignal {
+public:
+    static const char * getDescription() { return "Refresh SOFA mappings after an ASSIST mechanical correction"; }
+    core::DataLinkOut<SofaRoot::SofaRootAccessor> d_simulation;
+
+    SofaUpdateMapping()
+        : core::TaskInput_OnAnySignal("signal", "Refresh SOFA mappings after external mechanical corrections")
+        , d_simulation(_init("root", "SOFA scene root"))
+    {
+        addRequirementsConnected({&d_simulation});
+    }
+
+    void on_any_signal() override {
+        auto * root = d_simulation.getValue().getSofa();
+        if (!root) return;
+        const auto * params=sofa::core::ExecParams::defaultInstance();
+        const sofa::core::MechanicalParams mechanicalParams(*params);
+        sofa::simulation::mechanicalvisitor::MechanicalPropagateOnlyPositionAndVelocityVisitor(
+            &mechanicalParams).execute(root);
+        sofa::simulation::UpdateMappingVisitor(params).execute(root);
+    }
+};
 
 
 // Passive elapsed-wall-time gate: never starts a clock or schedules callbacks.

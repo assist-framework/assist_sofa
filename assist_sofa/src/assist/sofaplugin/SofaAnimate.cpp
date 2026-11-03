@@ -7,6 +7,7 @@ namespace assist::sofaplugin {
 int SofaAnimateClass = core::ObjectFactory::RegisterObject()
 .add<SofaAnimate>()
 .add<SofaStep>()
+.add<SofaUpdateMapping>()
 .add<SofaSignal>();
 
 }
