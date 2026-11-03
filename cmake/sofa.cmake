@@ -34,6 +34,21 @@ endif()
 
 set(metis_FIND_VERSION_EXACT FALSE)
 
+# SOFA's SofaCUDA.Component is created in a nested add_subdirectory().
+# ASSIST intentionally clears sofa_plugin_callback for those nested targets,
+# so a definition placed only in sofa_plugin_callback is never applied.
+# Registered target options also run from assist_activate_default(), which is
+# the activation path used by SofaCUDA.Component.
+function(assist_sofacuda_visual_target_options TARGET_NAME)
+    if("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
+        # Without this, CudaVisualModel::internalDraw is compiled as a no-op.
+        target_compile_definitions(${TARGET_NAME} PRIVATE SOFACUDA_HAVE_SOFA_GL=1)
+        message(STATUS "ASSIST: enabled SOFACUDA_HAVE_SOFA_GL=1 for ${TARGET_NAME}")
+    endif()
+endfunction()
+assist_register_target_options_callback(assist_sofacuda_visual_target_options)
+
+
 macro(sofa_hide_static_spdlog TARGET_NAME)
     if(UNIX AND NOT APPLE AND TARGET ${TARGET_NAME})
         get_target_property(_assist_sofa_target_type ${TARGET_NAME} TYPE)
@@ -127,11 +142,6 @@ macro(sofa_plugin_callback TARGET_NAME)
                 target_compile_options(${TARGET_NAME} PRIVATE -fno-var-tracking-assignments)
             endif()
         endif()
-    endif()
-
-    if ("${TARGET_NAME}" STREQUAL "SofaCUDA.Component")
-       target_compile_definitions(${TARGET_NAME} PRIVATE SOFACUDA_HAVE_SOFA_GL=1)
-       target_compile_options(${TARGET_NAME} PRIVATE -w)
     endif()
 
     assist_target_link_library(${TARGET_NAME})
