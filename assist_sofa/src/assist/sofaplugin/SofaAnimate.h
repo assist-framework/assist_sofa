@@ -118,10 +118,12 @@ class SofaUpdateMapping : public core::SimpleTaskNode,
 public:
     static const char * getDescription() { return "Refresh SOFA mappings after an ASSIST mechanical correction"; }
     core::DataLinkOut<SofaRoot::SofaRootAccessor> d_simulation;
+    core::Params<bool> p_start_at_children;
 
     SofaUpdateMapping()
         : core::TaskInput_OnAnySignal("signal", "Refresh SOFA mappings after external mechanical corrections")
         , d_simulation(_init("root", "SOFA scene root"))
+        , p_start_at_children(_init(false, "start_at_children", "Refresh each root child without re-entering the root visitor signal"))
     {
         addRequirementsConnected({&d_simulation});
     }
@@ -131,9 +133,18 @@ public:
         if (!root) return;
         const auto * params=sofa::core::ExecParams::defaultInstance();
         const sofa::core::MechanicalParams mechanicalParams(*params);
-        sofa::simulation::mechanicalvisitor::MechanicalPropagateOnlyPositionAndVelocityVisitor(
-            &mechanicalParams).execute(root);
-        sofa::simulation::UpdateMappingVisitor(params).execute(root);
+        const auto refresh = [&](sofa::simulation::Node * node) {
+            sofa::simulation::mechanicalvisitor::MechanicalPropagateOnlyPositionAndVelocityVisitor(
+                &mechanicalParams).execute(node);
+            sofa::simulation::UpdateMappingVisitor(params).execute(node);
+        };
+        if (p_start_at_children.getValue()) {
+            for (auto * child : root->getChildren())
+                if (auto * node = dynamic_cast<sofa::simulation::Node *>(child))
+                    refresh(node);
+        } else {
+            refresh(root);
+        }
     }
 };
 

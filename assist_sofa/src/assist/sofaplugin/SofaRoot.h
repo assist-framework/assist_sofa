@@ -46,6 +46,15 @@ extern void setCurRecords(type::vector<Record>* ptr);
 
 namespace assist::sofaplugin {
 
+// A marker emitted through SofaRoot's existing visitor signal only after a
+// completed animation step. It is never executed as a SOFA traversal.
+class SofaStepCompletedVisitor final : public sofa::simulation::Visitor {
+public:
+    SofaStepCompletedVisitor()
+        : Visitor(sofa::core::ExecParams::defaultInstance()) {}
+    const char * getClassName() const override { return "SofaStepCompletedVisitor"; }
+};
+
 
 class SofaRoot : public virtual AssistSofaNodeWrapper,
                  public virtual core::BaseNode,
@@ -231,6 +240,8 @@ public:
         // Close with the timestamp sampled immediately after animate(), not after
         // replay_sofa_records(): profiler conversion time is deliberately excluded.
         AssistTimer::stepEndAt(sofa_ref, assist_end);
+        SofaStepCompletedVisitor completed;
+        signal_visitor.notify_event(&completed, SofaVisitorEvent::EVENT_END);
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
