@@ -339,7 +339,11 @@ std::shared_ptr<core::BaseReadVecAccessor> read_cpu_data_vec(sofa::core::objectm
 
 template<class Real, class T>
 std::shared_ptr<core::BaseWriteVecAccessor> write_cpu_data_vec(sofa::core::objectmodel::Data<sofa::type::vector<T> > * vec) {
-    return std::shared_ptr<core::BaseWriteVecAccessor>(new core::TWriteVecAccessor<Real, sofa::type::vector<T> >(vec->beginEdit()));
+    return {new core::TWriteVecAccessor<Real, sofa::type::vector<T> >(vec->beginEdit()),
+        [vec](core::BaseWriteVecAccessor * accessor) {
+            delete static_cast<core::TWriteVecAccessor<Real, sofa::type::vector<T>> *>(accessor);
+            vec->endEdit();
+        }};
 }
 
 static void initSofaDefaultWrapper(void) __attribute__((constructor));
