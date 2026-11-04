@@ -169,7 +169,7 @@ static void releaseSofaDataWrapper(sofa::core::objectmodel::BaseData * data, boo
     auto wrapper = std::move(it->second.wrapper);
     auto * observer = it->second.observer;
     s_data_wrapper.erase(it);
-    wrapper->invalidateSofaData();
+    wrapper->invalidateSofaData(destroyedBySofa);
     wrapper.reset();
     if (!destroyedBySofa) {
         observer->detach();

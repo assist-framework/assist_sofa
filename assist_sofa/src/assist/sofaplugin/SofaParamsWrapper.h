@@ -97,7 +97,19 @@ public:
         delInput();
     }
 
-    void invalidateSofaData() {
+    void invalidateSofaData(bool destroyedBySofa = false) {
+        if (!m_sofa_data) return;
+
+        // Connected Assist data copy the last SOFA value when they disconnect.
+        // Notify them while BaseData is still alive; clearing m_sofa_data first
+        // makes their BaseConnectableData::disconnect() dereference nullptr.
+        destroySentinelle();
+
+        // If SOFA is already destroying BaseData, DDGNode::~DDGNode() is
+        // removing its outputs, including m_sofa_callback. Calling delInput()
+        // here would modify the same DDG graph during its destruction.
+        // Only detach explicitly when Assist releases a live SOFA wrapper.
+        if (!destroyedBySofa) m_sofa_callback.delInput(m_sofa_data);
         if (m_link_in_assist) {
             m_link_in_assist->del_delete_callback(this);
             m_link_in_assist.reset();
