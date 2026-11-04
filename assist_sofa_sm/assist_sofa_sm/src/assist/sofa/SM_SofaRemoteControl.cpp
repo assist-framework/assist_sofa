@@ -108,7 +108,8 @@ public:
     // An implicit/Newton solve should eventually add the corresponding spring
     // Jacobian here (and in addKToMatrix), but leaving it empty matches the
     // existing Assist SofaSpringInteraction behaviour.
-    void addDForce(const sofa::core::MechanicalParams*, sofa::core::MultiVecDerivId) override {}
+    void addDForce(const sofa::core::MechanicalParams*, sofa::core::MultiVecDerivId, sofa::core::ConstMultiVecDerivId,
+                   sofa::core::ConstMultiVecCoordId, sofa::core::ConstMultiVecDerivId) override {}
     SReal getPotentialEnergy(const sofa::core::MechanicalParams* /*mparams*/,sofa::core::ConstMultiVecCoordId /*xId*/) const override { return 0.0; }
     void addKToMatrix(const sofa::core::MechanicalParams*, const sofa::core::behavior::MultiMatrixAccessor*) override {}
 
