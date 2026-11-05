@@ -24,7 +24,7 @@
 #include <sofa/helper/system/Locale.h>
 
 #include <assist/core/model/BaseData.h>
-#include <assist/core/model/nodes/BaseNode.h>
+#include <assist/core/model/nodes/BlockNode.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <filesystem>
@@ -46,19 +46,9 @@ extern void setCurRecords(type::vector<Record>* ptr);
 
 namespace assist::sofaplugin {
 
-// A marker emitted through SofaRoot's existing visitor signal only after a
-// completed animation step. It is never executed as a SOFA traversal.
-class SofaStepCompletedVisitor final : public sofa::simulation::Visitor {
-public:
-    SofaStepCompletedVisitor()
-        : Visitor(sofa::core::ExecParams::defaultInstance()) {}
-    const char * getClassName() const override { return "SofaStepCompletedVisitor"; }
-};
-
 
 class SofaRoot : public virtual AssistSofaNodeWrapper,
-                 public virtual core::BaseNode,
-                 public virtual core::BaseLinkContainer,
+                 public core::BlockNode,
                  public sofa::simulation::Node {
 public:
     typedef std::shared_ptr<SofaRoot> SPtr;
@@ -197,6 +187,15 @@ public:
         d_name.endEdit();
     }
 
+    // Source-backed @xml is independent of whether incremental AST saving is
+    // enabled and of whether all SOFA plugins/components instantiated.
+    void setOriginalSofaXmlSources(const std::vector<std::string>& sources) {
+        m_originalSofaXmlSources = sources;
+    }
+    const std::vector<std::string>& originalSofaXmlSources() const {
+        return m_originalSofaXmlSources;
+    }
+
     sofa::simulation::Node * getSofaObject() const override { return (sofa::simulation::Node * ) this; }
     core::InternalSignal<SofaVisitorEvent> * getVisitorSignal() const override { return const_cast<core::InternalSignal<SofaVisitorEvent>*>(&signal_visitor); }
 
@@ -240,31 +239,28 @@ public:
         // Close with the timestamp sampled immediately after animate(), not after
         // replay_sofa_records(): profiler conversion time is deliberately excluded.
         AssistTimer::stepEndAt(sofa_ref, assist_end);
-        SofaStepCompletedVisitor completed;
-        signal_visitor.notify_event(&completed, SofaVisitorEvent::EVENT_END);
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
         return core::makeMultiIterable<core::BaseConnectable>()
-        .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); })
-            .add(getConnectableParams())
-            .addContainer(m_input_links)
-            .addContainer(m_output_links)
-            .addContainer(m_inout_links)
-            .addContainer(m_list_input)
-            .addContainer(m_data_out)
-            ;
+            .add(core::BlockNode::getConnectable())
+            .addFilter(this->getDataFields(),[](sofa::core::objectmodel::BaseData* data) { return sofaplugin::toAssistData(data); });
     }
 
     Iterable<core::Connection> getConnections() const override;
 
     bool isChild(core::BaseConnectableOwner * o) override;
 
+    // Mirror an editable group boundary: SOFA descendants can export pins,
+    // while direct private SOFA data access remains available to plugins.
+    bool isDynamicExport() override { return true; }
+
     core::ContainerContext * getContainerContext() const override { return core::BaseNode::getContainerContext(); }
 
 private:
     std::thread::id m_tid;
     sofa::simulation::Node::SPtr m_sofa_ownership;
+    std::vector<std::string> m_originalSofaXmlSources;
 
 
     static const char * stable_sofa_timer_name(const std::string & name) {
@@ -419,7 +415,7 @@ public:
 
     core::ContainerContext * getContainerContext() const override {
         auto * root = dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext());
-        return root ? root->getContainerContext() : nullptr;
+        return root ? static_cast<core::ContainerContext*>(root) : nullptr;
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {

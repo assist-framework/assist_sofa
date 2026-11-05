@@ -17,7 +17,7 @@ sofa::simulation::Node * AssistSofaNodeWrapper::add_node(const char* name)
 
 core::ContainerContext * AssistSofaNode::getContainerContext() const {
     auto * root = dynamic_cast<SofaRoot*>(getSofaObject()->getContext()->getRootContext());
-    return root ? root->getContainerContext() : nullptr;
+    return root ? static_cast<core::ContainerContext*>(root) : nullptr;
 }
 
 class SignalledVisitor : public sofa::simulation::Visitor {

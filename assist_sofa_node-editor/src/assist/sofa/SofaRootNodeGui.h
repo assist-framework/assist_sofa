@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/sofaplugin/SofaRoot.h>
-#include <assist/visual/drawing/BaseNodeGui.h>
+#include <assist/visual/drawing/ContextNodeGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaWrapperGui.h>
@@ -11,21 +11,22 @@
 
 namespace assist::visual {
 
-class SofaRootNodeGui : public GeneralNodeGui, public virtual ExpandableNodeGui {
+class SofaRootNodeGui : public ContextNodeGui {
 public:
 
     // Params<bool> p_expanded;
     // Params<bool> d_force_sofa_pins;
 
     SofaRootNodeGui(sofaplugin::SofaRoot * node)
-    : GeneralNodeGui(node)
+    : ContextNodeGui(node)
     // , p_expanded(_init(false,"expanded",""))
     // , d_force_sofa_pins(_init(true,"force_sofa_pin","Force display sofa pins when connected"))
     , m_node(node)
-    , m_ID(this)
     { setLayout(FrameNodeLayout::TreeRoot); }
 
-    inline ed::NodeId getId() const override { return m_ID; }
+    // Retain the model accessor expected by AST_SofaRootGui.
+    core::BaseNode* getNode() const { return m_node; }
+    Vec4f getColor(BaseNodeViewer* view) override;
 
     void buildFrame(FrameNode& frame) const override;
     bool frameChildrenVisible() const override { return getLayout() != FrameNodeLayout::NoLayout; }
@@ -93,9 +94,8 @@ public:
         }
     }
 
-    void doubleClickAction(BaseNodeViewer * /*fw*/) override {
-       if (isExpanded()) shrink();//group();
-       else expand();
+    void doubleClickAction(BaseNodeViewer* fw) override {
+        ContextNodeGui::doubleClickAction(fw);
     }
 
     void drawTreeMenu(BaseNodeViewer * /*fw*/) override {
@@ -130,38 +130,13 @@ public:
 
     bool is_hidden(core::BaseConnectable* c) { return m_export.find(c) == m_export.cend(); }
 
+    // Public block sockets are the shared ContextNodeGui proxy sockets.
     Iterable<BaseSocket> input_sockets() override {
-        auto res = core::makeMultiIterable<BaseSocket>();
-
-        std::vector<BaseSocket*> internal_sockets;
-        for (auto c : m_node->getConnectable()) {
-            auto pin = NodeEditor::toPinGui(c);
-            if (!pin) continue;
-            for (auto o : pin->input_sockets()) {
-                internal_sockets.push_back(o);
-            }
-        }
-        if (!internal_sockets.empty())
-            res.addContainer(std::move(internal_sockets));
-
-        return res;
+        return ContextNodeGui::input_sockets();
     }
 
     Iterable<BaseSocket> output_sockets() override {
-        auto res = core::makeMultiIterable<BaseSocket>();
-
-        std::vector<BaseSocket*> internal_sockets;
-        for (auto c : m_node->getConnectable()) {
-            auto pin = NodeEditor::toPinGui(c);
-            if (!pin) continue;
-            for (auto o : pin->output_sockets()) {
-                internal_sockets.push_back(o);
-            }
-        }
-        if (!internal_sockets.empty())
-            res.addContainer(std::move(internal_sockets));
-
-        return res;
+        return ContextNodeGui::output_sockets();
     }
 
     void find_external(sofaplugin::AssistSofaNodeWrapper * node, std::unordered_set<core::BaseConnectable*> & external) {
@@ -186,8 +161,6 @@ public:
 private:
     friend struct FrameNode;
     sofaplugin::SofaRoot * m_node;
-    ed::NodeId m_ID;
-    
     std::set<core::BaseConnectable*> m_export;
 
 };

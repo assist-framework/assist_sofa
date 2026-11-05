@@ -1,6 +1,7 @@
 #pragma once
 
 #include <assist/visual/drawing/BaseNodeGui.h>
+#include <assist/visual/BaseNodeViewer.h>
 #include <assist/visual/drawing/TaskNodeGui.h>
 #include <assist/sofa/SofaObjectRefGui.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
@@ -39,6 +40,7 @@ public:
     ~SofaNodeRefGui() override { }
 
     void buildFrame(FrameNode& frame) const override;
+    NodeActionGui* attachedTreeAction() { return &m_in_tree; }
     bool frameChildrenVisible() const override { return getLayout() != FrameNodeLayout::NoLayout; }
 
     const std::type_info & getOwnerType() override { return typeid(*m_node); }
@@ -196,9 +198,19 @@ public:
 
     }
 
-    void doubleClickAction(BaseNodeViewer * /*fw*/) override {
-        if(isExpanded()) shrink();
-        else expand();
+    void doubleClickAction(BaseNodeViewer* fw) override {
+        if (fw) fw->enterFrame(this);
+        else { setLayout(FrameNodeLayout::ChildCanvas); expand(); }
+    }
+
+    bool drawLayoutMenu() override {
+        const auto before = getLayout();
+        const bool changed = BaseNodeGui::drawLayoutMenu();
+        if (changed && before != FrameNodeLayout::ChildCanvas &&
+            getLayout() == FrameNodeLayout::ChildCanvas)
+            if (auto* viewer = NodeEditor::getActiveViewer())
+                viewer->enterFrame(this);
+        return changed;
     }
 
     void drawTreeMenu(BaseNodeViewer * ) override {
@@ -287,10 +299,8 @@ private:
             }
         }
 
-        void doubleClickAction(BaseNodeViewer * /*fw*/) override {
-            ed::ClearSelection();
-            ed::SelectNode(m_parent->getId());
-            ed::NavigateToSelection(false);
+        void doubleClickAction(BaseNodeViewer* fw) override {
+            m_parent->doubleClickAction(fw);
         }
 
         // void showInsight(std::chrono::system_clock::time_point &, void *&) override {

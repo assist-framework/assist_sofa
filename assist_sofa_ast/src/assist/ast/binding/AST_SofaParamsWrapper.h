@@ -30,6 +30,7 @@ namespace AST_AssistSofaParamsWrapper {
                 if (node) {
                     m_wrapper->connect(node);
                     if (m_wrapper->isConnected(node)) {
+                        ensureRootOwnedInputProxy(node);
                         return true;
                     } else {
                         error() << "[AST Sofa] Cannot connect sofadata " << m_wrapper->getName() << " with " << node->getName() << m_path.path_node;
@@ -47,6 +48,7 @@ namespace AST_AssistSofaParamsWrapper {
                 if (auto pin = dynamic_cast<core::BaseDataSignal*>(connectable)) {
                     m_wrapper->connect(pin);
                     if (m_wrapper->isConnected(pin)) {
+                        ensureRootOwnedInputProxy(pin);
                         return true;
                     } else {
                         error() << "[AST Sofa] Cannot connect sofa path " << m_wrapper->getName() << " with " << m_path;
@@ -64,6 +66,24 @@ namespace AST_AssistSofaParamsWrapper {
         }
 
     private:
+       void ensureRootOwnedInputProxy(core::BaseDataSignal* source) {
+           // TEMPORARY 2026 IMPORT COMPATIBILITY. A SOFA Data field owned
+           // directly by SofaRoot appears in its parent ASSIST context. The
+           // standard input path validator does not detect that boundary.
+           // Create its public input proxy only when an actual external link
+           // has been installed, never on an unconnected private Data lookup.
+           auto* owner = m_wrapper->getConnectableOwner();
+           auto* boundary = dynamic_cast<core::BaseNodeContext*>(owner);
+           auto* sourceOwner = source ? source->getConnectableOwner() : nullptr;
+           if (!boundary || !sourceOwner || sourceOwner == owner) return;
+           for (auto* ctx = sourceOwner->getContainerContext();
+                ctx; ctx = ctx->getParent())
+               if (ctx == boundary) return; // internal SOFA connection
+           if (m_wrapper->isInputConnectable() &&
+               !boundary->findExportedAsInput(m_wrapper))
+               m_wrapper->exportInputToContext(boundary);
+       }
+
        sofaplugin::AssistSofaParamsWrapper * m_wrapper;
        core::ContainerContext * m_context;
        AstConnectionPath m_path;

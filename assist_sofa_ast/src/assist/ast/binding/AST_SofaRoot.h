@@ -17,7 +17,9 @@
 #include <assist/sofaplugin/AssistSofaContext.h>
 #include <assist/ast/binding/AST_Container.h>
 #include <assist/ast/binding/AST_BaseNode.h>
+#include <assist/ast/binding/AST_BlockNode.h>
 #include <assist/ast/binding/LegacyXmlPluginScan.h>
+#include <assist/ast/binding/SofaAstDataPath.h>
 #include <assist/ast/AstParser.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <cstdlib>
@@ -29,6 +31,7 @@
 #include <set>
 #include <sstream>
 #include <vector>
+#include <unordered_set>
 
 namespace assist::ast {
 
@@ -468,7 +471,14 @@ namespace AST_SofaRoot {
     //    return NULL;
     //}
 
+    static core::BaseConnectable* get_connectable_sofa_node(
+        sofa::simulation::Node* node, const AstConnectionPath& path);
+
     core::BaseConnectable * getSofaConnectable(sofaplugin::SofaRoot * root,const std::string & path,unsigned n) {
+        // Prefer the historical model-independent walker. It understands
+        // direct root Data and the redundant 'root/' segment in old TS scenes.
+        if (auto* found = get_connectable_sofa_node(root->getSofaObject(), {"", path}))
+            return found;
         const std::string objectPath = std::string("@") + path.substr(0, n);
         sofa::core::objectmodel::BaseObject * owner = nullptr;
         if (!root->getSofaObject()->findLinkDest(owner, objectPath.c_str(), nullptr)
@@ -494,6 +504,10 @@ namespace AST_SofaRoot {
         return NULL;
     }
 
+    // MIGRATION WINDOW (2026): keep old SofaRoot TS attribute names readable.
+    // When every historical scene has been resaved, remove this compatibility
+    // collection, but keep the *read-only* deep-path factory for tools such as
+    // shared memory that intentionally address unexported SOFA Data.
     bool load(sofaplugin::SofaRoot * root,AstElement * elmt) {
         AstNodeElement * parent = elmt->as<AstNodeElement>();
         if (!parent) return false;
@@ -503,20 +517,30 @@ namespace AST_SofaRoot {
         sofa::core::objectmodel::BaseObjectDescription desc;
         // "sofa__Node__Object__data" is a TS-safe qualified SOFA input.
         // SOFA objects are created by @xml, so its inputs must be bound later.
+        // Read canonical paths first so they win over both earlier spellings
+        // if an incremental/transition file contains the same export twice.
         std::vector<std::pair<std::string, AstAttribute::SPtr>> deferredSofaData;
+        std::vector<std::pair<std::string, AstAttribute::SPtr>> deferredLegacySofaData;
         for (auto attr : parent->getAttributes()) {
-            if (attr.first.rfind("sofa__", 0) == 0) {
+            if (sofa_data_path::isCanonicalPath(attr.first)) {
                 deferredSofaData.push_back(attr);
                 continue;
             }
-            if (auto p = root->getParam(attr.first)) {
+            if (sofa_data_path::isQualified(attr.first)) {
+                deferredLegacySofaData.push_back(attr);
+                continue;
+            }
+            if (auto* p = root->getParam(attr.first)) {
                 AstLoadFactory::invoke(p,parent);
-            } else if (auto n = getNamedObject(root,attr.first)) {
+            } else if (sofa_data_path::isLegacyDeepAttribute(attr.first)) {
+                // Legacy Foo.Bar.data / Foo/Bar.data are resolved only after
+                // parsing the embedded XML. Never send these TS attributes to
+                // SOFA's Node::parse() as unknown node properties.
+                deferredLegacySofaData.push_back(attr);
+            } else if (auto* n = getNamedObject(root,attr.first)) {
                 AstLoadFactory::invoke(n,parent);
-            } /*else if (auto n = getTaskObject(root,attr->Value())) {
-                AstLoadFactory::invoke(n,parent);
-            }*/ else if (attr.second->hasValue()){
-                desc.setAttribute(attr.first,attr.second->getValue() );
+            } else if (attr.second->hasValue()) {
+                desc.setAttribute(attr.first,attr.second->getValue());
             }
         }
         root->getSofaObject()->parse(&desc);
@@ -568,7 +592,10 @@ namespace AST_SofaRoot {
                              "for MEulerImplicit" << std::endl;
         }
 
+        std::vector<std::string> originalXmlSources;
         for (auto s : parent->getSections()) {
+            if (s && s->hasSourceText())
+                originalXmlSources.push_back(s->getSourceText());
             // The XML parser consumes RequiredPlugin entries before producing
             // child nodes. Register public SOFA components before that parse.
             for (const auto& name : legacy_xml::requiredSofaPlugins(s->getSourceText())) {
@@ -581,11 +608,64 @@ namespace AST_SofaRoot {
             }
             s->setParser("xml");
             s->bind(root);
-            for (AstElementPtr c : s->getChilds()) {
-                if (auto node_elmt = c->is<AstNodeElement>())
-                    load_tree(root->getSofaObject(),node_elmt);
+            // Old XML documents wrap their scene in a <Node>, commonly
+            // named "root". This is the existing SofaRoot, not a child.
+            // A genuine fragment <Node name="test"> remains a child. Ignore
+            // top-level whitespace/comments when identifying a single root:
+            // the XML AST deliberately retains these formatting elements.
+            const auto& topLevel = s->getChilds();
+            AstNodeElement* onlyNode = nullptr;
+            bool multipleNodes = false;
+            for (const auto& item : topLevel) {
+                if (!item) continue;
+                if (auto* node = item->is<AstNodeElement>()) {
+                    if (onlyNode) {
+                        multipleNodes = true;
+                        break;
+                    }
+                    onlyNode = node;
+                }
+            }
+            std::string documentName;
+            if (onlyNode) {
+                if (auto name = onlyNode->getAttribute("name"))
+                    if (name->hasValue()) documentName = name->getValue();
+            }
+            // Complete XML documents (including file: references) always
+            // describe SofaRoot itself, even if the document has a custom
+            // root name. Inline @xml fragments, by contrast, treat a named
+            // <Node name="test"> as a genuine SOFA child.
+            const std::string& rawSource = s->getSourceText();
+            const auto first = rawSource.find_first_not_of(" \t\r\n");
+            const bool completeDocument = first != std::string::npos &&
+                (rawSource.compare(first, 5, "<?xml") == 0 ||
+                 rawSource.compare(first, 5, "file:") == 0);
+            const bool documentRoot = !multipleNodes && onlyNode &&
+                onlyNode->getClassName() == "Node" &&
+                (completeDocument || sofa_data_path::isLegacyDocumentRootName(
+                    documentName, root->getSofaObject()->getName()));
+            if (documentRoot) {
+                auto* nodeElmt = onlyNode;
+                sofa::core::objectmodel::BaseObjectDescription rootDesc;
+                for (const auto& attr : nodeElmt->getAttributes())
+                    if (attr.second && attr.second->hasValue())
+                        rootDesc.setAttribute(attr.first, attr.second->getValue());
+                root->getSofaObject()->parse(&rootDesc);
+                nodeElmt->bind(root->getSofaObject());
+                for (auto innerSection : nodeElmt->getSections())
+                    for (const auto& child : innerSection->getChilds())
+                        if (auto* innerNode = child->is<AstNodeElement>())
+                            load_tree(root->getSofaObject(), innerNode);
+            } else {
+                for (AstElementPtr c : topLevel)
+                    if (auto node_elmt = c->is<AstNodeElement>())
+                        load_tree(root->getSofaObject(),node_elmt);
             }
         }
+
+        // Remember the literal @xml even if some SOFA components could not be
+        // instantiated; ordinary (non-incremental) saves also need it.
+        root->setOriginalSofaXmlSources(originalXmlSources);
 
         // Boolean links can point to objects declared later in the same XML.
         // Install them after the whole SOFA tree exists; parsing their @path
@@ -597,40 +677,66 @@ namespace AST_SofaRoot {
         }
         deferredBoolLinks.clear();
 
-        // Bind native Assist outputs to SOFA Data *after* XML construction.
-        // Use AST's existing typed connection loader so links remain editable
-        // and react to changes in the native Abaqus reader.
-        for (const auto & binding : deferredSofaData) {
-            std::string path = binding.first.substr(6);
-            std::size_t offset = 0;
-            while ((offset = path.find("__", offset)) != std::string::npos) {
-                path.replace(offset, 2, "/");
-                ++offset;
+        // New exports use ./Node/Object.data; old sofa__... and legacy
+        // dotted names remain readable for the migration only. The SOFA
+        // XML must be parsed before these paths can be resolved.
+        std::unordered_set<sofaplugin::AssistSofaParamsWrapper*> loadedCanonical;
+        const auto loadSofaBinding = [&](const std::pair<std::string, AstAttribute::SPtr>& binding,
+                                         bool legacy) {
+            const std::string path = sofa_data_path::isQualified(binding.first)
+                ? sofa_data_path::decode(binding.first) : binding.first;
+            if (path.empty()) {
+                std::cerr << "[AST Sofa] Invalid SOFA data attribute '"
+                          << binding.first << "'" << std::endl;
+                return;
             }
-            const auto dot = path.rfind('/');
-            if (dot == std::string::npos) {
-                std::cerr << "[AST Sofa] Invalid qualified data name "
-                          << binding.first << std::endl;
-                continue;
+            core::BaseConnectable* target = nullptr;
+            if (path.find_first_of("./") == std::string::npos) {
+                // The name belongs to this SOFA root itself, not an ASSIST
+                // param/link with the same spelling.
+                target = sofaplugin::toAssistData(root->getSofaObject()->findData(path));
+            } else {
+                // Current slash paths and older dotted paths are both
+                // resolved by the SOFA hierarchy walker, independent of
+                // ASSIST's proxy factory. The walk has no export side effect.
+                target = get_connectable_sofa_node(root->getSofaObject(), {"", path});
+                if (!target) target = getNamedObject(root, path);
             }
-            path[dot] = '.';
-            path.insert(path.begin(), '/');
-            auto * target = getNamedObject(root, path);
-            auto * data = dynamic_cast<sofaplugin::AssistSofaParamsWrapper *>(target);
+            auto* data = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(target);
             if (!data) {
-                std::cerr << "[AST Sofa] Cannot bind qualified input "
-                          << binding.first << " (" << path << ")" << std::endl;
-                continue;
+                std::cerr << "[AST Sofa] Cannot bind "
+                          << (legacy ? "legacy" : "qualified") << " SOFA data '"
+                          << binding.first << "' (" << path << ")" << std::endl;
+                return;
             }
+            if (legacy && loadedCanonical.count(data)) {
+                // When a transitional file contains both forms, the canonical
+                // one wins without connecting the same input twice.
+                binding.second->bind(data);
+                return;
+            }
+            if (binding.second->isInProxyExported())
+                data->exportInputToContext(root, binding.second->getInProxyExport());
+            if (binding.second->isOutProxyExported())
+                data->exportOutputToContext(root, binding.second->getOutProxyExport());
             if (binding.second->hasValue())
                 data->setValueString(binding.second->getValue());
             if (binding.second->hasConnection()) {
                 load_connections<sofaplugin::AssistSofaParamsWrapper,
                     AST_AssistSofaParamsWrapper::AssistSofaConnectionLoading>(
-                        data, binding.second);
+                        data, root->getParent(), binding.second);
             }
             binding.second->bind(data);
-        }
+            if (!legacy) loadedCanonical.insert(data);
+        };
+        for (const auto& binding : deferredSofaData) loadSofaBinding(binding, false);
+        for (const auto& binding : deferredLegacySofaData) loadSofaBinding(binding, true);
+
+        // Restore public SOFA routes after the XML and both loader formats.
+        // Legacy deep AST paths remain readable, but new saves use public
+        // BlockNode aliases plus canonical ./Node/Object.data metadata.
+        AST_BlockNode::load_parent_proxy_exports(root,parent);
+        load_proxy_connections(root,parent);
 
         return true;
     }
@@ -694,22 +800,156 @@ namespace AST_SofaRoot {
     }
 
 
+    // Public SOFA proxy metadata uses the same readable slash path syntax
+    // as ordinary SOFA data links, independent of the public proxy alias.
+    // This must also preserve unconnected-but-exported pins across saves.
+    static std::string qualified_sofa_data(
+        sofaplugin::SofaRoot* root, sofaplugin::AssistSofaParamsWrapper* wrapper) {
+        if (!root || !wrapper || !wrapper->getData()) return {};
+        auto* data = wrapper->getData();
+        std::string qualified;
+        auto walk = [&](auto&& self, sofa::simulation::Node* node,
+                        const std::string& prefix) -> bool {
+            if (!node) return false;
+            if (node->findData(data->getName()) == data) {
+                qualified = prefix + "/" + data->getName();
+                return true;
+            }
+            for (const auto& object : node->object) {
+                if (object && object->findData(data->getName()) == data) {
+                    qualified = prefix + "/" + object->getName() + "." + data->getName();
+                    return true;
+                }
+            }
+            for (const auto& child : node->child) {
+                if (child && self(self, child.get(), prefix + "/" + child->getName()))
+                    return true;
+            }
+            return false;
+        };
+        walk(walk, root->getSofaObject(), "");
+        return qualified; // DSL writer prefixes '.' => "./Node/Object.data"
+    }
+
+    static void save_sofa_proxy(
+        sofaplugin::SofaRoot* root, AstNodeElement* ast,
+        core::BaseProxy* proxy, bool input) {
+        // C++-declared boundary pins are recreated by SofaRoot itself.
+        // Only a runtime SOFA export needs an explicit AST declaration.
+        if (proxy->getOrigin() == core::BaseProxy::Origin::Component) return;
+        auto* wrapper = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(proxy->getConnectable());
+        const auto attributeName = qualified_sofa_data(root, wrapper);
+        if (attributeName.empty()) return; // Native ASSIST pins have their own persistence.
+        auto attr = ast->getAttribute(attributeName);
+        if (!attr) {
+            attr = AstAttribute::create(attributeName);
+            ast->addAttribute(attr);
+        }
+        if (input) attr->setInProxyExport(proxy->getName());
+        else attr->setOutProxyExport(proxy->getName());
+        attr->bind(wrapper);
+    }
+
+    // Defensive migration for old scenes whose connections were established
+    // before the BaseConnectable path validator created the boundary proxies.
+    // The *connection* crosses SofaRoot; purely internal SOFA links and direct
+    // nonexported shared-memory lookups must never be given new proxies.
+    static void normalize_legacy_external_connections(sofaplugin::SofaRoot* root) {
+        if (!root) return;
+        auto* scene = core::RootContext::getRootContext();
+        if (!scene) return;
+        const auto inside = [root](core::BaseConnectableOwner* owner) {
+            if (!owner) return false;
+            // SOFA root-owned Data use the root's BaseNode owner, whose
+            // getContainerContext() is the *parent* of SofaRoot.
+            if (dynamic_cast<sofaplugin::SofaRoot*>(owner) == root) return true;
+            // SOFA subframes (including detached presentation branches) share
+            // the SofaRoot model context. Avoid O(N) recursive isChild() tests
+            // for each connection in a potentially large SOFA scene.
+            for (auto* ctx = owner->getContainerContext(); ctx; ctx = ctx->getParent())
+                if (ctx == static_cast<core::ContainerContext*>(root)) return true;
+            return false;
+        };
+        for (auto connection : scene->getAllConnections()) {
+            if (!connection || !connection->first || !connection->second) continue;
+            auto* input = connection->first;
+            auto* output = connection->second;
+            auto* inputOwner = input->getConnectableOwner();
+            auto* outputOwner = output->getConnectableOwner();
+            if (!inputOwner || !outputOwner) continue;
+            const bool inputInside = inside(inputOwner);
+            const bool outputInside = inside(outputOwner);
+            if (inputInside == outputInside) continue;
+
+            if (inputInside) {
+                if (auto* sofaInput = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(input))
+                    if (sofaInput->isInputConnectable() &&
+                        !root->findExportedAsInput(sofaInput))
+                        sofaInput->exportInputToContext(root);
+            }
+            if (outputInside) {
+                if (auto* sofaOutput = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(output))
+                    if (sofaOutput->isOutputConnectable() &&
+                        !root->findExportedAsOutput(sofaOutput))
+                        sofaOutput->exportOutputToContext(root);
+            }
+        }
+    }
+
     bool save(sofaplugin::SofaRoot * node,AstElement * elmt) {
         AstNodeElement * root = elmt->as<AstNodeElement>();
         if (!root) return false;
 
         root->bind(node);
 
+        // Read-time compatibility is intentionally one-way: once the scene
+        // has been imported, always write its public proxy interfaces.
+        normalize_legacy_external_connections(node);
+
 //        root->getParent()->addNewLine();
 
         AST_ParamsContainer::save(node,root);
         AST_BaseLinkContainer::save(node,root);
 
+        // Persist both the public routes and their private SOFA endpoints.
+        for (auto* proxy : node->inputProxies()) {
+            write_proxy_connection(node,root,proxy);
+            save_sofa_proxy(node,root,proxy,true);
+        }
+        for (auto* proxy : node->outputProxies()) {
+            write_proxy_connection(node,root,proxy);
+            save_sofa_proxy(node,root,proxy,false);
+        }
+        for (auto* mux : node->inputLinkMultiplex()) write_mplex_connection(node,root,mux);
+        for (auto* mux : node->inputSignalMultiplex()) write_mplex_connection(node,root,mux);
+        for (auto* mux : node->outputLinkMultiplex()) write_mplex_connection(node,root,mux);
+        for (auto* mux : node->outputSignalMultiplex()) write_mplex_connection(node,root,mux);
+        AST_BlockNode::save_parent_proxy_exports(node,root);
+
         auto section = AstSectionElement::create();
         section->bind(node);
         section->setParser("xml");
         save_child_nodes(node->getSofaObject(),section.get());
-        if (section->getChilds().size()) root->addSection(section);
+
+        // @xml belongs to SofaRoot, not to the incremental-save mechanism.
+        // Keep it active on every save. In particular, never turn a missing
+        // runtime component into the deletion of the user's original XML.
+        const auto& originals = node->originalSofaXmlSources();
+        if (section->getChilds().empty() && !originals.empty()) {
+            for (const std::string& source : originals) {
+                auto preserved = AstSectionElement::create();
+                preserved->bind(node);
+                preserved->setParser("xml");
+                preserved->setSourceText(source);
+                root->addSection(preserved);
+            }
+        } else {
+            // Use the exact source on a no-change save, with or without
+            // incremental AST. The XML DSL writer will serialize live changes.
+            if (originals.size() == 1)
+                section->setSourceText(originals.front());
+            root->addSection(section);
+        }
 
         return true;
     }
@@ -730,7 +970,7 @@ namespace AST_SofaRoot {
     static core::BaseConnectable* get_connectable_sofa_node(sofa::simulation::Node* node, const AstConnectionPath & path) {
         // --- normalisation : enlever les séparateurs initiaux ---
         std::string p = path.node_attribute;
-        while (!p.empty() && (p[0] == '/' || p[0] == '.'))
+        while (!p.empty() && (p[0] == '/' || p[0] == '.' || p[0] == '@'))
             p.erase(p.begin());
 
         // --- découpe premier token ---
@@ -757,6 +997,13 @@ namespace AST_SofaRoot {
             if (obj[i]->getClassName() == "RequiredPlugin") continue;
 
             if (obj[i]->getName() == token) {
+                // Resolve a native SOFA Data without requiring a specialized
+                // per-object AST factory or a public proxy. Legacy connections
+                // and read-only shared-memory lookups both need this path.
+                if (rest.find_first_of("./") == std::string::npos)
+                    if (auto* data = obj[i]->findData(rest))
+                        if (auto* wrapped = sofaplugin::toAssistData(data))
+                            return wrapped;
                 return AstGetConnectableFactory::invoke(obj[i].get(),{"",rest});
             }
         }
@@ -772,10 +1019,37 @@ namespace AST_SofaRoot {
             }
         }
 
+        // Legacy TS links sometimes include the already-open SOFA document
+        // root in their path (e.g. root/BodyA/mstateA.position). Try the
+        // ordinary hierarchy first so a real child named "root" still wins.
+        // Only if no component matched, drop the redundant root prefix.
+        const auto fallback = sofa_data_path::stripLegacyRootPrefix(
+            p, node->getName());
+        if (fallback != p)
+            return get_connectable_sofa_node(node, {"", fallback});
+
         return NULL;
     }
 
     static core::BaseConnectable* get_connectable_sofa_root(sofaplugin::SofaRoot* root, const AstConnectionPath & path) {
+        // The public name of a block pin is its proxy alias, not necessarily
+        // the name of the wrapped connectable.
+        if (path.node_attribute.find_first_of("./") == std::string::npos) {
+            for (auto* proxy : root->inputProxies())
+                if (path.node_attribute == proxy->getName())
+                    return proxy->getConnectable();
+            for (auto* proxy : root->outputProxies())
+                if (path.node_attribute == proxy->getName())
+                    return proxy->getConnectable();
+        }
+        // TEMPORARY LEGACY READ-ONLY COMPATIBILITY (2026 scene migration):
+        // Old links may address "SofaRoot.Node/Object.data" instead of the
+        // public proxy alias. Do NOT export here: this factory is also used by
+        // shared memory and other clients that deliberately access private
+        // SOFA Data. The normal AST connection path validator (or the save-time
+        // normalizer above) creates the public boundary *only for linked data*.
+        // When every legacy scene has been migrated, this deep-path fallback
+        // can be removed independently from the canonical sofa__ reader.
         return get_connectable_sofa_node(root, path);
     }
 
