@@ -46,6 +46,16 @@ extern void setCurRecords(type::vector<Record>* ptr);
 
 namespace assist::sofaplugin {
 
+// Compatibility event fired after each completed SOFA animation step.
+// The visitor is a marker only; it does not traverse the scene graph.
+class SofaStepCompletedVisitor final : public sofa::simulation::Visitor {
+public:
+    SofaStepCompletedVisitor()
+        : Visitor(sofa::core::ExecParams::defaultInstance()) {}
+    const char * getClassName() const override { return "SofaStepCompletedVisitor"; }
+};
+
+
 
 class SofaRoot : public virtual AssistSofaNodeWrapper,
                  public core::BlockNode,
@@ -239,6 +249,10 @@ public:
         // Close with the timestamp sampled immediately after animate(), not after
         // replay_sofa_records(): profiler conversion time is deliberately excluded.
         AssistTimer::stepEndAt(sofa_ref, assist_end);
+        // Preserve the completion notification consumed by SofaSignal and
+        // AnySignalSequencer in existing needle/constraint scenes.
+        SofaStepCompletedVisitor completed;
+        signal_visitor.notify_event(&completed, SofaVisitorEvent::EVENT_END);
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
