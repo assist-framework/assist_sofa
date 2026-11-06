@@ -163,11 +163,13 @@ public:
             (m_translationState && translationState() != m_translationState) ||
             (m_translationVisual && independentVisual() != m_translationVisual))
             return;
-        const Vec3d increment = absoluteDelta - m_appliedTranslation;
+        const auto dx = absoluteDelta[0] - m_appliedTranslation[0];
+        const auto dy = absoluteDelta[1] - m_appliedTranslation[1];
+        const auto dz = absoluteDelta[2] - m_appliedTranslation[2];
         if (m_translationState)
-            m_translationState->applyTranslation(increment[0], increment[1], increment[2]);
+            m_translationState->applyTranslation(dx, dy, dz);
         else
-            m_translationVisual->applyTranslation(increment[0], increment[1], increment[2]);
+            m_translationVisual->applyTranslation(dx, dy, dz);
         m_appliedTranslation = absoluteDelta;
         refreshAfterEdit();
     }
