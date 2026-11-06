@@ -189,8 +189,54 @@ namespace AST_BaseAssistSofaWrapper {
         AstNodeElement * elm = elmt->as<AstNodeElement>();
         if (!elm) return false;
 
+        // Runtime SOFA values and automatically created input/output proxies
+        // are not user edits. For an imported component the literal AST is
+        // authoritative, including connection paths, original spellings and
+        // fields that SOFA does not expose as ordinary Data.
+        // A user-edited (green widget) or force-saved Data is the exception.
+        if (auto* loaded = object->internalData().get<SofaNodeLoaded>()) {
+            for (const auto& [name, original] : loaded->m_originalAttributes) {
+                if (!original || elm->isExcluded(name)) continue;
+                auto attr = std::dynamic_pointer_cast<AstAttribute>(original->clone());
+                if (auto* sofaData = object->getSofa()->findData(name)) {
+                    if (auto* wrapper = sofaplugin::toAssistData(sofaData)) {
+                        auto* status = AstSaveStatus::forData(wrapper);
+                        if (status && !status->wasUserEdited() &&
+                            status->getMode() == AstSaveStatus::MODE_FORCE_NOSAVE)
+                            continue;
+                        if (status && (status->wasUserEdited() ||
+                                       status->getMode() == AstSaveStatus::MODE_FORCE_SAVE)) {
+                            attr = AstAttribute::create(name);
+                            if (!AstSaveStatus::writeAstValue(wrapper, attr)) continue;
+                            attr->bind(wrapper);
+                        }
+                    }
+                }
+                elm->addAttribute(attr);
+            }
 
+            // A field absent at load must not appear merely because SOFA
+            // populated it while executing. Only explicit user changes may
+            // introduce a new Data attribute in the source XML.
+            for (auto* data : object->getDataFields()) {
+                auto* wrapper = sofaplugin::toAssistData(data);
+                if (!wrapper || loaded->m_originalAttributes.count(wrapper->getName()))
+                    continue;
+                auto* status = AstSaveStatus::forData(wrapper);
+                if (!status || (!status->wasUserEdited() &&
+                                status->getMode() != AstSaveStatus::MODE_FORCE_SAVE))
+                    continue;
+                auto attr = AstAttribute::create(wrapper->getName());
+                if (AstSaveStatus::writeAstValue(wrapper, attr)) {
+                    attr->bind(wrapper);
+                    elm->addAttribute(attr);
+                }
+            }
+            elm->bind(object);
+            return true;
+        }
 
+        // Newly created SOFA objects have no loaded AST to preserve.
         for (auto data : object->getDataFields()) {
             auto wrapper = sofaplugin::toAssistData(data);
             if (wrapper) AstSaveFactory::invoke(wrapper,elm);
@@ -215,12 +261,17 @@ namespace AST_BaseAssistSofaWrapper {
             for (auto it = loaded->m_loaded.cbegin();it != loaded->m_loaded.cend();it++) {
                 if (elm->isExcluded(it->first) || elm->getAttribute(it->first)) continue;
                 if (object->getSofa()->findData(it->first) ||
+                    object->getSofa()->findLink(it->first) ||
                     (it->first == "manager" && object->getClassName() == "MCudaSparseLDLSolver") ||
                     isLegacyOglColor(object, it->first) ||
                     isLegacySofaParsedTransform(object, it->first) ||
                     isDisabledSofaXmlAttribute(object, it->first) ||
                     isLegacyDisabledSolverLog(object, it->first, it->second)) {
                     auto attr = AstAttribute::create(it->first);
+                    // Native SOFA BaseLink fields (mstate/input/output/etc.)
+                    // are not ordinary ASSIST Data. Preserve the source path
+                    // verbatim instead of the potentially rewritten runtime
+                    // link path. Only explicit GUI edits may replace Data.
                     attr->setValue(it->second);
                     elm->addAttribute(attr);
                     attr->bind(object);

@@ -4,6 +4,8 @@
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
+#include <assist/core/model/Context.h>
+#include <unordered_set>
 
 namespace assist::sofaplugin {
 
@@ -44,6 +46,94 @@ Iterable<core::Connection> SofaRoot::getConnections() const {
     if (!connections.empty())
         result.addContainer(std::move(connections));
     return result;
+}
+
+
+void SofaRoot::onConnectionStateChanged(core::BaseConnectable* endpoint) {
+    // The generic core delivers both endpoints after the graph was actually
+    // mutated. Only SOFA data needs this special connection-derived policy;
+    // normal block interfaces must retain their explicit runtime exports.
+    auto* data = dynamic_cast<AssistSofaParamsWrapper*>(endpoint);
+    if (!data) return;
+    auto* owner = data->getConnectableOwner();
+    if (!owner) return;
+    bool belongsHere = owner == static_cast<core::BaseConnectableOwner*>(this);
+    for (auto* ctx = owner->getContainerContext(); ctx && !belongsHere;
+         ctx = ctx->getParent())
+        belongsHere = ctx == static_cast<core::ContainerContext*>(this);
+    if (belongsHere) synchronizeRuntimeSofaProxies();
+}
+
+void SofaRoot::synchronizeRuntimeSofaProxies() {
+    // Reconstruct the required public directions from real links, never from
+    // a stale proxy's presence. A SOFA field can be a consumer, a producer,
+    // both, or neither. External means crossing *this* SofaRoot boundary.
+    const auto inside = [this](core::BaseConnectableOwner* owner) {
+        if (!owner) return false;
+        if (owner == static_cast<core::BaseConnectableOwner*>(this)) return true;
+        for (auto* ctx = owner->getContainerContext(); ctx; ctx = ctx->getParent())
+            if (ctx == static_cast<core::ContainerContext*>(this)) return true;
+        return false;
+    };
+    std::unordered_set<AssistSofaParamsWrapper*> needsInput, needsOutput;
+    if (auto* scene = core::RootContext::getRootContext()) {
+        for (auto connection : scene->getAllConnections()) {
+            if (!connection || !connection->first || !connection->second) continue;
+            auto* first = connection->first;
+            auto* second = connection->second;
+            const auto check = [&](core::BaseConnectable* candidate,
+                                   core::BaseConnectable* peer) {
+                auto* data = dynamic_cast<AssistSofaParamsWrapper*>(candidate);
+                if (!data || !inside(data->getConnectableOwner()) ||
+                    inside(peer->getConnectableOwner())) return;
+                // SOFA's own parentData / Assist input adapter is authoritative
+                // for incoming data. The peer's connection to the SOFA data
+                // describes an outgoing data source; the two can coexist.
+                if (data->getLinked() == peer) needsInput.insert(data);
+                if (peer->isConnectedTo(data)) needsOutput.insert(data);
+            };
+            check(first, second);
+            check(second, first);
+        }
+    }
+
+    // Snapshot before unexport: erasing a shared_ptr invalidates the iterable.
+    std::vector<core::BaseConnectable*> staleInputs, staleOutputs;
+    for (auto* proxy : inputProxies()) {
+        auto* data = dynamic_cast<AssistSofaParamsWrapper*>(proxy->getConnectable());
+        if (data && proxy->getOrigin() == core::BaseProxy::Origin::Runtime &&
+            !needsInput.count(data))
+            staleInputs.push_back(data);
+    }
+    for (auto* proxy : outputProxies()) {
+        auto* data = dynamic_cast<AssistSofaParamsWrapper*>(proxy->getConnectable());
+        if (data && proxy->getOrigin() == core::BaseProxy::Origin::Runtime &&
+            !needsOutput.count(data))
+            staleOutputs.push_back(data);
+    }
+
+    // The generic unExport* guard treats ANY external edge as a reason to
+    // retain a proxy. That is correct for conventional block exports but not
+    // for SOFA: a Data can have external *output* consumers while its last
+    // external *input* source was removed (and conversely). We already
+    // computed the needed directions independently from the live connections,
+    // and selected only runtime-origin proxies. Remove those directly rather
+    // than letting the direction-agnostic guard retain an orphaned proxy.
+    for (auto* data : staleInputs)
+        core::BaseNodeContext::local_unExportInput(this, data);
+    for (auto* data : staleOutputs)
+        core::BaseNodeContext::local_unExportOutput(this, data);
+
+    // SOFA Data owned by the root itself has an ASSIST container outside
+    // SofaRoot; the normal path validator cannot create that first boundary.
+    // In both root-owned and child-owned cases, the public endpoint belongs
+    // to this root, so use the local (runtime-origin) export API directly.
+    for (auto* data : needsInput)
+        if (!findExportedAsInput(data))
+            core::BaseNodeContext::local_exportInput(this, data, "");
+    for (auto* data : needsOutput)
+        if (!findExportedAsOutput(data))
+            core::BaseNodeContext::local_exportOutput(this, data, "");
 }
 
 int SofaRootClass = assist::core::ObjectFactory::RegisterObject()

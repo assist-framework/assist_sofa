@@ -217,7 +217,12 @@ public:
         executeSofaVisitorWithSignals(this, action, precomputedOrder, m_tid);
     }
 
-    void init() override { sofa::simulation::node::initRoot(getSofaObject()); }
+    void init() override {
+        sofa::simulation::node::initRoot(getSofaObject());
+        // After AST deferred connections and SOFA initialization, discard
+        // orphaned imports and preserve only actual external link directions.
+        synchronizeRuntimeSofaProxies();
+    }
 
     inline void step() {
         using AssistTimer = assist::core::helper::AdvancedTimer;
@@ -262,6 +267,11 @@ public:
     }
 
     Iterable<core::Connection> getConnections() const override;
+
+    // SOFA boundary pins are derived from *live external connections*. Keep
+    // them correct on every runtime link mutation, not only on AST save.
+    void onConnectionStateChanged(core::BaseConnectable* endpoint) override;
+    void synchronizeRuntimeSofaProxies();
 
     bool isChild(core::BaseConnectableOwner * o) override;
 

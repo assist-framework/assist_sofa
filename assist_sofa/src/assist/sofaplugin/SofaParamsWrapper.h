@@ -194,25 +194,41 @@ public:
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));
             m_link_in_assist->update();
 
-            m_link_in_assist->add_delete_callback(this,[this]() { delInput(); });
+            m_link_in_assist->add_delete_callback(this,[this]() {
+                delInput();
+                notifyConnectionStateChanged();
+            });
         } else if (AssistSofaConvFactory::canCast(*m_sofa_data->getValueTypeInfo()->type_info(),getDataTypeInfo())) {
             delInput();
             validate_input_path(l);
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));
             m_link_in_assist->update();
 
-            m_link_in_assist->add_delete_callback(this,[this]() { delInput(); });
+            m_link_in_assist->add_delete_callback(this,[this]() {
+                delInput();
+                notifyConnectionStateChanged();
+            });
         }/* else if (core::TypeConvFactory::hasInputOutput(l->getTypeInfo(),*m_sofa_data->getValueTypeInfo()->type_info())) {
             delInput();
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputTypeConvWrapper(this,l));
             m_link_in_assist->update();
 
-            m_link_in_assist->add_delete_callback(this,[this]() { delInput(); });
+            m_link_in_assist->add_delete_callback(this,[this]() {
+                delInput();
+                notifyConnectionStateChanged();
+            });
         }*/
+        // SOFA's parentData and Assist copy adapters are now finalized.
+        // This also repairs the public proxy when the old input was replaced.
+        notifyConnectionStateChanged(l);
     }
 
-    void disconnect(BaseDataSignal * ) override {
-        delInput();
+    void disconnect(BaseDataSignal * l) override {
+        auto* previous = getLinked();
+        if (!previous || (l && previous != l)) return;
+        if (m_link_in_assist) delInput();
+        else if (m_sofa_data) m_sofa_data->parentData.unSet();
+        notifyConnectionStateChanged(previous);
     }
 
     bool isLocalValid() const override {

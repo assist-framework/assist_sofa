@@ -544,6 +544,20 @@ namespace AST_SofaRoot {
             }
         }
         root->getSofaObject()->parse(&desc);
+        // Keep the literal source for root-level SOFA Data. A simulation can
+        // update dt/gravity, but that does not opt in to saving the new values.
+        for (const char* name : {"dt", "gravity"}) {
+            auto source = parent->getAttribute(name);
+            if (!source || !source->hasValue()) continue;
+            if (auto* data = root->getSofaObject()->findData(name)) {
+                if (auto* wrapped = sofaplugin::toAssistData(data)) {
+                    if (auto* status = AstSaveStatus::forData(wrapped))
+                        status->setLoadedValue(source->getValue(),
+                                               wrapped->getNbModification());
+                    source->bind(wrapped);
+                }
+            }
+        }
         parent->bind(root);
 
         //This set directory set the current dir while loading sofa.
@@ -806,8 +820,8 @@ namespace AST_SofaRoot {
 
 
     // Public SOFA proxy metadata uses the same readable slash path syntax
-    // as ordinary SOFA data links, independent of the public proxy alias.
-    // This must also preserve unconnected-but-exported pins across saves.
+    // as ordinary SOFA data links. Unlike ordinary BlockNode exports, SOFA
+    // runtime proxies are saved only while their direction has a real link.
     static std::string qualified_sofa_data(
         sofaplugin::SofaRoot* root, sofaplugin::AssistSofaParamsWrapper* wrapper) {
         if (!root || !wrapper || !wrapper->getData()) return {};
@@ -836,12 +850,15 @@ namespace AST_SofaRoot {
         return qualified; // DSL writer prefixes '.' => "./Node/Object.data"
     }
 
-    static void save_sofa_proxy(
+    [[maybe_unused]] static void save_sofa_proxy(
         sofaplugin::SofaRoot* root, AstNodeElement* ast,
         core::BaseProxy* proxy, bool input) {
         // C++-declared boundary pins are recreated by SofaRoot itself.
         // Only a runtime SOFA export needs an explicit AST declaration.
         if (proxy->getOrigin() == core::BaseProxy::Origin::Component) return;
+        // An internal dotted alias is not a valid Assist public pin. Keep
+        // only the canonical ./Node/Object.data binding for SOFA metadata.
+        if (!is_serializable_proxy_name(proxy->getName())) return;
         auto* wrapper = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(proxy->getConnectable());
         const auto attributeName = qualified_sofa_data(root, wrapper);
         if (attributeName.empty()) return; // Native ASSIST pins have their own persistence.
@@ -855,75 +872,51 @@ namespace AST_SofaRoot {
         attr->bind(wrapper);
     }
 
-    // Defensive migration for old scenes whose connections were established
-    // before the BaseConnectable path validator created the boundary proxies.
-    // The *connection* crosses SofaRoot; purely internal SOFA links and direct
-    // nonexported shared-memory lookups must never be given new proxies.
-    static void normalize_legacy_external_connections(sofaplugin::SofaRoot* root) {
-        if (!root) return;
-        auto* scene = core::RootContext::getRootContext();
-        if (!scene) return;
-        const auto inside = [root](core::BaseConnectableOwner* owner) {
-            if (!owner) return false;
-            // SOFA root-owned Data use the root's BaseNode owner, whose
-            // getContainerContext() is the *parent* of SofaRoot.
-            if (dynamic_cast<sofaplugin::SofaRoot*>(owner) == root) return true;
-            // SOFA subframes (including detached presentation branches) share
-            // the SofaRoot model context. Avoid O(N) recursive isChild() tests
-            // for each connection in a potentially large SOFA scene.
-            for (auto* ctx = owner->getContainerContext(); ctx; ctx = ctx->getParent())
-                if (ctx == static_cast<core::ContainerContext*>(root)) return true;
-            return false;
-        };
-        for (auto connection : scene->getAllConnections()) {
-            if (!connection || !connection->first || !connection->second) continue;
-            auto* input = connection->first;
-            auto* output = connection->second;
-            auto* inputOwner = input->getConnectableOwner();
-            auto* outputOwner = output->getConnectableOwner();
-            if (!inputOwner || !outputOwner) continue;
-            const bool inputInside = inside(inputOwner);
-            const bool outputInside = inside(outputOwner);
-            if (inputInside == outputInside) continue;
-
-            if (inputInside) {
-                if (auto* sofaInput = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(input))
-                    if (sofaInput->isInputConnectable() &&
-                        !root->findExportedAsInput(sofaInput))
-                        sofaInput->exportInputToContext(root);
-            }
-            if (outputInside) {
-                if (auto* sofaOutput = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(output))
-                    if (sofaOutput->isOutputConnectable() &&
-                        !root->findExportedAsOutput(sofaOutput))
-                        sofaOutput->exportOutputToContext(root);
-            }
-        }
-    }
-
     bool save(sofaplugin::SofaRoot * node,AstElement * elmt) {
         AstNodeElement * root = elmt->as<AstNodeElement>();
         if (!root) return false;
 
         root->bind(node);
 
-        // Read-time compatibility is intentionally one-way: once the scene
-        // has been imported, always write its public proxy interfaces.
-        normalize_legacy_external_connections(node);
+        // Runtime edits already reconcile SOFA's public interface. This final
+        // idempotent pass also normalizes older imported files.
+        node->synchronizeRuntimeSofaProxies();
 
 //        root->getParent()->addNewLine();
 
         AST_ParamsContainer::save(node,root);
         AST_BaseLinkContainer::save(node,root);
 
-        // Persist both the public routes and their private SOFA endpoints.
-        for (auto* proxy : node->inputProxies()) {
-            write_proxy_connection(node,root,proxy);
-            save_sofa_proxy(node,root,proxy,true);
+        // Respect the existing SOFA save policy, including the green button:
+        // keep the loaded text if present, ignore simulation-only updates,
+        // and emit a new value only on an explicit user edit/force-save.
+        for (const char* name : {"dt", "gravity"}) {
+            if (root->getAttribute(name)) continue;
+            if (auto* data = node->getSofaObject()->findData(name)) {
+                auto* wrapped = sofaplugin::toAssistData(data);
+                if (!wrapped) continue;
+                auto attr = AstAttribute::create(name);
+                if (AstSaveStatus::writeAstValue(wrapped, attr)) {
+                    root->addAttribute(attr);
+                    attr->bind(wrapped);
+                }
+            }
         }
-        for (auto* proxy : node->outputProxies()) {
+
+        // Keep the public Assist connections only. Private SOFA data paths
+        // belong to the existing @xml subtree, not to attributes of SofaRoot.
+        // Runtime exports can be reconstructed from the SOFA components;
+        // never emit /Node/Object.data as an invalid XML attribute name.
+        for (auto* proxy : node->inputProxies())
             write_proxy_connection(node,root,proxy);
-            save_sofa_proxy(node,root,proxy,false);
+        for (auto* proxy : node->outputProxies()) {
+            // A SOFA output signal is the producer, not a recipient of its
+            // external consumer's signal. The consumer serializes its own
+            // incoming connection; writing the reverse here would make AST
+            // attempt to connect SignalOut to an input on reload.
+            if (dynamic_cast<core::BaseSignalOut*>(proxy->getConnectable()))
+                continue;
+            write_proxy_connection(node,root,proxy);
         }
         for (auto* mux : node->inputLinkMultiplex()) write_mplex_connection(node,root,mux);
         for (auto* mux : node->inputSignalMultiplex()) write_mplex_connection(node,root,mux);
@@ -1113,14 +1106,33 @@ namespace AST_SofaRoot {
         }
     }
 
+    static bool save_assist_sofa_context(sofaplugin::AssistSofaContext* ctx,
+                                         AstElement* element) {
+        // A hybrid context is both an ASSIST task and a SOFA scene. The
+        // old BaseNode-only serializer lost its SOFA XML and proxy routes.
+        if (!save(static_cast<sofaplugin::SofaRoot*>(ctx), element)) return false;
+        if (auto* node = element->as<AstNodeElement>())
+            AST_BaseNode::save_template_namespace(ctx, node);
+        if (auto* tasks = dynamic_cast<core::TaskContainer*>(ctx))
+            AST_TaskContainer::save(tasks, element);
+        return true;
+    }
+
+    static bool load_assist_sofa_context(sofaplugin::AssistSofaContext* ctx,
+                                         AstElement* element) {
+        if (!load(static_cast<sofaplugin::SofaRoot*>(ctx), element)) return false;
+        if (auto* tasks = dynamic_cast<core::TaskContainer*>(ctx))
+            return AST_TaskContainer::load(tasks, element);
+        return true;
+    }
+
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         AstLoadFactory::add<sofaplugin::SofaRoot>(&load);
         AstSaveFactory::add<sofaplugin::SofaRoot>(&save);
-        // Hybrid ASSIST tasks own their SOFA subtree; load their ASSIST pins
-        // rather than treating them as scene roots (or choosing ambiguously).
-        AstLoadFactory::add<sofaplugin::AssistSofaContext>(&AST_BaseNode::load);
-        AstSaveFactory::add<sofaplugin::AssistSofaContext>(&AST_BaseNode::save);
+        // Persist both the SOFA subtree and the ASSIST task wiring.
+        AstLoadFactory::add<sofaplugin::AssistSofaContext>(&load_assist_sofa_context);
+        AstSaveFactory::add<sofaplugin::AssistSofaContext>(&save_assist_sofa_context);
 
         AstGetConnectableFactory::add<sofa::core::objectmodel::BaseComponent>(&get_connectable_sofa_object);
         AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);

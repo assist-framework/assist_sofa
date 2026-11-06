@@ -15,13 +15,18 @@ public:
     explicit SofaNodeLoaded(AstNodeElement* element)
         : m_originalClassName(element->getClassName()) {
         for (const auto& [name, attribute] : element->getAttributes()) {
-            if (name == "template") continue;
+            if (name == "template" || !attribute) continue;
             m_loaded[name] = attribute->getValue();
+            // Preserve full AST metadata, particularly ~connection paths:
+            // getValue() alone cannot reconstruct a linked SOFA Data field.
+            m_originalAttributes.emplace(
+                name, std::dynamic_pointer_cast<AstAttribute>(attribute->clone()));
         }
     }
 
     std::string m_originalClassName;
     std::unordered_map<std::string, std::string> m_loaded;
+    std::unordered_map<std::string, AstAttribute::SPtr> m_originalAttributes;
 };
 
 } // namespace assist::ast::AST_BaseAssistSofaWrapper
