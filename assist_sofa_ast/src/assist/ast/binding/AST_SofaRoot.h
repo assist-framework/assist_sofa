@@ -647,8 +647,13 @@ namespace AST_SofaRoot {
             if (documentRoot) {
                 auto* nodeElmt = onlyNode;
                 sofa::core::objectmodel::BaseObjectDescription rootDesc;
+                // The XML document root and the Assist SofaRoot are the same
+                // object.  Parsing its XML name would rename the Assist node
+                // (e.g. SofaRoot0 -> root) and break external TS connections
+                // targeting that declared name.  Preserve the Assist identity;
+                // child SOFA node names and all other root attributes still load.
                 for (const auto& attr : nodeElmt->getAttributes())
-                    if (attr.second && attr.second->hasValue())
+                    if (attr.first != "name" && attr.second && attr.second->hasValue())
                         rootDesc.setAttribute(attr.first, attr.second->getValue());
                 root->getSofaObject()->parse(&rootDesc);
                 nodeElmt->bind(root->getSofaObject());
