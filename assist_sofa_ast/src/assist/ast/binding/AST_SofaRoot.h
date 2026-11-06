@@ -1032,6 +1032,11 @@ namespace AST_SofaRoot {
     }
 
     static core::BaseConnectable* get_connectable_sofa_root(sofaplugin::SofaRoot* root, const AstConnectionPath & path) {
+        // A SOFA Data may link to a sibling ASSIST block in the parent scene.
+        if (!path.path_node.empty())
+            if (auto* parent = root->getParent())
+                if (auto* sibling = AstGetConnectableFactory::invoke(parent, path))
+                    return sibling;
         // The public name of a block pin is its proxy alias, not necessarily
         // the name of the wrapped connectable.
         if (path.node_attribute.find_first_of("./") == std::string::npos) {
