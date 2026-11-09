@@ -514,6 +514,10 @@ namespace AST_SofaRoot {
 
         deferredBoolLinks.clear();
 
+        // Restore dynamic Assist child exports before the legacy SOFA path
+        // reader sees dotted attributes such as Child.data.
+        AST_BlockNode::load_dynamic_data_exports(root,parent);
+
         sofa::core::objectmodel::BaseObjectDescription desc;
         // "sofa__Node__Object__data" is a TS-safe qualified SOFA input.
         // SOFA objects are created by @xml, so its inputs must be bound later.
@@ -522,6 +526,8 @@ namespace AST_SofaRoot {
         std::vector<std::pair<std::string, AstAttribute::SPtr>> deferredSofaData;
         std::vector<std::pair<std::string, AstAttribute::SPtr>> deferredLegacySofaData;
         for (auto attr : parent->getAttributes()) {
+            // Runtime Block exports have already been consumed above.
+            if (attr.second && attr.second->getBind()) continue;
             if (sofa_data_path::isCanonicalPath(attr.first)) {
                 deferredSofaData.push_back(attr);
                 continue;
@@ -922,6 +928,10 @@ namespace AST_SofaRoot {
         for (auto* mux : node->inputSignalMultiplex()) write_mplex_connection(node,root,mux);
         for (auto* mux : node->outputLinkMultiplex()) write_mplex_connection(node,root,mux);
         for (auto* mux : node->outputSignalMultiplex()) write_mplex_connection(node,root,mux);
+
+        // SofaRoot is a BlockNode too: persist its runtime-created Assist
+        // child data exports separately from the native @xml subtree.
+        AST_BlockNode::save_dynamic_data_exports(node,root);
         AST_BlockNode::save_parent_proxy_exports(node,root);
 
         auto section = AstSectionElement::create();
