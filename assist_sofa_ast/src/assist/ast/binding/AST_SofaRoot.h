@@ -692,6 +692,66 @@ namespace AST_SofaRoot {
         // instantiated; ordinary (non-incremental) saves also need it.
         root->setOriginalSofaXmlSources(originalXmlSources);
 
+        // XML proxy markers describe the public SofaRoot boundary. Loading
+        // the Data itself may also expose it on an intermediate SofaNode, but
+        // external ASSIST links resolve against SofaRoot, not that child.
+        const auto restoreXmlExports = [&](auto&& self, AstElement* element,
+                                           sofaplugin::AssistSofaObjectWrapper* owner) -> void {
+            if (!element) return;
+            if (auto* node = element->is<AstNodeElement>())
+                owner = node->getClassName() != "Node" && node->getBind()
+                    ? static_cast<sofaplugin::AssistSofaObjectWrapper*>(node->getBind())
+                    : nullptr;
+            if (auto* params = element->is<AstParamContainer>()) {
+                for (const auto& [_, attr] : params->getAttributes()) {
+                    if (!attr ||
+                        (!attr->isInProxyExported() && !attr->isOutProxyExported()))
+                        continue;
+                    core::BaseConnectable* data = nullptr;
+                    if (owner)
+                        for (auto* candidate : owner->getConnectable())
+                            if (candidate->getName() == attr->getName()) { data = candidate; break; }
+                    // Native SOFA Data are already exported by their own AST
+                    // loader. Match the bound endpoint without casting void*.
+                    if (!data) {
+                        for (auto* proxy : root->inputProxies())
+                            if (attr->isInProxyExported() &&
+                                proxy->getName() == attr->getInProxyExport())
+                                { data = proxy->getConnectable(); break; }
+                    }
+                    if (!data) {
+                        for (auto* proxy : root->outputProxies())
+                            if (attr->isOutProxyExported() &&
+                                proxy->getName() == attr->getOutProxyExport())
+                                { data = proxy->getConnectable(); break; }
+                    }
+                    if (!data) {
+                        continue;
+                    }
+                    if (attr->isInProxyExported()) {
+                        if (auto* proxy = data->exportInputToContext(root, attr->getInProxyExport(), true))
+                            proxy->setOrigin(core::BaseProxy::Origin::Component);
+                        else
+                            std::cerr << "[AST Sofa] Cannot restore input proxy '"
+                                      << attr->getInProxyExport() << "'." << std::endl;
+                    }
+                    if (attr->isOutProxyExported()) {
+                        if (auto* proxy = data->exportOutputToContext(root, attr->getOutProxyExport(), true))
+                            proxy->setOrigin(core::BaseProxy::Origin::Component);
+                        else
+                            std::cerr << "[AST Sofa] Cannot restore output proxy '"
+                                      << attr->getOutProxyExport() << "'." << std::endl;
+                    }
+                }
+            }
+            if (auto* section = element->is<AstSectionElement>())
+                for (const auto& child : section->getChilds()) self(self, child.get(), owner);
+            if (auto* node = element->is<AstNodeElement>())
+                for (const auto& section : node->getSections()) self(self, section.get(), owner);
+        };
+        for (const auto& section : parent->getSections())
+            if (section) restoreXmlExports(restoreXmlExports, section.get(), nullptr);
+
         // Boolean links can point to objects declared later in the same XML.
         // Install them after the whole SOFA tree exists; parsing their @path
         // as a boolean would otherwise silently turn them into true.
@@ -728,31 +788,37 @@ namespace AST_SofaRoot {
                 if (!target) target = getNamedObject(root, path);
             }
             auto* data = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(target);
-            if (!data) {
+            if (!target) {
                 std::cerr << "[AST Sofa] Cannot bind "
-                          << (legacy ? "legacy" : "qualified") << " SOFA data '"
+                          << (legacy ? "legacy" : "qualified") << " SOFA endpoint '"
                           << binding.first << "' (" << path << ")" << std::endl;
                 return;
             }
-            if (legacy && loadedCanonical.count(data)) {
+            if (legacy && data && loadedCanonical.count(data)) {
                 // When a transitional file contains both forms, the canonical
                 // one wins without connecting the same input twice.
                 binding.second->bind(data);
                 return;
             }
-            if (binding.second->isInProxyExported())
-                data->exportInputToContext(root, binding.second->getInProxyExport());
-            if (binding.second->isOutProxyExported())
-                data->exportOutputToContext(root, binding.second->getOutProxyExport());
-            if (binding.second->hasValue())
+            if (binding.second->isInProxyExported()) {
+                if (auto* proxy = target->exportInputToContext(root, binding.second->getInProxyExport()))
+                    proxy->setOrigin(core::BaseProxy::Origin::Component);
+                else std::cerr << "[AST Sofa] Cannot export input '" << binding.first << "' to SofaRoot." << std::endl;
+            }
+            if (binding.second->isOutProxyExported()) {
+                if (auto* proxy = target->exportOutputToContext(root, binding.second->getOutProxyExport()))
+                    proxy->setOrigin(core::BaseProxy::Origin::Component);
+                else std::cerr << "[AST Sofa] Cannot export output '" << binding.first << "' to SofaRoot." << std::endl;
+            }
+            if (data && binding.second->hasValue())
                 data->setValueString(binding.second->getValue());
-            if (binding.second->hasConnection()) {
+            if (data && binding.second->hasConnection()) {
                 load_connections<sofaplugin::AssistSofaParamsWrapper,
                     AST_AssistSofaParamsWrapper::AssistSofaConnectionLoading>(
                         data, root->getParent(), binding.second);
             }
-            binding.second->bind(data);
-            if (!legacy) loadedCanonical.insert(data);
+            binding.second->bind(target);
+            if (!legacy && data) loadedCanonical.insert(data);
         };
         for (const auto& binding : deferredSofaData) loadSofaBinding(binding, false);
         for (const auto& binding : deferredLegacySofaData) loadSofaBinding(binding, true);
@@ -859,16 +925,37 @@ namespace AST_SofaRoot {
     // A TS scene cannot encode a proxy marker inside the opaque @xml[] body.
     // Its public SofaRoot interface is represented by a qualified AST route
     // after that XML section; the DSL writer owns its concrete spelling.
-    [[maybe_unused]] static void save_sofa_proxy(
+    static void save_sofa_proxy(
         sofaplugin::SofaRoot* root, AstNodeElement* ast,
         core::BaseProxy* proxy, bool input) {
         if (!root || !ast || !proxy ||
-            proxy->getOrigin() != core::BaseProxy::Origin::Runtime ||
             !is_serializable_proxy_name(proxy->getName()))
             return;
         auto* wrapper = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(
             proxy->getConnectable());
-        const auto attributeName = qualified_sofa_data(root, wrapper);
+        std::string attributeName = qualified_sofa_data(root, wrapper);
+        if (attributeName.empty()) {
+            auto* owner = dynamic_cast<sofaplugin::AssistSofaObjectWrapper*>(
+                proxy->getConnectable()->getConnectableOwner());
+            if (owner) {
+                auto walk = [&](auto&& self, sofa::simulation::Node* node,
+                                const std::string& prefix) -> bool {
+                    if (!node) return false;
+                    for (const auto& object : node->object) {
+                        if (object && object.get() == owner->getSofa()) {
+                            attributeName = prefix + "/" + object->getName() + "." +
+                                            proxy->getConnectable()->getName();
+                            return true;
+                        }
+                    }
+                    for (const auto& child : node->child)
+                        if (child && self(self, child.get(), prefix + "/" + child->getName()))
+                            return true;
+                    return false;
+                };
+                walk(walk, root->getSofaObject(), "");
+            }
+        }
         if (attributeName.empty()) return;
         auto attr = ast->getAttribute(attributeName);
         if (!attr) {
@@ -914,7 +1001,7 @@ namespace AST_SofaRoot {
         // Keep the public Assist connections only. Private SOFA data paths
         // belong to the existing @xml subtree, not to attributes of SofaRoot.
         for (auto* proxy : node->inputProxies()) {
-            write_proxy_connection(node,root,proxy);
+            write_proxy_connection(node,root,proxy,true);
         }
         for (auto* proxy : node->outputProxies()) {
             // A SOFA output signal is the producer, not a recipient of its
@@ -923,12 +1010,12 @@ namespace AST_SofaRoot {
             // attempt to connect SignalOut to an input on reload.
             if (dynamic_cast<core::BaseSignalOut*>(proxy->getConnectable()))
                 continue;
-            write_proxy_connection(node,root,proxy);
+            write_proxy_connection(node,root,proxy,true);
         }
-        for (auto* mux : node->inputLinkMultiplex()) write_mplex_connection(node,root,mux);
-        for (auto* mux : node->inputSignalMultiplex()) write_mplex_connection(node,root,mux);
-        for (auto* mux : node->outputLinkMultiplex()) write_mplex_connection(node,root,mux);
-        for (auto* mux : node->outputSignalMultiplex()) write_mplex_connection(node,root,mux);
+        for (auto* mux : node->inputLinkMultiplex()) write_mplex_connection(node,root,mux,true);
+        for (auto* mux : node->inputSignalMultiplex()) write_mplex_connection(node,root,mux,true);
+        for (auto* mux : node->outputLinkMultiplex()) write_mplex_connection(node,root,mux,true);
+        for (auto* mux : node->outputSignalMultiplex()) write_mplex_connection(node,root,mux,true);
 
         // SofaRoot is a BlockNode too: persist its runtime-created Assist
         // child data exports separately from the native @xml subtree.
@@ -940,29 +1027,37 @@ namespace AST_SofaRoot {
         section->setParser("xml");
         save_child_nodes(node->getSofaObject(),section.get());
 
-        // In .flow, public SofaRoot pins are encoded on the corresponding
-        // XML Data attribute. The AST object saver preserves imported XML,
-        // so attach the marker here from the authoritative runtime proxy
-        // list rather than inventing a SofaRoot path attribute.
+        // Retain both representations of each runtime export in the
+        // format-neutral AST. XML will use the marker on the SOFA Data;
+        // TS will use the qualified route following its @xml section.
         {
             const auto markProxy = [&](core::BaseProxy* proxy, bool input) {
-                auto* wrapper = proxy ? dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(
-                    proxy->getConnectable()) : nullptr;
-                if (!wrapper) return;
+                if (!proxy ||
+                    !is_serializable_proxy_name(proxy->getName()))
+                    return;
+                save_sofa_proxy(node, root, proxy, input);
+                auto* endpoint = proxy->getConnectable();
+                auto* owner = dynamic_cast<sofaplugin::AssistSofaObjectWrapper*>(
+                    endpoint->getConnectableOwner());
+                if (!owner) return;
                 const auto mark = [&](auto&& self, AstElement* element) -> bool {
                     if (!element) return false;
-                    if (auto* params = element->as<AstParamContainer>()) {
-                        for (const auto& [_, attr] : params->getAttributes()) {
-                            if (!attr || attr->getBind() != wrapper) continue;
-                            if (input) attr->setInProxyExport(proxy->getName());
-                            else attr->setOutProxyExport(proxy->getName());
-                            return true;
+                    if (auto* object = element->is<AstNodeElement>();
+                        object && object->getBind() == owner) {
+                        auto attr = object->getAttribute(endpoint->getName());
+                        if (!attr) {
+                            attr = AstAttribute::create(endpoint->getName());
+                            object->addAttribute(attr);
                         }
+                        if (input) attr->setInProxyExport(proxy->getName());
+                        else attr->setOutProxyExport(proxy->getName());
+                        attr->bind(endpoint);
+                        return true;
                     }
-                    if (auto* nested = element->as<AstSectionElement>())
+                    if (auto* nested = element->is<AstSectionElement>())
                         for (const auto& child : nested->getChilds())
                             if (self(self, child.get())) return true;
-                    if (auto* nested = element->as<AstNodeElement>())
+                    if (auto* nested = element->is<AstNodeElement>())
                         for (const auto& child : nested->getSections())
                             if (self(self, child.get())) return true;
                     return false;

@@ -94,7 +94,12 @@ namespace AST_AssistSofaParamsWrapper {
         if (!pc) return false;
 
         auto attr = AstAttribute::create(c->getName());
-        if (save_value(c,attr) || save_proxies(c,attr) || save_connections(c,attr)) {
+        // Values, public exports and links are independent aspects.
+        bool saved = false;
+        saved |= save_value(c,attr);
+        saved |= save_proxies(c,attr);
+        saved |= save_connections(c,attr);
+        if (saved) {
             pc->addAttribute(attr);
             attr->bind(c);
         }
@@ -125,9 +130,13 @@ namespace AST_AssistSofaParamsWrapper {
             loadedParentLink = true;
         }
 
-        if (loadedParentLink || load_value(wrapper,attr_value) || load_proxies(wrapper,attr_value) || load_connections<sofaplugin::AssistSofaParamsWrapper,AssistSofaConnectionLoading>(wrapper,attr_value)) {
-            attr_value->bind(wrapper);
-        }
+        // A literal value must never short-circuit proxy reconstruction.
+        bool loaded = loadedParentLink;
+        if (!loadedParentLink) loaded |= load_value(wrapper,attr_value);
+        loaded |= load_proxies(wrapper,attr_value);
+        loaded |= load_connections<sofaplugin::AssistSofaParamsWrapper,AssistSofaConnectionLoading>(
+            wrapper,attr_value);
+        if (loaded) attr_value->bind(wrapper);
 
         // if (auto attr = parent->Attribute(wrapper->getName())) {
         //     std::string val = attr->get();

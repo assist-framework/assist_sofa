@@ -198,17 +198,9 @@ namespace AST_BaseAssistSofaWrapper {
             for (const auto& [name, original] : loaded->m_originalAttributes) {
                 if (!original || elm->isExcluded(name)) continue;
                 auto attr = std::dynamic_pointer_cast<AstAttribute>(original->clone());
+                const bool sourceHadConnection = attr->hasConnection();
                 if (auto* sofaData = object->getSofa()->findData(name)) {
                     if (auto* wrapper = sofaplugin::toAssistData(sofaData)) {
-                        // Values retain their loaded spelling unless edited,
-                        // but a connection can have crossed a newly-created
-                        // SofaRoot boundary. Recompute only those paths so a
-                        // legacy root./Node/Data edge is replaced by exactly
-                        // one public proxy edge on the first migration save.
-                        if (attr->hasConnection()) {
-                            attr->clearConnectionPaths();
-                            save_connections(wrapper, attr);
-                        }
                         auto* status = AstSaveStatus::forData(wrapper);
                         const bool preserveProxyOnly =
                             status && !status->wasUserEdited() &&
@@ -224,10 +216,25 @@ namespace AST_BaseAssistSofaWrapper {
                             if (!AstSaveStatus::writeAstValue(wrapper, attr)) continue;
                             attr->bind(wrapper);
                         }
-                        // The AST is format-neutral: retain the public
-                        // boundary on the Data. XML and TS writers choose
-                        // their own concrete representation later.
+                        // Derive exports from the live graph rather than
+                        // preserving obsolete markers from the old format.
+                        attr->setInProxyExport("");
+                        attr->setOutProxyExport("");
+                        attr->setInMultiplexExport("");
+                        attr->setOutMultiplexExport("");
                         const bool hasProxy = save_proxies(wrapper, attr);
+
+                        // An exported SOFA input is connected by its public
+                        // block pin. Do not persist that edge a second time
+                        // inside the SOFA XML Data attribute.
+                        if (sourceHadConnection) {
+                            // Recompute after a one-time legacy path migration.
+                            // Preserve links even if a user edit replaced the
+                            // original AstAttribute with a value-only one.
+                            attr->clearConnectionPaths();
+                            if (!attr->isInProxyExported())
+                                save_connections(wrapper, attr);
+                        }
                         if (preserveProxyOnly && !hasProxy) continue;
                         attr->bind(wrapper);
                     }
@@ -243,15 +250,25 @@ namespace AST_BaseAssistSofaWrapper {
                 if (!wrapper || loaded->m_originalAttributes.count(wrapper->getName()))
                     continue;
                 auto* status = AstSaveStatus::forData(wrapper);
-                if (!status || (!status->wasUserEdited() &&
-                                status->getMode() != AstSaveStatus::MODE_FORCE_SAVE))
-                    continue;
                 auto attr = AstAttribute::create(wrapper->getName());
-                if (AstSaveStatus::writeAstValue(wrapper, attr)) {
+                bool saved = save_proxies(wrapper, attr);
+                if (status && (status->wasUserEdited() ||
+                               status->getMode() == AstSaveStatus::MODE_FORCE_SAVE))
+                    saved |= AstSaveStatus::writeAstValue(wrapper, attr);
+                // A newly exposed constraint/Jacobian/position Data needs
+                // a proxy-only AST attribute even without a saved value.
+                if (saved) {
                     attr->bind(wrapper);
                     elm->addAttribute(attr);
                 }
             }
+            // ASSIST endpoints hosted by a SOFA object are not SOFA Data.
+            // Preserve their public exports too (constraints, IsoDOF data,
+            // animation signals), while leaving imported SOFA values intact.
+            if (auto* links = dynamic_cast<core::BaseLinkContainer*>(object))
+                AST_BaseLinkContainer::save(links, elm);
+            if (auto* tasks = dynamic_cast<core::TaskContainer*>(object))
+                AST_TaskContainer::save(tasks, elm);
             elm->bind(object);
             return true;
         }
