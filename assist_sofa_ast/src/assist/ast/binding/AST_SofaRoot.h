@@ -856,18 +856,20 @@ namespace AST_SofaRoot {
         return qualified; // DSL writer prefixes '.' => "./Node/Object.data"
     }
 
+    // A TS scene cannot encode a proxy marker inside the opaque @xml[] body.
+    // Its public SofaRoot interface is represented by a qualified AST route
+    // after that XML section; the DSL writer owns its concrete spelling.
     [[maybe_unused]] static void save_sofa_proxy(
         sofaplugin::SofaRoot* root, AstNodeElement* ast,
         core::BaseProxy* proxy, bool input) {
-        // C++-declared boundary pins are recreated by SofaRoot itself.
-        // Only a runtime SOFA export needs an explicit AST declaration.
-        if (proxy->getOrigin() == core::BaseProxy::Origin::Component) return;
-        // An internal dotted alias is not a valid Assist public pin. Keep
-        // only the canonical ./Node/Object.data binding for SOFA metadata.
-        if (!is_serializable_proxy_name(proxy->getName())) return;
-        auto* wrapper = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(proxy->getConnectable());
+        if (!root || !ast || !proxy ||
+            proxy->getOrigin() != core::BaseProxy::Origin::Runtime ||
+            !is_serializable_proxy_name(proxy->getName()))
+            return;
+        auto* wrapper = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(
+            proxy->getConnectable());
         const auto attributeName = qualified_sofa_data(root, wrapper);
-        if (attributeName.empty()) return; // Native ASSIST pins have their own persistence.
+        if (attributeName.empty()) return;
         auto attr = ast->getAttribute(attributeName);
         if (!attr) {
             attr = AstAttribute::create(attributeName);
@@ -911,10 +913,9 @@ namespace AST_SofaRoot {
 
         // Keep the public Assist connections only. Private SOFA data paths
         // belong to the existing @xml subtree, not to attributes of SofaRoot.
-        // Runtime exports can be reconstructed from the SOFA components;
-        // never emit /Node/Object.data as an invalid XML attribute name.
-        for (auto* proxy : node->inputProxies())
+        for (auto* proxy : node->inputProxies()) {
             write_proxy_connection(node,root,proxy);
+        }
         for (auto* proxy : node->outputProxies()) {
             // A SOFA output signal is the producer, not a recipient of its
             // external consumer's signal. The consumer serializes its own
@@ -938,6 +939,39 @@ namespace AST_SofaRoot {
         section->bind(node);
         section->setParser("xml");
         save_child_nodes(node->getSofaObject(),section.get());
+
+        // In .flow, public SofaRoot pins are encoded on the corresponding
+        // XML Data attribute. The AST object saver preserves imported XML,
+        // so attach the marker here from the authoritative runtime proxy
+        // list rather than inventing a SofaRoot path attribute.
+        {
+            const auto markProxy = [&](core::BaseProxy* proxy, bool input) {
+                auto* wrapper = proxy ? dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(
+                    proxy->getConnectable()) : nullptr;
+                if (!wrapper) return;
+                const auto mark = [&](auto&& self, AstElement* element) -> bool {
+                    if (!element) return false;
+                    if (auto* params = element->as<AstParamContainer>()) {
+                        for (const auto& [_, attr] : params->getAttributes()) {
+                            if (!attr || attr->getBind() != wrapper) continue;
+                            if (input) attr->setInProxyExport(proxy->getName());
+                            else attr->setOutProxyExport(proxy->getName());
+                            return true;
+                        }
+                    }
+                    if (auto* nested = element->as<AstSectionElement>())
+                        for (const auto& child : nested->getChilds())
+                            if (self(self, child.get())) return true;
+                    if (auto* nested = element->as<AstNodeElement>())
+                        for (const auto& child : nested->getSections())
+                            if (self(self, child.get())) return true;
+                    return false;
+                };
+                mark(mark, section.get());
+            };
+            for (auto* proxy : node->inputProxies()) markProxy(proxy, true);
+            for (auto* proxy : node->outputProxies()) markProxy(proxy, false);
+        }
 
         // @xml belongs to SofaRoot, not to the incremental-save mechanism.
         // Keep it active on every save. In particular, never turn a missing

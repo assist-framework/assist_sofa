@@ -200,16 +200,36 @@ namespace AST_BaseAssistSofaWrapper {
                 auto attr = std::dynamic_pointer_cast<AstAttribute>(original->clone());
                 if (auto* sofaData = object->getSofa()->findData(name)) {
                     if (auto* wrapper = sofaplugin::toAssistData(sofaData)) {
+                        // Values retain their loaded spelling unless edited,
+                        // but a connection can have crossed a newly-created
+                        // SofaRoot boundary. Recompute only those paths so a
+                        // legacy root./Node/Data edge is replaced by exactly
+                        // one public proxy edge on the first migration save.
+                        if (attr->hasConnection()) {
+                            attr->clearConnectionPaths();
+                            save_connections(wrapper, attr);
+                        }
                         auto* status = AstSaveStatus::forData(wrapper);
-                        if (status && !status->wasUserEdited() &&
-                            status->getMode() == AstSaveStatus::MODE_FORCE_NOSAVE)
-                            continue;
+                        const bool preserveProxyOnly =
+                            status && !status->wasUserEdited() &&
+                            status->getMode() == AstSaveStatus::MODE_FORCE_NOSAVE;
+                        // A connection-only SOFA Data may deliberately have
+                        // no serialised value.  In a .flow file it can still
+                        // be part of SofaRoot's public boundary, in which
+                        // case dropping its original XML attribute would also
+                        // drop the #/} proxy declaration needed on reload.
                         if (status && (status->wasUserEdited() ||
                                        status->getMode() == AstSaveStatus::MODE_FORCE_SAVE)) {
                             attr = AstAttribute::create(name);
                             if (!AstSaveStatus::writeAstValue(wrapper, attr)) continue;
                             attr->bind(wrapper);
                         }
+                        // The AST is format-neutral: retain the public
+                        // boundary on the Data. XML and TS writers choose
+                        // their own concrete representation later.
+                        const bool hasProxy = save_proxies(wrapper, attr);
+                        if (preserveProxyOnly && !hasProxy) continue;
+                        attr->bind(wrapper);
                     }
                 }
                 elm->addAttribute(attr);
