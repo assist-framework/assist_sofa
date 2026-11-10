@@ -16,6 +16,10 @@
 #include <sofa/helper/AdvancedTimer.h>
 #include <assist/sofaplugin/SofaRoot.h>
 
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
 namespace sofa::helper {
 
 extern void setCurRecords(type::vector<Record>* ptr);
@@ -38,9 +42,20 @@ public:
     const char * getName() const override { return SofaRoot::getName(); }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
-        return core::makeMultiIterable<core::BaseConnectable>()
-            .add(SofaRoot::getConnectable());
-            // .add(core::SimpleTaskNode::getConnectable());
+        // AssistSofaContext is the public union of two independently composed
+        // owners. Omitting SimpleTaskNode's connectables hides its data/task
+        // interface from the merged node-editor boundary.
+        std::vector<core::BaseConnectable*> connectables;
+        std::unordered_set<core::BaseConnectable*> seen;
+        auto appendUnique = [&](const auto& range) {
+            for (auto* connectable : range) {
+                if (connectable && seen.insert(connectable).second)
+                    connectables.push_back(connectable);
+            }
+        };
+        appendUnique(SofaRoot::getConnectable());
+        appendUnique(core::SimpleTaskNode::getConnectable());
+        return core::makeContainerIterable<core::BaseConnectable>(std::move(connectables));
     }
 
     using core::SimpleTaskNode::getLinks;
