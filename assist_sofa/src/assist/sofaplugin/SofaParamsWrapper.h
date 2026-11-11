@@ -161,13 +161,16 @@ public:
             return false;
         }
 
-        if (l->getDataTypeInfo() == getDataTypeInfo()) {
+        // Compare the actual source signal against the underlying SOFA Data.
+        // Comparing the SOFA wrapper with itself incorrectly accepts/rejects
+        // unrelated Assist types and bypasses registered conversions.
+        const auto& sourceType = l->getDataTypeInfo();
+        const auto& targetType = *m_sofa_data->getValueTypeInfo()->type_info();
+        if (sourceType == targetType) {
             return true;
         }
 
-        if (AssistSofaConvFactory::canCast(
-                *m_sofa_data->getValueTypeInfo()->type_info(),
-                getDataTypeInfo())) {
+        if (AssistSofaConvFactory::canCast(sourceType, targetType)) {
             return true;
         }
 
@@ -198,7 +201,9 @@ public:
                 delInput();
                 notifyConnectionStateChanged();
             });
-        } else if (AssistSofaConvFactory::canCast(*m_sofa_data->getValueTypeInfo()->type_info(),getDataTypeInfo())) {
+        } else if (AssistSofaConvFactory::canCast(
+                       l->getDataTypeInfo(),
+                       *m_sofa_data->getValueTypeInfo()->type_info())) {
             delInput();
             validate_input_path(l);
             m_link_in_assist = BaseAssistSofaInput::SPtr(new AssistSofaInputCopyFactoryWrapper(this,l));

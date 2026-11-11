@@ -151,10 +151,36 @@ namespace AST_AssistSofaParamsWrapper {
         return false;
     }
 
+    // The AST connection dispatcher receives the destination first and the
+    // resolved source endpoint second. SOFA Data wrappers are valid input
+    // endpoints, not just values to be loaded and saved. Register their
+    // connection handler so external Assist outputs can feed SOFA inputs.
+    static bool connect(sofaplugin::AssistSofaParamsWrapper* target,
+                        core::BaseConnectable* endpoint,
+                        std::stringstream& error) {
+        auto* source = dynamic_cast<core::BaseDataSignal*>(endpoint);
+        if (!source) {
+            error << "SOFA Data '" << target->getName()
+                  << "' requires a BaseDataSignal source";
+            return false;
+        }
+        if (!target->canConnect(source, &error))
+            return false;
+
+        target->connect(source);
+        if (target->isConnected(source))
+            return true;
+
+        error << "SOFA Data '" << target->getName()
+              << "' did not retain connection to '" << source->getName() << "'";
+        return false;
+    }
+
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         AstLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
         AstSaveFactory::add<sofaplugin::AssistSofaParamsWrapper>(&save);
+        AstConnectFactory::add<sofaplugin::AssistSofaParamsWrapper>(&connect);
         AstSaveStatusFactory::add<sofaplugin::AssistSofaParamsWrapper>(
             [](sofaplugin::AssistSofaParamsWrapper* data) {
                 return data->internalData().get_or_create<AstSaveStatus>(
