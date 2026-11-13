@@ -35,6 +35,7 @@
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/core/model/links/Signals.h>
 #include <assist/sofaplugin/AssistSofaNode.h>
+#include <assist/sofaplugin/SofaNodeCategory.h>
 #include <assist/sofaplugin/SofaFactory.h>
 #include <sofa/helper/AdvancedTimer.h>
 
@@ -61,6 +62,9 @@ class SofaRoot : public virtual AssistSofaNodeWrapper,
                  public core::BlockNode,
                  public sofa::simulation::Node {
 public:
+    std::type_index getCategoryType() const override {
+        return typeid(SofaNodeCategory);
+    }
     typedef std::shared_ptr<SofaRoot> SPtr;
     typedef std::weak_ptr<SofaRoot> WPtr;
 

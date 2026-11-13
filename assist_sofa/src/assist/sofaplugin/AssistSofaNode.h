@@ -9,6 +9,7 @@
 #include <sofa/simulation/MutationListener.h>
 
 #include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/sofaplugin/SofaNodeCategory.h>
 #include <assist/sofaplugin/SofaFactory.h>
 #include <assist/sofaplugin/SofaParamsWrapper.h>
 
@@ -155,6 +156,9 @@ void executeSofaVisitorWithSignals(sofa::simulation::Node * root, sofa::simulati
 // by SofaNodeWrapper and must never be assumed to inherit from AssistSofaNode.
 class AssistSofaNode : public AssistSofaNodeWrapper, public sofa::simulation::Node, public virtual core::BaseNode {
 public:
+    std::type_index getCategoryType() const override {
+        return typeid(SofaNodeCategory);
+    }
     typedef sofa::simulation::Node::SPtr SPtr;
 
     class SofaNodeAccessor : public SofaAccessor {

@@ -34,6 +34,9 @@ namespace assist::sofaplugin {
 class AssistSofaContext : public virtual core::SimpleTaskNode
                         , public virtual SofaRoot {
 public:
+    std::type_index getCategoryType() const override {
+        return typeid(SofaNodeCategory);
+    }
 
     bool isChild(core::BaseConnectableOwner *o) override {
         return SofaRoot::isChild(o) || core::SimpleTaskNode::isChild(o);
@@ -62,4 +65,3 @@ public:
 };
 
 }
-

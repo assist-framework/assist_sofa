@@ -199,7 +199,7 @@ public:
 
     sofa::core::objectmodel::BaseObject * getSofa() const override { return (sofa::core::objectmodel::BaseObject *) this; }
 
-    const char * getHelp() const override { return core::ObjectFactory::getObjectDescription(this); }
+    const char * getHelp() const override { return core::ObjectFactoryBase::getObjectDescription(this); }
 
     const char * getName() const override { return SOFA_TYPE::getName().c_str(); }
 
