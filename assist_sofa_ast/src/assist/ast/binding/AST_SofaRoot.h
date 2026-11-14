@@ -22,6 +22,7 @@
 #include <assist/ast/binding/SofaAstDataPath.h>
 #include <assist/ast/AstParser.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <iomanip>
@@ -30,6 +31,8 @@
 #include <regex>
 #include <set>
 #include <sstream>
+#include <string>
+#include <utility>
 #include <vector>
 #include <unordered_set>
 
@@ -1031,6 +1034,22 @@ namespace AST_SofaRoot {
         // format-neutral AST. XML will use the marker on the SOFA Data;
         // TS will use the qualified route following its @xml section.
         {
+            const auto sortedProxies = [&](const auto& range) {
+                std::vector<core::BaseProxy*> proxies;
+                for (auto* proxy : range)
+                    if (proxy) proxies.push_back(proxy);
+                std::sort(proxies.begin(), proxies.end(), [&](auto* lhs, auto* rhs) {
+                    const auto route = [&](core::BaseProxy* proxy) {
+                        auto* wrapper = dynamic_cast<sofaplugin::AssistSofaParamsWrapper*>(
+                            proxy->getConnectable());
+                        return std::pair{
+                            qualified_sofa_data(node, wrapper),
+                            std::string(proxy->getName())};
+                    };
+                    return route(lhs) < route(rhs);
+                });
+                return proxies;
+            };
             const auto markProxy = [&](core::BaseProxy* proxy, bool input) {
                 if (!proxy ||
                     !is_serializable_proxy_name(proxy->getName()))
@@ -1064,8 +1083,8 @@ namespace AST_SofaRoot {
                 };
                 mark(mark, section.get());
             };
-            for (auto* proxy : node->inputProxies()) markProxy(proxy, true);
-            for (auto* proxy : node->outputProxies()) markProxy(proxy, false);
+            for (auto* proxy : sortedProxies(node->inputProxies())) markProxy(proxy, true);
+            for (auto* proxy : sortedProxies(node->outputProxies())) markProxy(proxy, false);
         }
 
         // @xml belongs to SofaRoot, not to the incremental-save mechanism.
