@@ -145,8 +145,12 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
             const auto& descendants = sofa_frame_external::external_view(wrapper);
             return descendants.count(value) != 0;
         };
-        // Result {found, visible host}. A null host means that the real
-        // component/node pin is already visible; no alias is needed.
+        // Result {found, visible host}. The host is always the deepest
+        // visible row which contains the target: the component itself when
+        // it is materialized, otherwise its nearest visible/folded SofaNode.
+        // Keeping an explicit owner even when the real pin is visible is
+        // important: the public proxy must move down from SofaRoot instead of
+        // being drawn a second time beside the component pin.
         auto findHost = [&](auto&& self, FrameNode* parent, FrameNode* lastVisible,
                             core::BaseConnectable* target)
                             -> std::pair<bool, FrameNode*> {
@@ -155,7 +159,7 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
                 if (auto* sofaGui = dynamic_cast<SofaNodeRefGui*>(child->gui)) {
                     auto* wrapper = sofaplugin::toAssistNode(sofaGui->getSofaNode());
                     if (!contains(wrapper, target)) continue;
-                    if (child->detached) return {true, nullptr};
+                    if (child->detached) return {true, child};
                     if (!child->gui->p_visible.getValue())
                         return {true, lastVisible};
                     if (child->childrenPruned ||
@@ -163,7 +167,7 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
                         child->layout == FrameNodeLayout::NoLayout)
                         return {true, child};
                     auto deeper = self(self, child, child, target);
-                    return deeper.first ? deeper : std::pair<bool, FrameNode*>{true, nullptr};
+                    return deeper.first ? deeper : std::pair<bool, FrameNode*>{true, child};
                 }
                 if (auto* objectGui = dynamic_cast<SofaObjectRefGui*>(child->gui)) {
                     auto* wrapper = objectGui->getNode();
@@ -173,19 +177,18 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
                         if (owned == target) { owns = true; break; }
                     }
                     if (owns)
-                        return {true, child->gui->p_visible.getValue() ? nullptr : lastVisible};
+                        return {true, child->gui->p_visible.getValue() ? child : lastVisible};
                 }
             }
             return {false, nullptr};
         };
 
-        // Graph-mode root boundaries continue to draw exports from visible
-        // components. The exports promoted into SofaNodes must not also be
-        // submitted on the root, or imgui-node-editor sees duplicate PinIds.
+        // The root keeps only exports which could not be assigned to a
+        // visible descendant. Promoted exports must not also be submitted on
+        // the root, or imgui-node-editor sees duplicate PinIds.
         frame.filterSofaGraphBoundary = true;
         auto place = [&](const std::vector<FramePin*>& pins, bool input,
-                         std::vector<FramePin*>& rootGraphPins,
-                         std::vector<FramePin*>& rootHiddenPins) {
+                         std::vector<FramePin*>& rootGraphPins) {
             for (FramePin* pin : pins) {
                 if (!pin || !pin->model) continue;
                 auto* proxy = dynamic_cast<core::BaseProxy*>(pin->model);
@@ -204,7 +207,6 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
                 // ancestor is not visible. No fake SOFA child is created.
                 if (host == &frame) {
                     rootGraphPins.push_back(pin);
-                    rootHiddenPins.push_back(pin);
                 } else {
                     auto& shown = input ? host->contextInputs : host->contextOutputs;
                     if (std::find(shown.begin(), shown.end(), pin) == shown.end())
@@ -230,10 +232,8 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
                     frame.graph->registerSofaVisualProxy(target, pin, host);
             }
         };
-        place(frame.contextInputs, true,
-              frame.sofaGraphInputProxies, frame.hiddenSofaInputProxies);
-        place(frame.contextOutputs, false,
-              frame.sofaGraphOutputProxies, frame.hiddenSofaOutputProxies);
+        place(frame.contextInputs, true, frame.sofaGraphInputProxies);
+        place(frame.contextOutputs, false, frame.sofaGraphOutputProxies);
     }
 }
 

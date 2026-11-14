@@ -10,6 +10,9 @@ void SofaObjectRefGui::buildFrame(FrameNode& frame) const {
     frame.frameId = m_ID;
     frame.title = m_node->getName();
     frame.subtitle = m_node->getClassName();
+    // SOFA scene-graph rows never use the hover-only minimalist rendering:
+    // exported proxy names must remain readable on their owning component.
+    frame.sofaPresentation = true;
     auto* self = const_cast<SofaObjectRefGui*>(this);
     frame.resolveColor = [self](BaseNodeViewer* view) { return self->getColor(view); };
     frame.translatePersistent = [self](Vec2d offset) { self->translate(offset); };
