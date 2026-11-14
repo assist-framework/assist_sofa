@@ -112,43 +112,6 @@ private:
 
 
 
-class SofaUpdateMapping : public core::SimpleTaskNode,
-                          public core::TaskRequirement_Connected,
-                          public core::TaskInput_OnAnySignal {
-public:
-    static const char * getDescription() { return "Refresh SOFA mappings after an ASSIST mechanical correction"; }
-    core::DataLinkOut<SofaRoot::SofaRootAccessor> d_simulation;
-    core::Params<bool> p_start_at_children;
-
-    SofaUpdateMapping()
-        : core::TaskInput_OnAnySignal("signal", "Refresh SOFA mappings after external mechanical corrections")
-        , d_simulation(_init("root", "SOFA scene root"))
-        , p_start_at_children(_init(false, "start_at_children", "Refresh each root child without re-entering the root visitor signal"))
-    {
-        addRequirementsConnected({&d_simulation});
-    }
-
-    void on_any_signal() override {
-        auto * root = d_simulation.getValue().getSofa();
-        if (!root) return;
-        const auto * params=sofa::core::ExecParams::defaultInstance();
-        const sofa::core::MechanicalParams mechanicalParams(*params);
-        const auto refresh = [&](sofa::simulation::Node * node) {
-            sofa::simulation::mechanicalvisitor::MechanicalPropagateOnlyPositionAndVelocityVisitor(
-                &mechanicalParams).execute(node);
-            sofa::simulation::UpdateMappingVisitor(params).execute(node);
-        };
-        if (p_start_at_children.getValue()) {
-            for (auto * child : root->getChildren())
-                if (auto * node = dynamic_cast<sofa::simulation::Node *>(child))
-                    refresh(node);
-        } else {
-            refresh(root);
-        }
-    }
-};
-
-
 // Passive elapsed-wall-time gate: never starts a clock or schedules callbacks.
 class SofaVisitorThrottle {
 public:
