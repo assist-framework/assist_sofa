@@ -1,4 +1,5 @@
 #include <assist/sofa/SofaObjectRefGui.h>
+#include <string_view>
 
 namespace assist::visual {
 
@@ -22,6 +23,40 @@ void SofaObjectRefGui::buildFrame(FrameNode& frame) const {
     frame.addPin(m_node->getDataInterface(), false, true);
     for (auto* value : m_node->getParams()) frame.addPin(value);
     for (auto* value : m_node->getDataFields()) frame.addPin(sofaplugin::toAssistData(value));
+
+    // Native SOFA BaseLink objects are not ASSIST BaseConnectables. In Graph
+    // view, represent them through the stable interface pins of their owner
+    // and target wrappers. This keeps the SOFA model untouched while making
+    // relations such as Mapping.input/output and force-field state links
+    // visible in exactly the same focused graph as Data parent links.
+    if (frame.graph) {
+        for (auto* link : m_node->getLinks()) {
+            if (!link || link->isDuplicate()) continue;
+            for (std::size_t i = 0; i < link->getSize(); ++i) {
+                auto* linked = link->getLinkedBase(i);
+                auto* targetObject = dynamic_cast<sofa::core::objectmodel::BaseObject*>(linked);
+                auto* target = targetObject ? sofaplugin::toAssistObject(targetObject) : nullptr;
+                core::InternalDataOwner* targetEndpoint =
+                    target && target != m_node ? target->getDataInterface() : nullptr;
+                if (!targetEndpoint) {
+                    auto* targetNode = dynamic_cast<sofa::simulation::Node*>(linked);
+                    if (auto* wrapper = targetNode ? sofaplugin::toAssistNode(targetNode) : nullptr) {
+                        // SOFA nodes expose their stable accessor as their
+                        // graph-level interface endpoint.
+                        for (auto* value : wrapper->getConnectable()) {
+                            if (value && std::string_view(value->getName()) == "accessor") {
+                                targetEndpoint = value;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (!targetEndpoint) continue;
+                frame.graph->registerPresentationLink(
+                    link, i, m_node->getDataInterface(), targetEndpoint);
+            }
+        }
+    }
     if (auto* links = dynamic_cast<core::BaseLinkContainer*>(m_node)) {
         for (auto* value : links->getLinks()) frame.addPin(value);
         for (auto* value : links->getDataIn()) frame.addPin(value);

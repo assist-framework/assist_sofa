@@ -140,10 +140,12 @@ void SofaRootNodeGui::buildFrame(FrameNode& frame) const {
         auto contains = [](sofaplugin::AssistSofaNodeWrapper* wrapper,
                            core::BaseConnectable* value) {
             if (!wrapper || !value) return false;
-            for (auto* owned : wrapper->getConnectable())
-                if (owned == value) return true;
-            const auto& descendants = sofa_frame_external::external_view(wrapper);
-            return descendants.count(value) != 0;
+            // Use model ownership only. external_view() also contains values
+            // merely connected across sibling SOFA nodes; using it here made
+            // the first connected sibling steal the proxy and could even draw
+            // an output (Mechanical.position -> Visual) as an input after the
+            // subtree was detached.
+            return wrapper->isChild(value->getConnectableOwner());
         };
         // Result {found, visible host}. The host is always the deepest
         // visible row which contains the target: the component itself when
