@@ -86,11 +86,17 @@ void SofaRoot::synchronizeRuntimeSofaProxies() {
                 auto* data = dynamic_cast<AssistSofaParamsWrapper*>(candidate);
                 if (!data || !inside(data->getConnectableOwner()) ||
                     inside(peer->getConnectableOwner())) return;
-                // SOFA's own parentData / Assist input adapter is authoritative
-                // for incoming data. The peer's connection to the SOFA data
-                // describes an outgoing data source; the two can coexist.
+                // The SOFA adapter can pull from an external source, or an
+                // external LinkOut can write directly to this Data. Both need
+                // an input proxy. Only external readers need an output proxy.
                 if (data->getLinked() == peer) needsInput.insert(data);
-                if (peer->isConnectedTo(data)) needsOutput.insert(data);
+                if (peer->isConnectedTo(data)) {
+                    if (dynamic_cast<core::BaseDataLinkOut*>(peer) ||
+                        dynamic_cast<core::BaseDataListOutput*>(peer))
+                        needsInput.insert(data);
+                    else
+                        needsOutput.insert(data);
+                }
             };
             check(first, second);
             check(second, first);
