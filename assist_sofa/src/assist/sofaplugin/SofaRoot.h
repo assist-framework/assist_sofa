@@ -161,16 +161,37 @@ public:
             std::error_code ec;
             fs::create_directories(mountDir, ec);
             if (ec) continue; // Installed read-only: retain direct roots.
-            if (fs::is_symlink(link, ec) && !fs::equivalent(link, assetRoot, ec)) {
+
+            // symlink_status reports a missing link as file_type::not_found and
+            // may also set ENOENT. Treat that expected state as a request to
+            // create the mount instead of abandoning it before the creation
+            // branch. Several isolated scene workers can reach this code at
+            // once, so accept a link created by another worker after our own
+            // create_directory_symlink call reports file_exists.
+            auto linkStatus = fs::symlink_status(link, ec);
+            if (ec && linkStatus.type() != fs::file_type::not_found) continue;
+            ec.clear();
+
+            bool validMount = false;
+            if (fs::is_symlink(linkStatus)) {
+                validMount = fs::equivalent(link, assetRoot, ec);
+                if (ec) validMount = false;
                 ec.clear();
-                fs::remove(link, ec); // Remove only our outdated symlink.
+                if (!validMount) {
+                    fs::remove(link, ec); // Remove only our outdated symlink.
+                    if (ec) continue;
+                    linkStatus = fs::file_status(fs::file_type::not_found);
+                }
             }
-            if (ec) continue;
-            if (!fs::exists(link, ec)) {
-                ec.clear();
+
+            if (linkStatus.type() == fs::file_type::not_found) {
                 fs::create_directory_symlink(assetRoot, link, ec);
+                if (ec) ec.clear(); // A parallel worker may have won the race.
+                const auto currentStatus = fs::symlink_status(link, ec);
+                if (!ec && fs::is_symlink(currentStatus))
+                    validMount = fs::equivalent(link, assetRoot, ec);
             }
-            if (ec || !fs::equivalent(link, assetRoot, ec)) continue;
+            if (ec || !validMount) continue;
             const std::string mountPath = mountDir.string();
             const auto& currentPaths = dataRepository.getPaths();
             if (std::find(currentPaths.begin(), currentPaths.end(), mountPath) == currentPaths.end())
