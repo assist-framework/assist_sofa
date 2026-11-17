@@ -146,7 +146,8 @@ namespace AST_SofaRoot {
             const std::string & value = attr.second->getValue();
             if (!value.empty() && value.front() == '@' &&
                 (attr.first == "indices" || attr.first == "points" ||
-                 attr.first == "external_points" || attr.first == "auto")) {
+                 attr.first == "external_points" || attr.first == "inputIndex" ||
+                 attr.first == "auto")) {
                 deferredNumericLinks.emplace_back(attr.first, value);
                 continue;
             }

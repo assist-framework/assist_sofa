@@ -69,9 +69,34 @@ public:
         : BaseAssistSofaInput(owner,d) {}
 
         void update() override {
-            m_owner->setForceCast(m_input->getDataTypeInfo());
-            m_input->copyVoidValueToData(m_owner);
-            m_owner->clearForceCast();
+            const auto& sourceType = m_input->getDataTypeInfo();
+            const auto& targetType =
+                *m_owner->getData()->getValueTypeInfo()->type_info();
+
+            if (sourceType == targetType) {
+                m_input->copyVoidValueToData(m_owner);
+                return;
+            }
+
+            // Registered Assist/SOFA conversions are real value conversions,
+            // not ABI-compatible casts.  In particular, an Assist Rigid is
+            // connected to a SOFA vector<RigidCoord> in historical scenes.
+            // Pretending that the vector storage is a Rigid corrupts the
+            // vector object and used to surface as std::bad_alloc.
+            void* target = m_owner->beginEditVoid();
+            m_entry = core::TypeConvFactory::getEntry(
+                sourceType, m_input->getValueVoid(), targetType, target);
+            if (m_entry) {
+                m_entry->conv(m_input->getValueVoid(), target);
+            } else {
+                std::cerr << "[AssistSofaParamsWrapper] Missing registered "
+                             "conversion from "
+                          << core::helper::NameDecoder::decodeFullName(sourceType)
+                          << " to "
+                          << core::helper::NameDecoder::decodeFullName(targetType)
+                          << std::endl;
+            }
+            m_owner->endEdit();
         }
     };
 

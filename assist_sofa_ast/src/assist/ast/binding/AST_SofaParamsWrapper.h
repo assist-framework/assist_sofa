@@ -121,7 +121,8 @@ namespace AST_AssistSofaParamsWrapper {
             attr_value->getValue().front() == '@' &&
             (wrapper->getName() == std::string("indices") ||
              wrapper->getName() == std::string("points") ||
-             wrapper->getName() == std::string("external_points")) &&
+             wrapper->getName() == std::string("external_points") ||
+             wrapper->getName() == std::string("inputIndex")) &&
             wrapper->getData()->parentData.isSet()) {
             // The SOFA Data link was installed before AST binding. Re-reading
             // its path as a numeric array would only emit a parse warning.
