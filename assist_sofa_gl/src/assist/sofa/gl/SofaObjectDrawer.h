@@ -86,7 +86,6 @@ public:
         traceTexture("pre-before", sofa);
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
-
             /*
              * Buffers only need to be updated during the normal rendering pass.
              * During the outline pass we still execute fwdDraw() because some
@@ -116,6 +115,9 @@ public:
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
             auto* display = flag->get<SofaDisplayFlag>();
+            if (!flag->selectionMaskPass && surfaceOpacity(*display, *sofa) < 1.0f)
+                return;
+
             // SOFA's shader-textured model must be drawn with its own
             // node-local textures bound. The global ASSIST passes execute
             // fwdDraw() for ALL models before drawVisual() for ANY model;
@@ -140,9 +142,16 @@ public:
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
             auto* display = flag->get<SofaDisplayFlag>();
             auto* params = display->getVParams();
+            const float opacity = flag->selectionMaskPass ? 1.0f : surfaceOpacity(*display, *sofa);
+            if (opacity == 0.0f)
+                return;
+
             ScopedShaderTextureState scoped(sofa, *display, !flag->shadowPass && !flag->selectionMaskPass);
             traceTexture("transparent-scoped", sofa);
-            v->drawTransparent(params);
+            if (opacity < 1.0f)
+                drawTranslucentSurface(*v, params, opacity);
+            else
+                v->drawTransparent(params);
         }
         traceTexture("transparent-after", sofa);
     }
@@ -159,6 +168,32 @@ public:
     }
 
 private:
+    static float surfaceOpacity(const SofaDisplayFlag& display, const sofa::core::objectmodel::BaseObject& object)
+    {
+        const auto& path = display.d_translucentSurface.getValue();
+        return !path.empty() && path == object.getPathName()
+            ? std::clamp(display.d_surfaceOpacity.getValue(), 0.0f, 1.0f) : 1.0f;
+    }
+
+    static void drawTranslucentSurface(sofa::core::visual::VisualModel& model,
+                                       const sofa::core::visual::VisualParams* params, float opacity)
+    {
+        // Draw both sides over the opaque scene. Preserve its depth buffer.
+        glPushAttrib(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT | GL_ENABLE_BIT | GL_POLYGON_BIT);
+        glEnable(GL_BLEND);
+        glBlendEquation(GL_FUNC_ADD);
+        glBlendColor(0.0f, 0.0f, 0.0f, opacity);
+        glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA);
+        glEnable(GL_DEPTH_TEST);
+        glDepthMask(GL_FALSE);
+        glEnable(GL_CULL_FACE);
+        glCullFace(GL_FRONT);
+        model.drawVisual(params);
+        glCullFace(GL_BACK);
+        model.drawVisual(params);
+        glPopAttrib();
+    }
+
     // Model-local replay of the SOFA VisualDrawVisitor state around shader
     // visual models only. Do not change GLContext's global pass scheduling:
     // other ASSIST renderers may depend on separate opaque/translucent passes.

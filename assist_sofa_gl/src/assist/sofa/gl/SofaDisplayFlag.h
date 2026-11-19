@@ -31,6 +31,8 @@ public:
     Params<bool> d_showAdvancedRendering;
     Params<bool> d_showWireFrame;
     Params<bool> d_showNormals;
+    Params<std::string> d_translucentSurface;
+    Params<float> d_surfaceOpacity;
     Params<std::string> d_lightBounceSurface;
     Params<float> d_lightBounceStrength;
     Params<float> d_lightBounceRadius;
@@ -60,6 +62,8 @@ public:
         , d_showAdvancedRendering(_init(false, "showAdvancedRendering", "show advanced rendering options"))
         , d_showWireFrame(_init(false, "showWireFrame", "show wireframe"))
         , d_showNormals(_init(false, "showNormals", "show normals"))
+        , d_translucentSurface(_init(std::string{}, "translucentSurface", "Absolute path of a two-sided surface to draw translucently in this view"))
+        , d_surfaceOpacity(_init(1.0f, "surfaceOpacity", "Opacity per face of the translucent surface"))
         , d_lightBounceSurface(_init(std::string{}, "lightBounceSurface", "Absolute SOFA visual model path for the light 0 bounce (contract with its shader: SofaLightBounce)"))
         , d_lightBounceStrength(_init(0.18f, "lightBounceStrength", "Diffuse light bounce strength"))
         , d_lightBounceRadius(_init(45.0f, "lightBounceRadius", "Diffuse light bounce radius in scene units"))
