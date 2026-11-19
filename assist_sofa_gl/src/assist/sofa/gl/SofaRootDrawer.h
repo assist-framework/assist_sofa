@@ -122,6 +122,8 @@ public:
         auto * sofa = getThis()->getSofaObject();
         sofa::simulation::UpdateVisualContextVisitor vup( f->getVParams());
         vup.execute ( sofa );
+        if (!flag->selectionMaskPass)
+            f->updateLightBounce(*sofa, *flag->get<gl::LightFlags>());
     }
 
 //     void draw(const gl::DisplayFlag * /*cam*/) override {

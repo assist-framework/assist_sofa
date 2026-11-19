@@ -115,13 +115,14 @@ public:
 
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
+            auto* display = flag->get<SofaDisplayFlag>();
             // SOFA's shader-textured model must be drawn with its own
             // node-local textures bound. The global ASSIST passes execute
             // fwdDraw() for ALL models before drawVisual() for ANY model;
             // otherwise every model samples the last OglTexture of the scene.
             // See the [ASSIST-GL-TEX] lifecycle trace from DirectSimulation_Human.
-            auto* params = flag->get<SofaDisplayFlag>()->getVParams();
-            ScopedShaderTextureState scoped(sofa, params);
+            auto* params = display->getVParams();
+            ScopedShaderTextureState scoped(sofa, *display, !flag->shadowPass && !flag->selectionMaskPass);
             traceTexture("draw-scoped", sofa);
             v->drawVisual(params);
         }
@@ -137,8 +138,9 @@ public:
         traceTexture("transparent-before", sofa);
         if (auto *v =
             dynamic_cast<sofa::core::visual::VisualModel *>(sofa)) {
-            auto* params = flag->get<SofaDisplayFlag>()->getVParams();
-            ScopedShaderTextureState scoped(sofa, params);
+            auto* display = flag->get<SofaDisplayFlag>();
+            auto* params = display->getVParams();
+            ScopedShaderTextureState scoped(sofa, *display, !flag->shadowPass && !flag->selectionMaskPass);
             traceTexture("transparent-scoped", sofa);
             v->drawTransparent(params);
         }
@@ -164,8 +166,8 @@ private:
     public:
         ScopedShaderTextureState(
             sofa::core::objectmodel::BaseObject* object,
-            sofa::core::visual::VisualParams* params)
-            : m_params(params)
+            SofaDisplayFlag& display, bool visiblePass)
+            : m_params(display.getVParams())
         {
             if (!object || object->getClassName() != "OglShaderVisualModel")
                 return;
@@ -181,7 +183,7 @@ private:
                 const std::string type = visual->getClassName();
                 if (type != "OglTexture" && type != "OglTexture2D")
                     continue;
-                visual->fwdDraw(params);
+                visual->fwdDraw(m_params);
                 m_textures.push_back(visual);
                 SofaObjectDrawer::traceTexture("scope-bound-texture", visual);
             }
@@ -193,6 +195,7 @@ private:
             if (m_shader && m_shader->isActive()) {
                 m_shader->start();
                 m_shaderStarted = true;
+                display.applyLightBounceUniforms(visiblePass);
             }
             SofaObjectDrawer::traceTexture("scope-after-shader", object);
 
@@ -217,7 +220,7 @@ private:
                                  suffixLength, suffix) != 0)
                     continue;
 
-                visual->fwdDraw(params);
+                visual->fwdDraw(m_params);
                 m_attributes.push_back(visual);
             }
             SofaObjectDrawer::traceTexture("scope-after-attributes", object);

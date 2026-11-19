@@ -23,6 +23,16 @@ inline void updateParamCheckbox(Params<bool>& param) {
 
 void sofaMenuFlags(SofaDisplayFlag* flags)
 {
+    if (!flags->d_lightBounceSurface.getValue().empty()) {
+        auto& strength = flags->d_lightBounceStrength;
+        float intensity = strength.getValue();
+        ImGui::PushID(&strength);
+        if (ImGui::SliderFloat("Light bounce intensity", &intensity, 0.0f, 1.0f, "%.2f"))
+            strength.setValue(intensity);
+        ImGui::PopID();
+        ImGui::Separator();
+    }
+
     updateParamCheckbox(flags->d_showAll);
 
     updateParamCheckbox(flags->d_showVisual);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <assist/gl/visual/VisualModel.h>
+#include <assist/sofa/gl/SofaLightBounce.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/gl/DrawToolGL.h>
 
@@ -30,6 +31,11 @@ public:
     Params<bool> d_showAdvancedRendering;
     Params<bool> d_showWireFrame;
     Params<bool> d_showNormals;
+    Params<std::string> d_lightBounceSurface;
+    Params<float> d_lightBounceStrength;
+    Params<float> d_lightBounceRadius;
+    Params<float> d_lightBounceOffset;
+    Params<float> d_lightBounceSampleRadius;
 
     SofaDisplayFlag()
         : d_showAll(_init(true,  "showAll", "show all models"))
@@ -54,6 +60,11 @@ public:
         , d_showAdvancedRendering(_init(false, "showAdvancedRendering", "show advanced rendering options"))
         , d_showWireFrame(_init(false, "showWireFrame", "show wireframe"))
         , d_showNormals(_init(false, "showNormals", "show normals"))
+        , d_lightBounceSurface(_init(std::string{}, "lightBounceSurface", "Absolute SOFA visual model path for the light 0 bounce (contract with its shader: SofaLightBounce)"))
+        , d_lightBounceStrength(_init(0.18f, "lightBounceStrength", "Diffuse light bounce strength"))
+        , d_lightBounceRadius(_init(45.0f, "lightBounceRadius", "Diffuse light bounce radius in scene units"))
+        , d_lightBounceOffset(_init(2.0f, "lightBounceOffset", "Distance from the wall toward the light in scene units"))
+        , d_lightBounceSampleRadius(_init(2.0f, "lightBounceSampleRadius", "Radius used to average the surface texture color in scene units"))
     {
     }
 
@@ -64,6 +75,15 @@ public:
 
     sofa::core::visual::VisualParams * getVParams() {
         return &m_vparams;
+    }
+
+    void updateLightBounce(sofa::simulation::Node& root, const gl::LightFlags& lights) {
+        m_lightBounce.update(root, lights, {d_lightBounceSurface.getValue(), d_lightBounceStrength.getValue(),
+            d_lightBounceRadius.getValue(), d_lightBounceOffset.getValue(), d_lightBounceSampleRadius.getValue()});
+    }
+
+    void applyLightBounceUniforms(bool visiblePass) const {
+        m_lightBounce.applyUniforms(visiblePass, d_lightBounceRadius.getValue());
     }
 
     void update_sofa_params() {
@@ -101,6 +121,7 @@ public:
 
 private:
     sofa::core::visual::VisualParams m_vparams;
+    SofaLightBounce m_lightBounce;
 
     static sofa::gl::DrawToolGL * getDrawTools() {
         static sofa::gl::DrawToolGL s_drawTools;
