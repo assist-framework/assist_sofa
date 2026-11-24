@@ -42,6 +42,32 @@ namespace AST_SofaRoot {
 
     inline thread_local std::vector<std::pair<sofa::core::objectmodel::BaseData *, std::string>> deferredBoolLinks;
 
+    inline bool reject_direct_self_data_links(AstNodeElement* element) {
+        const auto name = element->getAttribute("name");
+        if (!name || !name->hasValue()) return false;
+
+        const std::string& nameValue = name->getValue();
+        static const std::string nameSuffix = ".name";
+        if (nameValue.size() <= nameSuffix.size() ||
+            nameValue.compare(nameValue.size() - nameSuffix.size(),
+                              nameSuffix.size(), nameSuffix) != 0)
+            return false;
+
+        const std::string selfPrefix =
+            nameValue.substr(0, nameValue.size() - nameSuffix.size());
+        bool rejected = false;
+        for (const auto& [field, attribute] : element->getAttributes()) {
+            if (!attribute || !attribute->hasValue()) continue;
+            const std::string expected = selfPrefix + "." + field;
+            if (attribute->getValue() != expected) continue;
+            std::cerr << "[AST Sofa] Rejected direct self Data link on "
+                      << element->getClassName() << "." << field
+                      << " (" << expected << ")" << std::endl;
+            rejected = true;
+        }
+        return rejected;
+    }
+
     bool can_link_in_sofa(sofa::core::objectmodel::BaseContext* root, const std::string& key, const std::string& path) {
         if (key == "src") return true;
 
@@ -86,6 +112,12 @@ namespace AST_SofaRoot {
     void load_tree(sofa::simulation::Node * root,AstNodeElement * parent);
 
     void load_sofa_object(sofa::simulation::Node * root,AstNodeElement * parent) {
+        // A serialized SOFA graph can contain links from each Data back to
+        // itself (for example name="@/Object.name"). SOFA's DDG recursion
+        // cannot represent such a model; reject it instead of partially
+        // constructing an object with invented defaults or overflowing.
+        if (reject_direct_self_data_links(parent)) return;
+
         // Legacy mSofaPlugin is split into independently linked libraries.
         // Included XML does not necessarily carry its original RequiredPlugin.
         // Load the exact owning library before looking up these registered
@@ -100,7 +132,9 @@ namespace AST_SofaRoot {
             className == "PrecondGPUND" ||
             className == "PrecondCusparse")
             legacyProvider = "mSofaCudaSolver";
-        else if (className == "MTetrahedronFEMForceField")
+        else if (className == "MTetrahedronFEMForceField" ||
+                 className == "SofaTetrahedronHyperelasticityFEMForceField" ||
+                 className == "CudaSofaTetrahedronHyperelasticityFEMForceField")
             legacyProvider = "mSofaCudaForceField";
         else if (className == "MEulerImplicit" ||
                  className == "MSparseLDLSolver")
@@ -220,6 +254,8 @@ namespace AST_SofaRoot {
     }
 
     void load_sofa_node(sofa::simulation::Node * root,AstNodeElement * parent) {
+        if (reject_direct_self_data_links(parent)) return;
+
         auto new_node = sofa::core::objectmodel::New<sofa::simulation::Node>();
         sofa::core::objectmodel::BaseObjectDescription desc;
         for (auto attr : parent->getAttributes()) {
