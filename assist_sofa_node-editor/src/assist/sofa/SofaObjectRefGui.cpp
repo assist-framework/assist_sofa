@@ -32,6 +32,11 @@ void SofaObjectRefGui::buildFrame(FrameNode& frame) const {
     if (frame.graph) {
         for (auto* link : m_node->getLinks()) {
             if (!link || link->isDuplicate()) continue;
+            // `context` is SOFA's structural ownership relation between an
+            // object and its scene node.  The scene tree already represents
+            // it; drawing it again as a dependency edge obscures the actual
+            // component links in the focused graph.
+            if (std::string_view(link->getName()) == "context") continue;
             for (std::size_t i = 0; i < link->getSize(); ++i) {
                 auto* linked = link->getLinkedBase(i);
                 auto* targetObject = dynamic_cast<sofa::core::objectmodel::BaseObject*>(linked);

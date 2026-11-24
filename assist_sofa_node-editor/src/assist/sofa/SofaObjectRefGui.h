@@ -79,6 +79,12 @@ public:
     {
         setLayout(FrameNodeLayout::TreeLeaf);
         m_has_pin = false;
+        // An object accessor is a graph endpoint, not a permanent TreeView
+        // row. Focused SOFA graphs reveal it transiently when a BaseLink uses
+        // it; keeping the saved visibility false avoids leaking raw accessors
+        // into every expanded SOFA tree.
+        if (auto* accessor = NodeEditor::toPinGui(node->getDataInterface()))
+            accessor->setVisible(false);
     }
     ~SofaObjectRefGui() override { }
 

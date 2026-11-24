@@ -56,6 +56,16 @@ public:
     const char * getClassName() const override { return "SofaStepCompletedVisitor"; }
 };
 
+// Dedicated post-step event. Unlike SofaVisitorEvent, this is not published
+// while a SOFA visitor is traversing the scene: listeners run only after the
+// complete SOFA animation step has returned.
+struct SofaStepCompletedEvent {
+    explicit SofaStepCompletedEvent(double stepDt = 0.0)
+        : dt(stepDt) {}
+
+    double dt = 0.0;
+};
+
 
 
 class SofaRoot : public virtual AssistSofaNodeWrapper,
@@ -115,6 +125,7 @@ public:
     Params<std::string> d_sofa_path;
     DataLinkInOut<SofaRootAccessor > d_accessor;
     core::InternalSignal<SofaVisitorEvent> signal_visitor;
+    core::InternalSignal<SofaStepCompletedEvent> signal_step_completed;
 
     sofa::core::objectmodel::DataCallback c_callback;
 
@@ -122,6 +133,7 @@ public:
         : d_sofa_path(_init("sofa_path", "External path to search for sofa data"))
         , d_accessor(_init(SofaRootAccessor(this), "root", "Root accessor for Sofa node"))
         , signal_visitor(&d_accessor)
+        , signal_step_completed(&d_accessor)
         , m_sofa_ownership(this)
     {
         d_name.add_callback([this](){
@@ -283,6 +295,12 @@ public:
         // AnySignalSequencer in existing needle/constraint scenes.
         SofaStepCompletedVisitor completed;
         signal_visitor.notify_event(&completed, SofaVisitorEvent::EVENT_END);
+
+        // Post-step Assist pipelines must start from this dedicated event, not
+        // from the generic visitor stream. This boundary prevents a visitor
+        // launched by the Assist graph (for example mapping propagation) from
+        // recursively starting the same graph again.
+        signal_step_completed.notify_event(getDt());
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
