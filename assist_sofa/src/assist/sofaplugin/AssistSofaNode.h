@@ -8,6 +8,10 @@
 #include <sofa/simulation/UpdateLinksVisitor.h>
 #include <sofa/simulation/MutationListener.h>
 
+#include <functional>
+#include <utility>
+#include <vector>
+
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/sofaplugin/SofaNodeCategory.h>
 #include <assist/sofaplugin/SofaFactory.h>
@@ -17,18 +21,43 @@ namespace assist::sofaplugin {
 
 class SofaVisitorEvent {
 public:
+    using DeferredTask = std::function<void()>;
+
     typedef enum {
         EVENT_START,
         EVENT_END
     } SOFA_TYPE;
 
-    SofaVisitorEvent(sofa::simulation::Visitor* action,SOFA_TYPE type)
+    SofaVisitorEvent(sofa::simulation::Visitor* action, SOFA_TYPE type,
+                     std::vector<DeferredTask>* deferred = nullptr)
         : m_action(action)
-        , m_type(type) {}
+        , m_type(type)
+        , m_deferred(deferred) {}
+
+    /**
+     * Run work immediately when the event is synthetic, or queue it until the
+     * current visitor-listener notification has returned.  The latter is
+     * required for listeners which may themselves launch SOFA visitors: the
+     * originating signal input is no longer marked as executing when deferred
+     * work is drained.
+     */
+    void defer(DeferredTask task) const {
+        if (m_deferred)
+            m_deferred->push_back(std::move(task));
+        else
+            task();
+    }
 
     sofa::simulation::Visitor* m_action;
     SOFA_TYPE m_type;
+
+private:
+    std::vector<DeferredTask>* m_deferred = nullptr;
 };
+
+void notifySofaVisitor(core::InternalSignal<SofaVisitorEvent>& signal,
+                       sofa::simulation::Visitor* action,
+                       SofaVisitorEvent::SOFA_TYPE type);
 
 class SofaAccessor {
 public:
@@ -192,7 +221,7 @@ public:
     }
 
     void notifyVisitor(sofa::simulation::Visitor * action, SofaVisitorEvent::SOFA_TYPE type) override {
-        signal_visitor.notify_event(action,type);
+        notifySofaVisitor(signal_visitor, action, type);
     }
 
     void inheritInitialization(bool value) { initialized = value; }

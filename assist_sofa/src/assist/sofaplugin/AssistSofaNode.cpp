@@ -4,6 +4,20 @@
 
 namespace assist::sofaplugin {
 
+void notifySofaVisitor(core::InternalSignal<SofaVisitorEvent>& signal,
+                       sofa::simulation::Visitor* action,
+                       SofaVisitorEvent::SOFA_TYPE type)
+{
+    std::vector<SofaVisitorEvent::DeferredTask> deferred;
+    SofaVisitorEvent event(action, type, &deferred);
+    signal.notify(&event);
+
+    // Drain outside InternalSignal::notify(): listener inputs are no longer
+    // marked as executing, so deferred work may safely launch other visitors.
+    for (auto& task : deferred)
+        task();
+}
+
 sofa::simulation::Node * AssistSofaNodeWrapper::add_node(const char* name)
 {
     auto new_node = sofa::core::objectmodel::New<sofa::simulation::Node>();

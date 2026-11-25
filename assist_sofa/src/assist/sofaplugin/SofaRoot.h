@@ -21,6 +21,7 @@
 #include <sofa/helper/system/SetDirectory.h>
 #include <sofa/core/objectmodel/BaseNode.h>
 #include <sofa/simulation/Simulation.h>
+#include <sofa/simulation/SolveVisitor.h>
 #include <sofa/helper/system/Locale.h>
 
 #include <assist/core/model/BaseData.h>
@@ -247,7 +248,7 @@ public:
     core::InternalSignal<SofaVisitorEvent> * getVisitorSignal() const override { return const_cast<core::InternalSignal<SofaVisitorEvent>*>(&signal_visitor); }
 
     void notifyVisitor(sofa::simulation::Visitor * action, SofaVisitorEvent::SOFA_TYPE type) override {
-        signal_visitor.notify_event(action,type);
+        notifySofaVisitor(signal_visitor, action, type);
     }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
@@ -328,8 +329,6 @@ private:
     std::thread::id m_tid;
     sofa::simulation::Node::SPtr m_sofa_ownership;
     std::vector<std::string> m_originalSofaXmlSources;
-
-
     static const char * stable_sofa_timer_name(const std::string & name) {
         // AdvancedTimer's legacy raw record keeps a const char*. SOFA names are
         // created dynamically, so keep one stable copy for the lifetime of the
@@ -473,7 +472,7 @@ public:
     const char * getName() const override { return m_node->getName().c_str(); }
 
     void notifyVisitor(sofa::simulation::Visitor * action, SofaVisitorEvent::SOFA_TYPE type) override {
-        signal_visitor.notify_event(action,type);
+        notifySofaVisitor(signal_visitor, action, type);
     }
 
     void executeVisitor(sofa::simulation::Visitor * action, bool precomputedOrder=false) {
