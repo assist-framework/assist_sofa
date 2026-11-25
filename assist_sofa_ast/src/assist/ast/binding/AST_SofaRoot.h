@@ -22,6 +22,7 @@
 #include <assist/ast/binding/SofaAstDataPath.h>
 #include <assist/ast/AstParser.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <assist/core/helper/FileRepository.h>
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
@@ -181,9 +182,29 @@ namespace AST_SofaRoot {
             if (!value.empty() && value.front() == '@' &&
                 (attr.first == "indices" || attr.first == "points" ||
                  attr.first == "external_points" || attr.first == "inputIndex" ||
+                 attr.first == "iTetra" || attr.first == "saggingIdx" ||
+                 attr.first == "sliddingIdx" || attr.first == "inputIndices" ||
+                 attr.first == "first_point" || attr.first == "second_point" ||
+                 attr.first == "isodof" || attr.first == "nestedDissectionLevel" ||
+                 attr.first == "diagToplot" || attr.first == "accToplot" ||
                  attr.first == "auto")) {
                 deferredNumericLinks.emplace_back(attr.first, value);
                 continue;
+            }
+
+            // RWTransform uses std::ifstream rather than SOFA DataFileName.
+            // Resolve its virtual asset path at runtime; keep TS portable.
+            if (parent->getClassName() == "RWTransform" &&
+                attr.first == "filename" && value.rfind("Assets/", 0) == 0) {
+                const auto write = parent->getAttribute("write");
+                if (!write || (write->getValue() != "true" &&
+                               write->getValue() != "1")) {
+                    const auto resolved = core::helper::FileRepository::getFullPath(value);
+                    if (!resolved.empty()) {
+                        desc_create.setAttribute(attr.first, resolved);
+                        continue;
+                    }
+                }
             }
 
             //if we can find the link in sofa we immediately add it there
@@ -345,10 +366,11 @@ namespace AST_SofaRoot {
 
             const std::string source((std::istreambuf_iterator<char>(stream)),
                                      std::istreambuf_iterator<char>());
-            // Included files have a <Node> document root. The XML AST parser
-            // deliberately returns its *children*, so preserve the root when
-            // it is a named node and flatten only SOFA's Group/_Group_ roots.
-            const std::regex rootTag(R"SOFA(<\s*Node\b([^>]*)>)SOFA");
+            // The XML AST parser returns a document root's children. Preserve
+            // the root itself: SOFA includes may contain either a Node or one
+            // component such as a force field or solver.
+            const std::regex rootTag(
+                R"SOFA(<\s*([A-Za-z_][A-Za-z0-9_.:-]*)\b([^>]*)>)SOFA");
             std::smatch rootMatch;
             if (!std::regex_search(source, rootMatch, rootTag)) {
                 std::cerr << "[AST Sofa] Unsupported XML include root in " << path << std::endl;
@@ -357,16 +379,17 @@ namespace AST_SofaRoot {
             }
             const std::regex xmlAttribute(
                 R"SOFA(([A-Za-z_][A-Za-z0-9_:\-]*)\s*=\s*(['"])(.*?)\2)SOFA");
-            auto wrapped = AstNodeElement::create("Node");
-            for (auto it = std::sregex_iterator(rootMatch[1].first,
-                                                 rootMatch[1].second, xmlAttribute);
+            const std::string rootClass = rootMatch[1].str();
+            auto wrapped = AstNodeElement::create(rootClass);
+            for (auto it = std::sregex_iterator(rootMatch[2].first,
+                                                 rootMatch[2].second, xmlAttribute);
                  it != std::sregex_iterator(); ++it) {
                 auto attribute = AstAttribute::create((*it)[1].str());
                 attribute->setValue((*it)[3].str());
                 wrapped->addAttribute(attribute);
             }
             auto rootName = wrapped->getAttribute("name");
-            const bool groupRoot = rootName && rootName->hasValue() &&
+            const bool groupRoot = rootClass == "Node" && rootName && rootName->hasValue() &&
                 (rootName->getValue() == "Group" || rootName->getValue() == "_Group_");
             if (!includeName.empty()) {
                 if (!rootName) {
@@ -427,9 +450,9 @@ namespace AST_SofaRoot {
                         }
                     }
                 } else {
-                    // A non-Group root or a named include is a real nested
-                    // SOFA node. Do not discard its name, attributes or links.
-                    load_sofa_node(root, wrapped.get());
+                    // A non-Group root is a real SOFA node or component. Do
+                    // not discard its type, name, attributes, or links.
+                    load_tree(root, wrapped.get());
                 }
                 includeDirectories.pop_back();
             }

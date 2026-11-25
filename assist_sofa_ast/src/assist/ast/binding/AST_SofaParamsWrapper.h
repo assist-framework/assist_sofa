@@ -6,6 +6,7 @@
 #include <assist/ast/AstSaveStatus.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/ast/binding/AST_Utils.h>
+#include <assist/core/helper/FileRepository.h>
 
 namespace assist::ast {
 
@@ -122,7 +123,17 @@ namespace AST_AssistSofaParamsWrapper {
             (wrapper->getName() == std::string("indices") ||
              wrapper->getName() == std::string("points") ||
              wrapper->getName() == std::string("external_points") ||
-             wrapper->getName() == std::string("inputIndex")) &&
+             wrapper->getName() == std::string("inputIndex") ||
+             wrapper->getName() == std::string("iTetra") ||
+             wrapper->getName() == std::string("saggingIdx") ||
+             wrapper->getName() == std::string("sliddingIdx") ||
+             wrapper->getName() == std::string("inputIndices") ||
+             wrapper->getName() == std::string("first_point") ||
+             wrapper->getName() == std::string("second_point") ||
+             wrapper->getName() == std::string("isodof") ||
+             wrapper->getName() == std::string("nestedDissectionLevel") ||
+             wrapper->getName() == std::string("diagToplot") ||
+             wrapper->getName() == std::string("accToplot")) &&
             wrapper->getData()->parentData.isSet()) {
             // The SOFA Data link was installed before AST binding. Re-reading
             // its path as a numeric array would only emit a parse warning.
@@ -131,9 +142,24 @@ namespace AST_AssistSofaParamsWrapper {
             loadedParentLink = true;
         }
 
+        // RWTransform's plain filename Data was resolved to a physical asset
+        // path for SOFA's std::ifstream during factory creation. Re-applying
+        // the portable TS spelling here would undo that resolution.
+        bool loadedRuntimeAsset = false;
+        if (const auto * node = elmt->as<AstNodeElement>();
+            node && node->getClassName() == "RWTransform" &&
+            wrapper->getName() == std::string("filename") &&
+            attr_value->hasValue() &&
+            attr_value->getValue().rfind("Assets/", 0) == 0 &&
+            !core::helper::FileRepository::getFullPath(attr_value->getValue()).empty()) {
+            if (auto * status = AstSaveStatus::forData(wrapper))
+                status->setLoadedValue(attr_value->getValue(), wrapper->getNbModification());
+            loadedRuntimeAsset = true;
+        }
+
         // A literal value must never short-circuit proxy reconstruction.
-        bool loaded = loadedParentLink;
-        if (!loadedParentLink) loaded |= load_value(wrapper,attr_value);
+        bool loaded = loadedParentLink || loadedRuntimeAsset;
+        if (!loaded) loaded |= load_value(wrapper,attr_value);
         loaded |= load_proxies(wrapper,attr_value);
         loaded |= load_connections<sofaplugin::AssistSofaParamsWrapper,AssistSofaConnectionLoading>(
             wrapper,attr_value);

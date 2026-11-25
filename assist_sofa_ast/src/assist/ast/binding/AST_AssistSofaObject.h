@@ -71,20 +71,14 @@ namespace AST_BaseAssistSofaWrapper {
                                  << "prefer registered Data fields for new scenes.";
     }
 
-    // Historical "_field" is a disabled XML setting, not a typo.
-    // It must stay inert and editable. Recognize only a real underlying
-    // SOFA Data/alias or an independently supported XML metadata field.
+    // Historical "_field" is a disabled XML setting. The factory already
+    // excludes it; preserve even obsolete fields as inert editable metadata.
     inline bool isDisabledSofaXmlAttribute(sofaplugin::AssistSofaObjectWrapper * object,
                                            const std::string & attribute) {
-        if (attribute.size() < 2 || attribute.front() != '_' || attribute[1] == '_')
+        (void)object;
+        if (attribute.size() < 2 || attribute.front() != '_')
             return false;
-        const std::string active = attribute.substr(1);
-        if (object->findSofaData(active)) return true;
-        if (active == "src" || active == "name") return true;
-        if (active == "template")
-            return !object->getSofa()->getTemplateName().empty();
-        return isLegacyOglColor(object, active)
-            || isLegacySofaParsedTransform(object, active);
+        return true;
     }
 
     // A zero-valued printLog2 is a historical, disabled diagnostic switch.
@@ -168,8 +162,7 @@ namespace AST_BaseAssistSofaWrapper {
                 msg_warning("AST Sofa") << "Disabled XML attribute '" << attr.first
                                         << "' on " << object->getClassName()
                                         << " '" << object->getName()
-                                        << "' ignored: '" << attr.first.substr(1)
-                                        << "' exists. Value retained but inactive.";
+                                        << "' retained as inactive metadata.";
                 attr.second->bind(object);
             } else if (!attr.second->getBind() && object->findSofaData(attr.first)) {
                 // SOFA parsed this field through a Data alias. Its wrapper uses
