@@ -349,9 +349,19 @@ namespace AST_SofaRoot {
             // Resolve children against their actual containing XML file.
             static thread_local std::vector<std::filesystem::path> includeDirectories;
             const std::filesystem::path hrefPath(href->getValue());
-            const auto path = (hrefPath.is_absolute() ? hrefPath :
+            auto path = (hrefPath.is_absolute() ? hrefPath :
                 includeDirectories.empty() ? std::filesystem::absolute(hrefPath) :
                 includeDirectories.back() / hrefPath).lexically_normal();
+
+            // Keep the historical scene-relative lookup first, then resolve
+            // virtual ASSIST asset mounts (for example Assets/...) exactly as
+            // mesh loaders and other SOFA data fields do.  Nested relative
+            // includes still remain relative to their containing XML file.
+            if (!std::filesystem::exists(path)) {
+                const auto repositoryPath =
+                    assist::core::helper::FileRepository::getFullPath(href->getValue());
+                if (!repositoryPath.empty()) path = repositoryPath;
+            }
             std::ifstream stream(path);
             if (!stream) {
                 std::cerr << "[AST Sofa] Cannot open XML include " << path << std::endl;

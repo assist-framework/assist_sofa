@@ -117,26 +117,24 @@ namespace AST_AssistSofaParamsWrapper {
         auto attr_value = pc->getAttribute(wrapper->getName());
         if (! attr_value) return false;
 
+        // These arrays may point forward to an ROI created later in the XML.
+        // SofaRoot has installed their deferred path, but not the target yet.
+        const std::string name = wrapper->getName();
+        const bool deferredNumericLink = wrapper->getData()->parentData.isSet() &&
+            (name == "indices" || name == "points" || name == "external_points" ||
+             name == "inputIndex" || name == "iTetra" || name == "saggingIdx" ||
+             name == "sliddingIdx" || name == "inputIndices" ||
+             name == "first_point" || name == "second_point" || name == "isodof" ||
+             name == "nestedDissectionLevel" || name == "diagToplot" || name == "accToplot");
         bool loadedParentLink = false;
         if (attr_value->hasValue() && !attr_value->getValue().empty() &&
             attr_value->getValue().front() == '@' &&
-            (wrapper->getName() == std::string("indices") ||
-             wrapper->getName() == std::string("points") ||
-             wrapper->getName() == std::string("external_points") ||
-             wrapper->getName() == std::string("inputIndex") ||
-             wrapper->getName() == std::string("iTetra") ||
-             wrapper->getName() == std::string("saggingIdx") ||
-             wrapper->getName() == std::string("sliddingIdx") ||
-             wrapper->getName() == std::string("inputIndices") ||
-             wrapper->getName() == std::string("first_point") ||
-             wrapper->getName() == std::string("second_point") ||
-             wrapper->getName() == std::string("isodof") ||
-             wrapper->getName() == std::string("nestedDissectionLevel") ||
-             wrapper->getName() == std::string("diagToplot") ||
-             wrapper->getName() == std::string("accToplot")) &&
-            wrapper->getData()->parentData.isSet()) {
-            // The SOFA Data link was installed before AST binding. Re-reading
-            // its path as a numeric array would only emit a parse warning.
+            (wrapper->getData()->getParent() != nullptr || deferredNumericLink)) {
+            // The SOFA factory has already resolved this Data dependency.
+            // Parsing its @path again as a literal can clear numeric arrays
+            // (notably tetrahedra) while leaving a seemingly valid parent link.
+            // Preserve every resolved SOFA Data link, plus the established
+            // deferred numeric links whose targets will be resolved later.
             if (auto * status = AstSaveStatus::forData(wrapper))
                 status->setLoadedValue(attr_value->getValue(), wrapper->getNbModification());
             loadedParentLink = true;
