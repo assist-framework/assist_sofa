@@ -1,15 +1,14 @@
 # Assist SOFA
 
-Assist SOFA connects the SOFA simulation framework to the ASSIST middleware. It lets a workflow load and control SOFA scenes while exchanging simulation data and events with components from imaging, robotics, rendering or acquisition plugins.
+Assist SOFA connects SOFA physical simulations to the surrounding ASSIST workflow. SOFA remains responsible for mechanics and its scene graph; the modules below expose selected lifecycle, data and visual interfaces.
 
-## Integration model
+## Modules
 
-SOFA remains responsible for physical simulation and its scene graph. ASSIST provides the surrounding typed component graph and coordination layer. Adapter modules expose selected SOFA data, lifecycle events and visual resources without copying the complete SOFA API into ASSIST.
+- **`assist_sofa`** provides the core simulation bridge and scene lifecycle.
+- **AST modules** load, persist and visualise SOFA-related graph structures.
+- **OpenGL, ImGui and node-editor modules** integrate simulation views and controls into graphical applications.
+- **Python modules** expose the bridge to scripts, with an optional CUDA adapter.
+- **`assist_sofa_sm`** publishes selected simulation data through shared memory.
+- **`assist_sofa_utils`** contains reusable SOFA-specific helpers.
 
-The package contains focused submodules for AST loading, rendering, ImGui tools, node-editor integration, Python and shared-memory workflows. Only the modules required by a project need to be enabled.
-
-Use Assist Manager to select a release compatible with the installed SOFA version and the desired graphical or Python integrations.
-
-## License
-
-This public ASSIST module is distributed under the MIT License. SOFA and optional third-party dependencies retain their own licences.
+Projects enable only the adapters needed by their application rather than importing the complete SOFA API into ASSIST.
