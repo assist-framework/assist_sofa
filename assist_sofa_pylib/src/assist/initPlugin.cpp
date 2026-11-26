@@ -13,10 +13,10 @@ PyMODINIT_FUNC PyInit_libassist_sofa_pylib(void) {
 }
 
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool initPluginAtLoad = []() {
     // AssistPythonModule::initModule();
     AssistPythonModule::make_module_available(PyInit_libassist_sofa_pylib());
-}
+    return true;
+}();
 
 }

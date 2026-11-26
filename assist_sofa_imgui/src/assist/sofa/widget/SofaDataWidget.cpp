@@ -74,8 +74,7 @@ bool sofaInspectorOwner(core::InternalDataOwner* owner, visual::InspectorContext
 
 } // namespace
 
-static void initialize_widget(void) __attribute__((constructor));
-static void initialize_widget(void) {
+static const bool initialize_widgetAtLoad = []() {
     visual::register_inspector_owner_data(&sofaInspectorOwner);
     visual::register_hierarchy_children_provider(&sofaHierarchyChildren);
     visual::WidgetFactory::RegisterWidget()
@@ -85,7 +84,8 @@ static void initialize_widget(void) {
         .add<visual::VectorDataWidgetTemplate<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord>, double, 7>>()
         //.add_widget<SofaEventWidget>()
     ;
-}
+    return true;
+}();
 
 
 }

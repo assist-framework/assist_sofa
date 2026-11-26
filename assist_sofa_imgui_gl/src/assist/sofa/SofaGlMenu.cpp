@@ -86,11 +86,11 @@ static bool sofaInspectorData(core::InternalDataOwner* owner,
     return true;
 }
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool initPluginAtLoad = []() {
     assist::gl::GLMainMenuFactory::add<SofaDisplayFlag>(&sofaMenuFlags);
     visual::register_inspector_owner_data(&sofaInspectorData);
-}
+    return true;
+}();
 
 
 }

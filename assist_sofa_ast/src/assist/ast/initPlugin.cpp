@@ -223,8 +223,7 @@ AstConnectionPath compute_path_from_sofa_data(sofaplugin::AssistSofaParamsWrappe
 //     return getConnectableInSofaNode(root->getSofaObject(),path);
 // }
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool initPluginAtLoad = []() {
     AstGetConnectablePathFactory::add<sofaplugin::SofaRoot>(&compute_path_from_sofa_root);
     AstGetConnectablePathFactory::add<sofaplugin::AssistSofaParamsWrapper>(&compute_path_from_sofa_data);
     AstGetConnectablePathFactory::add<sofaplugin::AssistSofaObjectWrapper>(&compute_path_from_sofa_object);
@@ -233,7 +232,8 @@ static void initPlugin(void) {
 
     // AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&getConnectableInSofaRoot);
     // AstGetConnectableFactory::add<sofa::simulation::Node>(&getConnectableInSofaNode);
-}
+    return true;
+}();
 
 
 }

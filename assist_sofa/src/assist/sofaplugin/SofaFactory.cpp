@@ -346,8 +346,7 @@ std::shared_ptr<core::BaseWriteVecAccessor> write_cpu_data_vec(sofa::core::objec
         }};
 }
 
-static void initSofaDefaultWrapper(void) __attribute__((constructor));
-static void initSofaDefaultWrapper(void) {
+static const bool defaultWrapperInitialized = []() {
     SofaWrapperFactory::add<sofa::core::objectmodel::BaseComponent>([](sofa::core::objectmodel::BaseComponent * obj) { return new DefaultSofaObject(obj); });
 
     SofaReadDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::defaulttype::Rigid3dTypes::Coord> > >(&read_cpu_data_vec<double,sofa::defaulttype::Rigid3dTypes::Coord>);
@@ -361,6 +360,8 @@ static void initSofaDefaultWrapper(void) {
 
     SofaWriteDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3d> > >(&write_cpu_data_vec<double,sofa::type::Vec3d>);
     SofaWriteDataVecFactory::add<sofa::core::objectmodel::Data<sofa::type::vector<sofa::type::Vec3f> > >(&write_cpu_data_vec<float,sofa::type::Vec3f>);
-}
+    return true;
+}();
+
 
 }

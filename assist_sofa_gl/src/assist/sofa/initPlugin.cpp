@@ -20,8 +20,7 @@
 
 namespace assist::sofaplugin {
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool initPluginAtLoad = []() {
 
     // SOFA's GL tool destroys GPU resources in its destructor. Plugin/static
     // teardown may run after the last GLFW context is gone (or in assist_main,
@@ -38,6 +37,7 @@ static void initPlugin(void) {
     plugin->d_pluginName.endEdit();
     plugin->loadPlugin();
 //    sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin("Sofa.GL.Component.Rendering3D");
-}
+    return true;
+}();
 
 }

@@ -29,14 +29,13 @@ extern void registerDefaultAnimationLoop(sofa::core::ObjectFactory* factory);
 
 namespace assist::sofaplugin {
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool pluginInitialized = []() {
 //#ifdef SOFA_PLUGIN_DIR
     std::string plugin_path = QUOTE(SOFA_PLUGIN_DIR);
     if (!plugin_path.empty()) {
         auto lib_path = std::filesystem::canonical(plugin_path+"/..");
         std::cout << "PLUGIN DIR IS = " << lib_path << std::endl;
-        sofa::helper::system::PluginRepository.addFirstPath(lib_path);
+        sofa::helper::system::PluginRepository.addFirstPath(lib_path.string());
     }
 //#endif
 
@@ -46,8 +45,8 @@ static void initPlugin(void) {
     std::string source_dir = QUOTE(SOFA_SOURCE_DIR);
     std::cout << "SOFA SOURCE DIR IS = " << source_dir << std::endl;
     if (!source_dir.empty()) {
-        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(source_dir));
-        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(source_dir+"/share/"));
+        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(source_dir).string());
+        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(source_dir+"/share/").string());
     }
 #endif
 
@@ -71,7 +70,7 @@ static void initPlugin(void) {
 
     if (!core::helper::FileRepository::getScenePath().empty()) {
         std::filesystem::path path(core::helper::FileRepository::getScenePath());
-        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(path.parent_path()));
+        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(path.parent_path()).string());
     }
 //#ifdef PLUGIN_SCENE_DIR
 //    auto src_path = std::filesystem::canonical(QUOTE(PLUGIN_SCENE_DIR));
@@ -96,6 +95,8 @@ static void initPlugin(void) {
 
 //    assist::core::helper::PluginRepository::load_plugin("Sofa.Component");
 //    sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin("Sofa.Component");
-}
+    return true;
+}();
+
 
 }

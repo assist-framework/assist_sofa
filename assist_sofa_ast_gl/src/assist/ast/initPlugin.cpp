@@ -2,12 +2,11 @@
 
 namespace assist::ast {
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool initPluginAtLoad = []() {
 
     // AstFactory::add<sofaplugin::SofaDisplayFlag>(&save,&load);
-
-}
+    return true;
+}();
 
 
 }

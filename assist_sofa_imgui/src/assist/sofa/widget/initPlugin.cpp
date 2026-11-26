@@ -62,9 +62,9 @@ private:
 };
 
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool initPluginAtLoad = []() {
     visual::MenuBar::getMenu().addItem(visual::BaseMenuBar::SPtr(new MenuSofa));
-}
+    return true;
+}();
 
 }

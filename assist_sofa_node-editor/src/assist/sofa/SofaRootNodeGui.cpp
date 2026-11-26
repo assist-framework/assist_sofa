@@ -253,11 +253,11 @@ static BaseNodeGui* create_sofa_context(sofaplugin::AssistSofaContext* root) {
     return new SofaNodeRefGui(root);
 }
 
-static void initPlugin() __attribute__((constructor));
-static void initPlugin() {
+static const bool initPluginAtLoad = []() {
     NodeGuiFactory::add<sofaplugin::AssistSofaContext>(&create_sofa_context);
     NodeGuiFactory::add<sofaplugin::SofaRoot>(&create_sofa_root);
     PinFactory::add<sofaplugin::AssistSofaParamsWrapper>(&create_sofa_wrapper);
-}
+    return true;
+}();
 
 } // namespace assist::visual
