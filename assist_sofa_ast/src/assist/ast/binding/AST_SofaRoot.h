@@ -1354,9 +1354,7 @@ namespace AST_SofaRoot {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstLoadFactory::add<sofaplugin::SofaRoot>(&load);
+    static const bool pluginRegistered = [] {         AstLoadFactory::add<sofaplugin::SofaRoot>(&load);
         AstSaveFactory::add<sofaplugin::SofaRoot>(&save);
         // Persist both the SOFA subtree and the ASSIST task wiring.
         AstLoadFactory::add<sofaplugin::AssistSofaContext>(&load_assist_sofa_context);
@@ -1365,8 +1363,7 @@ namespace AST_SofaRoot {
         AstGetConnectableFactory::add<sofa::core::objectmodel::BaseComponent>(&get_connectable_sofa_object);
         AstGetConnectableFactory::add<sofaplugin::SofaRoot>(&get_connectable_sofa_root);
         AstGetConnectableFactory::add<sofa::simulation::Node>(&get_connectable_sofa_node);
-        AstGetConnectableFactory::add<sofaplugin::AssistSofaContext>(&get_connectable_AssistSofaContext);
-    }
+        AstGetConnectableFactory::add<sofaplugin::AssistSofaContext>(&get_connectable_AssistSofaContext);         return true;     }();
 
 }
 

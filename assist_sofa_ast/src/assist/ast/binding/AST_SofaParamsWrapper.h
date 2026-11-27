@@ -201,17 +201,14 @@ namespace AST_AssistSofaParamsWrapper {
         return false;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
+    static const bool pluginRegistered = [] {         AstLoadFactory::add<sofaplugin::AssistSofaParamsWrapper>(&load);
         AstSaveFactory::add<sofaplugin::AssistSofaParamsWrapper>(&save);
         AstConnectFactory::add<sofaplugin::AssistSofaParamsWrapper>(&connect);
         AstSaveStatusFactory::add<sofaplugin::AssistSofaParamsWrapper>(
             [](sofaplugin::AssistSofaParamsWrapper* data) {
                 return data->internalData().get_or_create<AstSaveStatus>(
                     AstSaveStatus::MODE_FORCE_NOSAVE, true);
-            });
-    }
+            });         return true;     }();
 
 }
 

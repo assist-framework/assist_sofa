@@ -106,11 +106,8 @@ namespace AST_SofaNodeRefGui {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstLoadFactory::add<visual::SofaNodeRefGui>(&load);
-        AstSaveFactory::add<visual::SofaNodeRefGui>(&save);
-    }
+    static const bool pluginRegistered = [] {         AstLoadFactory::add<visual::SofaNodeRefGui>(&load);
+        AstSaveFactory::add<visual::SofaNodeRefGui>(&save);         return true;     }();
 
 }
 

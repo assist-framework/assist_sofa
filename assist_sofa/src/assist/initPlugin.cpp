@@ -30,23 +30,20 @@ extern void registerDefaultAnimationLoop(sofa::core::ObjectFactory* factory);
 namespace assist::sofaplugin {
 
 static const bool pluginInitialized = []() {
-//#ifdef SOFA_PLUGIN_DIR
-    std::string plugin_path = QUOTE(SOFA_PLUGIN_DIR);
-    if (!plugin_path.empty()) {
-        auto lib_path = std::filesystem::canonical(plugin_path+"/..");
-        std::cout << "PLUGIN DIR IS = " << lib_path << std::endl;
-        sofa::helper::system::PluginRepository.addFirstPath(lib_path.string());
+    auto& pluginRepository = sofa::helper::system::PluginRepository;
+    for (const auto& path : {core::helper::PluginRepository::getPluginDirPath(),
+                             core::helper::PluginRepository::getLibDirPath()}) {
+        if (std::filesystem::is_directory(std::filesystem::u8path(path)))
+            pluginRepository.addFirstPath(path);
     }
-//#endif
-
-//    sofa::helper::system::PluginRepository.addFirstPath(core::helper::PluginRepository::getPluginDirPath());
 
 #ifdef SOFA_SOURCE_DIR
-    std::string source_dir = QUOTE(SOFA_SOURCE_DIR);
-    std::cout << "SOFA SOURCE DIR IS = " << source_dir << std::endl;
-    if (!source_dir.empty()) {
-        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(source_dir).string());
-        sofa::helper::system::DataRepository.addLastPath(std::filesystem::canonical(source_dir+"/share/").string());
+    const std::filesystem::path sourceDir(QUOTE(SOFA_SOURCE_DIR));
+    if (!sourceDir.empty()) {
+        for (const auto& path : {sourceDir, sourceDir / "share"}) {
+            if (std::filesystem::is_directory(path))
+                sofa::helper::system::DataRepository.addLastPath(path.string());
+        }
     }
 #endif
 

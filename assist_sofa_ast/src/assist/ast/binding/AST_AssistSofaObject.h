@@ -312,11 +312,8 @@ namespace AST_BaseAssistSofaWrapper {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstLoadFactory::add<sofaplugin::AssistSofaObjectWrapper>(&load);
-        AstSaveFactory::add<sofaplugin::AssistSofaObjectWrapper>(&save);
-    }
+    static const bool pluginRegistered = [] {         AstLoadFactory::add<sofaplugin::AssistSofaObjectWrapper>(&load);
+        AstSaveFactory::add<sofaplugin::AssistSofaObjectWrapper>(&save);         return true;     }();
 }
 
 }

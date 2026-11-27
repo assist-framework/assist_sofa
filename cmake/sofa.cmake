@@ -48,6 +48,22 @@ function(assist_sofacuda_visual_target_options TARGET_NAME)
 endfunction()
 assist_register_target_options_callback(assist_sofacuda_visual_target_options)
 
+# SofaAsyncSolvers uses legacy API macros and its public header historically
+# shares an include guard with SofaSolvers.  Supply the producer/consumer API
+# contract from the integration layer so the external sources remain untouched.
+function(assist_sofa_legacy_solver_api_options TARGET_NAME)
+    if("${TARGET_NAME}" STREQUAL "SofaAsyncSolvers")
+        target_compile_definitions(${TARGET_NAME} PRIVATE
+            SOFA_BUILD_ASYNC_SOLVERS
+            SOFA_ASYNC_SOLVERS_API=SOFA_EXPORT_DYNAMIC_LIBRARY
+            SOFA_SOLVERS_API=SOFA_IMPORT_DYNAMIC_LIBRARY)
+        target_compile_definitions(${TARGET_NAME} INTERFACE
+            SOFA_ASYNC_SOLVERS_API=SOFA_IMPORT_DYNAMIC_LIBRARY
+            SOFA_SOLVERS_API=SOFA_IMPORT_DYNAMIC_LIBRARY)
+    endif()
+endfunction()
+assist_register_target_options_callback(assist_sofa_legacy_solver_api_options)
+
 
 macro(sofa_hide_static_spdlog TARGET_NAME)
     if(UNIX AND NOT APPLE AND TARGET ${TARGET_NAME})
@@ -94,16 +110,17 @@ macro(sofa_framework_callback TARGET_NAME)
 
     assist_make_export_install(${TARGET_NAME})
 
-    set_target_properties(${TARGET_NAME} PROPERTIES
-        ARCHIVE_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
-        LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
-        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_INSTALL_BIN})
+    assist_set_target_output_directories(${TARGET_NAME})
 
 endmacro()
 
 macro(sofa_plugin_callback TARGET_NAME)
     set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
 
+    # Everything added through add_sofa_plugin() is an externally maintained
+    # compatibility module. Keep Assist warnings strict without imposing them
+    # on those sources.
+    assist_mark_target_external(${TARGET_NAME})
     assist_configure_target(${TARGET_NAME})
 
     get_target_property(_type ${TARGET_NAME} TYPE)
@@ -162,10 +179,7 @@ macro(sofa_plugin_callback TARGET_NAME)
     endif()
 
     assist_make_export_install(${TARGET_NAME})
-    set_target_properties(${TARGET_NAME} PROPERTIES
-        ARCHIVE_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
-        LIBRARY_OUTPUT_DIRECTORY ${ASSIST_INSTALL_LIBS}
-        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_INSTALL_BIN})
+    assist_set_target_output_directories(${TARGET_NAME} PLUGIN)
 
 endmacro()
 
@@ -189,6 +203,17 @@ function(add_sofa)
         assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "sofa_framework_callback")
         assist_add_subdirectory(${ARGN})
         assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
+
+        if(WIN32 AND TARGET Sofa.Simulation.Common AND TinyXML2_DLL)
+            # WinDepPack keeps the runtime next to its import library.
+            # Otherwise use the DLL found by SOFA.
+            set(_tinyxml2_runtime "${TinyXML2_DLL}")
+            get_filename_component(_tinyxml2_library_dir "${TinyXML2_LIBRARY}" DIRECTORY)
+            if(_tinyxml2_library_dir AND EXISTS "${_tinyxml2_library_dir}/tinyxml2.dll")
+                set(_tinyxml2_runtime "${_tinyxml2_library_dir}/tinyxml2.dll")
+            endif()
+            file(COPY "${_tinyxml2_runtime}" DESTINATION "${ASSIST_INSTALL_LIBS}")
+        endif()
     endif()
 endfunction()
 
@@ -196,11 +221,17 @@ endfunction()
 
 
 function(add_sofa_plugin)
+    get_plugin_path(${ARGV0} _assist_external_plugin_path)
     assist_get_global_property(ASSIST_ACTIVATION_CALLBACK)
     set(OLD_CALLBACK "${ASSIST_ACTIVATION_CALLBACK}")
+    assist_get_global_property(ASSIST_EXTERNAL_TARGET_CONTEXT)
+    set(_assist_old_external_context "${ASSIST_EXTERNAL_TARGET_CONTEXT}")
     assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "sofa_plugin_callback")
+    assist_set_global_property(ASSIST_EXTERNAL_TARGET_CONTEXT TRUE)
     assist_add_subdirectory(${ARGN})
     assist_set_global_property(ASSIST_ACTIVATION_CALLBACK "${OLD_CALLBACK}")
+    assist_set_global_property(ASSIST_EXTERNAL_TARGET_CONTEXT "${_assist_old_external_context}")
+    assist_mark_directory_targets_external("${_assist_external_plugin_path}")
 endfunction()
 
 macro(install_sofa_macros)

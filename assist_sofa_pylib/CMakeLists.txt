@@ -2,7 +2,9 @@ cmake_minimum_required(VERSION 3.10)
 project(assist_sofa_pylib)
 
 set(CMAKE_CXX_STANDARD 17)
-add_compile_options(-Wno-deprecated -Wno-deprecated-declarations)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT MSVC)
+    add_compile_options(-Wno-deprecated -Wno-deprecated-declarations)
+endif()
 
 
 include_directories(src/)

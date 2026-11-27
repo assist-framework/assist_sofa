@@ -101,12 +101,8 @@ namespace AST_SofaRootNodeGui {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstLoadFactory::add<visual::SofaRootNodeGui>(&load);
-        AstSaveFactory::add<visual::SofaRootNodeGui>(&save);
-
-    }
+    static const bool pluginRegistered = [] {         AstLoadFactory::add<visual::SofaRootNodeGui>(&load);
+        AstSaveFactory::add<visual::SofaRootNodeGui>(&save);         return true;     }();
 
 
 }
