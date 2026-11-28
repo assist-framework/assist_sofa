@@ -74,7 +74,7 @@ public:
 
 
     const char * getName() override {
-        return "Sofa";
+        return "SOFA";
     }
 
     sofa::core::visual::VisualParams * getVParams() {

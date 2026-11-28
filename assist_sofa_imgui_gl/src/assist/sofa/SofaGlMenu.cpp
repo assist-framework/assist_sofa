@@ -9,53 +9,44 @@
 
 namespace assist::sofaplugin {
 
-inline void updateParamCheckbox(Params<bool>& param) {
-    ImGui::PushID(&param);
-
-    bool value = param.getValue();
-    if (ImGui::Checkbox(param.getName(), &value))
-    {
-        param.setValue(value);
-    }
-
-    ImGui::PopID();
+void addSofaCategory(assist::gl::RenderingCategoryRegistry::Controls& controls,
+                     const char* path, bool defaultValue, Params<bool>& value)
+{
+    controls.push_back({
+        path,
+        defaultValue,
+        [&value]() { return value.getValue(); },
+        [&value](bool enabled) { value.setValue(enabled); }
+    });
 }
 
-void sofaMenuFlags(SofaDisplayFlag* flags)
+void collectSofaCategories(
+    SofaDisplayFlag* flags,
+    assist::gl::RenderingCategoryRegistry::Controls& controls)
 {
-    if (!flags->d_lightBounceSurface.getValue().empty()) {
-        auto& strength = flags->d_lightBounceStrength;
-        float intensity = strength.getValue();
-        ImGui::PushID(&strength);
-        if (ImGui::SliderFloat("Light bounce intensity", &intensity, 0.0f, 1.0f, "%.2f"))
-            strength.setValue(intensity);
-        ImGui::PopID();
-        ImGui::Separator();
-    }
-
-    updateParamCheckbox(flags->d_showAll);
-
-    updateParamCheckbox(flags->d_showVisual);
-    updateParamCheckbox(flags->d_showVisualModels);
-
-    updateParamCheckbox(flags->d_showBehavior);
-    updateParamCheckbox(flags->d_showBehaviorModels);
-    updateParamCheckbox(flags->d_showForceFields);
-    updateParamCheckbox(flags->d_showInteractionForceFields);
-
-    updateParamCheckbox(flags->d_showCollision);
-    updateParamCheckbox(flags->d_showCollisionModels);
-    updateParamCheckbox(flags->d_showBoundingCollisionModels);
-    updateParamCheckbox(flags->d_showDetectionOutputs);
-
-    updateParamCheckbox(flags->d_showMapping);
-    updateParamCheckbox(flags->d_showMappings);
-    updateParamCheckbox(flags->d_showMechanicalMappings);
-    updateParamCheckbox(flags->d_showOptions);
-
-    updateParamCheckbox(flags->d_showAdvancedRendering);
-    updateParamCheckbox(flags->d_showWireFrame);
-    updateParamCheckbox(flags->d_showNormals);
+    addSofaCategory(controls, "SOFA", true, flags->d_showAll);
+    addSofaCategory(controls, "SOFA/Visual", true, flags->d_showVisual);
+    addSofaCategory(controls, "SOFA/Visual/Models", true, flags->d_showVisualModels);
+    addSofaCategory(controls, "SOFA/Behavior", false, flags->d_showBehavior);
+    addSofaCategory(controls, "SOFA/Behavior/Models", false, flags->d_showBehaviorModels);
+    addSofaCategory(controls, "SOFA/Behavior/Force fields", false, flags->d_showForceFields);
+    addSofaCategory(controls, "SOFA/Behavior/Interaction force fields", false,
+                    flags->d_showInteractionForceFields);
+    addSofaCategory(controls, "SOFA/Collision", false, flags->d_showCollision);
+    addSofaCategory(controls, "SOFA/Collision/Models", false, flags->d_showCollisionModels);
+    addSofaCategory(controls, "SOFA/Collision/Bounding models", false,
+                    flags->d_showBoundingCollisionModels);
+    addSofaCategory(controls, "SOFA/Collision/Detection outputs", false,
+                    flags->d_showDetectionOutputs);
+    addSofaCategory(controls, "SOFA/Mapping", false, flags->d_showMapping);
+    addSofaCategory(controls, "SOFA/Mapping/Mappings", false, flags->d_showMappings);
+    addSofaCategory(controls, "SOFA/Mapping/Mechanical mappings", false,
+                    flags->d_showMechanicalMappings);
+    addSofaCategory(controls, "SOFA/Rendering", false, flags->d_showOptions);
+    addSofaCategory(controls, "SOFA/Rendering/Advanced", false,
+                    flags->d_showAdvancedRendering);
+    addSofaCategory(controls, "SOFA/Rendering/Wireframe", false, flags->d_showWireFrame);
+    addSofaCategory(controls, "SOFA/Rendering/Normals", false, flags->d_showNormals);
 }
 
 // SOFA contributes an inspector for its external object wrappers.
@@ -87,7 +78,8 @@ static bool sofaInspectorData(core::InternalDataOwner* owner,
 }
 
 static const bool initPluginAtLoad = []() {
-    assist::gl::GLMainMenuFactory::add<SofaDisplayFlag>(&sofaMenuFlags);
+    assist::gl::RenderingCategoryRegistry::add<SofaDisplayFlag>(
+        &collectSofaCategories);
     visual::register_inspector_owner_data(&sofaInspectorData);
     return true;
 }();

@@ -13,6 +13,8 @@ file(GLOB_RECURSE HEADER_FILES
 file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
+list(APPEND SOURCE_FILES "src/assist/sofaplugin/SofaExternalViewer.cpp")
+list(REMOVE_DUPLICATES SOURCE_FILES)
 
 file(GLOB_RECURSE SCENES_FILES
     "scenes/*.flow"

@@ -96,10 +96,19 @@ public:
 
     // void showInsight(std::chrono::system_clock::time_point &beginHooverTime, void *&hoover) override {};
 
-    void menuAction(BaseNodeViewer * /*fw*/) override {
+    void menuAction(BaseNodeViewer * fw) override {
         static char s_filter[256];
 
         ImGui::Text("%s",m_node->getName());
+
+        if (fw && ImGui::BeginMenu("Create Data View")) {
+            for (auto* sofaData : m_node->getDataFields()) {
+                auto* data = sofaplugin::toAssistData(sofaData);
+                if (data && ImGui::MenuItem(data->getName()))
+                    fw->requestDataView(data);
+            }
+            ImGui::EndMenu();
+        }
 
         ImGui::InputText("Filter", s_filter, 256);
         auto filter = visual::to_lower(s_filter);

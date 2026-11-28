@@ -167,8 +167,17 @@ public:
 
 public:
 
-    void menuAction(BaseNodeViewer * /*fw*/) override {
+    void menuAction(BaseNodeViewer * fw) override {
         ImGui::Text("%s",getName());
+
+        if (fw && ImGui::BeginMenu("Create Data View")) {
+            for (auto* connectable : m_node->getConnectable()) {
+                auto* data = dynamic_cast<core::BaseData*>(connectable);
+                if (data && ImGui::MenuItem(data->getName()))
+                    fw->requestDataView(data);
+            }
+            ImGui::EndMenu();
+        }
 
         // The NodeView menu owns the attachment action for the persistent
         // visual GUI. Keeping a second button here could dismiss the popup

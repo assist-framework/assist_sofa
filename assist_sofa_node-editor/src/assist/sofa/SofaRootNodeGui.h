@@ -6,6 +6,7 @@
 #include <assist/sofa/SofaNodeRefGui.h>
 #include <assist/sofa/SofaWrapperGui.h>
 #include <assist/sofaplugin/SofaFactory.h>
+#include <assist/sofaplugin/SofaExternalViewer.h>
 #include <assist/visual/Utils.h>
 #include <assist/sofa/SofaPinVisibilityMenu.h>
 
@@ -31,9 +32,18 @@ public:
     void buildFrame(FrameNode& frame) const override;
     bool frameChildrenVisible() const override { return getLayout() != FrameNodeLayout::NoLayout; }
 
-    void menuAction(BaseNodeViewer * /*fw*/) override {
+    void menuAction(BaseNodeViewer * fw) override {
         ImGui::Text("%s",m_node->getName());
         ImGui::Separator();
+
+        if (fw && ImGui::BeginMenu("Create Data View")) {
+            for (auto* connectable : m_node->getConnectable()) {
+                auto* data = dynamic_cast<core::BaseData*>(connectable);
+                if (data && ImGui::MenuItem(data->getName()))
+                    fw->requestDataView(data);
+            }
+            ImGui::EndMenu();
+        }
 
         // ActionMenuFactory::draw_as_tree(m_node);
 
@@ -94,8 +104,11 @@ public:
         }
     }
 
-    void doubleClickAction(BaseNodeViewer* fw) override {
-        ContextNodeGui::doubleClickAction(fw);
+    void doubleClickAction(BaseNodeViewer* /*fw*/) override {
+        // A SofaRoot is a runnable scene, not another graph page.  Keep its
+        // graph folded here and open the optional native SofaGLFW viewer.
+        if (!sofaplugin::SofaExternalViewer::open(m_node))
+            std::cerr << "[SofaRoot] The external SOFA viewer is not available.\n";
     }
 
     void drawTreeMenu(BaseNodeViewer * /*fw*/) override {

@@ -10,6 +10,7 @@
 #include <assist/sofa/gl/SofaVisualTool.h>
 #include <assist/gl/GLContext.h>
 #include <sofa/core/behavior/BaseMechanicalState.h>
+#include <sofa/core/CollisionModel.h>
 #include <sofa/core/visual/VisualParams.h>
 
 #include <sofa/core/visual/VisualModel.h>
@@ -47,10 +48,16 @@ public:
         : gl::VisualModel<sofaplugin::AssistSofaObjectWrapper>(o)
         , SofaVisualTool(o->getSofa())
     {
+        // A SOFA drawer is still an ASSIST visual model.  The common Visual
+        // switch therefore hides it globally, while the SOFA category below
+        // keeps the more detailed SOFA-only controls available.
+        addDisplayCategory(gl::ModelDisplayFlags::DEFAULT_VISUAL_CATEGORY, true);
         addDisplayCategory("SOFA", true);
         // Native SOFA topologies are diagnostic overlays, hidden by default.
         if (dynamic_cast<sofa::core::topology::Topology*>(o->getSofa()))
-            addDisplayCategory("Topology", false);
+            addDisplayCategory("SOFA/Topology", false);
+        if (dynamic_cast<sofa::core::CollisionModel*>(o->getSofa()))
+            addDisplayCategory("SOFA/Collision", false);
     }
 
 public:
