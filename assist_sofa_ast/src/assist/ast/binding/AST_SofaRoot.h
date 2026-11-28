@@ -192,13 +192,18 @@ namespace AST_SofaRoot {
                 continue;
             }
 
-            // RWTransform uses std::ifstream rather than SOFA DataFileName.
-            // Resolve its virtual asset path at runtime; keep TS portable.
-            if (parent->getClassName() == "RWTransform" &&
-                attr.first == "filename" && value.rfind("Assets/", 0) == 0) {
+            // Resolve ASSIST's virtual asset prefix before SOFA parses the
+            // value. This works for DataFileName as well as components which
+            // use plain strings/std::ifstream, while the AST retains the
+            // portable Assets/... spelling for save. A writable RWTransform
+            // filename is an output path and must not resolve to an input.
+            if (value.rfind("Assets/", 0) == 0) {
                 const auto write = parent->getAttribute("write");
-                if (!write || (write->getValue() != "true" &&
-                               write->getValue() != "1")) {
+                const bool writableTransform =
+                    parent->getClassName() == "RWTransform" &&
+                    attr.first == "filename" && write &&
+                    (write->getValue() == "true" || write->getValue() == "1");
+                if (!writableTransform) {
                     const auto resolved = core::helper::FileRepository::getFullPath(value);
                     if (!resolved.empty()) {
                         desc_create.setAttribute(attr.first, resolved);

@@ -28,7 +28,6 @@
 #include <assist/core/model/nodes/BlockNode.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
-#include <filesystem>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/type/FileName.h>
@@ -154,61 +153,15 @@ public:
         addListener(this);
         // initialize();
 
-        // SOFA has its own file repository and does not understand ASSIST's
-        // virtual "Assets/" prefix. Keep the real roots for unprefixed paths,
-        // and mount "Assets" via links inside the build/install tree only.
-        // Never duplicate mesh data or create files in the source tree.
-        namespace fs = std::filesystem;
+        // Native SOFA DataFileName values can reuse ASSIST's physical roots.
+        // Virtual Assets/... values are resolved by the AST binding before
+        // object creation; never emulate that prefix with an absolute symlink
+        // inside the distributable runtime tree.
         auto& dataRepository = sofa::helper::system::DataRepository;
-        const fs::path libDir(assist::core::helper::PluginRepository::getLibDirPath());
-        const auto mountsDir = libDir.parent_path() / "share" / "assist_sofa" / "asset_mounts";
-        unsigned int mountIndex = 0;
         for (const auto& assetRoot : assist::core::helper::FileRepository::getSearchPaths()) {
             const auto& paths = dataRepository.getPaths();
             if (std::find(paths.begin(), paths.end(), assetRoot) == paths.end())
                 dataRepository.addLastPath(assetRoot);
-
-            if (libDir.empty()) continue;
-            const auto mountDir = mountsDir / std::to_string(mountIndex++);
-            const auto link = mountDir / "Assets";
-            std::error_code ec;
-            fs::create_directories(mountDir, ec);
-            if (ec) continue; // Installed read-only: retain direct roots.
-
-            // symlink_status reports a missing link as file_type::not_found and
-            // may also set ENOENT. Treat that expected state as a request to
-            // create the mount instead of abandoning it before the creation
-            // branch. Several isolated scene workers can reach this code at
-            // once, so accept a link created by another worker after our own
-            // create_directory_symlink call reports file_exists.
-            auto linkStatus = fs::symlink_status(link, ec);
-            if (ec && linkStatus.type() != fs::file_type::not_found) continue;
-            ec.clear();
-
-            bool validMount = false;
-            if (fs::is_symlink(linkStatus)) {
-                validMount = fs::equivalent(link, assetRoot, ec);
-                if (ec) validMount = false;
-                ec.clear();
-                if (!validMount) {
-                    fs::remove(link, ec); // Remove only our outdated symlink.
-                    if (ec) continue;
-                    linkStatus = fs::file_status(fs::file_type::not_found);
-                }
-            }
-
-            if (linkStatus.type() == fs::file_type::not_found) {
-                fs::create_directory_symlink(assetRoot, link, ec);
-                if (ec) ec.clear(); // A parallel worker may have won the race.
-                const auto currentStatus = fs::symlink_status(link, ec);
-                if (!ec && fs::is_symlink(currentStatus))
-                    validMount = fs::equivalent(link, assetRoot, ec);
-            }
-            if (ec || !validMount) continue;
-            const std::string mountPath = mountDir.string();
-            const auto& currentPaths = dataRepository.getPaths();
-            if (std::find(currentPaths.begin(), currentPaths.end(), mountPath) == currentPaths.end())
-                dataRepository.addLastPath(mountPath);
         }
         m_tid = std::this_thread::get_id();
     }

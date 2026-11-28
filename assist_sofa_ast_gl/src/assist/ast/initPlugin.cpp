@@ -2,11 +2,11 @@
 
 namespace assist::ast {
 
-static const bool initPluginAtLoad = []() {
-
-    // AstFactory::add<sofaplugin::SofaDisplayFlag>(&save,&load);
+// Keep a load-time initializer so future AST/GL registrations are executed
+// when the plugin is loaded. The binding is currently disabled.
+bool assistSofaAstGlInitializedAtLoad = []() {
+    // AstFactory::add<sofaplugin::SofaDisplayFlag>(&save, &load);
     return true;
 }();
-
 
 }

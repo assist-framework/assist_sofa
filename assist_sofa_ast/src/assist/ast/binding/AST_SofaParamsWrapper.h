@@ -140,14 +140,17 @@ namespace AST_AssistSofaParamsWrapper {
             loadedParentLink = true;
         }
 
-        // RWTransform's plain filename Data was resolved to a physical asset
-        // path for SOFA's std::ifstream during factory creation. Re-applying
-        // the portable TS spelling here would undo that resolution.
+        // Assets/... was resolved to a physical path during SOFA factory
+        // creation. Re-applying the portable AST spelling here would undo the
+        // resolution. Record that spelling only as the loaded/save value.
         bool loadedRuntimeAsset = false;
-        if (const auto * node = elmt->as<AstNodeElement>();
-            node && node->getClassName() == "RWTransform" &&
-            wrapper->getName() == std::string("filename") &&
-            attr_value->hasValue() &&
+        const auto * assetNode = elmt->as<AstNodeElement>();
+        const auto write = assetNode ? assetNode->getAttribute("write") : nullptr;
+        const bool writableTransform = assetNode &&
+            assetNode->getClassName() == "RWTransform" &&
+            wrapper->getName() == std::string("filename") && write &&
+            (write->getValue() == "true" || write->getValue() == "1");
+        if (!writableTransform && attr_value->hasValue() &&
             attr_value->getValue().rfind("Assets/", 0) == 0 &&
             !core::helper::FileRepository::getFullPath(attr_value->getValue()).empty()) {
             if (auto * status = AstSaveStatus::forData(wrapper))

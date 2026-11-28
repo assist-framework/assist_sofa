@@ -7,6 +7,66 @@ endif()
 
 set(Sofa_VERSION 1 CACHE INTERNAL "")
 
+# SOFA assigns IDE FOLDER properties such as "libraries", "applications" and
+# "Sofa.Component".  In an embedded build Qt Creator shows these beside the
+# ASSIST source directories, even though their sources live below assist/.
+# Reparent only the vendor targets after the top-level CMakeLists has finished:
+# SOFA sets some of these properties near the end of its own configure pass,
+# and SofaPython3 is added later by the ASSIST superproject.
+function(assist_group_embedded_sofa_ide_targets)
+    get_property(_assist_sofa_targets GLOBAL PROPERTY ASSIST_BUILD_TARGET)
+    get_property(_assist_sofa_root GLOBAL PROPERTY ASSIST_EMBEDDED_SOFA_ROOT)
+    if(NOT _assist_sofa_root)
+        set(_assist_sofa_root
+            "${CMAKE_SOURCE_DIR}/assist/simulation/assist_sofa/sofa")
+    endif()
+    if(NOT EXISTS "${_assist_sofa_root}")
+        return()
+    endif()
+
+    file(REAL_PATH "${_assist_sofa_root}" _assist_sofa_root_real)
+    set(_assist_sofapython_root
+        "${CMAKE_SOURCE_DIR}/assist/simulation/assist_sofapython/SofaPython3")
+    if(EXISTS "${_assist_sofapython_root}")
+        file(REAL_PATH "${_assist_sofapython_root}" _assist_sofapython_root_real)
+    endif()
+
+    set(_assist_grouped 0)
+    foreach(_assist_target IN LISTS _assist_sofa_targets)
+        if(NOT TARGET "${_assist_target}")
+            continue()
+        endif()
+        get_target_property(_assist_folder "${_assist_target}" FOLDER)
+        if(NOT _assist_folder OR _assist_folder MATCHES "^sofa(/|$)")
+            continue()
+        endif()
+        get_target_property(_assist_source "${_assist_target}" SOURCE_DIR)
+        if(NOT _assist_source OR NOT EXISTS "${_assist_source}")
+            continue()
+        endif()
+        file(REAL_PATH "${_assist_source}" _assist_source_real)
+
+        set(_assist_vendor_target FALSE)
+        foreach(_assist_vendor_root IN ITEMS
+                "${_assist_sofa_root_real}" "${_assist_sofapython_root_real}")
+            if(_assist_vendor_root)
+                string(FIND "${_assist_source_real}/" "${_assist_vendor_root}/"
+                    _assist_prefix_position)
+                if(_assist_prefix_position EQUAL 0)
+                    set(_assist_vendor_target TRUE)
+                    break()
+                endif()
+            endif()
+        endforeach()
+        if(_assist_vendor_target)
+            set_property(TARGET "${_assist_target}" PROPERTY FOLDER
+                "sofa/${_assist_folder}")
+            math(EXPR _assist_grouped "${_assist_grouped} + 1")
+        endif()
+    endforeach()
+    message(STATUS "ASSIST: grouped ${_assist_grouped} embedded SOFA IDE targets under sofa/")
+endfunction()
+
 # SOFA's install macros intentionally key relocatable paths on
 # CMAKE_PROJECT_NAME.  When SOFA is embedded in ASSIST, CMAKE_PROJECT_NAME is
 # the top-level ASSIST project rather than "Sofa", so the upstream macros look

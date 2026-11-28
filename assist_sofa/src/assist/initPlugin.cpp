@@ -5,6 +5,7 @@
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/helper/system/PluginManager.h>
 #include <filesystem>
+#include <string>
 #include <sofa/helper/BackTrace.h>
 #include <sofa/simulation/Simulation.h>
 #include <assist/core/helper/PluginRepository.h>
@@ -33,7 +34,12 @@ static const bool pluginInitialized = []() {
     auto& pluginRepository = sofa::helper::system::PluginRepository;
     for (const auto& path : {core::helper::PluginRepository::getPluginDirPath(),
                              core::helper::PluginRepository::getLibDirPath()}) {
-        if (std::filesystem::is_directory(std::filesystem::u8path(path)))
+#if defined(__cpp_char8_t)
+        const auto directory = std::filesystem::path(std::u8string(path.begin(), path.end()));
+#else
+        const auto directory = std::filesystem::u8path(path);
+#endif
+        if (std::filesystem::is_directory(directory))
             pluginRepository.addFirstPath(path);
     }
 
