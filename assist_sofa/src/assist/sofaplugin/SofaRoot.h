@@ -2,6 +2,10 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
 #include <mutex>
 #include <set>
 #include <string>
@@ -10,6 +14,7 @@
 
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/objectmodel/BaseContext.h>
+#include <sofa/core/behavior/BaseMechanicalState.h>
 #include <sofa/core/ObjectFactory.h>
 
 #include <sofa/core/ExecParams.h>
@@ -25,6 +30,7 @@
 #include <sofa/helper/system/Locale.h>
 
 #include <assist/core/model/BaseData.h>
+#include <assist/core/model/Context.h>
 #include <assist/core/model/nodes/BlockNode.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
@@ -213,10 +219,19 @@ public:
         // After AST deferred connections and SOFA initialization, discard
         // orphaned imports and preserve only actual external link directions.
         synchronizeRuntimeSofaProxies();
+        // The ordinary application may load a scene without an animation
+        // scheduler (the constraint and solver catalogue contains such scenes).
+        // Only an explicit, isolated N-step benchmark should animate them.
+        if (std::getenv("ASSIST_BENCHMARK_STEPS") &&
+            !core::helper::Scheduler::hasSchedulingData(this)) {
+            core::helper::Scheduler::addScheduler(this, "SofaBenchmark",
+                [this] { step(); });
+        }
     }
 
     inline void step() {
         using AssistTimer = assist::core::helper::AdvancedTimer;
+        const auto benchmark_begin = std::chrono::steady_clock::now();
 
         // The SOFA profiler stores its records in a caller-provided buffer. Keep
         // one buffer per worker thread: this avoids allocations without sharing a
@@ -255,6 +270,62 @@ public:
         // launched by the Assist graph (for example mapping propagation) from
         // recursively starting the same graph again.
         signal_step_completed.notify_event(getDt());
+        if (!m_benchmark_configured) {
+            m_benchmark_configured = true;
+            if (const char* requested = std::getenv("ASSIST_BENCHMARK_STEPS")) {
+                char* end = nullptr;
+                const unsigned long parsed = std::strtoul(requested, &end, 10);
+                if (end != requested && *end == '\0' && parsed > 0 && parsed <= 100000)
+                    m_benchmark_target = parsed;
+            }
+        }
+        if (m_benchmark_target != 0) {
+            m_benchmark_elapsed += std::chrono::steady_clock::now() - benchmark_begin;
+            ++m_benchmark_count;
+            // Snapshot extraction is deliberately outside the measured step.
+            // Only explicit benchmark runs write a local position file.
+            if (const char* path = std::getenv("ASSIST_BENCHMARK_POSITIONS_FILE")) {
+                const char* configured = std::getenv("ASSIST_BENCHMARK_SAMPLE_EVERY");
+                char* end = nullptr;
+                const unsigned long every = configured ? std::strtoul(configured, &end, 10) : m_benchmark_target;
+                if (*path && every > 0 && (!configured || (end != configured && *end == '\0')) &&
+                    (m_benchmark_count % every == 0 || m_benchmark_count == m_benchmark_target)) {
+                    std::ofstream output(path, std::ios::app);
+                    output << std::setprecision(17);
+                    for (auto* state : getTreeObjects<sofa::core::behavior::BaseMechanicalState>()) {
+                        if (!state) continue;
+                        using Index = sofa::core::behavior::BaseMechanicalState::Index;
+                        for (Index i = 0; i < static_cast<Index>(state->getSize()); ++i)
+                            output << "step=" << m_benchmark_count << ":" << getName() << "."
+                                   << state->getPathName() << ".position#" << i << " "
+                                   << state->getPX(i) << " " << state->getPY(i) << " "
+                                   << state->getPZ(i) << '\n';
+                    }
+                }
+            }
+            if (m_benchmark_count == m_benchmark_target) {
+                const double elapsed_ms = std::chrono::duration<double, std::milli>(m_benchmark_elapsed).count();
+                std::cout << "ASSIST_BENCHMARK steps=" << m_benchmark_count
+                          << " elapsed_ms=" << elapsed_ms << std::endl;
+                // Stop requesting new SOFA steps before ending the process.
+                // Async LDL workers may still be uploading their latest CUDA
+                // factors; give them a short quiescent window before plugin
+                // teardown shuts down the CUDA driver.
+                core::helper::Scheduler::removeScheduler(this);
+                bool all_roots_finished = true;
+                if (auto* context = core::RootContext::getRootContext()) {
+                    if (auto roots = context->getFastAccess<SofaRoot>()) {
+                        for (auto* root : roots->get())
+                            if (root && root->m_benchmark_count < m_benchmark_target)
+                                all_roots_finished = false;
+                    }
+                }
+                if (all_roots_finished) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                    core::helper::Scheduler::stop();
+                }
+            }
+        }
     }
 
     Iterable<core::BaseConnectable> getConnectable() const override {
@@ -279,6 +350,10 @@ public:
     core::ContainerContext * getContainerContext() const override { return core::BaseNode::getContainerContext(); }
 
 private:
+    bool m_benchmark_configured = false;
+    unsigned long m_benchmark_target = 0;
+    unsigned long m_benchmark_count = 0;
+    std::chrono::steady_clock::duration m_benchmark_elapsed{};
     std::thread::id m_tid;
     sofa::simulation::Node::SPtr m_sofa_ownership;
     std::vector<std::string> m_originalSofaXmlSources;
