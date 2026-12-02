@@ -219,6 +219,22 @@ public:
         // After AST deferred connections and SOFA initialization, discard
         // orphaned imports and preserve only actual external link directions.
         synchronizeRuntimeSofaProxies();
+        // Opt-in, per-step benchmark capture. It includes both the SOFA
+        // animation and the Assist contact/solver response, but never scene
+        // loading. Normal GUI and benchmark runs remain unprofiled.
+        if (std::getenv("ASSIST_BENCHMARK_STAGES")) {
+            using Timer = core::helper::AdvancedTimer;
+            Timer::activateTimer();
+            Timer::CaptureConfig config;
+            config.scope = Timer::CaptureScope::TimerSubtree;
+            config.scope_timer = "BenchmarkStep";
+            config.window = Timer::WindowMode::TriggerCalls;
+            config.trigger_timer = "BenchmarkStep";
+            config.trigger_calls = 1;
+            config.history_capacity = 1;
+            config.keep_timeline = false;
+            Timer::configureCapture(std::this_thread::get_id(), config);
+        }
         // The ordinary application may load a scene without an animation
         // scheduler (the constraint and solver catalogue contains such scenes).
         // Only an explicit, isolated N-step benchmark should animate them.
@@ -232,6 +248,8 @@ public:
     inline void step() {
         using AssistTimer = assist::core::helper::AdvancedTimer;
         const auto benchmark_begin = std::chrono::steady_clock::now();
+        auto benchmark_scope = std::getenv("ASSIST_BENCHMARK_STAGES")
+            ? AssistTimer::stepBegin("BenchmarkStep") : AssistTimer::RecordRef{};
 
         // The SOFA profiler stores its records in a caller-provided buffer. Keep
         // one buffer per worker thread: this avoids allocations without sharing a
@@ -270,6 +288,22 @@ public:
         // launched by the Assist graph (for example mapping propagation) from
         // recursively starting the same graph again.
         signal_step_completed.notify_event(getDt());
+        const auto benchmark_end = std::chrono::steady_clock::now();
+        if (benchmark_scope.valid()) {
+            AssistTimer::stepEnd(benchmark_scope);
+            if (const auto snapshot = AssistTimer::getLatestSnapshot(std::this_thread::get_id())) {
+                if (std::string(std::getenv("ASSIST_BENCHMARK_STAGES")) != "values") {
+                    for (const auto & timer : snapshot->timers)
+                        std::cout << "ASSIST_STAGE step=" << (m_benchmark_count + 1)
+                                  << " path=" << std::quoted(timer.path)
+                                  << " ms=" << timer.total_ms << '\n';
+                }
+                for (const auto & value : snapshot->values)
+                    std::cout << "ASSIST_VALUE step=" << (m_benchmark_count + 1)
+                              << " path=" << std::quoted(value.path)
+                              << " value=" << value.last << '\n';
+            }
+        }
         if (!m_benchmark_configured) {
             m_benchmark_configured = true;
             if (const char* requested = std::getenv("ASSIST_BENCHMARK_STEPS")) {
@@ -280,7 +314,17 @@ public:
             }
         }
         if (m_benchmark_target != 0) {
-            m_benchmark_elapsed += std::chrono::steady_clock::now() - benchmark_begin;
+            // Read the optional warm-up without changing SofaRoot's layout:
+            // separately built AST plugins construct and access this class.
+            unsigned long benchmark_warmup = 0;
+            if (const char* requested = std::getenv("ASSIST_BENCHMARK_WARMUP_STEPS")) {
+                char* end = nullptr;
+                const unsigned long parsed = std::strtoul(requested, &end, 10);
+                if (end != requested && *end == '\0')
+                    benchmark_warmup = std::min(parsed, m_benchmark_target - 1);
+            }
+            if (m_benchmark_count >= benchmark_warmup)
+                m_benchmark_elapsed += benchmark_end - benchmark_begin;
             ++m_benchmark_count;
             // Snapshot extraction is deliberately outside the measured step.
             // Only explicit benchmark runs write a local position file.
@@ -306,7 +350,8 @@ public:
             if (m_benchmark_count == m_benchmark_target) {
                 const double elapsed_ms = std::chrono::duration<double, std::milli>(m_benchmark_elapsed).count();
                 std::cout << "ASSIST_BENCHMARK steps=" << m_benchmark_count
-                          << " elapsed_ms=" << elapsed_ms << std::endl;
+                          << " elapsed_ms=" << elapsed_ms
+                          << " measured_steps=" << (m_benchmark_count - benchmark_warmup) << std::endl;
                 // Stop requesting new SOFA steps before ending the process.
                 // Async LDL workers may still be uploading their latest CUDA
                 // factors; give them a short quiescent window before plugin
