@@ -66,10 +66,13 @@ public:
 // while a SOFA visitor is traversing the scene: listeners run only after the
 // complete SOFA animation step has returned.
 struct SofaStepCompletedEvent {
-    explicit SofaStepCompletedEvent(double stepDt = 0.0)
-        : dt(stepDt) {}
+    explicit SofaStepCompletedEvent(
+        double stepDt = 0.0,
+        sofa::simulation::Node * simulationRoot = nullptr)
+        : dt(stepDt), root(simulationRoot) {}
 
     double dt = 0.0;
+    sofa::simulation::Node * root = nullptr;
 };
 
 
@@ -123,6 +126,11 @@ public:
         }
 
         core::InternalSignal<sofaplugin::SofaVisitorEvent> * getVisitorSignal() const override { return &m_root->signal_visitor; }
+
+        core::InternalSignal<sofaplugin::SofaStepCompletedEvent> * getStepCompletedSignal() const
+        {
+            return &m_root->signal_step_completed;
+        }
 
     private:
         sofaplugin::SofaRoot * m_root;
@@ -287,7 +295,7 @@ public:
         // from the generic visitor stream. This boundary prevents a visitor
         // launched by the Assist graph (for example mapping propagation) from
         // recursively starting the same graph again.
-        signal_step_completed.notify_event(getDt());
+        signal_step_completed.notify_event(SofaStepCompletedEvent{getDt(), this});
         const auto benchmark_end = std::chrono::steady_clock::now();
         if (benchmark_scope.valid()) {
             AssistTimer::stepEnd(benchmark_scope);
