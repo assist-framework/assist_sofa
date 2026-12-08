@@ -98,6 +98,12 @@ public:
         addRequirementsConnected({&d_simulation});
     }
 
+    void init() override {
+        if (d_simulation.isConnected() &&
+            !signal_onAnySignal.getConnectectedSignals().empty())
+            d_simulation.getValue().markExplicitStepDriver();
+    }
+
     void on_any_signal() override {
         for (unsigned i = 0; i < d_nbSteps.getValue(); ++i)
             d_simulation.getValue().step();

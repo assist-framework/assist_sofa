@@ -34,6 +34,8 @@ namespace assist::sofaplugin {
 class AssistSofaContext : public virtual core::SimpleTaskNode
                         , public virtual SofaRoot {
 public:
+    bool participatesInStandaloneBenchmark() const override { return false; }
+
     std::type_index getCategoryType() const override {
         return typeid(SofaNodeCategory);
     }

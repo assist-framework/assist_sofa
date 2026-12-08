@@ -9,6 +9,39 @@
 
 namespace assist::sofaplugin {
 
+namespace {
+std::mutex explicit_step_driver_mutex;
+std::unordered_set<const SofaRoot*> explicit_step_drivers;
+std::unordered_set<const SofaRoot*> standalone_benchmark_schedulers;
+}
+
+void SofaRoot::markExplicitStepDriver() {
+    bool remove_benchmark_scheduler = false;
+    {
+        std::lock_guard lock(explicit_step_driver_mutex);
+        explicit_step_drivers.insert(this);
+        remove_benchmark_scheduler = standalone_benchmark_schedulers.erase(this) != 0;
+    }
+    if (remove_benchmark_scheduler)
+        core::helper::Scheduler::removeScheduler(this);
+}
+
+bool SofaRoot::hasExplicitStepDriver() const {
+    std::lock_guard lock(explicit_step_driver_mutex);
+    return explicit_step_drivers.find(this) != explicit_step_drivers.end();
+}
+
+void SofaRoot::clearExplicitStepDriverState() {
+    std::lock_guard lock(explicit_step_driver_mutex);
+    explicit_step_drivers.erase(this);
+    standalone_benchmark_schedulers.erase(this);
+}
+
+void SofaRoot::registerStandaloneBenchmarkScheduler() {
+    std::lock_guard lock(explicit_step_driver_mutex);
+    standalone_benchmark_schedulers.insert(this);
+}
+
 bool SofaRoot::isChild(core::BaseConnectableOwner * o) {
     if (core::BlockNode::isChild(o)) return true;
 

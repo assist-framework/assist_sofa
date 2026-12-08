@@ -116,6 +116,8 @@ public:
 
         void step() const { m_root->step(); }
 
+        void markExplicitStepDriver() const { m_root->markExplicitStepDriver(); }
+
         sofa::simulation::Node * getSofa() const override { return m_root->getSofaObject(); }
 
         void stop() const { core::helper::Scheduler::removeScheduler(m_root); }
@@ -181,6 +183,7 @@ public:
     }
 
     ~SofaRoot() override {
+        clearExplicitStepDriverState();
         unwatchSofaSubtree(this);
         releaseSofaWrappers(this);
         // ASSIST owns SofaRoot through std::shared_ptr while SOFA uses
@@ -222,6 +225,13 @@ public:
         executeSofaVisitorWithSignals(this, action, precomputedOrder, m_tid);
     }
 
+    virtual bool participatesInStandaloneBenchmark() const { return true; }
+
+    void markExplicitStepDriver();
+    bool hasExplicitStepDriver() const;
+    void clearExplicitStepDriverState();
+    void registerStandaloneBenchmarkScheduler();
+
     void init() override {
         sofa::simulation::node::initRoot(getSofaObject());
         // After AST deferred connections and SOFA initialization, discard
@@ -246,17 +256,19 @@ public:
         // The ordinary application may load a scene without an animation
         // scheduler (the constraint and solver catalogue contains such scenes).
         // Only an explicit, isolated N-step benchmark should animate them.
-        if (std::getenv("ASSIST_BENCHMARK_STEPS") &&
+        if (participatesInStandaloneBenchmark() && !hasExplicitStepDriver() &&
+            std::getenv("ASSIST_BENCHMARK_STEPS") &&
             !core::helper::Scheduler::hasSchedulingData(this)) {
             core::helper::Scheduler::addScheduler(this, "SofaBenchmark",
                 [this] { step(); });
+            registerStandaloneBenchmarkScheduler();
         }
     }
 
     inline void step() {
         using AssistTimer = assist::core::helper::AdvancedTimer;
         const auto benchmark_begin = std::chrono::steady_clock::now();
-        auto benchmark_scope = std::getenv("ASSIST_BENCHMARK_STAGES")
+        auto benchmark_scope = participatesInStandaloneBenchmark() && std::getenv("ASSIST_BENCHMARK_STAGES")
             ? AssistTimer::stepBegin("BenchmarkStep") : AssistTimer::RecordRef{};
 
         // The SOFA profiler stores its records in a caller-provided buffer. Keep
@@ -312,7 +324,7 @@ public:
                               << " value=" << value.last << '\n';
             }
         }
-        if (!m_benchmark_configured) {
+        if (participatesInStandaloneBenchmark() && !m_benchmark_configured) {
             m_benchmark_configured = true;
             if (const char* requested = std::getenv("ASSIST_BENCHMARK_STEPS")) {
                 char* end = nullptr;
@@ -369,7 +381,8 @@ public:
                 if (auto* context = core::RootContext::getRootContext()) {
                     if (auto roots = context->getFastAccess<SofaRoot>()) {
                         for (auto* root : roots->get())
-                            if (root && root->m_benchmark_count < m_benchmark_target)
+                            if (root && root->participatesInStandaloneBenchmark() &&
+                                root->m_benchmark_count < m_benchmark_target)
                                 all_roots_finished = false;
                     }
                 }
