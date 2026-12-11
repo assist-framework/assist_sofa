@@ -9,6 +9,7 @@
 #include <mutex>
 #include <set>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -240,7 +241,8 @@ public:
         // Opt-in, per-step benchmark capture. It includes both the SOFA
         // animation and the Assist contact/solver response, but never scene
         // loading. Normal GUI and benchmark runs remain unprofiled.
-        if (std::getenv("ASSIST_BENCHMARK_STAGES")) {
+        if (const char* stages = std::getenv("ASSIST_BENCHMARK_STAGES");
+            stages && std::string_view(stages) != "off") {
             using Timer = core::helper::AdvancedTimer;
             Timer::activateTimer();
             Timer::CaptureConfig config;
@@ -268,7 +270,9 @@ public:
     inline void step() {
         using AssistTimer = assist::core::helper::AdvancedTimer;
         const auto benchmark_begin = std::chrono::steady_clock::now();
-        auto benchmark_scope = participatesInStandaloneBenchmark() && std::getenv("ASSIST_BENCHMARK_STAGES")
+        const char* benchmark_stages = std::getenv("ASSIST_BENCHMARK_STAGES");
+        auto benchmark_scope = participatesInStandaloneBenchmark() && benchmark_stages &&
+            std::string_view(benchmark_stages) != "off"
             ? AssistTimer::stepBegin("BenchmarkStep") : AssistTimer::RecordRef{};
 
         // The SOFA profiler stores its records in a caller-provided buffer. Keep
@@ -283,7 +287,10 @@ public:
         // to the SOFA simulation itself.
         const AssistTimer::Time_t assist_begin = AssistTimer::getTime();
         AssistTimer::RecordRef sofa_ref = AssistTimer::stepBeginAt("Sofa", assist_begin);
-        const bool capture_sofa = sofa_ref.valid();
+        // A depth-limited Assist capture can omit the Sofa child entirely.
+        // Do not keep SOFA's separate recorder enabled in that case: its
+        // timer ends may synchronize CUDA even though no child is reported.
+        const bool capture_sofa = sofa_ref.valid() && !sofa_ref.isSuppressed();
 
         // Never leave SOFA pointing to an old buffer when profiling is disabled.
         // The pointer is intentionally valid only during node::animate().
