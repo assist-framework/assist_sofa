@@ -223,7 +223,9 @@ public:
     }
 
     void executeVisitor(sofa::simulation::Visitor* action, bool precomputedOrder=false ) override {
-        executeSofaVisitorWithSignals(this, action, precomputedOrder, m_tid);
+        const auto signalThread=s_active_step_root==this
+            ? std::this_thread::get_id() : m_tid;
+        executeSofaVisitorWithSignals(this, action, precomputedOrder, signalThread);
     }
 
     virtual bool participatesInStandaloneBenchmark() const { return true; }
@@ -268,6 +270,16 @@ public:
     }
 
     inline void step() {
+        // A SofaRoot may be created by the GUI thread and then advanced by a
+        // ThreadRunner. Visitor notifications must follow the thread that is
+        // executing this step, otherwise CollisionVisitor is silently hidden
+        // from Assist's pre-free-motion detection pipeline.
+        struct ScopedSignalThread {
+            const SofaRoot * previous;
+            explicit ScopedSignalThread(const SofaRoot * root)
+                : previous(s_active_step_root) { s_active_step_root=root; }
+            ~ScopedSignalThread() { s_active_step_root=previous; }
+        } signalThread(this);
         using AssistTimer = assist::core::helper::AdvancedTimer;
         const auto benchmark_begin = std::chrono::steady_clock::now();
         const char* benchmark_stages = std::getenv("ASSIST_BENCHMARK_STAGES");
@@ -428,6 +440,7 @@ private:
     unsigned long m_benchmark_count = 0;
     std::chrono::steady_clock::duration m_benchmark_elapsed{};
     std::thread::id m_tid;
+    inline static thread_local const SofaRoot * s_active_step_root=nullptr;
     sofa::simulation::Node::SPtr m_sofa_ownership;
     std::vector<std::string> m_originalSofaXmlSources;
     static const char * stable_sofa_timer_name(const std::string & name) {

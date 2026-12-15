@@ -70,6 +70,7 @@ class SofaStep : public core::SimpleTaskNode
 public:
     core::DataLinkOut<SofaRoot::SofaRootAccessor> d_simulation;
     core::Params<unsigned int> d_nbSteps;
+    core::SignalOut<int> ev_started;
     core::SignalOut<int> ev_completed;
 
     std::uint64_t completedSteps() const { return m_completed_steps.load(std::memory_order_acquire); }
@@ -93,6 +94,7 @@ public:
         : core::TaskInput_OnAnySignal("signal","Signal running the task")
         , d_simulation(_init("root", "Simulation data"))
         , d_nbSteps(_init((unsigned) 1, "steps", "Number of performed simulation steps"))
+        , ev_started(_init("started", "Emitted before SOFA advances the mechanical state"))
         , ev_completed(_init("completed", "Emitted after SOFA and its mappings have completed the requested steps"))
     {
         addRequirementsConnected({&d_simulation});
@@ -105,6 +107,7 @@ public:
     }
 
     void on_any_signal() override {
+        ev_started.notify_event(0);
         for (unsigned i = 0; i < d_nbSteps.getValue(); ++i)
             d_simulation.getValue().step();
         ev_completed.notify_event(0);
