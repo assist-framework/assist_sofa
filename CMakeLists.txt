@@ -18,6 +18,12 @@ add_search_path("${CMAKE_CURRENT_SOURCE_DIR}/sofa/applications/plugins")
 
 add_assist_plugin(Tight-Inclusion)
 
+# Tight-Inclusion enables -Wctor-dtor-privacy for its own sources. GCC then
+# emits false positives from the bundled fmt headers provided by spdlog.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(tight_inclusion_warnings INTERFACE -Wno-ctor-dtor-privacy)
+endif()
+
 #Add the sofa-framework
 add_sofa(sofa)
 
@@ -33,4 +39,3 @@ add_assist_plugin(assist_sofa_ast_node-editor)
 add_assist_plugin(assist_sofa_sm)
 add_assist_plugin(assist_sofa_pylib)
 add_assist_plugin(assist_sofa_pylib_cuda)
-
