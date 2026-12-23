@@ -1,4 +1,0 @@
-[submodule "sofa"]
-	path = sofa
-	url = https://github.com/sofa-framework/sofa.git
-	branch = master
