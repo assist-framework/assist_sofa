@@ -323,11 +323,14 @@ namespace AST_SofaRoot {
             // SOFA's historic XML include allows instance-specific overrides:
             // <include href="write.xml" name="V1" wrec__filename="V1.state"/>
             // The portion before "__" selects a named object in the included
-            // graph; the portion after it names the object's data field.
+            // graph; the portion after it names the object's data field. A bare
+            // attribute keeps SOFA's original behavior and replaces that data
+            // field on every included object that already declares it.
             struct IncludeOverride {
                 std::string objectName;
                 std::string dataName;
                 std::string value;
+                bool global{false};
             };
             std::vector<IncludeOverride> overrides;
             std::string includeName;
@@ -338,15 +341,18 @@ namespace AST_SofaRoot {
                     continue;
                 }
                 const auto separator = attr.first.find("__");
-                if (separator == std::string::npos || separator == 0 ||
-                    separator + 2 >= attr.first.size()) {
+                if (separator == std::string::npos) {
+                    overrides.push_back({{}, attr.first, attr.second->getValue(), true});
+                    continue;
+                }
+                if (separator == 0 || separator + 2 >= attr.first.size()) {
                     std::cerr << "[AST Sofa] Unsupported XML include attribute "
                               << attr.first << " (expected object__data)" << std::endl;
                     continue;
                 }
                 overrides.push_back({attr.first.substr(0, separator),
                                      attr.first.substr(separator + 2),
-                                     attr.second->getValue()});
+                                     attr.second->getValue(), false});
             }
 
             // std::filesystem::absolute() uses the process cwd, which does not
@@ -428,9 +434,11 @@ namespace AST_SofaRoot {
                     bool found = false;
                     auto patch = [&](auto&& self, AstNodeElement * node) -> void {
                         auto name = node->getAttribute("name");
-                        if (name && name->hasValue() &&
-                            name->getValue() == overrideValue.objectName) {
-                            auto data = node->getAttribute(overrideValue.dataName);
+                        auto data = node->getAttribute(overrideValue.dataName);
+                        const bool matchesNamedObject =
+                            name && name->hasValue() &&
+                            name->getValue() == overrideValue.objectName;
+                        if ((overrideValue.global && data) || matchesNamedObject) {
                             if (!data) {
                                 data = AstAttribute::create(overrideValue.dataName);
                                 node->addAttribute(data);
@@ -446,7 +454,7 @@ namespace AST_SofaRoot {
                         }
                     };
                     patch(patch, wrapped.get());
-                    if (!found) {
+                    if (!found && !overrideValue.global) {
                         std::cerr << "[AST Sofa] Include override target not found: "
                                   << overrideValue.objectName << "__"
                                   << overrideValue.dataName << " in " << path << std::endl;
@@ -658,12 +666,19 @@ namespace AST_SofaRoot {
         for (const auto & name : loadedPlugins) {
             if (name.rfind("Sofa.Component.", 0) != 0 &&
                 name.rfind("Sofa.GL.Component.", 0) != 0 &&
+                name != "Sofa.GUI.Component" &&
                 name != "SofaCUDA.Component" &&
+                name != "ArticulatedSystemPlugin" &&
+                name != "InverseSimuPlugin" &&
+                name != "SperryPlugin" &&
                 name != "CSparseSolvers") continue;
-            const auto status = sofa::helper::system::PluginManager::getInstance().loadPlugin(name);
+            auto& pluginManager = sofa::helper::system::PluginManager::getInstance();
+            const auto resolvedPlugin = pluginManager.findPlugin(name);
+            const auto& pluginKey = resolvedPlugin.empty() ? name : resolvedPlugin;
+            const auto status = pluginManager.loadPlugin(pluginKey);
             if (status == sofa::helper::system::PluginManager::PluginLoadStatus::SUCCESS ||
                 status == sofa::helper::system::PluginManager::PluginLoadStatus::ALREADY_LOADED)
-                sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin(name);
+                sofa::core::ObjectFactory::getInstance()->registerObjectsFromPlugin(pluginKey);
             else
                 std::cerr << "Cannot load required SOFA plugin " << name << std::endl;
         }

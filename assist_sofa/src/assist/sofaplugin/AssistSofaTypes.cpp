@@ -25,6 +25,22 @@ void toSofa(const std::vector<Vec3d> & d_flow,sofa::type::vector<sofa::type::Vec
         d_sofa.push_back(sofa::type::Vec3d(d_flow[i][0],d_flow[i][1],d_flow[i][2]));
 }
 
+template<>
+void fromSofa(std::vector<std::vector<Vec3d>>& target,
+              const sofa::type::vector<sofa::type::vector<sofa::type::Vec3d>>& source) {
+    target.resize(source.size());
+    for (std::size_t group = 0; group < source.size(); ++group)
+        fromSofa(target[group], source[group]);
+}
+
+template<>
+void toSofa(const std::vector<std::vector<Vec3d>>& source,
+            sofa::type::vector<sofa::type::vector<sofa::type::Vec3d>>& target) {
+    target.resize(source.size());
+    for (std::size_t group = 0; group < source.size(); ++group)
+        toSofa(source[group], target[group]);
+}
+
 typedef core::Rigid<3,double> Rigid;
 //typedef Rigid3dTypes::Coord Rigid;
 typedef sofa::defaulttype::Rigid3dTypes::Coord RigidCoord3d;
@@ -482,9 +498,27 @@ void toSofa(const std::vector<float> & d_flow, sofa::type::vector<double> & d_so
 
 
 
-// AbaqusInpLoader emits the same unsigned Vec4u storage for quad and tetra
-// indices; SOFA uses two distinct typed topology elements. Preserve all
-// indices and their ordering with explicit copy conversions.
+// Assist topology components use unsigned fixed-size vectors while SOFA uses
+// typed topology elements. Preserve all indices and their ordering with
+// explicit copy conversions in both directions.
+template<class SofaElement>
+static void toSofaTopology3(const std::vector<Vec3u>& source,
+                            sofa::type::vector<SofaElement>& target) {
+    target.resize(source.size());
+    for (std::size_t i = 0; i < source.size(); ++i)
+        for (unsigned j = 0; j < 3; ++j)
+            target[i][j] = source[i][j];
+}
+
+template<class SofaElement>
+static void fromSofaTopology3(std::vector<Vec3u>& target,
+                              const sofa::type::vector<SofaElement>& source) {
+    target.resize(source.size());
+    for (std::size_t i = 0; i < source.size(); ++i)
+        for (unsigned j = 0; j < 3; ++j)
+            target[i][j] = static_cast<unsigned>(source[i][j]);
+}
+
 template<class SofaElement>
 static void toSofaTopology4(const std::vector<Vec4u>& source,
                             sofa::type::vector<SofaElement>& target) {
@@ -501,6 +535,35 @@ static void fromSofaTopology4(std::vector<Vec4u>& target,
     for (std::size_t i = 0; i < source.size(); ++i)
         for (unsigned j = 0; j < 4; ++j)
             target[i][j] = static_cast<unsigned>(source[i][j]);
+}
+
+template<class SofaElement>
+static void toSofaTopology8(const std::vector<Vec8u>& source,
+                            sofa::type::vector<SofaElement>& target) {
+    target.resize(source.size());
+    for (std::size_t i = 0; i < source.size(); ++i)
+        for (unsigned j = 0; j < 8; ++j)
+            target[i][j] = source[i][j];
+}
+
+template<class SofaElement>
+static void fromSofaTopology8(std::vector<Vec8u>& target,
+                              const sofa::type::vector<SofaElement>& source) {
+    target.resize(source.size());
+    for (std::size_t i = 0; i < source.size(); ++i)
+        for (unsigned j = 0; j < 8; ++j)
+            target[i][j] = static_cast<unsigned>(source[i][j]);
+}
+
+template<>
+void toSofa(const std::vector<Vec3u>& source,
+            sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle>& target) {
+    toSofaTopology3(source, target);
+}
+template<>
+void fromSofa(std::vector<Vec3u>& target,
+              const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle>& source) {
+    fromSofaTopology3(target, source);
 }
 
 template<>
@@ -522,6 +585,17 @@ template<>
 void fromSofa(std::vector<Vec4u>& target,
               const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetrahedron>& source) {
     fromSofaTopology4(target, source);
+}
+
+template<>
+void toSofa(const std::vector<Vec8u>& source,
+            sofa::type::vector<sofa::core::topology::BaseMeshTopology::Hexahedron>& target) {
+    toSofaTopology8(source, target);
+}
+template<>
+void fromSofa(std::vector<Vec8u>& target,
+              const sofa::type::vector<sofa::core::topology::BaseMeshTopology::Hexahedron>& source) {
+    fromSofaTopology8(target, source);
 }
 
 template<>
@@ -548,8 +622,11 @@ int regSofaConv = RegisterSofaTypeConversion()
 .add<Vec3i,sofa::core::topology::BaseMeshTopology::Triangle>()
 .add<Vec4i,sofa::core::topology::BaseMeshTopology::Tetra>()
 .add<std::vector<Vec3d>, sofa::type::vector<sofa::type::Vec3d>>()
+.add<std::vector<std::vector<Vec3d>>, sofa::type::vector<sofa::type::vector<sofa::type::Vec3d>>>()
+.add<std::vector<Vec3u>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Triangle>>()
 .add<std::vector<Vec4u>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Quad>>()
 .add<std::vector<Vec4u>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Tetrahedron>>()
+.add<std::vector<Vec8u>, sofa::type::vector<sofa::core::topology::BaseMeshTopology::Hexahedron>>()
 .add<Rigid, RigidCoord3d>()
 .add<Quatd, sofa::type::Quatd>()
 .add<std::vector<Rigid>, sofa::type::vector<RigidCoord3d>>()

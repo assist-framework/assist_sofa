@@ -78,7 +78,6 @@ macro(sofa_hide_static_spdlog TARGET_NAME)
     endif()
 endmacro()
 
-
 macro(sofa_framework_callback TARGET_NAME)
     set_property(TARGET ${TARGET_NAME} PROPERTY EXCLUDE_FROM_ALL FALSE)
     

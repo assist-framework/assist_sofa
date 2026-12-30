@@ -166,6 +166,7 @@ events never update the timer. The component does not start, stop or advance SOF
     Params<bool> d_listen_before;
     Params<bool> d_listen_after;
     Params<double> p_min_interval_ms;
+    Params<std::string> p_event_name;
 
     // -----------------------------------------------
     // Constructor
@@ -177,6 +178,7 @@ events never update the timer. The component does not start, stop or advance SOF
     , d_listen_before(_init(false,"before","Run the signal before the visitor"))
     , d_listen_after(_init(true,"after","Run the signal after the visitor"))
     , p_min_interval_ms(_init(0.0, "min_interval_ms", "Minimum elapsed wall-clock milliseconds between forwarded visitor events (0 disables throttle)"))
+    , p_event_name(_init(std::string(), "event_name", "Optional propagated SOFA event class (for example AnimateBeginEvent)"))
     {}
 
 
@@ -192,6 +194,8 @@ events never update the timer. The component does not start, stop or advance SOF
 
         const auto* selected = d_seen_visitors.getValue().getSelected();
         if (!selected || visitor_name != *selected) return;
+        if (!p_event_name.getValue().empty() &&
+            v->m_action->getInfos() != p_event_name.getValue()) return;
 
         bool forward;
         {

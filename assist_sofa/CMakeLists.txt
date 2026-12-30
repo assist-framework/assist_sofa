@@ -14,6 +14,8 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 list(APPEND SOURCE_FILES "src/assist/sofaplugin/SofaExternalViewer.cpp")
+list(APPEND SOURCE_FILES "src/assist/sofaplugin/AssistSceneControls.cpp")
+list(APPEND SOURCE_FILES "src/assist/sofaplugin/AssistIndexFileLoader.cpp")
 list(REMOVE_DUPLICATES SOURCE_FILES)
 
 file(GLOB_RECURSE SCENES_FILES
@@ -27,6 +29,7 @@ find_package(Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
 
 find_package(assist_core REQUIRED)
+find_package(assist_image REQUIRED)
 find_package(Sofa.Framework REQUIRED)
 find_package(Sofa.Simulation.Core REQUIRED)
 find_package(Sofa.Component.StateContainer REQUIRED)
@@ -41,6 +44,7 @@ target_link_libraries(${PROJECT_NAME}
     Sofa.Component.StateContainer
     Sofa.Component.Constraint.Lagrangian
     assist_core
+    assist_image
 )
 
 assist_create_plugin(${PROJECT_NAME}
