@@ -4,6 +4,7 @@
 
 #include <sofa/helper/system/FileRepository.h>
 #include <sofa/simulation/Simulation.h>
+#include <sofa/simulation/init.h>
 
 namespace assist::sofaplugin {
 
@@ -41,6 +42,7 @@ void SofaSimulationLoader::load()
 {
     const std::string filename = p_filename.getValue();
     if (filename.empty()) return;
+    sofa::simulation::core::init();
     auto root = sofa::simulation::node::load(filename);
     if (!root) {
         serr << "Cannot load SOFA scene " << filename << sendl;
@@ -140,6 +142,10 @@ int TypedSofaDataClasses = core::ObjectFactory::RegisterObject()
     .add<ToSofaIntArrayData>("Write an index array SOFA Data field.")
     .add<ToSofaRigidData>("Write a rigid SOFA Data field.")
     .add<ToSofaProjectionData>("Write a projection SOFA Data field.");
+int EmbeddedSofaDataClasses = core::ObjectFactory::RegisterObject()
+    .add<FromSofaRootVec3Array>("Read embedded SOFA Vec3 positions into Assist.")
+    .add<FromSofaRootTriangles>("Read embedded SOFA triangle indices into Assist.")
+    .add<FromSofaRootQuads>("Read embedded SOFA quad indices into Assist.");
 int SofaSimulationDrawerClass = core::ObjectFactory::RegisterObject()
     .add<SofaSimulationDrawer>("Expose a loaded SOFA simulation to an optional visual backend.");
 

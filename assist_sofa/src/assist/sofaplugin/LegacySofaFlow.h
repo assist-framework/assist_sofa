@@ -12,6 +12,7 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/Vec.h>
 #include <assist/image/data/ProjectionTypes.h>
+#include <assist/sofaplugin/SofaRoot.h>
 
 #include <sofa/core/objectmodel/BaseData.h>
 #include <sofa/simulation/Node.h>
@@ -264,6 +265,42 @@ class FromSofaIntArrayData final : public TypedFromSofaData<IntArray> {};
 class FromSofaRigidData final : public TypedFromSofaData<Rigid3> {};
 class FromSofaProjectionData final
     : public TypedFromSofaData<image::ProjectionMatrixData> {};
+
+// Read SOFA data owned by an embedded SofaRoot.  A SOFA Data wrapper is not an
+// Assist signal, so consumers such as network streamers need a typed bridge.
+template<class T>
+class TypedFromSofaRootData : public core::SimpleTaskNode,
+                              public core::TaskInput_OnAnySignal {
+public:
+    core::DataLinkIn<SofaRoot::SofaRootAccessor> l_root;
+    core::Params<std::string> p_path;
+    core::DataOut<T> d_data;
+
+    TypedFromSofaRootData()
+        : core::TaskInput_OnAnySignal("signal", "Optional sampling signal")
+        , l_root(_init("root", "Embedded SOFA scene"))
+        , p_path(_init(std::string{}, "path", "SOFA object data path"))
+        , d_data(_init(T{}, "data", "Converted Assist output")) {}
+
+    void init() override { update(); }
+    void on_any_signal() override { update(); }
+
+private:
+    void update() {
+        if (!l_root.isConnected()) return;
+        auto* root = l_root.getValue().getSofa();
+        const auto& path = p_path.getValue();
+        const auto separator = path.find_last_of('.');
+        if (!root || separator == std::string::npos) return;
+        auto* object = root->get<sofa::core::objectmodel::BaseObject>(path.substr(0, separator));
+        auto* source = object ? object->findData(path.substr(separator + 1)) : nullptr;
+        if (source) d_data.setValueString(source->getValueString());
+    }
+};
+
+class FromSofaRootVec3Array final : public TypedFromSofaRootData<Vec3Array> {};
+class FromSofaRootTriangles final : public TypedFromSofaRootData<std::vector<Vec3u>> {};
+class FromSofaRootQuads final : public TypedFromSofaRootData<std::vector<Vec4u>> {};
 
 class ToSofaBoolData final : public TypedToSofaData<bool> {};
 class ToSofaVec3Data final : public TypedToSofaData<Vec3Array> {};
